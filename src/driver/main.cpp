@@ -34,6 +34,8 @@ struct Driver {
         opts.timing = true;
       else if (a == "--unchecked")
         opts.unchecked = true;
+      else if (a == "--no-inline")
+        opts.noInline = true;
       else if (a == "--remarks")
         opts.remarks = true;
       else if (a == "-mavx2")
@@ -135,7 +137,7 @@ int main(int argc, char **argv) {
   try {
     if (help || !driver.parse(argc, argv)) {
       std::clog << "Usage: axc file.ax [-o path] [-O0|-O1|-O2|-O3] [-march=native|-mavx2] "
-                   "[--remarks]\n"
+                   "[--remarks] [--no-inline]\n"
                    "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
                    "  --dump-opt | --[no-]fold | --[no-]dce\n  --emit-llvm | --emit-asm | "
                    "-c | --time-passes | --unchecked\n";

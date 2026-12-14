@@ -359,6 +359,8 @@ class Lowering {
   }
   void define(const Function &f) {
     fn = mod.getFunction("ax." + f.name);
+    if (opts.noInline)
+      fn->addFnAttr(llvm::Attribute::NoInline);
     slots.clear();
     b.SetInsertPoint(block("entry"));
     for (size_t i = 0; i < f.params.size(); ++i) {

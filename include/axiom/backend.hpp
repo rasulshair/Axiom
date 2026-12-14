@@ -8,7 +8,8 @@ namespace ax {
 enum class Output : std::uint8_t { Executable, Object, Assembly, IR };
 struct Options {
   int level = 0;
-  bool unchecked = false, native = false, avx2 = false, remarks = false, timing = false;
+  bool noInline = false, unchecked = false, native = false, avx2 = false, remarks = false,
+       timing = false;
   Output emit = Output::Executable;
   std::string input, output;
 };

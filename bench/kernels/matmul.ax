@@ -1,0 +1,28 @@
+fn kernel(a: [f64; 128, 128], b: [f64; 128, 128], c: mut [f64; 128, 128]) {
+    for i in 0..128 {
+        for k in 0..128 {
+            let x = a[i,k];
+            for j in 0..128 { c[i,j] = c[i,j] + x * b[k,j]; }
+        }
+    }
+}
+fn main() -> i64 {
+    let mut a: [f64; 128,128];
+    let mut b: [f64; 128,128];
+    let mut c: [f64; 128,128];
+    for i in 0..128 {
+        for j in 0..128 {
+            let offset = i*128 + j;
+            a[i,j] = (offset%7) as f64;
+            b[i,j] = (offset%5) as f64;
+        }
+    }
+    let start = clock();
+    kernel(a,b,c);
+    let elapsed = clock()-start;
+    let mut total = 0.0;
+    for i in 0..128 { for j in 0..128 { total = total + c[i,j]; } }
+    print(total);
+    print(elapsed);
+    return 0;
+}
