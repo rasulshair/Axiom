@@ -9,3 +9,13 @@ Hyperfine times complete processes with one warm-up followed by ten recorded run
 Use `--stage native`, `--stage python`, `--stage numpy` and finally `--stage report` to run the stages separately. `--core N` selects an available logical core. Keep the same source revision and machine across stages. A full run takes considerable time because pure Python multiplies the largest matrices without BLAS.
 
 For the Google Benchmark cross-check, configure the release preset with `-DAX_BENCH=ON`, rebuild it, then run `taskset -c 0 build/release/axiom_google --benchmark_out=metrics/google.json --benchmark_out_format=json`. Pick an available core. The standalone native comparison is the primary timing source. The packaged Google Benchmark library reported a debug build. Do not compare its separate measurements to the primary medians.
+
+## Output initialization
+
+The C++ reference constructs zero-initialized vectors before starting its timer. The initial Axiom matrix multiply and stencil benchmarks used zero-filled output from calloc. On Linux, some of that memory can stay unallocated until the first write. This can charge page allocation to one kernel while the other has already paid that cost during setup.
+
+Both Axiom cases now write zeroes to their output before reading the clock. The loop bodies, order of arithmetic, ten stencil steps, checksums and compiler flags stay the same. The full process measurements include setup. The matrix and stencil cases were rerun for all native modes. The other native trials were unchanged. See [initial samples](../metrics/initial) for the original cases.
+
+Run `scripts/first_touch.py --core 0` on Linux to probe the effect separately. The script builds a temporary diagnostic executable, reads per-process minor page faults around each kernel and checks all three outputs. It compares C++, implicit allocation and explicit preparation. The [observations](../metrics/first-touch.json) contain the raw fault counts. This instrumentation is absent from the timed executables. The diagnostic does not establish how much wall time each fault consumed.
+
+The archived native results use the same virtual core across C++ and Axiom. Python and NumPy ran on separate virtual cores. The baseline trials, verification and other system activity overlapped. Treat the ratios as observations on this host. Kernel medians from this run cannot establish a universal speed guarantee.

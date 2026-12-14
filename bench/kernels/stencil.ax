@@ -11,6 +11,8 @@ fn main() -> i64 {
     for i in 1..512-1 {
         for j in 1..512-1 { a[i,j] = ((i*512+j)%7) as f64; }
     }
+    // Commit the output pages during setup, as the C++ vector constructor does.
+    for i in 0..512 { for j in 0..512 { b[i,j] = 0.0; } }
     let start = clock();
     for pass in 0..5 { kernel(a,b); kernel(b,a); }
     let elapsed = clock()-start;
