@@ -9,7 +9,7 @@ mkdir -p "$work" metrics tests/fuzz/corpus/regress
 export ASAN_OPTIONS="${ASAN_OPTIONS:-halt_on_error=1}"
 export UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1"
 python3 - "$kind" "$seconds" "$work" <<'PY'
-import json, pathlib, resource, subprocess, sys, time, re, os
+import gzip, json, pathlib, resource, subprocess, sys, time, re, os
 kind,seconds,work=sys.argv[1:]
 path=pathlib.Path('metrics')/('fuzz-'+kind)
 command=['build/fuzz/fuzz_'+kind,work,'tests/fuzz/corpus','-max_total_time='+seconds,
@@ -18,7 +18,9 @@ start=time.monotonic()
 with path.with_suffix('.log').open('w') as log:
     p=subprocess.run(command,stderr=log,stdout=log)
 use=resource.getrusage(resource.RUSAGE_CHILDREN)
-text=path.with_suffix('.log').read_text(errors='replace')
+raw=path.with_suffix('.log').read_bytes().replace(os.fsencode(pathlib.Path.cwd())+b'/',b'./')
+path.with_suffix('.log.gz').write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+text=raw.decode(errors='replace')
 count=re.search(r'number_of_executed_units:\s*(\d+)',text)
 result=dict(command=command,returncode=p.returncode,seconds=time.monotonic()-start,
             cpu_seconds=use.ru_utime+use.ru_stime,executions=int(count[1]) if count else None,

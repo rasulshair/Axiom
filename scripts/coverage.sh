@@ -8,7 +8,7 @@ cmake --build --preset coverage
 mkdir -p metrics
 work=$(mktemp -d "$PWD/build/coverage/records.XXXXXX")
 export LLVM_PROFILE_FILE="$work/%p-%m.profraw"
-ctest --preset coverage | tee metrics/coverage-tests.log
+ctest --preset coverage | sed "s|$PWD|.|g" | tee metrics/coverage-tests.log
 llvm-profdata-18 merge -sparse "$work"/*.profraw -o "$work/project.profdata"
 args=(build/coverage/axc -instr-profile="$work/project.profdata" -sources src)
 llvm-cov-18 report "${args[@]}" | tee metrics/coverage.txt

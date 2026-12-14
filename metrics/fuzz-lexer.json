@@ -1,0 +1,19 @@
+{
+  "command": [
+    "build/fuzz/fuzz_lexer",
+    "build/corpus-lexer",
+    "tests/fuzz/corpus",
+    "-max_total_time=600",
+    "-max_len=4096",
+    "-timeout=10",
+    "-print_final_stats=1",
+    "-artifact_prefix=tests/fuzz/corpus/regress/"
+  ],
+  "returncode": 0,
+  "seconds": 601.1,
+  "cpu_seconds": 599.7,
+  "executions": 7431358,
+  "corpus_files": 367,
+  "crash_artifacts": [],
+  "provenance": "Execution count verified against the original libFuzzer log. Elapsed and CPU seconds (rounded to tenths), exit status, saved file count and absence of crash artifacts transcribed from the generated campaign report after loss of the working directory. Paths in the archived log are relative."
+}

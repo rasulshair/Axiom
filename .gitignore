@@ -5,3 +5,6 @@ __pycache__/
 *.o
 /a.out
 /.cache/
+
+.venv/
+metrics/fuzz-*.log
