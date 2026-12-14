@@ -241,6 +241,25 @@ class Lowering {
     if (llvm::pred_empty(done))
       b.CreateUnreachable();
   }
+  // A forced hint permits reassociation of reductions on LLVM 18. Restrict
+  // it to straight-line per-index stores. The ordinary optimizer can still
+  // vectorize other loops when legal under strict floating-point rules.
+  static bool elementwise(const Node &loop) {
+    const auto &body = loop.at(2);
+    if (body.kids.empty())
+      return false;
+    for (const auto &stmt : body.kids) {
+      if (stmt->tag != Tag::Assign)
+        return false;
+      const auto &target = stmt->at(0);
+      if (target.tag != Tag::Index)
+        return false;
+      const auto &last = *target.kids.back();
+      if (last.tag != Tag::Name || last.id != loop.id)
+        return false;
+    }
+    return true;
+  }
   void loop(const Node &n) {
     bool counted = n.tag == Tag::For;
     Value *index = nullptr, *limit = nullptr;
@@ -262,7 +281,7 @@ class Lowering {
         b.CreateStore(b.CreateAdd(b.CreateLoad(b.getInt64Ty(), index), b.getInt64(1)),
                       index);
       auto *back = b.CreateBr(head);
-      if (counted && opts.level >= 2) {
+      if (counted && opts.level >= 2 && elementwise(n)) {
         auto *hint =
             llvm::MDNode::get(ctx, {llvm::MDString::get(ctx, "llvm.loop.vectorize.enable"),
                                     llvm::ConstantAsMetadata::get(b.getTrue())});

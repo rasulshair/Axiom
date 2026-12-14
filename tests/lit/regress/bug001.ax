@@ -1,0 +1,15 @@
+// RUN: %axc -O0 %s -o %t && %t | %check %s --match-full-lines
+// RUN: %axc -O3 --unchecked -mavx2 %s -o %t && %t | %check %s --match-full-lines
+// CHECK: 1
+fn main() -> i64 {
+    let mut a: [f64; 256];
+    for i in 0..256 {
+        if i%4 == 0 { a[i] = 1.0e20; }
+        else if i%4 == 2 { a[i] = -1.0e20; }
+        else { a[i] = 1.0; }
+    }
+    let mut total = 0.0;
+    for i in 0..256 { total = total + a[i]; }
+    print(total);
+    return 0;
+}
