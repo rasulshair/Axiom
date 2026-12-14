@@ -1,0 +1,2 @@
+// ERROR: expected i64, got f64
+fn main() -> i64 { let a: [f64; 4]; print(a[1.5]); return 0; }

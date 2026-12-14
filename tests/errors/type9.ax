@@ -1,0 +1,2 @@
+// ERROR: missing return in 'f'
+fn f() -> i64 { if true { return 1; } }

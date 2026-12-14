@@ -1,0 +1,2 @@
+// ERROR: array copies are not supported
+fn main() -> i64 { let a: [f64; 4]; let b = a; return 0; }

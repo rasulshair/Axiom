@@ -1,0 +1,14 @@
+// RUN: %axc --fold --dce --dump-opt %s | %check %s
+// RUN: %axc -O2 --no-fold --no-dce --dump-opt %s | %check --check-prefix=RAW %s
+// CHECK-NOT: let unused
+// CHECK: int 42
+// CHECK-NOT: int 13
+// RAW: let unused
+// RAW: binary *
+// RAW: int 13
+fn main() -> i64 {
+ let unused = 3+1;
+ if 4 <= 6 { print((1+5)*7); } else { print(13); }
+ return 0;
+ print(13);
+}

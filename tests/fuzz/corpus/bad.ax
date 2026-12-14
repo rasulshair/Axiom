@@ -1,0 +1,1 @@
+fn bad(x: [f64; 0]) { if true { return 3.0e+2; } else { let v = !false; } }

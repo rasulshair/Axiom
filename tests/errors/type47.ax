@@ -1,0 +1,2 @@
+// ERROR: wrong argument count for 'clock'
+fn main() -> i64 { clock(2); return 0; }

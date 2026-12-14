@@ -1,0 +1,2 @@
+// ERROR: unknown binding 'x'
+fn main() -> i64 { if true { let x = 0; } print(x); return 0; }

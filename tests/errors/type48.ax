@@ -1,0 +1,2 @@
+// ERROR: unknown function 'unknown'
+fn main() -> i64 { unknown(); return 0; }

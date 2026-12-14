@@ -1,0 +1,2 @@
+// ERROR: cannot assign an entire array
+fn main() -> i64 { let mut a: [f64; 3]; a = a; return 0; }

@@ -1,0 +1,11 @@
+fn dot(a: [f64; 4], b: [f64; 4]) -> f64 {
+    let mut s = 0.0;
+    for i in 0..4 { s = s + a[i] * b[i]; }
+    return s;
+}
+fn main() -> i64 {
+    let mut a: [f64; 4];
+    for i in 0..4 { a[i] = (i + 1) as f64; }
+    print(dot(a, a));
+    return 0;
+}

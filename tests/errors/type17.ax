@@ -1,0 +1,2 @@
+// ERROR: array extent must be positive
+fn f(x: [f64; 0]) {}

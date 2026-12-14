@@ -1,0 +1,2 @@
+// ERROR: expected array extent
+fn f(x: [f64; x]) {}

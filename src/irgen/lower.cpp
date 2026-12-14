@@ -1,0 +1,395 @@
+#include "axiom/backend.hpp"
+#include <charconv>
+#include <llvm/IR/IRBuilder.h>
+#include <llvm/IR/Intrinsics.h>
+#include <llvm/IR/Module.h>
+#include <llvm/IR/NoFolder.h>
+#include <unordered_map>
+#include <unordered_set>
+namespace ax {
+namespace {
+using llvm::ArrayRef;
+using llvm::BasicBlock;
+using llvm::ConstantFP;
+using llvm::ConstantInt;
+using llvm::FunctionType;
+using llvm::Value;
+using Builder = llvm::IRBuilder<llvm::NoFolder>;
+struct Slot {
+  Value *ptr;
+  Type type;
+};
+
+class Lowering {
+  llvm::Module &mod;
+  llvm::LLVMContext &ctx;
+  Builder b;
+  const Options &opts;
+  llvm::Function *fn = nullptr;
+  std::unordered_map<unsigned, Slot> slots;
+  // Each allocation is active until block exit or an earlier return.
+  std::vector<Value *> active;
+  llvm::Type *type(Type t) {
+    switch (t.base) {
+    case Base::Bool:
+      return b.getInt1Ty();
+    case Base::F64:
+      return b.getDoubleTy();
+    case Base::I64:
+      return b.getInt64Ty();
+    case Base::Array:
+      return b.getPtrTy();
+    default:
+      return b.getVoidTy();
+    }
+  }
+  Value *runtime(llvm::StringRef name, llvm::Type *result, ArrayRef<Value *> args) {
+    llvm::SmallVector<llvm::Type *, 4> types;
+    for (auto *v : args)
+      types.push_back(v->getType());
+    auto callee = mod.getOrInsertFunction(name, FunctionType::get(result, types, false));
+    return b.CreateCall(callee, args);
+  }
+  BasicBlock *block(const char *name) { return BasicBlock::Create(ctx, name, fn); }
+  bool finished() const { return b.GetInsertBlock()->getTerminator() != nullptr; }
+  // Keeping allocas in the entry block lets mem2reg remove scalar loads and stores.
+  Value *local(const Node &n) {
+    Builder entry(&fn->getEntryBlock(), fn->getEntryBlock().begin());
+    bool arr = n.type.base == Base::Array;
+    auto *ptr = entry.CreateAlloca(arr ? b.getDoubleTy() : type(n.type),
+                                   arr ? b.getInt64(n.type.count()) : nullptr, n.text);
+    slots[n.id] = {ptr, n.type};
+    return ptr;
+  }
+  void cleanup(size_t mark) {
+    for (size_t j = active.size(); j > mark; --j)
+      runtime("ax_free", b.getVoidTy(), {active[j - 1]});
+  }
+  void guard(Value *bad, llvm::StringRef fail, ArrayRef<Value *> args) {
+    auto *trap = block("trap"), *ok = block("ok");
+    b.CreateCondBr(bad, trap, ok);
+    b.SetInsertPoint(trap);
+    runtime(fail, b.getVoidTy(), args);
+    b.CreateUnreachable();
+    b.SetInsertPoint(ok);
+  }
+  Value *address(const Node &n) {
+    auto slot = slots.at(n.id);
+    if (n.tag == Tag::Name)
+      return slot.ptr;
+    auto index = [&](const Node &sub, uint64_t extent) {
+      auto *idx = expr(sub);
+      auto *limit = b.getInt64(extent);
+      // Unsigned comparison catches negative indices as well.
+      if (!(opts.unchecked && opts.level >= 2)) {
+        guard(b.CreateICmpUGE(idx, limit), "ax_bounds",
+              {b.getInt64(sub.loc.line), b.getInt64(sub.loc.column), idx, limit});
+      }
+      return idx;
+    };
+    Value *offset = index(n.at(0), slot.type.rows);
+    if (slot.type.cols) {
+      auto *col = index(n.at(1), slot.type.cols);
+      offset = b.CreateAdd(b.CreateMul(offset, b.getInt64(slot.type.cols)), col);
+    }
+    return b.CreateInBoundsGEP(b.getDoubleTy(), slot.ptr, offset);
+  }
+  Value *call(const Node &n) {
+    llvm::SmallVector<Value *, 4> args;
+    for (const auto &arg : n.kids)
+      args.push_back(expr(*arg));
+    const auto &s = n.text;
+    if (s == "clock")
+      return runtime("ax_clock", b.getDoubleTy(), {});
+    if (s == "print") {
+      if (n.at(0).type == Bool)
+        return runtime("ax_print_bool", b.getVoidTy(),
+                       {b.CreateZExt(args[0], b.getInt32Ty())});
+      return runtime(n.at(0).type == F64 ? "ax_print_f64" : "ax_print_i64", b.getVoidTy(),
+                     args);
+    }
+    if (s == "sqrt")
+      return b.CreateUnaryIntrinsic(llvm::Intrinsic::sqrt, args[0]);
+    if (s == "abs") {
+      if (n.type == F64)
+        return b.CreateUnaryIntrinsic(llvm::Intrinsic::fabs, args[0]);
+      return b.CreateSelect(b.CreateICmpSLT(args[0], b.getInt64(0)), b.CreateNeg(args[0]),
+                            args[0]);
+    }
+    if (s == "min" || s == "max") {
+      if (n.type == F64)
+        return b.CreateBinaryIntrinsic(s == "min" ? llvm::Intrinsic::minnum
+                                                  : llvm::Intrinsic::maxnum,
+                                       args[0], args[1]);
+      return b.CreateBinaryIntrinsic(
+          s == "min" ? llvm::Intrinsic::smin : llvm::Intrinsic::smax, args[0], args[1]);
+    }
+    return b.CreateCall(mod.getFunction("ax." + s), args);
+  }
+  Value *shortCircuit(const Node &n, Value *lhs) {
+    bool isOr = n.text == "||";
+    auto *start = b.GetInsertBlock(), *rhs = block("logic.rhs"),
+         *merge = block("logic.end");
+    b.CreateCondBr(lhs, isOr ? merge : rhs, isOr ? rhs : merge);
+    b.SetInsertPoint(rhs);
+    auto *v = expr(n.at(1));
+    auto *end = b.GetInsertBlock();
+    b.CreateBr(merge);
+    b.SetInsertPoint(merge);
+    auto *phi = b.CreatePHI(b.getInt1Ty(), 2);
+    phi->addIncoming(b.getInt1(isOr), start);
+    phi->addIncoming(v, end);
+    return phi;
+  }
+  Value *binary(const Node &n) {
+    const auto &op = n.text;
+    auto *l = expr(n.at(0));
+    if (op == "&&" || op == "||")
+      return shortCircuit(n, l);
+    auto *r = expr(n.at(1));
+    bool fp = n.at(0).type == F64;
+    if (op == "+")
+      return fp ? b.CreateFAdd(l, r) : b.CreateAdd(l, r);
+    if (op == "-")
+      return fp ? b.CreateFSub(l, r) : b.CreateSub(l, r);
+    if (op == "*")
+      return fp ? b.CreateFMul(l, r) : b.CreateMul(l, r);
+    if (op == "/" || op == "%") {
+      if (fp)
+        return b.CreateFDiv(l, r);
+      auto *bad = b.CreateOr(b.CreateICmpEQ(r, b.getInt64(0)),
+                             b.CreateAnd(b.CreateICmpEQ(l, b.getInt64(INT64_MIN)),
+                                         b.CreateICmpEQ(r, b.getInt64(-1))));
+      guard(bad, "ax_bad_div", {b.getInt64(n.loc.line), b.getInt64(n.loc.column)});
+      return op == "/" ? b.CreateSDiv(l, r) : b.CreateSRem(l, r);
+    }
+    if (op == "==")
+      return fp ? b.CreateFCmpOEQ(l, r) : b.CreateICmpEQ(l, r);
+    if (op == "!=")
+      return fp ? b.CreateFCmpUNE(l, r) : b.CreateICmpNE(l, r);
+    if (op == "<")
+      return fp ? b.CreateFCmpOLT(l, r) : b.CreateICmpSLT(l, r);
+    if (op == "<=")
+      return fp ? b.CreateFCmpOLE(l, r) : b.CreateICmpSLE(l, r);
+    if (op == ">")
+      return fp ? b.CreateFCmpOGT(l, r) : b.CreateICmpSGT(l, r);
+    return fp ? b.CreateFCmpOGE(l, r) : b.CreateICmpSGE(l, r);
+  }
+  Value *expr(const Node &n) {
+    switch (n.tag) {
+    case Tag::Name:
+    case Tag::Index:
+      if (n.type.base == Base::Array)
+        return address(n);
+      return b.CreateLoad(type(n.type), address(n));
+    case Tag::Int: {
+      int64_t x = 0;
+      std::from_chars(n.text.data(), n.text.data() + n.text.size(), x);
+      return b.getInt64(x);
+    }
+    case Tag::Real: {
+      double x = 0;
+      std::from_chars(n.text.data(), n.text.data() + n.text.size(), x);
+      return ConstantFP::get(b.getDoubleTy(), x);
+    }
+    case Tag::Boolean:
+      return b.getInt1(n.text == "true");
+    case Tag::Cast:
+      return b.CreateSIToFP(expr(n.at(0)), b.getDoubleTy());
+    case Tag::Call:
+      return call(n);
+    case Tag::Unary: {
+      auto *x = expr(n.at(0));
+      if (n.text == "!")
+        return b.CreateNot(x);
+      return n.type == F64 ? b.CreateFNeg(x) : b.CreateNeg(x);
+    }
+    case Tag::Binary:
+      return binary(n);
+    default:
+      llvm_unreachable("expected expression");
+    }
+  }
+  void binding(const Node &n) {
+    if (n.type.base != Base::Array) {
+      auto *value = expr(n.at(0));
+      b.CreateStore(value, local(n));
+      return;
+    }
+    uint64_t bytes = n.type.count() * sizeof(double);
+    if (bytes > 64ULL * 1024) {
+      auto *ptr = runtime("ax_alloc", b.getPtrTy(), {b.getInt64(n.type.count())});
+      slots[n.id] = {ptr, n.type};
+      active.push_back(ptr);
+    } else
+      b.CreateMemSet(local(n), b.getInt8(0), bytes, llvm::MaybeAlign(8));
+  }
+  void condition(const Node &n) {
+    auto *test = expr(n.at(0));
+    auto *yes = block("if.then"), *no = block("if.else"), *done = block("if.end");
+    b.CreateCondBr(test, yes, no);
+    b.SetInsertPoint(yes);
+    statement(n.at(1));
+    if (!finished())
+      b.CreateBr(done);
+    b.SetInsertPoint(no);
+    if (n.kids.size() > 2)
+      statement(n.at(2));
+    if (!finished())
+      b.CreateBr(done);
+    b.SetInsertPoint(done);
+    if (llvm::pred_empty(done))
+      b.CreateUnreachable();
+  }
+  void loop(const Node &n) {
+    bool counted = n.tag == Tag::For;
+    Value *index = nullptr, *limit = nullptr;
+    if (counted) {
+      index = local(n);
+      b.CreateStore(expr(n.at(0)), index);
+      limit = expr(n.at(1));
+    }
+    auto *head = block("loop.cond"), *body = block("loop.body"), *end = block("loop.end");
+    b.CreateBr(head);
+    b.SetInsertPoint(head);
+    Value *test = counted ? b.CreateICmpSLT(b.CreateLoad(b.getInt64Ty(), index), limit)
+                          : expr(n.at(0));
+    b.CreateCondBr(test, body, end);
+    b.SetInsertPoint(body);
+    statement(n.at(counted ? 2 : 1));
+    if (!finished()) {
+      if (counted)
+        b.CreateStore(b.CreateAdd(b.CreateLoad(b.getInt64Ty(), index), b.getInt64(1)),
+                      index);
+      auto *back = b.CreateBr(head);
+      if (counted && opts.level >= 2) {
+        auto *hint =
+            llvm::MDNode::get(ctx, {llvm::MDString::get(ctx, "llvm.loop.vectorize.enable"),
+                                    llvm::ConstantAsMetadata::get(b.getTrue())});
+        auto *loopID = llvm::MDNode::getDistinct(ctx, {nullptr, hint});
+        loopID->replaceOperandWith(0, loopID);
+        back->setMetadata(llvm::LLVMContext::MD_loop, loopID);
+      }
+    }
+    b.SetInsertPoint(end);
+  }
+  void statement(const Node &n) {
+    switch (n.tag) {
+    case Tag::Block: {
+      size_t mark = active.size();
+      for (const auto &stmt : n.kids) {
+        if (finished())
+          break;
+        statement(*stmt);
+      }
+      if (!finished())
+        cleanup(mark);
+      active.resize(mark);
+      break;
+    }
+    case Tag::Let:
+      binding(n);
+      break;
+    case Tag::Assign: {
+      auto *dst = address(n.at(0));
+      auto *value = expr(n.at(1));
+      b.CreateStore(value, dst);
+      break;
+    }
+    case Tag::Eval:
+      expr(n.at(0));
+      break;
+    case Tag::If:
+      condition(n);
+      break;
+    case Tag::For:
+    case Tag::While:
+      loop(n);
+      break;
+    case Tag::Return: {
+      Value *v = n.kids.empty() ? nullptr : expr(n.at(0));
+      cleanup(0);
+      if (v && !v->getType()->isVoidTy())
+        b.CreateRet(v);
+      else
+        b.CreateRetVoid();
+      break;
+    }
+    default:
+      llvm_unreachable("expected statement");
+    }
+  }
+  // Whole-program proof: local arrays own storage. Repeated IDs or two
+  // forwarded array parameters defeat the proof for the entire callee.
+  std::unordered_set<std::string> mayAlias;
+  void inspect(const Node &node, const std::unordered_set<unsigned> &parameters) {
+    if (node.tag == Tag::Call) {
+      std::unordered_set<unsigned> seen;
+      unsigned forwarded = 0;
+      for (const auto &arg : node.kids) {
+        if (arg->type.base != Base::Array)
+          continue;
+        if (parameters.contains(arg->id))
+          ++forwarded;
+        if (!seen.insert(arg->id).second || forwarded > 1)
+          mayAlias.insert(node.text);
+      }
+    }
+    for (const auto &child : node.kids)
+      inspect(*child, parameters);
+  }
+  void define(const Function &f) {
+    fn = mod.getFunction("ax." + f.name);
+    slots.clear();
+    b.SetInsertPoint(block("entry"));
+    for (size_t i = 0; i < f.params.size(); ++i) {
+      const auto &param = f.params[i];
+      auto *arg = fn->getArg(i);
+      arg->setName(param.text);
+      if (param.type.base == Base::Array) {
+        if (!mayAlias.contains(f.name))
+          arg->addAttr(llvm::Attribute::NoAlias);
+        slots[param.id] = {arg, param.type};
+      } else
+        b.CreateStore(arg, local(param));
+    }
+    statement(*f.body);
+    if (!finished()) {
+      if (f.result == Void)
+        b.CreateRetVoid();
+      else
+        b.CreateUnreachable();
+    }
+  }
+
+public:
+  /// Use the target data layout chosen by the backend.
+  Lowering(llvm::Module &m, const Options &o)
+      : mod(m), ctx(m.getContext()), b(ctx), opts(o) {}
+  /// Declare functions first so forward and recursive calls lower identically.
+  void run(const Program &p) {
+    for (const auto &f : p) {
+      std::unordered_set<unsigned> parameters;
+      for (const auto &param : f.params)
+        parameters.insert(param.id);
+      inspect(*f.body, parameters);
+      llvm::SmallVector<llvm::Type *, 4> params;
+      for (const auto &arg : f.params)
+        params.push_back(type(arg.type));
+      llvm::Function::Create(FunctionType::get(type(f.result), params, false),
+                             llvm::Function::InternalLinkage, "ax." + f.name, mod);
+    }
+    for (const auto &f : p)
+      define(f);
+    // The native C entry point returns int. Calls inside Axiom still return i64.
+    fn = llvm::Function::Create(FunctionType::get(b.getInt32Ty(), false),
+                                llvm::Function::ExternalLinkage, "main", mod);
+    b.SetInsertPoint(block("entry"));
+    b.CreateRet(b.CreateTrunc(b.CreateCall(mod.getFunction("ax.main")), b.getInt32Ty()));
+  }
+};
+} // namespace
+void lower(llvm::Module &m, const Program &p, const Options &opts) {
+  Lowering(m, opts).run(p);
+}
+} // namespace ax

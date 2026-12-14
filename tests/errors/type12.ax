@@ -1,0 +1,2 @@
+// ERROR: array is too large
+fn f(a: [f64; 18446744073709551615, 2]) {}

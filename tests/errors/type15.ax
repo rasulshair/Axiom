@@ -1,0 +1,2 @@
+// ERROR: wrong argument count for 'f'
+fn f(a: i64) {} fn main() -> i64 { f(); return 0; }

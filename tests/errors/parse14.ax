@@ -1,0 +1,2 @@
+// ERROR: expected binding name
+fn f() { let = 0; }

@@ -1,0 +1,2 @@
+// ERROR: expected an array
+fn main() -> i64 { let v = 1; print(v[1]); return 0; }

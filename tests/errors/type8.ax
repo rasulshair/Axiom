@@ -1,0 +1,2 @@
+// ERROR: only array parameters may be mutable
+fn f(a: mut i64) {}

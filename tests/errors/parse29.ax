@@ -1,0 +1,2 @@
+// ERROR: array extent out of range
+fn f(x: [f64; 9999999999999999999999]) {}

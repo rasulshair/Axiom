@@ -1,0 +1,2 @@
+// ERROR: missing return in 'main'
+fn main() -> i64 {}

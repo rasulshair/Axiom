@@ -1,0 +1,2 @@
+// ERROR: wrong argument count for 'print'
+fn main() -> i64 { print(); return 0; }

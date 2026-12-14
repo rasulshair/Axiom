@@ -1,0 +1,6 @@
+// RUN: %axc --dump-typed %s | %check %s
+// CHECK: let v : f64
+// CHECK: call square : f64
+// CHECK: cast f64 : f64
+fn main() -> i64 {let v = square(3 as f64); print(v); return 0;}
+fn square(x: f64) -> f64 { return x*x; }

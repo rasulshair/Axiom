@@ -1,0 +1,2 @@
+// ERROR: expected f64, got i64
+fn main() -> i64 { let z: f64 = 2; return 0; }

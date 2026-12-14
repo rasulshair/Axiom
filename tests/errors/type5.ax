@@ -1,0 +1,2 @@
+// ERROR: duplicate function 'a'
+fn a() {} fn a() {}

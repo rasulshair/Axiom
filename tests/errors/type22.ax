@@ -1,0 +1,2 @@
+// ERROR: unknown binding 'z'
+fn main() -> i64 { let z = z; return 0; }

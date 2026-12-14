@@ -1,0 +1,2 @@
+// ERROR: invalid assignment target
+fn main() -> i64 { let b = 2; b+1 = 0; return 0; }
