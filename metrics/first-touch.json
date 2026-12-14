@@ -1,0 +1,129 @@
+{
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 9,
+    "core": 3,
+    "simd": [
+      "avx",
+      "avx2",
+      "avx512f",
+      "avx512dq",
+      "avx512ifma",
+      "avx512cd",
+      "avx512bw",
+      "avx512vl",
+      "avx512_bf16",
+      "avx512vbmi",
+      "avx512_vbmi2",
+      "avx512_vnni",
+      "avx512_bitalg",
+      "avx512_vpopcntdq"
+    ],
+    "ram": "10206448 kB",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "llvm": "18.1.8",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "hyperfine": "hyperfine 1.19.0",
+    "utc": "2026-12-14T23:53:05.943270+00:00"
+  },
+  "page_size": 4096,
+  "cases": {
+    "stencil-512": {
+      "cpp": {
+        "minor_faults": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "checksum": 775166.1351323277
+      },
+      "implicit": {
+        "minor_faults": [
+          515,
+          515,
+          515,
+          515,
+          515
+        ],
+        "checksum": 775166.1351323277
+      },
+      "explicit": {
+        "minor_faults": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "checksum": 775166.1351323277
+      }
+    },
+    "stencil-1024": {
+      "cpp": {
+        "minor_faults": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "checksum": 3123160.0504557705
+      },
+      "implicit": {
+        "minor_faults": [
+          2053,
+          2053,
+          2053,
+          2053,
+          2053
+        ],
+        "checksum": 3123160.0504557705
+      },
+      "explicit": {
+        "minor_faults": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "checksum": 3123160.0504557705
+      }
+    },
+    "matmul-1024": {
+      "cpp": {
+        "minor_faults": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "checksum": 6442432531.0
+      },
+      "implicit": {
+        "minor_faults": [
+          4099,
+          4099,
+          4099,
+          4099,
+          4099
+        ],
+        "checksum": 6442432531.0
+      },
+      "explicit": {
+        "minor_faults": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "checksum": 6442432531.0
+      }
+    }
+  }
+}
