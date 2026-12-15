@@ -12,15 +12,15 @@
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
-    "src/sema": 284,
+    "src/sema": 289,
     "tests": 333
   },
   "axiom_lines": {
-    "tests": 172,
+    "tests": 182,
     "bench": 120,
     "examples": 83
   },
-  "source": 1734,
+  "source": 1739,
   "ast": [
     "Block",
     "Let",

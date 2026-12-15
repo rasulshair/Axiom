@@ -35,6 +35,8 @@ The temporary workspace reset before the original benchmark samples were publish
 
 A clean Debian 13 x86-64 build with Clang and LLVM 18.1.8 returned the expected `2`, `1`, `11` for the line fit. The [local matrix](../metrics/verification/matrix.json) includes Clang and GCC debug and release plus a separate sanitized build. Leak detection was disabled locally. Benchmark timings, compile-time samples and fuzz logs remain historical observations. Replaying reports does not measure the new compiler.
 
-## Next objective
+## Integer boundary review
 
-The type checker rejected `-09223372036854775808` while accepting the same minimum i64 value without the leading zero. Add boundary regressions and correct decimal magnitude handling under the existing grammar. Finish the [v1.0 checklist](SPEC.md#9-release-criteria-for-v10) against the candidate and its hosted checks before accepting a reference compiler.
+[BUG-003](BUGS.md) now accepts the minimum i64 with decimal padding. The [native regression](../tests/lit/regress/bug003.ax) exercises both O0 and O3. The command-line launcher returned the same value in both modes, while out-of-range literals retained the expected diagnostic.
+
+Complete the hardening checks for signed zero, trapping remainder, nested short circuits, per-dimension bounds and forwarded aliases. Review the [v1.0 checklist](SPEC.md#9-release-criteria-for-v10) against the candidate and its hosted checks before accepting a reference compiler.

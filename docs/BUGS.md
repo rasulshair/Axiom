@@ -19,3 +19,14 @@
 - Regression test: tests/lit/regress/bug002.ax
 
 The [initial CI failure](https://github.com/rasulshair/Axiom/actions/runs/49444535571/job/152202144184) occurred while running the native matrix example. The runner's exact feature mask was unavailable. The [restricted CPU test](../tests/masked_cpu.sh) reproduces the failure independently with QEMU. Both the compiler and its output run under the same guest CPU configuration. The expected result is `7`.
+
+### BUG-003 — A leading zero caused rejection of the minimum i64
+- Found by: test
+- Phase: sema
+- Severity: rejects-valid
+- Minimal repro: `fn main() -> i64 { return -09223372036854775808; }`
+- Root cause: The checker recognized only one spelling of the magnitude of the minimum i64. With padding it tried to parse the operand as a positive signed integer before applying negation.
+- Fix: `fix(sema): accept zero-padded minimum i64 literals` in [PR #3](https://github.com/rasulshair/Axiom/pull/3/commits)
+- Regression test: tests/lit/regress/bug003.ax
+
+The grammar admits leading zeros in decimal integers. The checker ignores them only for the minimum-value comparison and stores the same canonical value as the unpadded literal. It still rejects [one below the minimum](../tests/errors/type55.ax), [positive overflow](../tests/errors/type56.ax) and [an oversized magnitude with a matching suffix](../tests/errors/type57.ax).

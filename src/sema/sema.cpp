@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <charconv>
 #include <limits>
+#include <string_view>
 #include <unordered_map>
 namespace ax {
 namespace {
@@ -161,12 +162,17 @@ class Checker {
     }
   }
   void expr(Node &n) {
-    // The magnitude of INT64_MIN cannot be represented as a positive i64.
-    if (n.tag == Tag::Unary && n.text == "-" && n.at(0).tag == Tag::Int &&
-        n.at(0).text == "9223372036854775808") {
-      n.tag = Tag::Int;
-      n.text = "-9223372036854775808";
-      n.kids.clear();
+    // The positive magnitude of INT64_MIN does not fit in i64. Compare decimal
+    // digits before checking the operand, ignoring only leading zeros.
+    if (n.tag == Tag::Unary && n.text == "-" && n.at(0).tag == Tag::Int) {
+      std::string_view digits = n.at(0).text;
+      while (digits.starts_with('0'))
+        digits.remove_prefix(1);
+      if (digits == "9223372036854775808") {
+        n.tag = Tag::Int;
+        n.text = "-9223372036854775808";
+        n.kids.clear();
+      }
     }
     for (auto &k : n.kids)
       expr(*k);

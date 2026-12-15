@@ -2,8 +2,8 @@
 
 ## Unreleased · December 15, 2026
 
+- Fixed a [decimal integer boundary error](BUGS.md) for the minimum i64 written with leading zeros.
 - Made line inventories deterministic and preserved the last successful scan on failure. Added a [clean report comparison](DEVELOPMENT.md#reproducing-the-reports).
-
 - Fixed [native code generation on virtual CPUs](BUGS.md) that expose a processor model with a restricted instruction set.
 - Added the `./axiom` launcher for running and inspecting local programs, an editable [linear regression example](../examples/fit.ax) and a [problem report form](../.github/ISSUE_TEMPLATE/problem.yml).
 - Added a [12-week engineering plan](ROADMAP.md) with evidence requirements for v1.0 and subsequent compiler experiments.

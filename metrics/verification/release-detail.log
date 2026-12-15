@@ -209,18 +209,21 @@ type51.ax PASS
 type52.ax PASS
 type53.ax PASS
 type54.ax PASS
+type55.ax PASS
+type56.ax PASS
+type57.ax PASS
 type6.ax PASS
 type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 16 tests, 2 workers --
+-- Testing: 17 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 0.40s
+Testing Time: 0.53s
 
-Total Discovered Tests: 16
-  Passed: 16 (100.00%)
+Total Discovered Tests: 17
+  Passed: 17 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
