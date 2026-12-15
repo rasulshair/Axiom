@@ -6,5 +6,5 @@
 - Severity: miscompile
 - Minimal repro: tests/lit/regress/bug001.ax
 - Root cause: Forcing LLVM loop vectorization permitted reassociation of a floating-point recurrence. The new lowering only requests it for straight-line stores indexed by the induction variable. Other loops use the ordinary legality checks.
-- Fix: See the commit introducing this entry and its regression test.
+- Fix: 78e73164f6662448295967e4b796a703225f78d9
 - Regression test: tests/lit/regress/bug001.ax

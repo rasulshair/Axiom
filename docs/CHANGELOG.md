@@ -1,0 +1,9 @@
+# Changelog
+
+## Unreleased · December 14, 2026
+
+- Added a C++20 compiler for the [Axiom grammar](GRAMMAR.md), with source diagnostics, scoped types, fixed-shape arrays, native linking and a C runtime.
+- Added integer and Boolean folding, dead-code elimination, alias reasoning, LLVM optimization levels and diagnostic switches.
+- Fixed a floating-point reduction miscompile. The [defect register](BUGS.md) links its regression test.
+- Added compiler tests, sanitizer builds, Clang and GCC CI, coverage, static analysis, differential comparisons, fuzzing and numerical benchmarks.
+- Investigated page faults during timed matrix and stencil operations. Prepared the output buffers before timing to match the reference. Retained the initial native measurements and a separate diagnostic for reproducing the effect.

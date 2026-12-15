@@ -1,0 +1,21 @@
+# Optimization ownership
+
+|Work|Owner|How to inspect it|
+|---|---|---|
+|Integer and Boolean folding|Handwritten in [opt.cpp](../src/opt/opt.cpp)|Compare --dump-opt with --fold and --no-fold.|
+|Dead-code elimination|Handwritten in [opt.cpp](../src/opt/opt.cpp)|Compare --dce with --no-dce on unused bindings, returns and constant branches.|
+|Array alias reasoning|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|Inspect parameter attributes with --emit-llvm and the [alias test](../tests/lit/irgen/noalias.ax).|
+|Bounds checks|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|Compare the checked IR with --unchecked at O2 or O3.|
+|Loop hints|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|The compiler can attach vectorization metadata to counted loops that store per index.|
+|Inlining, scalar promotion, vectorization, instruction combining and related passes|LLVM-configured in [pipeline.cpp](../src/backend/pipeline.cpp)|Use --remarks and --emit-llvm at O1 through O3. The optimization level controls which LLVM passes run.|
+|Instruction selection, scheduling and register allocation|LLVM-configured in [backend.cpp](../src/backend/backend.cpp)|Compare --emit-asm with the default target, -mavx2 and -march=native.|
+
+## Correctness limits
+
+The handwritten folder uses unsigned intermediates for wrapping integer arithmetic. It retains potentially trapping divisions. Multiplication by zero can discard an operand only when evaluating it has no visible effect. Dead-code elimination keeps calls, array reads and potentially trapping expressions. It also removes unreachable statements after guaranteed returns.
+
+The alias proof is conservative. Repeated array IDs at one call or a pair of forwarded array parameters can invalidate the proof for a callee. The compiler then omits the noalias promise. See the [runtime alias test](../tests/lit/run/alias.ax).
+
+LLVM makes the final vectorization decision. The compiler does not request reassociation of floating-point reductions. The [cancellation regression](../tests/lit/regress/bug001.ax) protects evaluation order. Some reductions remain scalar. The [results](../metrics/RESULTS.md) use a no-inline probe to identify the hot loop separately from setup and checksumming. Timed builds allow inlining.
+
+The benchmark prepares output pages before the kernel timer. That change makes the timing protocol consistent across languages. It does not change generated code for an existing input program.

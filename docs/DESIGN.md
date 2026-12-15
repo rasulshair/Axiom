@@ -1,0 +1,21 @@
+# Design decisions
+
+## Source and diagnostics
+
+The driver retains the source buffer while the lexer and parser borrow slices of it. A token carries its byte offset, line and column. AST nodes own their text and children. The parser uses recursive descent for statements and precedence climbing for binary expressions. It synchronizes after a malformed statement to report later errors. Limits on depth and expression length guard recursive walks of pathological input.
+
+## Names and types
+
+The first semantic pass registers function signatures so a call can precede its definition. A lexical scope maps names to distinct binding IDs. Later passes use the IDs to resolve shadowed variables. The checker tracks the element type, extents and mutability of each array parameter. Calls pass references to the declared storage. This avoids copying large matrices and lets the checker reject an incompatible shape before code generation.
+
+## Storage and control flow
+
+The lowering places scalar storage in the entry block so LLVM can promote it to SSA values. Fixed arrays up to the specification's 64 KiB boundary use zeroed local storage. Larger arrays use the runtime allocator. The compiler tracks active heap buffers and emits cleanup on normal block exits and early returns. Recursion and many simultaneous stack allocations can still exhaust stack space.
+
+Indices are row-major. The default code checks every dimension before computing the address. Unchecked indexing must be explicitly requested at O2 or higher. It transfers responsibility for valid indices to the caller. Integer division and remainder trap on zero and signed overflow. Short-circuit Boolean expressions use branches and a PHI node so a skipped operand never executes.
+
+## Native output
+
+Axiom constructs an LLVM module and verifies it before and after LLVM optimization. A target machine emits position-independent code. The driver invokes a C compiler driver directly to link the object with the runtime archive and math library. This keeps filenames separate from shell syntax. The native target uses host CPU features only when requested.
+
+See [optimization ownership](OPTIMIZATIONS.md) for floating-point ordering, alias analysis and the LLVM pipeline. [Measurement protocol](../bench/README.md) explains why output initialization occurs before the kernel timer.
