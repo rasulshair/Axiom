@@ -1,0 +1,39 @@
+name: Report a problem
+description: Report a build failure, wrong result, crash or confusing diagnostic.
+body:
+  - type: markdown
+    attributes:
+      value: This report will be public. Remove private data, tokens and identifying paths. Use a small synthetic input if possible.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did you get stuck?
+      options:
+        - Installation or build
+        - First run or documentation
+        - Syntax or diagnostic
+        - Incorrect result or crash
+        - Performance
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: What did you try?
+      description: Include the command and a small Axiom program if relevant.
+      placeholder: ./axiom run examples/fit.ax
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect, and what happened?
+      description: Include the output or the first relevant error.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Environment
+      description: Give your operating system, CPU architecture and the output of build/quickstart/axc --version if available.

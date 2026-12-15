@@ -6,6 +6,10 @@ The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [
 
 [Specification](SPEC.md) · [Development guide](DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Results](../metrics/RESULTS.md) · [Build history](https://github.com/rasulshair/Axiom/actions)
 
+## First run
+
+The [quick start](../README.md#quick-start) builds only the compiler and runtime. The [line fit](../examples/fit.ax) uses centered observations and the [C++ reference](../bench/cpp/reference.cpp) solves the normal equations independently. The [driver tests](../tests/driver.py) cover modified inputs, exit codes, diagnostics, paths with spaces and cleanup. The archived measurements below describe the original baseline.
+
 ## Local evidence
 
 |Area|Status and evidence|

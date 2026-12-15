@@ -7,7 +7,20 @@ long long fact(long long n) { return n <= 1 ? 1 : n * fact(n - 1); }
 int example(const std::string &name) {
   if (name == "factorial")
     std::cout << fact(10) << '\n';
-  else if (name == "dot") {
+  else if (name == "fit") {
+    // Solve the normal equations independently of the centered Axiom version.
+    constexpr double y[] = {1, 4, 3, 8, 9};
+    double sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (int x = 0; x < 5; ++x) {
+      sx += x;
+      sy += y[x];
+      sxx += x * x;
+      sxy += x * y[x];
+    }
+    const double slope = (5 * sxy - sx * sy) / (5 * sxx - sx * sx);
+    const double intercept = (sy - slope * sx) / 5;
+    std::cout << slope << '\n' << intercept << '\n' << intercept + 5 * slope << '\n';
+  } else if (name == "dot") {
     double sum = 0;
     for (int i = 1; i <= 4; i++)
       sum += double(i) * i;

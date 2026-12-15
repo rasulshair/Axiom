@@ -1,8 +1,38 @@
 # Axiom
 
-Axiom is a statically typed language for numerical loops and fixed-shape arrays. The C++20 compiler generates native x86-64 Linux executables through LLVM 18. The project is in development.
+Axiom compiles numerical loops and fixed-shape arrays to native x86-64 Linux executables. Change a loop, run it with bounds checks, then inspect the LLVM IR and assembly. The compiler is written in C++20 with LLVM 18 and is in development.
 
 [Project status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Language specification](docs/SPEC.md) · [Grammar](docs/GRAMMAR.md) · [Development guide](docs/DEVELOPMENT.md) · [Verification results](metrics/RESULTS.md)
+
+## Quick start
+
+On x86-64 Ubuntu 24.04, install the build dependencies and run the [line-fitting example](examples/fit.ax).
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git build-essential clang-18 llvm-18-dev cmake ninja-build
+git clone https://github.com/rasulshair/Axiom.git
+cd Axiom
+./axiom run examples/fit.ax
+```
+
+The first run builds the compiler in `build/quickstart`. Later runs reuse that build. The launcher runs native code locally, so use programs you trust.
+
+The example fits a straight line to five measurements. It prints three lines, `2` for the slope, `1` for the intercept and `11` for the predicted value at x = 5. Change `predict(samples, 5.0)` to `predict(samples, 6.0)` and run it again. The prediction becomes `13`. Replace the five sample values to fit your own equally spaced readings.
+
+### Inspect a program
+
+```bash
+./axiom check examples/fit.ax
+./axiom ir examples/fit.ax -O0
+./axiom asm examples/fit.ax -O3
+```
+
+`check` is silent on success. To see a shape diagnostic, change only the declaration of `samples` from `[f64; 5]` to `[f64; 4]` and run `check` again. The compiler points to the call and reports `expected [f64; 5], got [f64; 4]`. Restore the original shape before running the program.
+
+If a build fails or a result looks wrong, [report a problem](https://github.com/rasulshair/Axiom/issues/new?template=problem.yml) with the smallest input that reproduces it. Use synthetic data in public reports.
+
+## Language example
 
 ```rust
 fn dot(a: [f64; 4], b: [f64; 4]) -> f64 {
@@ -20,7 +50,7 @@ fn main() -> i64 {
 
 ## Build and run
 
-Start in the repository root on x86-64 Ubuntu 24.04 with LLVM 18.1.x. The primary build uses Clang 18. The compatibility build uses GCC 13.
+For the full test suite, sanitizers and benchmarks, start in the repository root on x86-64 Ubuntu 24.04 with LLVM 18.1.x. The primary build uses Clang 18. The compatibility build uses GCC 13.
 
 ```bash
 sudo apt-get update
@@ -66,7 +96,7 @@ The compiler implements parsing, type and shape checking, folding, dead-code eli
 
 ## Measurements
 
-The table compares median kernel time with an equivalent C++ implementation on the same logical CPU. Lower ratios are faster. Matrix size is its side length. The stencil runs ten iterations.
+The table compares median kernel time with an equivalent C++ implementation on the same logical CPU. These are archived measurements of the [baseline](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). Lower ratios are faster. Matrix size is its side length. The stencil runs ten iterations.
 
 <!-- benchmark-start -->
 

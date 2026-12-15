@@ -1,0 +1,31 @@
+// Fit y = slope * x + intercept to five equally spaced measurements.
+// The x coordinates are 0, 1, 2, 3, 4. Their mean is 2.
+fn predict(y: [f64; 5], at: f64) -> f64 {
+    let mut total = 0.0;
+    for i in 0..5 { total = total + y[i]; }
+    let mean = total / 5.0;
+
+    let mut xy = 0.0;
+    let mut xx = 0.0;
+    for i in 0..5 {
+        let dx = (i as f64) - 2.0;
+        xy = xy + dx * (y[i] - mean);
+        xx = xx + dx * dx;
+    }
+    let slope = xy / xx;
+    let intercept = mean - slope * 2.0;
+    print(slope);
+    print(intercept);
+    return slope * at + intercept;
+}
+
+fn main() -> i64 {
+    let mut samples: [f64; 5];
+    samples[0] = 1.0;
+    samples[1] = 4.0;
+    samples[2] = 3.0;
+    samples[3] = 8.0;
+    samples[4] = 9.0;
+    print(predict(samples, 5.0));
+    return 0;
+}
