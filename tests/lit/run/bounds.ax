@@ -1,3 +1,13 @@
+// RUN: %axc --emit-llvm -O0 --unchecked %s | %check %s --check-prefix=CHECKED
+// RUN: %axc --emit-llvm -O1 --unchecked %s | %check %s --check-prefix=CHECKED
+// RUN: %axc --emit-llvm -O2 %s | %check %s --check-prefix=CHECKED
+// RUN: %axc --emit-llvm -O3 %s | %check %s --check-prefix=CHECKED
+// RUN: %axc --emit-llvm -O2 --unchecked %s | %check %s --check-prefix=UNCHECKED
+// RUN: %axc --emit-llvm -O3 --unchecked %s | %check %s --check-prefix=UNCHECKED
+// CHECKED: call void @ax_bounds(
+// UNCHECKED-NOT: @ax_bounds
+// UNCHECKED: @main(
+// UNCHECKED-NOT: @ax_bounds
 // RUN: %axc %s -o %t && ( %t 2>&1 || true ) | %check %s
 // CHECK: index -1 outside [0, 2)
 fn main() -> i64 { let mut a: [f64; 2, 2]; print(a[0, -1]); return 0; }

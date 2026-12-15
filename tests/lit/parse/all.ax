@@ -1,20 +1,4 @@
-// RUN: %axc --dump-ast %s | %check %s
-// CHECK: fn step -> void
-// CHECK: param mut a : [f64; 2, 3]
-// CHECK: for i
-// CHECK: if
-// CHECK: binary &&
-// CHECK: unary !
-// CHECK: assign
-// CHECK: index a
-// CHECK: cast f64
-// CHECK: while
-// CHECK: call print
-// CHECK: fn main -> i64
-// CHECK: let mut x
-// CHECK: binary +
-// CHECK: binary *
-// CHECK: return
+// RUN: %axc --dump-ast %s > %t && diff -u %S/all.expected %t
 fn step(a: mut [f64; 2, 3], p: bool) {
  for i in 0..2 {
   if !p && i < 1 { a[i,0] = i as f64; }

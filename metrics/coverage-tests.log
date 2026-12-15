@@ -20,20 +20,20 @@ Test project ./build/coverage
       Start 10: Optimizer.PreservesNonFiniteAndCalls
 10/17 Test #10: Optimizer.PreservesNonFiniteAndCalls ...   Passed    0.00 sec
       Start 11: version
-11/17 Test #11: version ................................   Passed    0.03 sec
+11/17 Test #11: version ................................   Passed    0.02 sec
       Start 12: syntax
-12/17 Test #12: syntax .................................   Passed    0.44 sec
+12/17 Test #12: syntax .................................   Passed    0.41 sec
       Start 13: types
-13/17 Test #13: types ..................................   Passed    0.70 sec
+13/17 Test #13: types ..................................   Passed    1.04 sec
       Start 14: golden
-14/17 Test #14: golden .................................   Passed    0.36 sec
+14/17 Test #14: golden .................................   Passed    0.41 sec
       Start 15: examples
-15/17 Test #15: examples ...............................   Passed    0.93 sec
+15/17 Test #15: examples ...............................   Passed    0.83 sec
       Start 16: differential
-16/17 Test #16: differential ...........................   Passed    4.27 sec
+16/17 Test #16: differential ...........................   Passed    4.41 sec
       Start 17: driver
 17/17 Test #17: driver .................................   Passed    0.22 sec
 
 100% tests passed, 0 tests failed out of 17
 
-Total Test time (real) =   7.00 sec
+Total Test time (real) =   7.37 sec

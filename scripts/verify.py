@@ -41,7 +41,8 @@ for mode in ('release','debug','gccrelease','gccdebug','asan'):
         data['version']=1
         data['checks']=sum(data[k] for k in ('unit','lit','negative','differential','examples','driver','version'))
         if data['differential'] != 5*(len(list(P('examples').glob('*.ax')))+len(list(P('bench/kernels').glob('*.ax')))) or data['examples']==0: raise SystemExit('missing subtest log')
-        (logdir/'release-detail.log').write_text('\n'.join((j.findtext('system-out') or '') for j in jobs).replace(str(P.cwd()),'.'))
+        detail='\n'.join((j.findtext('system-out') or '') for j in jobs).replace(str(P.cwd()),'.')
+        (logdir/'release-detail.log').write_text('\n'.join(line.rstrip() for line in detail.splitlines())+'\n')
     records[mode]=data
     (logdir/'matrix.json').write_text(json.dumps(records,indent=2)+'\n')
 print('All configurations passed.')
