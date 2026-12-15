@@ -36,19 +36,20 @@ The first run used implicitly zeroed output storage. The next run explicitly zer
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 17 CTest entries. The release configuration expands to 172 checks counted once, including the following groups.
+The [recorded configurations](verification/matrix.json) each passed 18 CTest entries. The release configuration ran 182 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
 |unit|10|
-|lit|15|
+|lit|16|
 |negative|83|
-|differential|50|
-|examples|12|
+|differential|55|
+|examples|15|
 |driver|1|
+|inventory|1|
 |version|1|
 
-Coverage of src/ reached 95.03% of lines and 91.23% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 95.14% of lines and 91.14% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -64,20 +65,20 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 15,140,531 executions in approximately 0.915 CPU-hours. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
-The [defect register](../docs/BUGS.md) contains 1 confirmed compiler defect(s) and 1 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 2 confirmed compiler defect(s) and 2 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 ## Code inventory
 
-1,718 C++ code lines across src/ and include/. Tests have 237 lines recognized by tokei and 166 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [Raw tokei output](loc.json)
+1,734 C++ code lines across src/ and include/. Tests have 333 lines recognized by tokei and 172 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|378|
+|bench|390|
 |include|121|
 |runtime|35|
-|scripts|499|
+|scripts|514|
 |src/ast|36|
-|src/backend|194|
+|src/backend|210|
 |src/diag|21|
 |src/driver|149|
 |src/irgen|403|
@@ -85,7 +86,7 @@ The [defect register](../docs/BUGS.md) contains 1 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|284|
-|tests|237|
+|tests|333|
 
 ## Compilation
 

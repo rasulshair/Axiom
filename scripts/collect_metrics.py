@@ -182,9 +182,11 @@ def report():
                          f"{row['ms']['cpp']:.4f}|{row['ratio']:.3f}×|")
     lines += ['', '## Builds and tests', '',
               f"The [recorded configurations](verification/matrix.json) each passed {release['ctest_count']} CTest entries. "
-              f"The release configuration expands to {release['checks']} checks counted once, including the following groups.",
+              f"The release configuration ran {release['checks']} checks. Example and differential checks include multiple flag combinations and do not count distinct programs.",
               '', '|Group|Checks|', '|---|---:|']
-    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'version'):
+    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version'):
+        if group == 'inventory' and group not in release:  # Archived matrices predate the inventory regression.
+            continue
         lines.append(f'|{group}|{release[group]}|')
     lines += ['', f"Coverage of src/ reached {line:.2f}% of lines and {branch:.2f}% of branches. "
               f"Clang-tidy reported {len(quality['diagnostics'])} actionable project diagnostics across "
@@ -212,7 +214,7 @@ def report():
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "
               f"additional Axiom lines. The frontend has {len(inv['ast'])} AST node kinds, "
               f"{len(inv['tokens'])} token categories and {len(inv['diagnostic_prefixes'])} distinct "
-              'diagnostic string prefixes. [Inventory](inventory.json) · [Raw tokei output](loc.json)', '',
+              'diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)', '',
               '|Component|Code lines|', '|---|---:|']
     lines.extend(f'|{key}|{count}|' for key, count in inv['tokei'].items())
     front = ir['frontend']

@@ -45,3 +45,9 @@ Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated L
 - Use small, tested Conventional Commits with accurate authorship and required attribution. Advance `development` by fast-forward only. Preserve both histories after a squash. Never force-push.
 - Squash into `main` only after required reviews and every required check, including the full [CI matrix](../.github/workflows), pass on the current pull request head. Recheck the merge result.
 - Keep the [changelog](CHANGELOG.md), [project status](STATUS.md) and measurement records current. Link release decisions to a merged revision, its CI results and the evidence for each acceptance criterion, including the scaffold.
+
+## Reproducing the reports
+
+Run `bash tests/reproduce.sh HEAD` with Git, Python 3 and tokei with JSON support. The script extracts a clean Git snapshot, regenerates the reports twice from the saved trials and compares SHA-256 digests. It never runs benchmarks or changes working-tree measurements. Pass a different revision to check older inputs. Compare runs using the same tokei version because language recognition can change.
+
+A parallel scan can return file records in different orders. Sorting JSON keys alone leaves arrays untouched. [The normalizer](../scripts/order_loc.py) sorts both per-language reports and child lists by path, including the copies in the total. It preserves file statistics and repeated entries. The scan replaces the previous inventory only after the entire pipeline succeeds. [The CTest regression](../tests/inventory.py) forces opposite orders and a scanner failure, so it can exercise these cases without relying on thread timing or a system tokei installation.

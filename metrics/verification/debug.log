@@ -1,40 +1,41 @@
-Internal ctest changing into directory: ./build/debug
 Test project ./build/debug
       Start  1: Sema.ForwardCallAndShadow
- 1/17 Test  #1: Sema.ForwardCallAndShadow ..............   Passed    0.01 sec
+ 1/18 Test  #1: Sema.ForwardCallAndShadow ..............   Passed    0.01 sec
       Start  2: Sema.BuiltinsAndCasts
- 2/17 Test  #2: Sema.BuiltinsAndCasts ..................   Passed    0.01 sec
+ 2/18 Test  #2: Sema.BuiltinsAndCasts ..................   Passed    0.01 sec
       Start  3: Parser.Recovery
- 3/17 Test  #3: Parser.Recovery ........................   Passed    0.01 sec
+ 3/18 Test  #3: Parser.Recovery ........................   Passed    0.01 sec
       Start  4: Parser.LeftAssociative
- 4/17 Test  #4: Parser.LeftAssociative .................   Passed    0.00 sec
+ 4/18 Test  #4: Parser.LeftAssociative .................   Passed    0.02 sec
       Start  5: Lexer.Tokens
- 5/17 Test  #5: Lexer.Tokens ...........................   Passed    0.01 sec
+ 5/18 Test  #5: Lexer.Tokens ...........................   Passed    0.01 sec
       Start  6: Lexer.Symbols
- 6/17 Test  #6: Lexer.Symbols ..........................   Passed    0.01 sec
+ 6/18 Test  #6: Lexer.Symbols ..........................   Passed    0.01 sec
       Start  7: Lexer.BadBytesAndExponent
- 7/17 Test  #7: Lexer.BadBytesAndExponent ..............   Passed    0.01 sec
+ 7/18 Test  #7: Lexer.BadBytesAndExponent ..............   Passed    0.01 sec
       Start  8: Lexer.EmbeddedNul
- 8/17 Test  #8: Lexer.EmbeddedNul ......................   Passed    0.01 sec
+ 8/18 Test  #8: Lexer.EmbeddedNul ......................   Passed    0.01 sec
       Start  9: Optimizer.Identities
- 9/17 Test  #9: Optimizer.Identities ...................   Passed    0.01 sec
+ 9/18 Test  #9: Optimizer.Identities ...................   Passed    0.01 sec
       Start 10: Optimizer.PreservesNonFiniteAndCalls
-10/17 Test #10: Optimizer.PreservesNonFiniteAndCalls ...   Passed    0.01 sec
+10/18 Test #10: Optimizer.PreservesNonFiniteAndCalls ...   Passed    0.01 sec
       Start 11: version
-11/17 Test #11: version ................................   Passed    0.04 sec
+11/18 Test #11: version ................................   Passed    0.02 sec
       Start 12: syntax
-12/17 Test #12: syntax .................................   Passed    0.62 sec
+12/18 Test #12: syntax .................................   Passed    0.66 sec
       Start 13: types
-13/17 Test #13: types ..................................   Passed    1.19 sec
+13/18 Test #13: types ..................................   Passed    1.62 sec
       Start 14: golden
-14/17 Test #14: golden .................................   Passed    0.99 sec
+14/18 Test #14: golden .................................   Passed    1.24 sec
       Start 15: examples
-15/17 Test #15: examples ...............................   Passed    2.06 sec
+15/18 Test #15: examples ...............................   Passed    3.03 sec
       Start 16: differential
-16/17 Test #16: differential ...........................   Passed   10.48 sec
+16/18 Test #16: differential ...........................   Passed   10.92 sec
       Start 17: driver
-17/17 Test #17: driver .................................   Passed    0.32 sec
+17/18 Test #17: driver .................................   Passed    1.05 sec
+      Start 18: inventory
+18/18 Test #18: inventory ..............................   Passed    0.14 sec
 
-100% tests passed, 0 tests failed out of 17
+100% tests passed out of 18
 
-Total Test time (real) =  15.78 sec
+Total Test time (real) =  18.77 sec

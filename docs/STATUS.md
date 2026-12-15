@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 14, 2026, Pacific time · baseline merged · v1.0 review pending**
+**December 15, 2026, Pacific time · reproducibility review · v1.0 review pending**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -29,8 +29,12 @@ The [native target regression](BUGS.md) reproduced an illegal instruction with t
 
 The temporary workspace reset before the original benchmark samples were published. We reran the complete comparison, retained the new initial timings and repeated the affected cases after fixing setup. The archived logs for the original fuzz campaigns survived. Execution counts come directly from the logs. The rounded CPU times and saved corpus file counts were recovered from the earlier generated report. Each record describes its provenance.
 
+## Reproducibility review
+
+[PR #2](https://github.com/rasulshair/Axiom/pull/2) landed at `c53b577`. The four [main jobs](https://github.com/rasulshair/Axiom/actions/runs/49445641055) passed. Its tree matched development at `78e5b28`. Two report generations in a clean snapshot differed only in `metrics/loc.json`. Both copies of the file lists now sort by path. See the [regression](../tests/inventory.py) and [replay instructions](DEVELOPMENT.md#reproducing-the-reports).
+
+A clean Debian 13 x86-64 build with Clang and LLVM 18.1.8 returned the expected `2`, `1`, `11` for the line fit. The [local matrix](../metrics/verification/matrix.json) includes Clang and GCC debug and release plus a separate sanitized build. Leak detection was disabled locally. Benchmark timings, compile-time samples and fuzz logs remain historical observations. Replaying reports does not measure the new compiler.
+
 ## Next objective
 
-The first [roadmap milestone](ROADMAP.md) covers reproducibility. Previous runs agreed on the measurements, but the file order in [the raw line inventory](../metrics/loc.json) varied. The next regression test should compare two reports generated from identical inputs in a clean checkout and verify stable ordering without changing the raw counts.
-
-The build still identifies itself as a development version. The v1.0 review must cover each acceptance criterion, including arithmetic edge cases, the CLI and the documented build. The accepted revision will serve as the reference for the typed intermediate representation.
+The type checker rejected `-09223372036854775808` while accepting the same minimum i64 value without the leading zero. Add boundary regressions and correct decimal magnitude handling under the existing grammar. Finish the [v1.0 checklist](SPEC.md#9-release-criteria-for-v10) against the candidate and its hosted checks before accepting a reference compiler.

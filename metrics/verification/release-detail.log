@@ -214,13 +214,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 15 tests, 2 workers --
+-- Testing: 16 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 0.38s
+Testing Time: 0.40s
 
-Total Discovered Tests: 15
-  Passed: 15 (100.00%)
+Total Discovered Tests: 16
+  Passed: 16 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -231,6 +231,9 @@ dot.ax ['-O2', '--unchecked'] PASS
 factorial.ax ['-O0'] PASS
 factorial.ax ['-O3'] PASS
 factorial.ax ['-O2', '--unchecked'] PASS
+fit.ax ['-O0'] PASS
+fit.ax ['-O3'] PASS
+fit.ax ['-O2', '--unchecked'] PASS
 matmul.ax ['-O0'] PASS
 matmul.ax ['-O3'] PASS
 matmul.ax ['-O2', '--unchecked'] PASS
@@ -250,6 +253,11 @@ PASS examples factorial -O1
 PASS examples factorial -O2 --no-fold
 PASS examples factorial -O3 --no-dce
 PASS examples factorial -O3 --unchecked -march=native
+PASS examples fit -O0
+PASS examples fit -O1
+PASS examples fit -O2 --no-fold
+PASS examples fit -O3 --no-dce
+PASS examples fit -O3 --unchecked -march=native
 PASS examples matmul -O0
 PASS examples matmul -O1
 PASS examples matmul -O2 --no-fold
@@ -287,3 +295,5 @@ PASS bench/kernels sum -O3 --no-dce
 PASS bench/kernels sum -O3 --unchecked -march=native
 
 Driver modes and diagnostics PASS
+
+Inventory order, record preservation and failed scan recovery PASS

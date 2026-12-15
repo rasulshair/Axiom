@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased · December 14, 2026
+## Unreleased · December 15, 2026
+
+- Made line inventories deterministic and preserved the last successful scan on failure. Added a [clean report comparison](DEVELOPMENT.md#reproducing-the-reports).
 
 - Fixed [native code generation on virtual CPUs](BUGS.md) that expose a processor model with a restricted instruction set.
 - Added the `./axiom` launcher for running and inspecting local programs, an editable [linear regression example](../examples/fit.ax) and a [problem report form](../.github/ISSUE_TEMPLATE/problem.yml).
