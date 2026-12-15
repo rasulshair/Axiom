@@ -20,6 +20,21 @@ The first run builds the compiler in `build/quickstart`. Later runs reuse that b
 
 The example fits a straight line to five measurements. It prints three lines, `2` for the slope, `1` for the intercept and `11` for the predicted value at x = 5. Change `predict(samples, 5.0)` to `predict(samples, 6.0)` and run it again. The prediction becomes `13`. Replace the five sample values to fit your own equally spaced readings.
 
+### Install locally (optional)
+
+After the quick start, install into a dedicated directory you own. Choose an unused prefix and run the example from a scratch directory.
+
+```bash
+prefix="$HOME/.local/axiom-dev"
+cmake --install build/quickstart --prefix "$prefix"
+work=$(mktemp -d)
+"$prefix/bin/axc" --version
+"$prefix/bin/axc" "$prefix/share/axiom/examples/fit.ax" -O2 -o "$work/fit"
+"$work/fit" | diff -u "$prefix/share/axiom/examples/fit.out" -
+```
+
+An empty diff means the output matches. Add `$prefix/bin` to your PATH to use `axc` outside the checkout. Keep `libaxiom_rt.a` next to `axc`. You can move the whole directory on the same machine. The compiler still needs LLVM 18 shared libraries and a working `cc` to link programs. To uninstall, remove the dedicated prefix and its PATH entry. The scratch directory contains only the compiled example.
+
 ### Inspect a program
 
 ```bash

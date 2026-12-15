@@ -86,3 +86,12 @@ if(AX_BENCH)
   target_compile_options(axiom_google PRIVATE -O3 -march=native)
   target_link_libraries(axiom_google PRIVATE benchmark::benchmark)
 endif()
+
+# The native linker locates the runtime next to the real compiler executable.
+# Keep the pair together so that moving a local installation remains safe.
+install(TARGETS axc axiom_rt RUNTIME DESTINATION bin ARCHIVE DESTINATION bin)
+install(FILES examples/fit.ax examples/fit.out DESTINATION share/axiom/examples)
+if(BUILD_TESTING)
+  add_test(NAME install_local COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/install.py
+           ${CMAKE_COMMAND} ${CMAKE_BINARY_DIR})
+endif()

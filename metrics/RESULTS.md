@@ -36,7 +36,7 @@ The first run used implicitly zeroed output storage. The next run explicitly zer
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 18 CTest entries. The release configuration ran 189 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 19 CTest entries. The release configuration ran 190 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -48,6 +48,7 @@ The [recorded configurations](verification/matrix.json) each passed 18 CTest ent
 |driver|1|
 |inventory|1|
 |version|1|
+|install_local|1|
 
 Coverage of src/ reached 95.42% of lines and 93.14% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
 
@@ -69,14 +70,14 @@ The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) a
 
 ## Code inventory
 
-1,739 C++ code lines across src/ and include/. Tests have 358 lines recognized by tokei and 225 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+1,739 C++ code lines across src/ and include/. Tests have 385 lines recognized by tokei and 225 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|390|
 |include|121|
 |runtime|35|
-|scripts|514|
+|scripts|516|
 |src/ast|36|
 |src/backend|210|
 |src/diag|21|
@@ -86,7 +87,7 @@ The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|358|
+|tests|385|
 
 ## Compilation
 

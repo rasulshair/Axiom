@@ -184,8 +184,8 @@ def report():
               f"The [recorded configurations](verification/matrix.json) each passed {release['ctest_count']} CTest entries. "
               f"The release configuration ran {release['checks']} checks. Example and differential checks include multiple flag combinations and do not count distinct programs.",
               '', '|Group|Checks|', '|---|---:|']
-    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version'):
-        if group == 'inventory' and group not in release:  # Archived matrices predate the inventory regression.
+    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version', 'install_local'):
+        if group in ('inventory', 'install_local') and group not in release:  # Older matrices.
             continue
         lines.append(f'|{group}|{release[group]}|')
     lines += ['', f"Coverage of src/ reached {line:.2f}% of lines and {branch:.2f}% of branches. "

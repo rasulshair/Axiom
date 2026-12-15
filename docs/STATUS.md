@@ -43,4 +43,8 @@ A clean Debian 13 x86-64 build with Clang and LLVM 18.1.8 returned the expected 
 
 The [arithmetic](../tests/lit/run/arithmetic.ax), [forwarded alias](../tests/lit/run/forwarded.ax) and [nested short-circuit](../tests/lit/run/skip.ax) cases pass. The [driver](../tests/driver.py) checks exact runtime diagnostics and exit status for both array dimensions and trapping remainder at O0 and O3. The [five configurations](../metrics/verification/matrix.json) passed. [Coverage](../metrics/coverage.txt) reached 95.42% of lines and 93.14% of branches.
 
-The [release review](ACCEPTANCE.md) maps every milestone to evidence and gaps. Next, exercise a local install outside the checkout, including runtime lookup after moving the installation. Candidate measurements and hosted review remain open.
+The [release review](ACCEPTANCE.md) maps every milestone to evidence and gaps.
+
+A new [installation test](../tests/install.py) moves the compiler, runtime and line-fit example to a path containing spaces. A clean Debian 13 source snapshot passed the [quick start and local install](../README.md#install-locally-optional) without enabling the test targets. The relocated compiler linked the example outside the checkout and its output matched the installed reference. No open user issues were found during this review.
+
+Next, verify the [candidate](https://github.com/rasulshair/Axiom/pull/3) and its merged tree on hosted CI, then refresh the compiler measurements with `scripts/ir_stats.py` on a recorded host. Keep the benchmark baseline separate. The remaining release checks are in [the evidence map](ACCEPTANCE.md).
