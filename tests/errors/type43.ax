@@ -1,0 +1,2 @@
+// ERROR: expected i64, got f64
+fn main() -> i64 { min(3,4.5); return 0; }

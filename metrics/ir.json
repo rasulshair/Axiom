@@ -1,0 +1,668 @@
+{
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 9,
+    "core": 5,
+    "simd": [
+      "avx",
+      "avx2",
+      "avx512f",
+      "avx512dq",
+      "avx512ifma",
+      "avx512cd",
+      "avx512bw",
+      "avx512vl",
+      "avx512_bf16",
+      "avx512vbmi",
+      "avx512_vbmi2",
+      "avx512_vnni",
+      "avx512_bitalg",
+      "avx512_vpopcntdq"
+    ],
+    "ram": "10206448 kB",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "llvm": "18.1.8",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "hyperfine": "hyperfine 1.19.0",
+    "utc": "2026-12-14T23:54:47.162696+00:00"
+  },
+  "frontend": {
+    "lines": 100000,
+    "measurements": [
+      {
+        "wall_ns": 122327696,
+        "phases_ns": {
+          "lexer": 34865728,
+          "parser": 23523410,
+          "sema": 28314077
+        }
+      },
+      {
+        "wall_ns": 102797948,
+        "phases_ns": {
+          "lexer": 24496902,
+          "parser": 19454579,
+          "sema": 23626976
+        }
+      },
+      {
+        "wall_ns": 91582876,
+        "phases_ns": {
+          "lexer": 23148536,
+          "parser": 15225387,
+          "sema": 25255910
+        }
+      },
+      {
+        "wall_ns": 105426338,
+        "phases_ns": {
+          "lexer": 22671877,
+          "parser": 15507452,
+          "sema": 35367920
+        }
+      },
+      {
+        "wall_ns": 94379750,
+        "phases_ns": {
+          "lexer": 22401279,
+          "parser": 14568309,
+          "sema": 22782664
+        }
+      }
+    ],
+    "lines_per_sec": 1479761.5163068904
+  },
+  "kernels": {
+    "matmul-128": {
+      "-O0": {
+        "wall_ns": 29194283,
+        "phases_ns": {
+          "lexer": 52730,
+          "parser": 72489,
+          "sema": 35313,
+          "fold": 15994,
+          "dce": 14552,
+          "irgen": 406622,
+          "llvm": 37627,
+          "emit": 2146704,
+          "link": 15805363
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 73120922,
+        "phases_ns": {
+          "lexer": 32128,
+          "parser": 71488,
+          "sema": 40441,
+          "fold": 15293,
+          "dce": 5378,
+          "irgen": 460093,
+          "llvm": 15738823,
+          "emit": 28210881,
+          "link": 16529674
+        },
+        "bytes": 20896
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel Vectorized: vectorized loop (vectorization width: 8, interleaved count: 4)",
+        "loop-vectorize ax.main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.main MissedDetails: loop not vectorized"
+      ],
+      "hot_widths": [
+        8
+      ],
+      "ir_double_widths": [
+        8
+      ]
+    },
+    "matmul-256": {
+      "-O0": {
+        "wall_ns": 32358551,
+        "phases_ns": {
+          "lexer": 29935,
+          "parser": 76996,
+          "sema": 37997,
+          "fold": 16375,
+          "dce": 14952,
+          "irgen": 459032,
+          "llvm": 64677,
+          "emit": 2174466,
+          "link": 16728363
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 80202401,
+        "phases_ns": {
+          "lexer": 32279,
+          "parser": 74943,
+          "sema": 35674,
+          "fold": 19599,
+          "dce": 19880,
+          "irgen": 461785,
+          "llvm": 18737400,
+          "emit": 31189068,
+          "link": 16613991
+        },
+        "bytes": 20896
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel Vectorized: vectorized loop (vectorization width: 8, interleaved count: 4)",
+        "loop-vectorize ax.main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.main MissedDetails: loop not vectorized"
+      ],
+      "hot_widths": [
+        8
+      ],
+      "ir_double_widths": [
+        8
+      ]
+    },
+    "matmul-512": {
+      "-O0": {
+        "wall_ns": 30511258,
+        "phases_ns": {
+          "lexer": 29815,
+          "parser": 75544,
+          "sema": 35834,
+          "fold": 16294,
+          "dce": 15143,
+          "irgen": 435606,
+          "llvm": 38999,
+          "emit": 2217801,
+          "link": 15815136
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 82770940,
+        "phases_ns": {
+          "lexer": 30666,
+          "parser": 59800,
+          "sema": 20712,
+          "fold": 2403,
+          "dce": 5248,
+          "irgen": 552212,
+          "llvm": 18839604,
+          "emit": 34057730,
+          "link": 16651216
+        },
+        "bytes": 24992
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel Vectorized: vectorized loop (vectorization width: 8, interleaved count: 4)",
+        "loop-vectorize ax.main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.main MissedDetails: loop not vectorized"
+      ],
+      "hot_widths": [
+        8
+      ],
+      "ir_double_widths": [
+        8
+      ]
+    },
+    "matmul-1024": {
+      "-O0": {
+        "wall_ns": 35345190,
+        "phases_ns": {
+          "lexer": 55023,
+          "parser": 91288,
+          "sema": 41292,
+          "fold": 16515,
+          "dce": 17326,
+          "irgen": 464670,
+          "llvm": 61323,
+          "emit": 2238893,
+          "link": 15482405
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 87675209,
+        "phases_ns": {
+          "lexer": 31016,
+          "parser": 87462,
+          "sema": 21112,
+          "fold": 2824,
+          "dce": 5188,
+          "irgen": 508937,
+          "llvm": 14801820,
+          "emit": 37590803,
+          "link": 21684880
+        },
+        "bytes": 20896
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel Vectorized: vectorized loop (vectorization width: 8, interleaved count: 4)",
+        "loop-vectorize ax.main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.main MissedDetails: loop not vectorized"
+      ],
+      "hot_widths": [
+        8
+      ],
+      "ir_double_widths": [
+        8
+      ]
+    },
+    "dot-1000000": {
+      "-O0": {
+        "wall_ns": 36913799,
+        "phases_ns": {
+          "lexer": 24457,
+          "parser": 91638,
+          "sema": 46310,
+          "fold": 23275,
+          "dce": 22464,
+          "irgen": 498501,
+          "llvm": 57637,
+          "emit": 2242018,
+          "link": 19854482
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 98171462,
+        "phases_ns": {
+          "lexer": 20050,
+          "parser": 67021,
+          "sema": 33320,
+          "fold": 10255,
+          "dce": 3616,
+          "irgen": 405151,
+          "llvm": 12361023,
+          "emit": 53583807,
+          "link": 18809078
+        },
+        "bytes": 24944
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.kernel MissedDetails: loop not vectorized",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main Vectorized: vectorized loop (vectorization width: 8, interleaved count: 1)"
+      ],
+      "hot_widths": [],
+      "ir_double_widths": []
+    },
+    "dot-10000000": {
+      "-O0": {
+        "wall_ns": 32305241,
+        "phases_ns": {
+          "lexer": 21693,
+          "parser": 67452,
+          "sema": 34101,
+          "fold": 16645,
+          "dce": 14722,
+          "irgen": 387994,
+          "llvm": 41883,
+          "emit": 1857108,
+          "link": 16735163
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 94850479,
+        "phases_ns": {
+          "lexer": 20822,
+          "parser": 53851,
+          "sema": 18127,
+          "fold": 2684,
+          "dce": 3596,
+          "irgen": 465301,
+          "llvm": 12373422,
+          "emit": 52434025,
+          "link": 16936026
+        },
+        "bytes": 24944
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.kernel MissedDetails: loop not vectorized",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main Vectorized: vectorized loop (vectorization width: 8, interleaved count: 1)"
+      ],
+      "hot_widths": [],
+      "ir_double_widths": []
+    },
+    "saxpy-1000000": {
+      "-O0": {
+        "wall_ns": 31887300,
+        "phases_ns": {
+          "lexer": 20691,
+          "parser": 95564,
+          "sema": 38108,
+          "fold": 15643,
+          "dce": 14522,
+          "irgen": 442677,
+          "llvm": 52599,
+          "emit": 1941806,
+          "link": 16704877
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 106611378,
+        "phases_ns": {
+          "lexer": 21022,
+          "parser": 77216,
+          "sema": 38468,
+          "fold": 11027,
+          "dce": 4126,
+          "irgen": 456448,
+          "llvm": 16430844,
+          "emit": 60007485,
+          "link": 16674342
+        },
+        "bytes": 24944
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel Vectorized: vectorized loop (vectorization width: 8, interleaved count: 4)",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main Vectorized: vectorized loop (vectorization width: 8, interleaved count: 1)",
+        "loop-vectorize ax.main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.main MissedDetails: loop not vectorized"
+      ],
+      "hot_widths": [
+        8
+      ],
+      "ir_double_widths": [
+        8
+      ]
+    },
+    "saxpy-10000000": {
+      "-O0": {
+        "wall_ns": 34024912,
+        "phases_ns": {
+          "lexer": 20341,
+          "parser": 70446,
+          "sema": 35874,
+          "fold": 15984,
+          "dce": 14832,
+          "irgen": 381004,
+          "llvm": 45478,
+          "emit": 1902417,
+          "link": 19403783
+        },
+        "bytes": 16816
+      },
+      "-O2": {
+        "wall_ns": 121076916,
+        "phases_ns": {
+          "lexer": 26240,
+          "parser": 117297,
+          "sema": 47481,
+          "fold": 20000,
+          "dce": 5148,
+          "irgen": 570249,
+          "llvm": 20922166,
+          "emit": 63844377,
+          "link": 19330853
+        },
+        "bytes": 29040
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel Vectorized: vectorized loop (vectorization width: 8, interleaved count: 4)",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main Vectorized: vectorized loop (vectorization width: 8, interleaved count: 1)",
+        "loop-vectorize ax.main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.main MissedDetails: loop not vectorized"
+      ],
+      "hot_widths": [
+        8
+      ],
+      "ir_double_widths": [
+        8
+      ]
+    },
+    "sum-10000000": {
+      "-O0": {
+        "wall_ns": 38511636,
+        "phases_ns": {
+          "lexer": 22434,
+          "parser": 89845,
+          "sema": 46540,
+          "fold": 23105,
+          "dce": 22023,
+          "irgen": 489427,
+          "llvm": 56225,
+          "emit": 2262849,
+          "link": 20619470
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 64231419,
+        "phases_ns": {
+          "lexer": 16064,
+          "parser": 68443,
+          "sema": 33681,
+          "fold": 17456,
+          "dce": 6981,
+          "irgen": 387854,
+          "llvm": 9291588,
+          "emit": 25202610,
+          "link": 16495522
+        },
+        "bytes": 20848
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.kernel MissedDetails: loop not vectorized",
+        "loop-vectorize ax.main Vectorized: vectorized loop (vectorization width: 8, interleaved count: 4)"
+      ],
+      "hot_widths": [],
+      "ir_double_widths": []
+    },
+    "max-10000000": {
+      "-O0": {
+        "wall_ns": 29824644,
+        "phases_ns": {
+          "lexer": 16274,
+          "parser": 65128,
+          "sema": 31728,
+          "fold": 16114,
+          "dce": 14973,
+          "irgen": 372080,
+          "llvm": 43196,
+          "emit": 1875135,
+          "link": 15790239
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 62228592,
+        "phases_ns": {
+          "lexer": 39841,
+          "parser": 69765,
+          "sema": 32088,
+          "fold": 13661,
+          "dce": 3315,
+          "irgen": 397038,
+          "llvm": 7713340,
+          "emit": 25882274,
+          "link": 16271684
+        },
+        "bytes": 20848
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel NonReductionValueUsedOutsideLoop: loop not vectorized: value that could not be identified as reduction is used outside the loop",
+        "loop-vectorize ax.kernel MissedDetails: loop not vectorized",
+        "loop-vectorize ax.main Vectorized: vectorized loop (vectorization width: 8, interleaved count: 4)"
+      ],
+      "hot_widths": [],
+      "ir_double_widths": []
+    },
+    "stencil-512": {
+      "-O0": {
+        "wall_ns": 31567579,
+        "phases_ns": {
+          "lexer": 31087,
+          "parser": 72970,
+          "sema": 37196,
+          "fold": 16374,
+          "dce": 15404,
+          "irgen": 460344,
+          "llvm": 64377,
+          "emit": 2173565,
+          "link": 16708752
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 122788241,
+        "phases_ns": {
+          "lexer": 29895,
+          "parser": 74743,
+          "sema": 36515,
+          "fold": 15944,
+          "dce": 4757,
+          "irgen": 440314,
+          "llvm": 18680924,
+          "emit": 74881735,
+          "link": 16294469
+        },
+        "bytes": 33184
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel Vectorized: vectorized loop (vectorization width: 8, interleaved count: 2)",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main Vectorized: vectorized loop (vectorization width: 8, interleaved count: 1)",
+        "loop-vectorize ax.main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.main MissedDetails: loop not vectorized"
+      ],
+      "hot_widths": [
+        8
+      ],
+      "ir_double_widths": [
+        8
+      ]
+    },
+    "stencil-1024": {
+      "-O0": {
+        "wall_ns": 31737925,
+        "phases_ns": {
+          "lexer": 31758,
+          "parser": 78048,
+          "sema": 38628,
+          "fold": 16184,
+          "dce": 14732,
+          "irgen": 442106,
+          "llvm": 63255,
+          "emit": 2239754,
+          "link": 16615483
+        },
+        "bytes": 16808
+      },
+      "-O2": {
+        "wall_ns": 118600521,
+        "phases_ns": {
+          "lexer": 30436,
+          "parser": 74913,
+          "sema": 37256,
+          "fold": 19860,
+          "dce": 11718,
+          "irgen": 466543,
+          "llvm": 19139355,
+          "emit": 62113989,
+          "link": 16096260
+        },
+        "bytes": 29088
+      },
+      "remarks": [
+        "loop-vectorize ax.kernel Vectorized: vectorized loop (vectorization width: 8, interleaved count: 2)",
+        "loop-vectorize ax.main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial",
+        "loop-vectorize ax.main Vectorized: vectorized loop (vectorization width: 8, interleaved count: 1)",
+        "loop-vectorize ax.main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations",
+        "loop-vectorize ax.main MissedDetails: loop not vectorized"
+      ],
+      "hot_widths": [
+        8
+      ],
+      "ir_double_widths": [
+        8
+      ]
+    }
+  },
+  "ab": {
+    "examples/branches.ax": {
+      "raw": 53,
+      "folded": 44,
+      "both": 44
+    },
+    "examples/dot.ax": {
+      "raw": 60,
+      "folded": 60,
+      "both": 60
+    },
+    "examples/factorial.ax": {
+      "raw": 19,
+      "folded": 19,
+      "both": 19
+    },
+    "examples/matmul.ax": {
+      "raw": 169,
+      "folded": 169,
+      "both": 169
+    },
+    "tests/lit/opt/effects.ax": {
+      "raw": 14,
+      "folded": 13,
+      "both": 13
+    },
+    "tests/lit/opt/fold.ax": {
+      "raw": 15,
+      "folded": 11,
+      "both": 5
+    },
+    "tests/lit/opt/trap.ax": {
+      "raw": 16,
+      "folded": 16,
+      "both": 16
+    },
+    "tests/lit/opt/vector.ax": {
+      "raw": 85,
+      "folded": 85,
+      "both": 85
+    },
+    "bench/kernels/dot.ax": {
+      "raw": 101,
+      "folded": 101,
+      "both": 101
+    },
+    "bench/kernels/matmul.ax": {
+      "raw": 264,
+      "folded": 264,
+      "both": 264
+    },
+    "bench/kernels/max.ax": {
+      "raw": 73,
+      "folded": 73,
+      "both": 73
+    },
+    "bench/kernels/saxpy.ax": {
+      "raw": 123,
+      "folded": 123,
+      "both": 123
+    },
+    "bench/kernels/stencil.ax": {
+      "raw": 272,
+      "folded": 268,
+      "both": 268
+    },
+    "bench/kernels/sum.ax": {
+      "raw": 73,
+      "folded": 73,
+      "both": 73
+    }
+  }
+}

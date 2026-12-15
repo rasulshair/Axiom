@@ -1,0 +1,2 @@
+// ERROR: expected numeric operands
+fn main() -> i64 { let x = true < false; return 0; }

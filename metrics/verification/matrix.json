@@ -1,0 +1,225 @@
+{
+  "release": {
+    "utc": "2026-12-14T23:58:53.070184+00:00",
+    "commands": [
+      {
+        "command": [
+          "cmake",
+          "--preset",
+          "release",
+          "-B",
+          "build/release"
+        ],
+        "returncode": 0,
+        "seconds": 0.3563048600000229
+      },
+      {
+        "command": [
+          "cmake",
+          "--build",
+          "build/release"
+        ],
+        "returncode": 0,
+        "seconds": 0.10618884699999853
+      },
+      {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "build/release",
+          "--output-on-failure",
+          "--test-output-size-passed",
+          "100000",
+          "--output-junit",
+          "summary.xml"
+        ],
+        "returncode": 0,
+        "seconds": 7.2600583150000375
+      }
+    ],
+    "compiler": "Debian clang version 18.1.8 (18+b1)",
+    "ctest_count": 17,
+    "asan_options": "detect_leaks=0:halt_on_error=1",
+    "ubsan_options": "halt_on_error=1:print_stacktrace=1",
+    "unit": 10,
+    "lit": 15,
+    "negative": 83,
+    "differential": 50,
+    "examples": 12,
+    "driver": 1,
+    "version": 1,
+    "checks": 172
+  },
+  "debug": {
+    "utc": "2026-12-14T23:59:09.480077+00:00",
+    "commands": [
+      {
+        "command": [
+          "cmake",
+          "--preset",
+          "debug",
+          "-B",
+          "build/debug"
+        ],
+        "returncode": 0,
+        "seconds": 0.3632629350000798
+      },
+      {
+        "command": [
+          "cmake",
+          "--build",
+          "build/debug"
+        ],
+        "returncode": 0,
+        "seconds": 0.09558265199996185
+      },
+      {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "build/debug",
+          "--output-on-failure",
+          "--test-output-size-passed",
+          "100000",
+          "--output-junit",
+          "summary.xml"
+        ],
+        "returncode": 0,
+        "seconds": 15.901326179999955
+      }
+    ],
+    "compiler": "Debian clang version 18.1.8 (18+b1)",
+    "ctest_count": 17,
+    "asan_options": "detect_leaks=0:halt_on_error=1",
+    "ubsan_options": "halt_on_error=1:print_stacktrace=1"
+  },
+  "gccrelease": {
+    "utc": "2026-12-14T23:59:16.977004+00:00",
+    "commands": [
+      {
+        "command": [
+          "cmake",
+          "--preset",
+          "release",
+          "-B",
+          "build/gccrelease"
+        ],
+        "returncode": 0,
+        "seconds": 0.3748825750000151
+      },
+      {
+        "command": [
+          "cmake",
+          "--build",
+          "build/gccrelease"
+        ],
+        "returncode": 0,
+        "seconds": 0.106945536000012
+      },
+      {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "build/gccrelease",
+          "--output-on-failure",
+          "--test-output-size-passed",
+          "100000",
+          "--output-junit",
+          "summary.xml"
+        ],
+        "returncode": 0,
+        "seconds": 6.993667009999967
+      }
+    ],
+    "compiler": "g++-13 (Debian 13.3.0-16) 13.3.0",
+    "ctest_count": 17,
+    "asan_options": "detect_leaks=0:halt_on_error=1",
+    "ubsan_options": "halt_on_error=1:print_stacktrace=1"
+  },
+  "gccdebug": {
+    "utc": "2026-12-14T23:59:31.193255+00:00",
+    "commands": [
+      {
+        "command": [
+          "cmake",
+          "--preset",
+          "debug",
+          "-B",
+          "build/gccdebug"
+        ],
+        "returncode": 0,
+        "seconds": 0.3477411110000048
+      },
+      {
+        "command": [
+          "cmake",
+          "--build",
+          "build/gccdebug"
+        ],
+        "returncode": 0,
+        "seconds": 0.10236942000005911
+      },
+      {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "build/gccdebug",
+          "--output-on-failure",
+          "--test-output-size-passed",
+          "100000",
+          "--output-junit",
+          "summary.xml"
+        ],
+        "returncode": 0,
+        "seconds": 13.761365354999953
+      }
+    ],
+    "compiler": "g++-13 (Debian 13.3.0-16) 13.3.0",
+    "ctest_count": 17,
+    "asan_options": "detect_leaks=0:halt_on_error=1",
+    "ubsan_options": "halt_on_error=1:print_stacktrace=1"
+  },
+  "asan": {
+    "utc": "2026-12-14T23:59:47.789033+00:00",
+    "commands": [
+      {
+        "command": [
+          "cmake",
+          "--preset",
+          "asan",
+          "-B",
+          "build/asan"
+        ],
+        "returncode": 0,
+        "seconds": 0.3559977559999652
+      },
+      {
+        "command": [
+          "cmake",
+          "--build",
+          "build/asan"
+        ],
+        "returncode": 0,
+        "seconds": 0.09623494799996024
+      },
+      {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "build/asan",
+          "--output-on-failure",
+          "--test-output-size-passed",
+          "100000",
+          "--output-junit",
+          "summary.xml"
+        ],
+        "returncode": 0,
+        "seconds": 16.141239427000073
+      }
+    ],
+    "compiler": "Debian clang version 18.1.8 (18+b1)",
+    "ctest_count": 17,
+    "asan_options": "detect_leaks=0:halt_on_error=1",
+    "ubsan_options": "halt_on_error=1:print_stacktrace=1"
+  }
+}

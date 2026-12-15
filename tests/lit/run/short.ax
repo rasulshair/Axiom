@@ -1,0 +1,13 @@
+// RUN: %axc %s -o %t && %t | %check %s
+// CHECK: false
+// CHECK-NEXT: true
+// CHECK-NEXT: 9
+// CHECK-NEXT: 12
+fn side() -> bool { print(99); return true; }
+fn main() -> i64 {
+ print(false && side()); print(true || side());
+ let mut v = 0; for i in 2..6 { v = v + i%3 + 1; }
+ print(v);
+ print(60 / 5);
+ return 0;
+}

@@ -1,0 +1,10 @@
+/build/
+__pycache__/
+*.profraw
+*.profdata
+*.o
+/a.out
+/.cache/
+
+.venv/
+metrics/fuzz-*.log

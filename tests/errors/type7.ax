@@ -1,0 +1,2 @@
+// ERROR: duplicate binding 'a'
+fn f(a: i64, a: i64) {}

@@ -1,0 +1,2 @@
+// ERROR: expected 'in'
+fn f() { for i 0..3 {} }

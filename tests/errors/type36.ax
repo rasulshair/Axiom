@@ -1,0 +1,2 @@
+// ERROR: wrong number of indices
+fn main() -> i64 { let a: [f64; 4]; print(a[0,2]); return 0; }

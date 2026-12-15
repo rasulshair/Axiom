@@ -1,0 +1,2 @@
+// ERROR: duplicate binding 'x'
+fn main() -> i64 { let x = 1; let x = 2; return 0; }

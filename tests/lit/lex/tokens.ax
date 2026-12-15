@@ -1,0 +1,5 @@
+// RUN: %axc --dump-tokens %s | %check %s
+// CHECK: 5:1 keyword fn
+// CHECK: symbol ..
+// CHECK: float 1.25e-2
+fn main() -> i64 { for i in 0..7 { print(1.25e-2); } return 0; }

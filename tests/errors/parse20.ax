@@ -1,0 +1,2 @@
+// ERROR: expected loop variable
+fn f() { for 3 in 0..3 {} }

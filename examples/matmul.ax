@@ -1,0 +1,23 @@
+fn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {
+    for i in 0..256 {
+        for k in 0..256 {
+            let aik = a[i, k];
+            for j in 0..256 {
+                c[i, j] = c[i, j] + aik * b[k, j];
+            }
+        }
+    }
+}
+fn main() -> i64 {
+    let mut a: [f64; 256, 256];
+    let mut b: [f64; 256, 256];
+    let mut c: [f64; 256, 256];
+    for i in 0..256 {
+        a[i, i] = 2.0;
+        b[i, i] = i as f64;
+    }
+    matmul(a, b, c);
+    print(c[7, 7]);
+    print(c[2, 1]);
+    return 0;
+}

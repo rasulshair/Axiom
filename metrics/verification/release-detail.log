@@ -1,0 +1,289 @@
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Sema.ForwardCallAndShadow
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Sema
+[ RUN      ] Sema.ForwardCallAndShadow
+[       OK ] Sema.ForwardCallAndShadow (0 ms)
+[----------] 1 test from Sema (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Sema.BuiltinsAndCasts
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Sema
+[ RUN      ] Sema.BuiltinsAndCasts
+[       OK ] Sema.BuiltinsAndCasts (0 ms)
+[----------] 1 test from Sema (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Parser.Recovery
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Parser
+[ RUN      ] Parser.Recovery
+[       OK ] Parser.Recovery (0 ms)
+[----------] 1 test from Parser (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Parser.LeftAssociative
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Parser
+[ RUN      ] Parser.LeftAssociative
+[       OK ] Parser.LeftAssociative (0 ms)
+[----------] 1 test from Parser (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Lexer.Tokens
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Lexer
+[ RUN      ] Lexer.Tokens
+[       OK ] Lexer.Tokens (0 ms)
+[----------] 1 test from Lexer (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Lexer.Symbols
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Lexer
+[ RUN      ] Lexer.Symbols
+[       OK ] Lexer.Symbols (0 ms)
+[----------] 1 test from Lexer (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Lexer.BadBytesAndExponent
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Lexer
+[ RUN      ] Lexer.BadBytesAndExponent
+[       OK ] Lexer.BadBytesAndExponent (0 ms)
+[----------] 1 test from Lexer (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Lexer.EmbeddedNul
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Lexer
+[ RUN      ] Lexer.EmbeddedNul
+[       OK ] Lexer.EmbeddedNul (0 ms)
+[----------] 1 test from Lexer (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Optimizer.Identities
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Optimizer
+[ RUN      ] Optimizer.Identities
+[       OK ] Optimizer.Identities (0 ms)
+[----------] 1 test from Optimizer (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Optimizer.PreservesNonFiniteAndCalls
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Optimizer
+[ RUN      ] Optimizer.PreservesNonFiniteAndCalls
+[       OK ] Optimizer.PreservesNonFiniteAndCalls (0 ms)
+[----------] 1 test from Optimizer (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+
+parse1.ax PASS
+parse10.ax PASS
+parse11.ax PASS
+parse12.ax PASS
+parse13.ax PASS
+parse14.ax PASS
+parse15.ax PASS
+parse16.ax PASS
+parse17.ax PASS
+parse18.ax PASS
+parse19.ax PASS
+parse2.ax PASS
+parse20.ax PASS
+parse21.ax PASS
+parse22.ax PASS
+parse23.ax PASS
+parse24.ax PASS
+parse25.ax PASS
+parse26.ax PASS
+parse27.ax PASS
+parse28.ax PASS
+parse29.ax PASS
+parse3.ax PASS
+parse4.ax PASS
+parse5.ax PASS
+parse6.ax PASS
+parse7.ax PASS
+parse8.ax PASS
+parse9.ax PASS
+
+type1.ax PASS
+type10.ax PASS
+type11.ax PASS
+type12.ax PASS
+type13.ax PASS
+type14.ax PASS
+type15.ax PASS
+type16.ax PASS
+type17.ax PASS
+type18.ax PASS
+type19.ax PASS
+type2.ax PASS
+type20.ax PASS
+type21.ax PASS
+type22.ax PASS
+type23.ax PASS
+type24.ax PASS
+type25.ax PASS
+type26.ax PASS
+type27.ax PASS
+type28.ax PASS
+type29.ax PASS
+type3.ax PASS
+type30.ax PASS
+type31.ax PASS
+type32.ax PASS
+type33.ax PASS
+type34.ax PASS
+type35.ax PASS
+type36.ax PASS
+type37.ax PASS
+type38.ax PASS
+type39.ax PASS
+type4.ax PASS
+type40.ax PASS
+type41.ax PASS
+type42.ax PASS
+type43.ax PASS
+type44.ax PASS
+type45.ax PASS
+type46.ax PASS
+type47.ax PASS
+type48.ax PASS
+type49.ax PASS
+type5.ax PASS
+type50.ax PASS
+type51.ax PASS
+type52.ax PASS
+type53.ax PASS
+type54.ax PASS
+type6.ax PASS
+type7.ax PASS
+type8.ax PASS
+type9.ax PASS
+
+-- Testing: 15 tests, 2 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
+
+Testing Time: 0.38s
+
+Total Discovered Tests: 15
+  Passed: 15 (100.00%)
+
+branches.ax ['-O0'] PASS
+branches.ax ['-O3'] PASS
+branches.ax ['-O2', '--unchecked'] PASS
+dot.ax ['-O0'] PASS
+dot.ax ['-O3'] PASS
+dot.ax ['-O2', '--unchecked'] PASS
+factorial.ax ['-O0'] PASS
+factorial.ax ['-O3'] PASS
+factorial.ax ['-O2', '--unchecked'] PASS
+matmul.ax ['-O0'] PASS
+matmul.ax ['-O3'] PASS
+matmul.ax ['-O2', '--unchecked'] PASS
+
+PASS examples branches -O0
+PASS examples branches -O1
+PASS examples branches -O2 --no-fold
+PASS examples branches -O3 --no-dce
+PASS examples branches -O3 --unchecked -march=native
+PASS examples dot -O0
+PASS examples dot -O1
+PASS examples dot -O2 --no-fold
+PASS examples dot -O3 --no-dce
+PASS examples dot -O3 --unchecked -march=native
+PASS examples factorial -O0
+PASS examples factorial -O1
+PASS examples factorial -O2 --no-fold
+PASS examples factorial -O3 --no-dce
+PASS examples factorial -O3 --unchecked -march=native
+PASS examples matmul -O0
+PASS examples matmul -O1
+PASS examples matmul -O2 --no-fold
+PASS examples matmul -O3 --no-dce
+PASS examples matmul -O3 --unchecked -march=native
+PASS bench/kernels dot -O0
+PASS bench/kernels dot -O1
+PASS bench/kernels dot -O2 --no-fold
+PASS bench/kernels dot -O3 --no-dce
+PASS bench/kernels dot -O3 --unchecked -march=native
+PASS bench/kernels matmul -O0
+PASS bench/kernels matmul -O1
+PASS bench/kernels matmul -O2 --no-fold
+PASS bench/kernels matmul -O3 --no-dce
+PASS bench/kernels matmul -O3 --unchecked -march=native
+PASS bench/kernels max -O0
+PASS bench/kernels max -O1
+PASS bench/kernels max -O2 --no-fold
+PASS bench/kernels max -O3 --no-dce
+PASS bench/kernels max -O3 --unchecked -march=native
+PASS bench/kernels saxpy -O0
+PASS bench/kernels saxpy -O1
+PASS bench/kernels saxpy -O2 --no-fold
+PASS bench/kernels saxpy -O3 --no-dce
+PASS bench/kernels saxpy -O3 --unchecked -march=native
+PASS bench/kernels stencil -O0
+PASS bench/kernels stencil -O1
+PASS bench/kernels stencil -O2 --no-fold
+PASS bench/kernels stencil -O3 --no-dce
+PASS bench/kernels stencil -O3 --unchecked -march=native
+PASS bench/kernels sum -O0
+PASS bench/kernels sum -O1
+PASS bench/kernels sum -O2 --no-fold
+PASS bench/kernels sum -O3 --no-dce
+PASS bench/kernels sum -O3 --unchecked -march=native
+
+Driver modes and diagnostics PASS

@@ -1,0 +1,2 @@
+// ERROR: expected parameter name
+fn f(1) {}

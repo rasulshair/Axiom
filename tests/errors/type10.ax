@@ -1,0 +1,2 @@
+// ERROR: expected void, got i64
+fn f() { return 0; }

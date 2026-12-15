@@ -1,0 +1,38 @@
+"""Compare Axiom at several settings with an independently compiled C++ reference."""
+import math
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+axc,ref=sys.argv[1:3]
+flags=[['-O0'], ['-O1'], ['-O2','--no-fold'], ['-O3','--no-dce'], ['-O3','--unchecked','-march=native']]
+def run(args):
+    return subprocess.check_output(args,text=True,timeout=30).splitlines()
+def compare(name,actual,expected):
+    if len(actual)!=len(expected):
+        raise RuntimeError((name,actual,expected))
+    for a,e in zip(actual,expected):
+        if a!=e and not math.isclose(float(a),float(e),rel_tol=1e-9,abs_tol=0):
+            raise RuntimeError((name,a,e))
+with tempfile.TemporaryDirectory() as temp:
+    out=pathlib.Path(temp)/'binary'
+    for folder in ['examples','bench/kernels']:
+        for src in sorted((ROOT/folder).glob('*.ax')):
+            example=folder=='examples'
+            path=pathlib.Path(temp)/src.name
+            if example:
+                path=src
+                expected=run([ref,'example',src.stem])
+            else:
+                n=41
+                original=src.read_text()
+                extent=re.search(r'\[f64;\s*(\d+)',original)[1]
+                path.write_text(re.sub(r'\b'+extent+r'\b',str(n),original))
+                expected=run([ref,src.stem,str(n)])[:1]
+            for mode in flags:
+                subprocess.run([axc,*mode,path,'-o',out],check=True,timeout=40)
+                got=run([out])
+                compare((src.name,mode),got if example else got[:1],expected)
+                print('PASS',folder,src.stem,*mode)

@@ -1,0 +1,3 @@
+// RUN: %axc %s -o %t && ( %t 2>&1 || true ) | %check %s
+// CHECK: invalid i64 division
+fn main() -> i64 { let n = -9223372036854775808; print(n / -1); return 0; }

@@ -1,0 +1,9 @@
+// RUN: %axc --dump-ast %s > %t && diff -u %S/all.expected %t
+fn step(a: mut [f64; 2, 3], p: bool) {
+ for i in 0..2 {
+  if !p && i < 1 { a[i,0] = i as f64; }
+  else if p { return; }
+  else { while false { print(-2.4); } }
+ }
+}
+fn main() -> i64 { let mut x: i64 = 2 + 3 * 4; return x; }

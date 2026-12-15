@@ -1,0 +1,2 @@
+// ERROR: scalar binding requires an initializer
+fn main() -> i64 { let x; return 0; }

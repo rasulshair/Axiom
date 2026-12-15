@@ -1,0 +1,19 @@
+fn kernel(a: [f64; 1000000], b: mut [f64; 1000000]) {
+    for i in 0..1000000 { b[i] = 3.0*a[i] + b[i]; }
+}
+fn main() -> i64 {
+    let mut a: [f64; 1000000];
+    let mut b: [f64; 1000000];
+    for i in 0..1000000 {
+        a[i] = (i%7) as f64;
+        b[i] = (i%5) as f64;
+    }
+    let start = clock();
+    kernel(a,b);
+    let elapsed = clock()-start;
+    let mut total = 0.0;
+    for i in 0..1000000 { total = total + b[i]; }
+    print(total);
+    print(elapsed);
+    return 0;
+}

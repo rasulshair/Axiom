@@ -1,0 +1,2 @@
+// ERROR: expected bool, got f64
+fn main() -> i64 { while 1.0 {} return 0; }

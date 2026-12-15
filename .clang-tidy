@@ -1,0 +1,3 @@
+Checks: '-*,bugprone-*,performance-*,modernize-use-nullptr,modernize-use-override,modernize-use-equals-default,-bugprone-easily-swappable-parameters,-bugprone-reserved-identifier'
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(^|.*/)include/axiom/.*'

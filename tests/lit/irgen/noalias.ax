@@ -1,0 +1,10 @@
+// RUN: %axc --emit-llvm %s | %check %s
+// CHECK: @ax.distinct(ptr noalias
+// CHECK: @ax.maybe(ptr %a, ptr %b)
+fn distinct(a: [f64; 3], b: mut [f64; 3]) { b[0] = a[0]; }
+fn maybe(a: [f64; 3], b: mut [f64; 3]) { b[1] = a[0]; }
+fn main() -> i64 {
+ let mut a: [f64; 3];
+ let mut b: [f64; 3];
+ distinct(a,b); maybe(a,a); return 0;
+}

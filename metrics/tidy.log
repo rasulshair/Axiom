@@ -1,0 +1,20 @@
+[1/10] Processing file src/ast/ast.cpp.
+300 warnings generated.
+[2/10] Processing file src/backend/backend.cpp.
+1455 warnings generated.
+[3/10] Processing file src/backend/pipeline.cpp.
+3267 warnings generated.
+[4/10] Processing file src/diag/diagnostics.cpp.
+3495 warnings generated.
+[5/10] Processing file src/driver/main.cpp.
+4156 warnings generated.
+[6/10] Processing file src/irgen/lower.cpp.
+4950 warnings generated.
+[7/10] Processing file src/lexer/lexer.cpp.
+5181 warnings generated.
+[8/10] Processing file src/opt/opt.cpp.
+5535 warnings generated.
+[9/10] Processing file src/parser/parser.cpp.
+5849 warnings generated.
+[10/10] Processing file src/sema/sema.cpp.
+6235 warnings generated.

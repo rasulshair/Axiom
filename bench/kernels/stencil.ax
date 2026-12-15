@@ -1,0 +1,24 @@
+fn kernel(a: [f64; 512,512], b: mut [f64; 512,512]) {
+    for i in 1..512-1 {
+        for j in 1..512-1 {
+            b[i,j] = (4.0*a[i,j] + a[i-1,j] + a[i+1,j] + a[i,j-1] + a[i,j+1])*0.125;
+        }
+    }
+}
+fn main() -> i64 {
+    let mut a: [f64; 512,512];
+    let mut b: [f64; 512,512];
+    for i in 1..512-1 {
+        for j in 1..512-1 { a[i,j] = ((i*512+j)%7) as f64; }
+    }
+    // Commit the output pages during setup, as the C++ vector constructor does.
+    for i in 0..512 { for j in 0..512 { b[i,j] = 0.0; } }
+    let start = clock();
+    for pass in 0..5 { kernel(a,b); kernel(b,a); }
+    let elapsed = clock()-start;
+    let mut total = 0.0;
+    for i in 0..512 { for j in 0..512 { total = total + a[i,j]; } }
+    print(total);
+    print(elapsed);
+    return 0;
+}

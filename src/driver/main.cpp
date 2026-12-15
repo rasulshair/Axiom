@@ -1,0 +1,151 @@
+#include "axiom/backend.hpp"
+#include "axiom/opt.hpp"
+#include "axiom/sema.hpp"
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <llvm/Config/llvm-config.h>
+#include <optional>
+namespace {
+struct Driver {
+  ax::Options opts;
+  std::string dump;
+  bool check = false;
+  std::optional<bool> folding, dce;
+  /// Reject ambiguous or unsafe output paths before opening files.
+  bool parse(int argc, char **argv) {
+    for (int i = 1; i < argc; ++i) {
+      std::string_view a = argv[i];
+      if (a == "-o" && i + 1 < argc)
+        opts.output = argv[++i];
+      else if (a.size() == 3 && a.starts_with("-O") && a[2] >= '0' && a[2] <= '3')
+        opts.level = a[2] - '0';
+      else if (a == "--dump-tokens" || a == "--dump-ast" || a == "--dump-typed" ||
+               a == "--dump-opt")
+        dump = a;
+      else if (a == "--emit-llvm")
+        opts.emit = ax::Output::IR;
+      else if (a == "--emit-asm")
+        opts.emit = ax::Output::Assembly;
+      else if (a == "-c")
+        opts.emit = ax::Output::Object;
+      else if (a == "--time-passes")
+        opts.timing = true;
+      else if (a == "--unchecked")
+        opts.unchecked = true;
+      else if (a == "--no-inline")
+        opts.noInline = true;
+      else if (a == "--remarks")
+        opts.remarks = true;
+      else if (a == "-mavx2")
+        opts.avx2 = true;
+      else if (a == "-march=native")
+        opts.native = true;
+      else if (a == "--fold" || a == "--no-fold")
+        folding = a == "--fold";
+      else if (a == "--dce" || a == "--no-dce")
+        dce = a == "--dce";
+      else if (a == "--check")
+        check = true;
+      else if (!a.starts_with("-") && opts.input.empty())
+        opts.input = a;
+      else
+        return false;
+    }
+    if (opts.input.empty())
+      return false;
+    if (opts.output.empty())
+      opts.output = opts.emit == ax::Output::Executable ? "a.out"
+                    : opts.emit == ax::Output::Object   ? "a.o"
+                                                        : "-";
+    std::error_code ec;
+    return !std::filesystem::equivalent(opts.input, opts.output, ec);
+  }
+  /// Stop on a failed phase so later phases only consume validated data.
+  int run() {
+    ax::Diagnostics d;
+    std::ifstream in(opts.input, std::ios::binary);
+    if (!in) {
+      std::clog << "axc: cannot read " << opts.input << '\n';
+      return 1;
+    }
+    std::string source((std::istreambuf_iterator<char>(in)), {});
+    auto error = [&] {
+      d.render(std::clog, opts.input, source);
+      return 1;
+    };
+    auto start = std::chrono::steady_clock::now();
+    auto tick = [&](std::string_view label) {
+      auto now = std::chrono::steady_clock::now();
+      if (opts.timing)
+        std::clog
+            << label << " "
+            << std::chrono::duration_cast<std::chrono::nanoseconds>(now - start).count()
+            << " ns\n";
+      start = now;
+    };
+    auto tokens = ax::lex(source, d);
+    tick("lexer");
+    if (d.failed())
+      return error();
+    if (dump == "--dump-tokens") {
+      ax::dumpTokens(std::cout, tokens);
+      return 0;
+    }
+    auto p = ax::parse(tokens, d);
+    tick("parser");
+    if (d.failed())
+      return error();
+    if (dump == "--dump-ast") {
+      ax::dumpAST(std::cout, p);
+      return 0;
+    }
+    ax::analyze(p, d);
+    tick("sema");
+    if (d.failed())
+      return error();
+    if (dump == "--dump-typed") {
+      ax::dumpAST(std::cout, p);
+      return 0;
+    }
+    if (check)
+      return 0;
+    if (folding.value_or(opts.level > 0))
+      ax::fold(p);
+    tick("fold");
+    if (dce.value_or(opts.level > 0))
+      ax::eliminate(p);
+    tick("dce");
+    if (dump == "--dump-opt") {
+      ax::dumpAST(std::cout, p);
+      return 0;
+    }
+    if (!ax::compile(p, opts, d))
+      return error();
+    return 0;
+  }
+};
+} // namespace
+int main(int argc, char **argv) {
+  if (argc == 2 && std::string_view(argv[1]) == "--version") {
+    std::cout << "axc " AX_VERSION " (LLVM " LLVM_VERSION_STRING ")\n";
+    return 0;
+  }
+  bool help = argc == 2 && std::string_view(argv[1]) == "--help";
+  Driver driver;
+  try {
+    if (help || !driver.parse(argc, argv)) {
+      std::clog << "Usage: axc file.ax [-o path] [-O0|-O1|-O2|-O3] [-march=native|-mavx2] "
+                   "[--remarks] [--no-inline]\n"
+                   "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
+                   "  --dump-opt | --[no-]fold | --[no-]dce\n  --emit-llvm | --emit-asm | "
+                   "-c | --time-passes | --unchecked\n";
+      return help ? 0 : 1;
+    }
+    return driver.run();
+  } catch (const std::exception &e) {
+    std::clog << "axc: " << e.what() << '\n';
+    return 1;
+  }
+}

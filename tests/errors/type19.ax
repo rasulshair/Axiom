@@ -1,0 +1,2 @@
+// ERROR: cannot modify 'x'
+fn main() -> i64 { let x = 1; x = 3; return 0; }

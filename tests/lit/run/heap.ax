@@ -1,0 +1,9 @@
+// RUN: %axc %s -o %t && %t | %check %s
+// CHECK: 4
+// CHECK-NEXT: 0
+fn f(x: i64) -> f64 {
+ let mut a: [f64; 9000];
+ if x > 0 { let mut b: [f64; 9000]; b[x] = x as f64; return b[x]; }
+ return a[0];
+}
+fn main() -> i64 { print(f(4)); print(f(0)); return 0; }

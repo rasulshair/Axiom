@@ -1,0 +1,2 @@
+// ERROR: expected i64, got bool
+fn main() -> i64 { for i in false..2 {} return 0; }

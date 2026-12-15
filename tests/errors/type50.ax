@@ -1,0 +1,2 @@
+// ERROR: float literal out of range
+fn main() -> i64 { let big = 1e1000; return 0; }

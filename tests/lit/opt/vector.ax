@@ -1,0 +1,14 @@
+// RUN: %axc -O3 --unchecked -mavx2 --emit-llvm %s | %check %s
+// CHECK: <4 x double>
+fn saxpy(a: [f64; 50000], b: mut [f64; 50000]) {
+ for i in 0..50000 { b[i] = a[i] * 2.0 + b[i]; }
+}
+fn main() -> i64 {
+ let mut a: [f64; 50000];
+ let mut b: [f64; 50000];
+ let t = clock();
+ for i in 0..50000 { a[i] = t + (i as f64); }
+ saxpy(a,b);
+ for i in 0..50000 { print(b[i]); }
+ return 0;
+}

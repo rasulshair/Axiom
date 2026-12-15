@@ -1,0 +1,2 @@
+// ERROR: integer literal out of range
+fn main() -> i64 { let big = 9223372036854775808; return 0; }

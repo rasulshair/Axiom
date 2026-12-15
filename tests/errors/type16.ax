@@ -1,0 +1,2 @@
+// ERROR: cannot modify 'a'
+fn f(a: [f64; 2]) { a[1] = 2.0; }

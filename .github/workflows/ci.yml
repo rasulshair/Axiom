@@ -1,0 +1,45 @@
+name: Axiom
+permissions:
+  contents: read
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [clang, gcc]
+        mode: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 llvm-18-dev llvm-18-tools libclang-rt-18-dev clang-tidy-18 clang-format-18 g++-13 ninja-build libgtest-dev libbenchmark-dev python3-venv
+          python3 -m venv .venv
+          .venv/bin/pip install lit==18.1.8
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+      - run: |
+          if [ "${{ matrix.tool }}" = clang ]; then export CC=clang-18 CXX=clang++-18; else export CC=gcc-13 CXX=g++-13; fi
+          cmake --preset ${{ matrix.mode }} -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm
+          cmake --build --preset ${{ matrix.mode }} -j 2
+          ctest --preset ${{ matrix.mode }}
+      - name: Check formatting and static analysis
+        if: matrix.tool == 'clang' && matrix.mode == 'release'
+        run: scripts/quality.sh
+      - name: Source coverage
+        if: matrix.tool == 'clang' && matrix.mode == 'release'
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: "2"
+          LLVM_DIR: /usr/lib/llvm-18/lib/cmake/llvm
+        run: scripts/coverage.sh
+      - name: Archive coverage and diagnostics
+        if: matrix.tool == 'clang' && matrix.mode == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: |
+            metrics/analysis.json
+            metrics/tidy.log
+            metrics/coverage.json
+            metrics/coverage.txt

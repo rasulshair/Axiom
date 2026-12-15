@@ -1,0 +1,2 @@
+// ERROR: expected 'f64'
+fn f(x: [bool; 3]) {}

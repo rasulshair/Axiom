@@ -1,0 +1,15 @@
+fn kernel(a: [f64; 10000000]) -> f64 {
+    let mut total = 0.0;
+    for i in 0..10000000 { total = max(total,a[i]); }
+    return total;
+}
+fn main() -> i64 {
+    let mut a: [f64; 10000000];
+    for i in 0..10000000 { a[i] = (i%7) as f64; }
+    let start = clock();
+    let result = kernel(a);
+    let elapsed = clock()-start;
+    print(result);
+    print(elapsed);
+    return 0;
+}

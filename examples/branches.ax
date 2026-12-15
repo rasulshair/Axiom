@@ -1,0 +1,14 @@
+fn magnitude(v: i64) -> i64 {
+    if v < 0 { return -v; } else if v == 0 { return 0; } else { return v; }
+}
+fn main() -> i64 {
+    let mut n = 3;
+    while n >= -1 {
+        print(magnitude(n));
+        n = n - 1;
+    }
+    print(!false && (1 <= 2 || false));
+    print(sqrt(25.0) + abs(-2.0));
+    print(min(4, 3) * max(2, 3));
+    return 0;
+}

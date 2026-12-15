@@ -1,0 +1,2 @@
+// ERROR: expected expression
+fn f() { if {} }

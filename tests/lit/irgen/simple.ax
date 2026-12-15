@@ -1,0 +1,7 @@
+// RUN: %axc --emit-llvm -O0 %s | %check %s
+// CHECK: define internal i64 @ax.twice(i64
+// CHECK: add i64
+// CHECK: call i64 @ax.twice
+// CHECK: define i32 @main
+fn twice(x: i64) -> i64 { return x + x; }
+fn main() -> i64 { print(twice(5)); return 0; }
