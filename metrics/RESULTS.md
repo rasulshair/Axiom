@@ -91,34 +91,35 @@ The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) a
 
 ## Compilation
 
-On 100,000 generated lines the median sum of the lexer, parser and type checker times yielded 1,479,762 lines per second. Wall times for compilation include process launch and linking, with one invocation at each level.
+On 100,000 generated lines the median sum of the lexer, parser and type checker times yielded 1,505,508 lines per second. Wall times for compilation include process launch and linking, with one invocation at each level.
 
 LLVM reported vectorization for 8/12 hot loops (66.7%) in the no-inline probe. Inlining is enabled in timed builds. A dash indicates no successful loop vectorization remark for the kernel. [Phase data, widths and remarks](ir.json)
 
 |Case|O0 ms|O2 ms|O0 bytes|O2 bytes|Double lanes|
 |---|---:|---:|---:|---:|---:|
-|matmul-128|29.19|73.12|16808|20896|8|
-|matmul-256|32.36|80.20|16808|20896|8|
-|matmul-512|30.51|82.77|16808|24992|8|
-|matmul-1024|35.35|87.68|16808|20896|8|
-|dot-1000000|36.91|98.17|16808|24944|—|
-|dot-10000000|32.31|94.85|16808|24944|—|
-|saxpy-1000000|31.89|106.61|16808|24944|8|
-|saxpy-10000000|34.02|121.08|16816|29040|8|
-|sum-10000000|38.51|64.23|16808|20848|—|
-|max-10000000|29.82|62.23|16808|20848|—|
-|stencil-512|31.57|122.79|16808|33184|8|
-|stencil-1024|31.74|118.60|16808|29088|8|
+|matmul-128|40.49|92.75|16808|20896|8|
+|matmul-256|34.35|90.85|16808|20896|8|
+|matmul-512|33.35|89.25|16808|24992|8|
+|matmul-1024|32.18|83.66|16808|20896|8|
+|dot-1000000|35.31|94.30|16808|24944|—|
+|dot-10000000|29.32|103.50|16808|24944|—|
+|saxpy-1000000|30.22|102.31|16808|24944|8|
+|saxpy-10000000|30.61|108.01|16816|29040|8|
+|sum-10000000|33.58|71.86|16808|20848|—|
+|max-10000000|35.19|68.58|16808|20848|—|
+|stencil-512|42.74|129.23|16808|33184|8|
+|stencil-1024|32.18|116.77|16808|29088|8|
 
 ## Handwritten passes
 
-Folding reduced instruction counts by 3.73% on average before LLVM optimization. DCE removed a further 3.90% relative to the folded programs. Both values are arithmetic means of per-program reductions and include test inputs. Code size and runtime are measured separately.
+Folding reduced instruction counts by 3.48% on average before LLVM optimization. DCE removed a further 3.64% relative to the folded programs. Both values are arithmetic means of per-program reductions and include test inputs. Code size and runtime are measured separately.
 
 |Input|Raw IR|Folded|Reduction|After DCE|Reduction|
 |---|---:|---:|---:|---:|---:|
 |examples/branches.ax|53|44|16.98%|44|0.00%|
 |examples/dot.ax|60|60|0.00%|60|0.00%|
 |examples/factorial.ax|19|19|0.00%|19|0.00%|
+|examples/fit.ax|126|126|0.00%|126|0.00%|
 |examples/matmul.ax|169|169|0.00%|169|0.00%|
 |tests/lit/opt/effects.ax|14|13|7.14%|13|0.00%|
 |tests/lit/opt/fold.ax|15|11|26.67%|5|54.55%|

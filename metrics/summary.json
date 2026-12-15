@@ -8,8 +8,8 @@
   "crash_files": 0,
   "hot_loops": 12,
   "vectorized": 8,
-  "mean_fold_percent": 3.7329460085921164,
-  "mean_dce_percent": 3.896103896103896,
+  "mean_fold_percent": 3.484082941352642,
+  "mean_dce_percent": 3.6363636363636362,
   "within_target": 12,
   "cases": 12,
   "median_ratio": 0.9800152330982023

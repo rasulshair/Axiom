@@ -33,7 +33,7 @@ The temporary workspace reset before the original benchmark samples were publish
 
 [PR #2](https://github.com/rasulshair/Axiom/pull/2) landed at `c53b577`. The four [main jobs](https://github.com/rasulshair/Axiom/actions/runs/49445641055) passed. Its tree matched development at `78e5b28`. Two report generations in a clean snapshot differed only in `metrics/loc.json`. Both copies of the file lists now sort by path. See the [regression](../tests/inventory.py) and [replay instructions](DEVELOPMENT.md#reproducing-the-reports).
 
-A clean Debian 13 x86-64 build with Clang and LLVM 18.1.8 returned the expected `2`, `1`, `11` for the line fit. The [local matrix](../metrics/verification/matrix.json) includes Clang and GCC debug and release plus a separate sanitized build. Leak detection was disabled locally. Benchmark timings, compile-time samples and fuzz logs remain historical observations. Replaying reports does not measure the new compiler.
+A clean Debian 13 x86-64 build with Clang and LLVM 18.1.8 returned the expected `2`, `1`, `11` for the line fit. The [local matrix](../metrics/verification/matrix.json) includes Clang and GCC debug and release plus a separate sanitized build. Leak detection was disabled locally. Benchmark timings and fuzz logs remain historical observations. Replaying reports does not measure the new compiler.
 
 ## Integer boundary review
 
@@ -47,4 +47,12 @@ The [release review](ACCEPTANCE.md) maps every milestone to evidence and gaps.
 
 A new [installation test](../tests/install.py) moves the compiler, runtime and line-fit example to a path containing spaces. A clean Debian 13 source snapshot passed the [quick start and local install](../README.md#install-locally-optional) without enabling the test targets. The relocated compiler linked the example outside the checkout and its output matched the installed reference. No open user issues were found during this review.
 
-Next, verify the [candidate](https://github.com/rasulshair/Axiom/pull/3) and its merged tree on hosted CI, then refresh the compiler measurements with `scripts/ir_stats.py` on a recorded host. Keep the benchmark baseline separate. The remaining release checks are in [the evidence map](ACCEPTANCE.md).
+## Compiler measurements
+
+[Compiler revision 0dc5c56](https://github.com/rasulshair/Axiom/commit/0dc5c56ffe857763fdd6db494b79c434d10ab547) passed [the restricted CPU regression](../tests/masked_cpu.sh) with QEMU 10.0.13. The [measurement script](../scripts/ir_stats.py) recorded [frontend samples, executable sizes, phase timings, remarks and instruction counts](../metrics/ir.json). Eight of twelve hot loops used eight doubles per vector on the recorded host. The ordered dot products and reductions remained scalar.
+
+Adding the line fit to the measured inputs changed the mean percentage reductions. [Its three instruction counts](../metrics/RESULTS.md#handwritten-passes) are identical. All inputs shared with the [earlier measurement](https://github.com/rasulshair/Axiom/blob/0dc5c56ffe857763fdd6db494b79c434d10ab547/metrics/ir.json) have unchanged counts. This is a change to the sample set, not evidence of a pass regression.
+
+## Next objective
+
+Verify [PR #3](https://github.com/rasulshair/Axiom/pull/3) and its resulting main tree. On that baseline, test the minimal dependency list and local installation on a fresh Ubuntu 24.04 system separately from the full test dependencies. Preserve the original timings when measuring the candidate. See [the remaining release gates](ACCEPTANCE.md).
