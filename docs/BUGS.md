@@ -8,3 +8,14 @@
 - Root cause: Forcing LLVM loop vectorization permitted reassociation of a floating-point recurrence. The new lowering only requests it for straight-line stores indexed by the induction variable. Other loops use the ordinary legality checks.
 - Fix: 78e73164f6662448295967e4b796a703225f78d9
 - Regression test: tests/lit/regress/bug001.ax
+
+### BUG-002 — Native code can require instructions hidden by a virtual machine
+- Found by: test
+- Phase: backend
+- Severity: crash
+- Minimal repro: tests/lit/regress/bug002.ax
+- Root cause: The backend selected a CPU model for `-march=native` without passing the guest's feature mask to LLVM. An emulated EPYC Genoa guest with AVX-512 disabled still identified as Zen 4. The vectorized diagonal stores used unsupported instructions and the executable stopped with `SIGILL`.
+- Fix: `fix(backend): honor masked CPU features in native builds` in [PR #2](https://github.com/rasulshair/Axiom/pull/2/commits)
+- Regression test: tests/lit/regress/bug002.ax
+
+The [initial CI failure](https://github.com/rasulshair/Axiom/actions/runs/49444535571/job/152202144184) occurred while running the native matrix example. The runner's exact feature mask was unavailable. The [restricted CPU test](../tests/masked_cpu.sh) reproduces the failure independently with QEMU. Both the compiler and its output run under the same guest CPU configuration. The expected result is `7`.

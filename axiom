@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Build the compiler on demand. Keep build logs separate from program output.
+set -euo pipefail
+
+usage() {
+    cat <<'HELP'
+Usage: ./axiom <run|check|ir|asm> file.ax [-O0|-O1|-O2|-O3]
+  run    Compile and run a trusted local program with bounds checks
+  check  Check syntax, types and array shapes without running the program
+  ir     Print LLVM IR
+  asm    Print x86-64 assembly
+
+The default optimization level is -O2. Try ./axiom run examples/fit.ax
+HELP
+}
+
+fail() {
+    printf 'axiom: %s\n' "$1" >&2
+    exit 2
+}
+
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+    run|check|ir|asm) mode=$1 ;;
+    *) usage >&2; exit 2 ;;
+esac
+[[ $# -eq 2 || $# -eq 3 ]] || { usage >&2; exit 2; }
+source_file=$2
+level=${3--O2}
+[[ $level == -O[0-3] ]] || fail "expected -O0, -O1, -O2 or -O3"
+[[ -f $source_file && -r $source_file ]] || fail "cannot read $source_file"
+[[ $source_file == /* ]] || source_file="$PWD/$source_file"
+
+if [[ -n ${AXIOM_AXC:-} ]]; then
+    compiler=$AXIOM_AXC
+    [[ -x $compiler && -f $compiler ]] || fail "AXIOM_AXC must point to an executable axc"
+else
+    root=$(cd -- "$(dirname -- "$0")" && pwd)
+    build="$root/build/quickstart"
+    export CC=${CC:-clang-18} CXX=${CXX:-clang++-18}
+    for tool in cmake ninja "$CC" "$CXX" cc; do
+        command -v "$tool" >/dev/null || fail "missing $tool. See the quick start in README.md."
+    done
+    if [[ -z ${LLVM_DIR:-} ]]; then
+        command -v llvm-config-18 >/dev/null || fail "install llvm-18-dev or set LLVM_DIR"
+        LLVM_DIR=$(llvm-config-18 --cmakedir)
+    fi
+    [[ -f "$LLVM_DIR/LLVMConfig.cmake" ]] || fail "missing LLVMConfig.cmake in $LLVM_DIR"
+    if [[ ! -f "$build/build.ninja" ]]; then
+        cmake -S "$root" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF -DAX_BENCH=OFF -DLLVM_DIR="$LLVM_DIR" >&2
+    fi
+    cmake --build "$build" --target axc --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" -- --quiet >&2
+    compiler="$build/axc"
+fi
+
+case "$mode" in
+    check) exec "$compiler" "$source_file" --check ;;
+    ir) exec "$compiler" "$source_file" "$level" --emit-llvm ;;
+    asm) exec "$compiler" "$source_file" "$level" --emit-asm ;;
+    run)
+        work=$(mktemp -d "${TMPDIR:-/tmp}/axiom.XXXXXXXX")
+        trap 'rm -rf -- "$work"' EXIT
+        "$compiler" "$source_file" "$level" -o "$work/program"
+        "$work/program"
+        ;;
+esac

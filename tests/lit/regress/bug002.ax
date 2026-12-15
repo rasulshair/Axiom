@@ -1,0 +1,9 @@
+// RUN: %axc -O3 --unchecked -march=native %s -o %t && %t | %check %s --match-full-lines
+// CHECK: 7
+// LLVM can vectorize the diagonal stores as a scatter on CPUs with AVX-512.
+fn main() -> i64 {
+    let mut a: [f64; 64, 64];
+    for i in 0..64 { a[i, i] = i as f64; }
+    print(a[7, 7]);
+    return 0;
+}

@@ -18,4 +18,6 @@ Indices are row-major. The default code checks every dimension before computing 
 
 Axiom constructs an LLVM module and verifies it before and after LLVM optimization. A target machine emits position-independent code. The driver invokes a C compiler driver directly to link the object with the runtime archive and math library. This keeps filenames separate from shell syntax. The native target uses host CPU features only when requested.
 
+The default target is portable x86-64. For `-march=native`, the CPU name supplies tuning information and LLVM's host feature map records which instructions are available. Virtual machines can hide features of the named CPU. Applying exclusions after inclusions prevents implied features from overriding that restriction. If feature detection fails, the compiler keeps the baseline target. An explicit `-mavx2` requests AVX2 from the target regardless of host support. See [BUG-002](BUGS.md) for a case where the distinction matters.
+
 See [optimization ownership](OPTIMIZATIONS.md) for floating-point ordering, alias analysis and the LLVM pipeline. [Measurement protocol](../bench/README.md) explains why output initialization occurs before the kernel timer.
