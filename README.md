@@ -2,7 +2,7 @@
 
 Axiom is a statically typed language for numerical loops and fixed-shape arrays. The C++20 compiler generates native x86-64 Linux executables through LLVM 18. The project is in development.
 
-[Project status](docs/STATUS.md) · [12-week roadmap](docs/ROADMAP.md) · [Language specification](docs/SPEC.md) · [Grammar](docs/GRAMMAR.md) · [Verification results](metrics/RESULTS.md)
+[Project status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Language specification](docs/SPEC.md) · [Grammar](docs/GRAMMAR.md) · [Development guide](docs/DEVELOPMENT.md) · [Verification results](metrics/RESULTS.md)
 
 ```rust
 fn dot(a: [f64; 4], b: [f64; 4]) -> f64 {

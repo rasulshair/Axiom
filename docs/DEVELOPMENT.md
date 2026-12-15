@@ -1,0 +1,43 @@
+# Building and testing Axiom
+
+The [build guide](../README.md#build-and-run) lists the dependencies for x86-64 Linux. [The specification](SPEC.md) defines the language and release criteria. The [roadmap](ROADMAP.md) tracks planned experiments separately from the [current implementation](STATUS.md).
+
+## Reproducing a compiler bug
+
+Start with the smallest program that still fails. For example, [BUG-001](BUGS.md) depends on the order of floating-point additions. The same input must print `1` in both builds below.
+
+```bash
+compiler=build/release/axc
+input=tests/lit/regress/bug001.ax
+"$compiler" "$input" -O0 -o build/sum-o0
+"$compiler" "$input" -O3 --unchecked -mavx2 -o build/sum-o3
+build/sum-o0
+build/sum-o3
+```
+
+Run the second binary on an AVX2-capable host. Inspect the optimized code with `--emit-llvm`, `--emit-asm` and `--remarks`. The [optimization notes](OPTIMIZATIONS.md) explain why parallelizing additions can change a result even when every input is finite.
+
+## Verification
+
+Add the regression before the fix. Use [unit tests](../tests/unit) for individual components, [lit](../tests/lit) for compiler output and execution, and [diagnostic cases](../tests/errors) for invalid programs. The [differential suite](../tests/differential.py) compares compiled programs with independent results. Record the cause, reproduction and test in the [defect register](BUGS.md).
+
+From the repository root with the build environment active, run each preset after configuring it.
+
+```bash
+for mode in debug release asan; do
+  cmake --preset "$mode" &&
+  cmake --build --preset "$mode" &&
+  ctest --preset "$mode" || exit 1
+done
+scripts/quality.sh
+scripts/coverage.sh
+```
+
+Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated LLVM modules must pass verification before and after optimization. Record any disabled checks and environment limitations alongside the results. The [measurement protocol](../bench/README.md) describes timing and correctness comparisons.
+
+## Review and release
+
+- Address wrong output, broken builds and regressions first. Language changes require explicit maintainer approval. Document significant decisions and alternatives in [DESIGN.md](DESIGN.md).
+- Use small, tested Conventional Commits with accurate authorship and required attribution. Advance `development` by fast-forward only. Preserve both histories after a squash. Never force-push.
+- Squash into `main` only after required reviews and every required check, including the full [CI matrix](../.github/workflows), pass on the current pull request head. Recheck the merge result.
+- Keep the [changelog](CHANGELOG.md), [project status](STATUS.md) and measurement records current. Link release decisions to a merged revision, its CI results and the evidence for each acceptance criterion, including the scaffold.

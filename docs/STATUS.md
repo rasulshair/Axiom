@@ -1,8 +1,10 @@
-# Axiom handoff
+# Axiom project status
 
 **December 14, 2026, Pacific time · baseline merged · v1.0 review pending**
 
-Read the [engineering specification](SPEC.md), [12-week roadmap](ROADMAP.md) and [results](../metrics/RESULTS.md). The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`. Check the [development history](https://github.com/rasulshair/Axiom/commits/development/) and [Actions](https://github.com/rasulshair/Axiom/actions) for subsequent changes.
+The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
+
+[Specification](SPEC.md) · [Development guide](DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Results](../metrics/RESULTS.md) · [Build history](https://github.com/rasulshair/Axiom/actions)
 
 ## Local evidence
 
@@ -21,10 +23,6 @@ The temporary workspace reset before the original benchmark samples were publish
 
 ## Next objective
 
-Week 1 starts with reproducibility. Regenerate the reports twice in a clean checkout. Previous runs agreed on the measurements, but the file order in [the raw line inventory](../metrics/loc.json) varied. Add a regression test for order-independent reporting, preserve the raw counts and verify that an unchanged input produces a stable report. Then audit the specification row by row, including arithmetic edge cases, the CLI and the documented build.
+The first [roadmap milestone](ROADMAP.md) covers reproducibility. Previous runs agreed on the measurements, but the file order in [the raw line inventory](../metrics/loc.json) varied. The next regression test should compare two reports generated from identical inputs in a clean checkout and verify stable ordering without changing the raw counts.
 
-The build still identifies itself as a development version. When the merged revision meets all v1.0 criteria, record the revision and evidence, deliver the three requested evidence-linked bullets privately and proceed to the typed intermediate representation. Keep the accepted compiler available as the reference for subsequent work.
-
-## Session convention
-
-Record the Pacific date, branch tips inspected, substantive changes, test evidence, remaining gaps and next objective. Use the linked Git history and CI for the commit IDs generated after this document. If interrupted, recover from the last verified remote work and any surviving private handoff. Do not count unpublished or unfinished tests as successful.
+The build still identifies itself as a development version. The v1.0 review must cover each acceptance criterion, including arithmetic edge cases, the CLI and the documented build. The accepted revision will serve as the reference for the typed intermediate representation.

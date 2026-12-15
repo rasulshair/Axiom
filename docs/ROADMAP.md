@@ -4,7 +4,21 @@
 
 The first milestone is a reproducible v1.0 of the [specified language and compiler](SPEC.md). The next question is whether an Axiom-specific intermediate representation (IR) can improve numerical programs while preserving the behavior of the existing LLVM path. Keep that path available for direct comparison.
 
-The table describes planned work. [Project status](STATUS.md) records what has shipped and what to do next. Each week runs Tuesday through Monday. Fix incorrect output, broken builds and regressions first. Proceed early when prerequisites pass. Carry unfinished work forward explicitly and keep independent verification moving if a dependency blocks implementation.
+The dates below are planning targets. [Project status](STATUS.md) records verified progress. Correctness regressions and broken builds take priority over new features. Each stage depends on the preceding correctness checks.
+
+## Who should be able to use Axiom?
+
+An engineer with a small numerical kernel should be able to run it, inspect the generated code and compare the result with a reference. A student learning how compilation works should be able to change a loop, see the corresponding IR and understand a diagnostic without reading the compiler sources.
+
+| User task | Acceptance check |
+| --- | --- |
+| Run a first program | Follow the README from a clean checkout without installing the benchmarking or test suite. Check the result against the example output. |
+| Adapt the example | Change an input and predict the new result. Give an incorrect array shape and locate the problem from the diagnostic. |
+| Inspect an optimization | Trace a loop from source to IR and assembly. Compare two optimization settings while preserving the numerical result. |
+| Report a problem | Provide a small reproducer, the compiler version, expected output and actual output without sharing private data. |
+| Try a release | Validate the supported platform, installation, sample output and cleanup from a clean environment before recommending a release. |
+
+Review [reported issues](https://github.com/rasulshair/Axiom/issues) alongside the weekly work. Repeated installation failures, unclear diagnostics and concrete examples of missing functionality should inform priorities. Passing a smoke test establishes that a workflow runs. Adoption requires separate evidence from users.
 
 ## Weekly plan
 
@@ -28,7 +42,7 @@ The table describes planned work. [Project status](STATUS.md) records what has s
 1. Pin the baseline revision, input and flags. Test a case where the change should help and a counterexample where it must stay disabled. The [ordered reduction regression](../tests/lit/regress/bug001.ax) is one such counterexample.
 2. Compare the same program through both paths and, for numerical kernels, the independent C++ reference. A faster result with changed behavior fails. Keep experimental paths opt-in during validation. Changes to language semantics require explicit approval.
 3. Follow the [measurement protocol](../bench/README.md). Record hardware, toolchain, flags, worker count, warmups, raw samples and dispersion. Keep checked, unchecked, serial and parallel results separate. Attribute each optimization to [Axiom or LLVM](OPTIMIZATIONS.md).
-4. Link the test and evidence to the [design decision](DESIGN.md) or [defect](BUGS.md). Record the remaining uncertainty and one concrete next step in the [handoff](STATUS.md).
+4. Link the test and evidence to the [design decision](DESIGN.md) or [defect](BUGS.md). Record limitations and open questions in [project status](STATUS.md).
 
 ## Quality goals
 
@@ -41,8 +55,6 @@ The [v1.0 requirements](SPEC.md) remain in force. These additional targets guide
 | 500 million cumulative fuzz executions | Sum final counts from distinct logged runs. Keep the target, seeds, duration and findings with each campaign. Exclude duplicate logs and intermediate counters. |
 | 50 or more benchmark cases | Identify a case by kernel, shape and workload. Repeated timing samples, baselines and optimization flags belong to that case. |
 
-The initial size estimate of 15,000–30,000 lines carries no acceptance weight. Report source, tests and tooling separately. Prefer the smallest implementation that meets the requirements.
+## Release evidence
 
-## Weekly review
-
-Every Monday, connect one design decision to a real program. Trace the relevant code, compare an alternative, link the supporting test or measurement and identify the biggest remaining risk. Update the handoff with the week's actual outcome. On March 8, account for every milestone, including incomplete work, and give reproduction steps for the final evidence.
+The final report will trace a program through both compiler paths, explain the design tradeoffs and link reproducible measurements. Each milestone needs an explicit outcome, including any unresolved failures or unsupported configurations.
