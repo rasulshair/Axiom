@@ -1,6 +1,7 @@
 #include "axiom/backend.hpp"
 #include <chrono>
 #include <filesystem>
+#include <llvm/ADT/StringMap.h>
 #include <llvm/IR/LegacyPassManager.h>
 #include <llvm/IR/Module.h>
 #include <llvm/IR/Verifier.h>
@@ -11,6 +12,7 @@
 #include <llvm/Support/TargetSelect.h>
 #include <llvm/Target/TargetMachine.h>
 #include <llvm/TargetParser/Host.h>
+#include <llvm/TargetParser/SubtargetFeature.h>
 namespace ax {
 namespace {
 namespace fs = std::filesystem;
@@ -97,10 +99,26 @@ bool compile(const Program &p, const Options &o, Diagnostics &d) {
     d.error({}, error);
     return false;
   }
-  auto cpu = o.native ? llvm::sys::getHostCPUName() : llvm::StringRef("x86-64");
+  llvm::StringRef cpu = "x86-64";
+  llvm::SubtargetFeatures features;
+  if (o.native) {
+    llvm::StringMap<bool> host;
+    if (llvm::sys::getHostCPUFeatures(host) && !host.empty()) {
+      if (auto name = llvm::sys::getHostCPUName(); !name.empty())
+        cpu = name;
+      // A guest can expose a CPU model while masking some of its instructions.
+      // Apply exclusions last so implied features cannot undo the guest's mask.
+      for (bool enabled : {true, false})
+        for (const auto &feature : host)
+          if (feature.getValue() == enabled)
+            features.AddFeature(feature.getKey(), enabled);
+    }
+  }
+  if (o.avx2)
+    features.AddFeature("avx2");
   auto speed = static_cast<llvm::CodeGenOptLevel>(o.level);
   std::unique_ptr<llvm::TargetMachine> machine(
-      target->createTargetMachine(triple, cpu, o.avx2 ? "+avx2" : "", llvm::TargetOptions{},
+      target->createTargetMachine(triple, cpu, features.getString(), llvm::TargetOptions{},
                                   llvm::Reloc::PIC_, std::nullopt, speed));
   if (!machine) {
     d.error({}, "cannot initialize target");

@@ -2,6 +2,7 @@
 
 ## Unreleased · December 14, 2026
 
+- Fixed [native code generation on virtual CPUs](BUGS.md) that expose a processor model with a restricted instruction set.
 - Added the `./axiom` launcher for running and inspecting local programs, an editable [linear regression example](../examples/fit.ax) and a [problem report form](../.github/ISSUE_TEMPLATE/problem.yml).
 - Added a [12-week engineering plan](ROADMAP.md) with evidence requirements for v1.0 and subsequent compiler experiments.
 - Separated the [compiler specification](SPEC.md) from the [development guide](DEVELOPMENT.md), including a reproducible example of the ordered reduction regression.

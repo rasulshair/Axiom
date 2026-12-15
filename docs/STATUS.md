@@ -10,7 +10,11 @@ The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [
 
 The [quick start](../README.md#quick-start) builds only the compiler and runtime. The [line fit](../examples/fit.ax) uses centered observations and the [C++ reference](../bench/cpp/reference.cpp) solves the normal equations independently. The [driver tests](../tests/driver.py) cover modified inputs, exit codes, diagnostics, paths with spaces and cleanup. The archived measurements below describe the original baseline.
 
-## Local evidence
+## Native target verification
+
+The [native target regression](BUGS.md) reproduced an illegal instruction with the pre-fix compiler at `766b71d` in a restricted QEMU guest. The corrected compiler passed both the reduced test and the matrix multiplication example on that guest. Local Clang and GCC debug and release builds and the separate Clang sanitizer build passed with local leak detection disabled. The [development guide](DEVELOPMENT.md) describes the reproduction procedure. The performance tables predate this change.
+
+## Baseline evidence
 
 |Area|Status and evidence|
 |---|---|

@@ -17,6 +17,10 @@ build/sum-o3
 
 Run the second binary on an AVX2-capable host. Inspect the optimized code with `--emit-llvm`, `--emit-asm` and `--remarks`. The [optimization notes](OPTIMIZATIONS.md) explain why parallelizing additions can change a result even when every input is finite.
 
+### Testing native code on a restricted CPU
+
+The regular suite exercises [diagonal stores](../tests/lit/regress/bug002.ax) on the current host. With a release build and a `qemu-x86_64` installation that supports the EPYC-Genoa model, run `tests/masked_cpu.sh` to test the same program with AVX-512 disabled. Pass an alternate release compiler as the first argument to compare revisions. Missing-feature warnings from QEMU describe the restricted guest. The script checks that compilation succeeds, the program exits normally and its output matches exactly.
+
 ## Verification
 
 Add the regression before the fix. Use [unit tests](../tests/unit) for individual components, [lit](../tests/lit) for compiler output and execution, and [diagnostic cases](../tests/errors) for invalid programs. The [differential suite](../tests/differential.py) compares compiled programs with independent results. Record the cause, reproduction and test in the [defect register](BUGS.md).
