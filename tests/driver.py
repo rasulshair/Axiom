@@ -52,6 +52,10 @@ with tempfile.TemporaryDirectory(prefix='axiom launcher ') as td:
     assert launch('run', local.name).stdout.splitlines() == ['2', '1', '11']
     local.write_text(local.read_text().replace('predict(samples, 5.0)', 'predict(samples, 6.0)'))
     assert launch('run', local.name, '-O0').stdout.splitlines() == ['2', '1', '13']
+    local.write_text(local.read_text().replace('samples: [f64; 5]', 'samples: [f64; 6]'))
+    shape = launch('check', local.name, status=1)
+    assert 'expected [f64; 5], got [f64; 6]' in shape.stderr
+    assert 'predict(samples, 6.0)' in shape.stderr and '^' in shape.stderr
     local.write_text('fn main() -> i64 { return 7; }')
     launch('run', local.name, status=7)
     local.write_text('fn main() -> i64 { return true; }')
@@ -59,3 +63,29 @@ with tempfile.TemporaryDirectory(prefix='axiom launcher ') as td:
     assert sentinel.read_text() == 'preserve me'
     assert set(work.iterdir()) == {local, sentinel}
 print('Driver modes and diagnostics PASS')
+
+# Treat the exit status, source coordinate and message as part of the runtime
+# diagnostic. A signal or sanitizer abort must never count as the expected trap.
+with tempfile.TemporaryDirectory() as td:
+    program = pathlib.Path(td) / 'trap.ax'
+    binary = pathlib.Path(td) / 'trap'
+    for expr, column, diagnostic in [
+        ('a[0, 3]', 23, 'index 3 outside [0, 3)'),
+        ('a[1, -1]', 23, 'index -1 outside [0, 3)'),
+        ('a[2, 0]', 20, 'index 2 outside [0, 2)'),
+        ('a[-1, 0]', 20, 'index -1 outside [0, 2)'),
+        ('-9223372036854775808 % -1', 39, 'invalid i64 division'),
+        ('5 % 0', 20, 'invalid i64 division'),
+    ]:
+        # Both invalid columns would address a valid element after flattening.
+        # Keeping the binding unused also exercises side-effect analysis.
+        program.write_text('fn main() -> i64 {\n    let a: [f64; 2, 3];\n'
+                           f'    let unused = {expr};\n    return 0;\n}}\n')
+        for level in ('-O0', '-O3'):
+            run(program, level, '-o', binary)
+            result = subprocess.run([binary], capture_output=True, text=True, timeout=10)
+            expected = (2, '', f'axiom:3:{column}: {diagnostic}\n')
+            observed = (result.returncode, result.stdout, result.stderr)
+            if observed != expected:
+                raise AssertionError((expr, level, expected, observed))
+        print('Checked trap', expr, 'PASS')

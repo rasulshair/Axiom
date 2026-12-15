@@ -36,12 +36,12 @@ The first run used implicitly zeroed output storage. The next run explicitly zer
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 18 CTest entries. The release configuration ran 186 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 18 CTest entries. The release configuration ran 189 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
 |unit|10|
-|lit|17|
+|lit|20|
 |negative|86|
 |differential|55|
 |examples|15|
@@ -49,7 +49,7 @@ The [recorded configurations](verification/matrix.json) each passed 18 CTest ent
 |inventory|1|
 |version|1|
 
-Coverage of src/ reached 95.22% of lines and 91.25% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 95.42% of lines and 93.14% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -69,7 +69,7 @@ The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) a
 
 ## Code inventory
 
-1,739 C++ code lines across src/ and include/. Tests have 333 lines recognized by tokei and 182 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+1,739 C++ code lines across src/ and include/. Tests have 358 lines recognized by tokei and 225 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -86,7 +86,7 @@ The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|333|
+|tests|358|
 
 ## Compilation
 

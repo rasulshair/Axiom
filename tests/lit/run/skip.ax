@@ -1,0 +1,16 @@
+// RUN: %axc -O0 %s -o %t && %t | %check %s --match-full-lines
+// RUN: %axc -O3 --no-inline %s -o %t && %t | %check %s --match-full-lines
+// CHECK: false
+// CHECK-NEXT: true
+// CHECK-NEXT: true
+// CHECK-NEXT: false
+fn probe(enabled: bool, a: [f64; 1], i: i64) {
+    print(enabled && (i == 0 || 4 / i > 1) && a[i] == 0.0);
+    print(!enabled || (i != 0 && 4 % i == 0));
+}
+fn main() -> i64 {
+    let a: [f64; 1];
+    probe(false, a, 1);
+    probe(true, a, 0);
+    return 0;
+}

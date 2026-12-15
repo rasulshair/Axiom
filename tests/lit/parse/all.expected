@@ -42,3 +42,23 @@ fn main -> i64
           int 4
     return
       name x
+fn inspect -> bool
+  param x : f64
+  block
+    let samples : [f64; 4]
+    let pair : [f64; 2, 2]
+    return
+      binary ||
+        binary ==
+          index samples
+            int 1
+          name x
+        binary &&
+          binary !=
+            index pair
+              int 0
+              int 1
+            real 0.0
+          binary >=
+            name x
+            real 1.0e-3

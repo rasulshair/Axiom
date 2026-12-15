@@ -39,4 +39,8 @@ A clean Debian 13 x86-64 build with Clang and LLVM 18.1.8 returned the expected 
 
 [BUG-003](BUGS.md) now accepts the minimum i64 with decimal padding. The [native regression](../tests/lit/regress/bug003.ax) exercises both O0 and O3. The command-line launcher returned the same value in both modes, while out-of-range literals retained the expected diagnostic.
 
-Complete the hardening checks for signed zero, trapping remainder, nested short circuits, per-dimension bounds and forwarded aliases. Review the [v1.0 checklist](SPEC.md#9-release-criteria-for-v10) against the candidate and its hosted checks before accepting a reference compiler.
+## Hardening and next objective
+
+The [arithmetic](../tests/lit/run/arithmetic.ax), [forwarded alias](../tests/lit/run/forwarded.ax) and [nested short-circuit](../tests/lit/run/skip.ax) cases pass. The [driver](../tests/driver.py) checks exact runtime diagnostics and exit status for both array dimensions and trapping remainder at O0 and O3. The [five configurations](../metrics/verification/matrix.json) passed. [Coverage](../metrics/coverage.txt) reached 95.42% of lines and 93.14% of branches.
+
+The [release review](ACCEPTANCE.md) maps every milestone to evidence and gaps. Next, exercise a local install outside the checkout, including runtime lookup after moving the installation. Candidate measurements and hosted review remain open.
