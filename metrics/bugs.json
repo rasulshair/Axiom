@@ -1,0 +1,13 @@
+{
+  "Found by": {
+    "test": 1
+  },
+  "Phase": {
+    "irgen": 1
+  },
+  "Severity": {
+    "miscompile": 1
+  },
+  "entries": 1,
+  "fixes_with_test": 1
+}
