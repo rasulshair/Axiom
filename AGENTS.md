@@ -1,6 +1,6 @@
 # Axiom engineering instructions
 
-Read [the specification](docs/SPEC.md), [handoff](docs/STATUS.md), [design](docs/DESIGN.md), [optimization ownership](docs/OPTIMIZATIONS.md) and [defect register](docs/BUGS.md). Confirm the repository is rasulshair/Axiom. Inspect both branch tips, recent history, PRs and checks. Pull the latest changes with fast-forward updates or retrieve a verified snapshot of the corresponding Git trees. Reconcile any unpublished work with the remote state.
+Read [the specification](docs/SPEC.md), [roadmap](docs/ROADMAP.md), [handoff](docs/STATUS.md), [design](docs/DESIGN.md), [optimization ownership](docs/OPTIMIZATIONS.md) and [defect register](docs/BUGS.md). Confirm the repository is rasulshair/Axiom. Inspect both branch tips, recent history, PRs and checks. Pull the latest changes with fast-forward updates or retrieve a verified snapshot of the corresponding Git trees. Reconcile any unpublished work with the remote state.
 
 ## Work cycle
 
@@ -15,3 +15,5 @@ Read [the specification](docs/SPEC.md), [handoff](docs/STATUS.md), [design](docs
 ## Release review
 
 Verify each acceptance row in docs/SPEC.md, including the scaffold. Review the measurements and public claims for accuracy. Results from one host only apply to that run. Release wording and résumé bullets require checked-in evidence and successful remote CI. Do not change visibility as part of a routine build.
+
+Record v1.0 acceptance against a specific merged revision. Continue with the next unfinished item in the roadmap. Preserve the baseline for comparisons. At each weekly review, link the relevant code, decision, test and remaining work in the handoff. Dates and numerical goals never establish completion.
