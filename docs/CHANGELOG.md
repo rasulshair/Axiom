@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Inspect [typed scalar instructions](IR.md) with the experimental `--dump-ir` option.
 - Pin the [verified reference compiler](ACCEPTANCE.md) and validate build records during report replay.
 - Refresh the numerical comparison after the native CPU fix and [compare generated executables](../bench/README.md#measured-revisions) across the driver change.
 - Reject empty output paths before the compiler can overwrite an existing executable or object ([BUG-004](BUGS.md)).

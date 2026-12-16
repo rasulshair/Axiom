@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 16, 2026, Pacific time · v1.0 reference compiler verified · experimental IR pending**
+**December 16, 2026, Pacific time · v1.0 reference compiler verified · opt-in scalar IR inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -87,6 +87,12 @@ The [v1.0 acceptance review](ACCEPTANCE.md) selected [d0daefd](https://github.co
 
 Six [new evidence checks](../tests/release_evidence.py) reproduced gaps in the handling of damaged build records. The collector now rejects missing commands, contradictory totals, repeated CTest summaries and sanitizer or analysis findings. The [replay](../tests/reproduce.sh) runs these checks on a snapshot. All six local build configurations passed their 21 test groups. There are no known blockers to starting the next experiment.
 
+## Experimental scalar IR
+
+The [typed instruction dump](IR.md) accepts straight-line scalar functions and verifies definitions, operand types, source positions and returns. The [golden tests](../tests/lit/ir) and [verifier tests](../tests/unit/ir.cpp) cover stable output, invalid references, type errors and unsupported constructs. A clean Ubuntu 24.04.5 userspace matched the scale fixture and rejected the conditional dump without partial output. The direct compiler executed the conditional normally. This is a tested workflow. No independent user feedback is available.
+
+The [five configurations](../metrics/verification/matrix.json) and the coverage build each passed 29 test groups. ASan and UBSan reported no errors with local leak detection disabled. [Coverage](../metrics/coverage.txt) reached 95.95% of lines and 92.72% of branches. [Static analysis](../metrics/analysis.json) found no project diagnostics. Repeating the [binary comparison](../bench/README.md#measured-revisions) against the accepted compiler matched all 48 archived digests. The numerical measurements still describe the baseline. The experimental representation has no executable backend yet.
+
 ## Next objective
 
-Add an opt-in dump of typed scalar instructions with source coordinates and a verifier for invalid operands, types and references. Keep the direct LLVM path as the default and require exact fixtures for the new output before adding control flow.
+Extend the typed dump and verifier to numeric comparisons and Boolean equality. Cover mixed-type rejection and floating-point comparisons. Continue rejecting short-circuit expressions until conditional control flow can preserve skipped operands.

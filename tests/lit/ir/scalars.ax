@@ -1,0 +1,24 @@
+fn flipped() -> bool { return !false; }
+fn ratio(x: f64) -> f64 { return -x / 2.0; }
+fn main() -> i64 {
+    let x = -9223372036854775808;
+    return x % 2;
+}
+// RUN: %axc --dump-ir %s | %check %s
+// RUN: %axc -O0 %s -o %t && %t
+// RUN: %axc -O3 %s -o %t && %t
+// CHECK: fn flipped -> bool
+// CHECK-NEXT: %0: bool = const false
+// CHECK-NEXT: %1: bool = not %0
+// CHECK-NEXT: ret %1
+// CHECK-NEXT: fn ratio -> f64
+// CHECK-NEXT: %0: f64 = param
+// CHECK-NEXT: %1: f64 = neg %0
+// CHECK-NEXT: %2: f64 = const 2.0
+// CHECK-NEXT: %3: f64 = div %1, %2
+// CHECK-NEXT: ret %3
+// CHECK-NEXT: fn main -> i64
+// CHECK-NEXT: %0: i64 = const -9223372036854775808
+// CHECK-NEXT: %1: i64 = const 2
+// CHECK-NEXT: %2: i64 = rem %0, %1
+// CHECK-NEXT: ret %2

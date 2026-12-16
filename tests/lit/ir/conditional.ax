@@ -1,0 +1,9 @@
+fn identity(a: bool) -> bool { return !(!a); }
+fn main() -> i64 {
+    if true { return 0; }
+    return 1;
+}
+// RUN: %axc --dump-ir %s > %t.out 2> %t.err; test $? -eq 1
+// RUN: test ! -s %t.out && %check %s < %t.err
+// RUN: %axc -O3 %s -o %t && %t
+// CHECK: :3:5: error: experimental IR does not support this statement
