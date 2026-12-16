@@ -8,6 +8,9 @@ git archive "${1:-HEAD}" | tar xf - -C "$work"
 cd "$work"
 files=(README.md metrics/{BENCHMARKS.md,RESULTS.md,bench.json,bugs.json,inventory.json,loc.json,summary.json})
 tokei --version
+if [[ -f tests/release_evidence.py ]]; then
+    python3 tests/release_evidence.py
+fi
 sha256sum "${files[@]}" > tracked.sha
 for pass in 1 2; do
     python3 bench/run_bench.py --stage report

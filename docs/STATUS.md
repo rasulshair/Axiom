@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 16, 2026, Pacific time · reproducibility review · v1.0 review pending**
+**December 16, 2026, Pacific time · v1.0 reference compiler verified · experimental IR pending**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -81,6 +81,12 @@ The refreshed [comparison](../metrics/RESULTS.md) uses twelve cases and [84 tria
 
 All 48 [executable digests](../metrics/verification/native-binaries.sha256) agreed across the driver fix. At `d454186`, the [no-inline probe](../metrics/ir.json) reported vectorization on eight of twelve hot loops. The fifteen sets of instruction counts before and after the handwritten passes matched the earlier measurements. The [trial validation tests](../tests/benchmark_reports.py) include a mislabeled baseline and incompatible machine metadata. No new external usage reports were available. The next usability check is to take the minimal installation through a clean checkout of the merged candidate.
 
+## Reference compiler
+
+The [v1.0 acceptance review](ACCEPTANCE.md) selected [d0daefd](https://github.com/rasulshair/Axiom/commit/d0daefdde1502682b19a494c4e697a227745a6b8) after verifying the merged tree, the [four main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49779140965) and the minimal installation. This pins a comparison point for experimental work. No release artifact or tag was published.
+
+Six [new evidence checks](../tests/release_evidence.py) reproduced gaps in the handling of damaged build records. The collector now rejects missing commands, contradictory totals, repeated CTest summaries and sanitizer or analysis findings. The [replay](../tests/reproduce.sh) runs these checks on a snapshot. All six local build configurations passed their 21 test groups. There are no known blockers to starting the next experiment.
+
 ## Next objective
 
-Verify the exact merged tree and hosted matrix for [PR #3](https://github.com/rasulshair/Axiom/pull/3) against the [acceptance checklist](ACCEPTANCE.md). Merge requires all checks and review clearance. No release has been declared.
+Add an opt-in dump of typed scalar instructions with source coordinates and a verifier for invalid operands, types and references. Keep the direct LLVM path as the default and require exact fixtures for the new output before adding control flow.
