@@ -67,6 +67,10 @@ The [quick-start test](../tests/quickstart.sh) passed on a clean Ubuntu 24.04.5 
 
 The [seven-seed run](../metrics/fuzz-frontend-20261216.json) at `894751c` completed 2,694,625 executions with no crash artifact or sanitizer error. An external symbolizer warning limits stack trace detail. The [archive tests](../tests/campaigns.py) reject repeated logs even after recompression. The [five builds](../metrics/verification/matrix.json) and coverage build each passed 21 CTest entries. Local leak detection remained disabled. [Line and branch coverage](../metrics/coverage.txt) reached 95.42% and 93.14%.
 
+## Driver output protection
+
+[BUG-004](BUGS.md) reproduced with an empty argument after `-o`. The [driver regression](../tests/driver.py) checks that existing files survive and that check-only commands can read a file named `a.out`. The five [local configurations](../metrics/verification/matrix.json) and coverage build each passed all 21 CTest entries. ASan and UBSan passed with leak detection disabled locally. [Coverage](../metrics/coverage.txt) reached 95.63% of lines and 93.29% of branches, with no [project diagnostics](../metrics/analysis.json) from clang-tidy. The Ubuntu quick start, installation and empty-path check passed with Clang 18.1.3.
+
 ## Next objective
 
 Repeat the full [runtime comparison](../bench/README.md) after the CPU feature fix and keep the earlier measurements identifiable. [PR #3](https://github.com/rasulshair/Axiom/pull/3) needs final CI and merge review. The [release review](ACCEPTANCE.md) is still open.

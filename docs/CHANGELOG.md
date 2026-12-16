@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Reject empty output paths before the compiler can overwrite an existing executable or object ([BUG-004](BUGS.md)).
 - Preserve [distinct fuzz campaigns](DEVELOPMENT.md#fuzz-evidence) and check decimal boundaries under ASan and UBSan.
 - Keep cached checks silent and verify [the minimal Ubuntu installation](DEVELOPMENT.md#minimal-ubuntu-installation-check).
 - Validate benchmark flags, samples and exit statuses before replacing [benchmark tables](../bench/README.md#validating-saved-trials).

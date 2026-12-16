@@ -2,46 +2,46 @@ Test project ./build/debug
       Start 16: differential
       Start 15: examples
       Start 17: driver
- 1/21 Test #17: driver .................................   Passed    2.50 sec
+ 1/21 Test #15: examples ...............................   Passed    2.65 sec
       Start 14: golden
- 2/21 Test #15: examples ...............................   Passed    2.61 sec
+ 2/21 Test #17: driver .................................   Passed    2.66 sec
       Start 13: types
- 3/21 Test #13: types ..................................   Passed    1.12 sec
-      Start 12: syntax
- 4/21 Test #14: golden .................................   Passed    1.53 sec
-      Start 21: install_local
- 5/21 Test #21: install_local ..........................   Passed    0.21 sec
-      Start 19: trials
- 6/21 Test #12: syntax .................................   Passed    0.56 sec
-      Start 20: inventory
- 7/21 Test #19: trials .................................   Passed    0.26 sec
-      Start 11: version
- 8/21 Test #20: inventory ..............................   Passed    0.24 sec
-      Start  1: Sema.ForwardCallAndShadow
- 9/21 Test  #1: Sema.ForwardCallAndShadow ..............   Passed    0.01 sec
-      Start  2: Sema.BuiltinsAndCasts
-10/21 Test  #2: Sema.BuiltinsAndCasts ..................   Passed    0.01 sec
-      Start  3: Parser.Recovery
-11/21 Test  #3: Parser.Recovery ........................   Passed    0.01 sec
-      Start  9: Optimizer.Identities
-12/21 Test #11: version ................................   Passed    0.06 sec
-      Start  6: Lexer.Symbols
-13/21 Test  #9: Optimizer.Identities ...................   Passed    0.01 sec
-      Start  5: Lexer.Tokens
-14/21 Test  #6: Lexer.Symbols ..........................   Passed    0.01 sec
-      Start  7: Lexer.BadBytesAndExponent
-15/21 Test  #5: Lexer.Tokens ...........................   Passed    0.01 sec
-      Start  4: Parser.LeftAssociative
-16/21 Test  #7: Lexer.BadBytesAndExponent ..............   Passed    0.01 sec
-      Start 10: Optimizer.PreservesNonFiniteAndCalls
-17/21 Test  #4: Parser.LeftAssociative .................   Passed    0.01 sec
-      Start  8: Lexer.EmbeddedNul
-18/21 Test #10: Optimizer.PreservesNonFiniteAndCalls ...   Passed    0.01 sec
+ 3/21 Test #13: types ..................................   Passed    1.18 sec
       Start 18: campaigns
+ 4/21 Test #14: golden .................................   Passed    1.70 sec
+      Start 12: syntax
+ 5/21 Test #18: campaigns ..............................   Passed    1.08 sec
+      Start 21: install_local
+ 6/21 Test #12: syntax .................................   Passed    0.63 sec
+      Start 19: trials
+ 7/21 Test #21: install_local ..........................   Passed    0.25 sec
+      Start 20: inventory
+ 8/21 Test #19: trials .................................   Passed    0.20 sec
+      Start 11: version
+ 9/21 Test #11: version ................................   Passed    0.02 sec
+      Start  1: Sema.ForwardCallAndShadow
+10/21 Test  #1: Sema.ForwardCallAndShadow ..............   Passed    0.01 sec
+      Start  2: Sema.BuiltinsAndCasts
+11/21 Test  #2: Sema.BuiltinsAndCasts ..................   Passed    0.01 sec
+      Start  3: Parser.Recovery
+12/21 Test  #3: Parser.Recovery ........................   Passed    0.01 sec
+      Start  5: Lexer.Tokens
+13/21 Test  #5: Lexer.Tokens ...........................   Passed    0.01 sec
+      Start  9: Optimizer.Identities
+14/21 Test  #9: Optimizer.Identities ...................   Passed    0.01 sec
+      Start  7: Lexer.BadBytesAndExponent
+15/21 Test  #7: Lexer.BadBytesAndExponent ..............   Passed    0.01 sec
+      Start  6: Lexer.Symbols
+16/21 Test  #6: Lexer.Symbols ..........................   Passed    0.01 sec
+      Start  4: Parser.LeftAssociative
+17/21 Test  #4: Parser.LeftAssociative .................   Passed    0.01 sec
+      Start 10: Optimizer.PreservesNonFiniteAndCalls
+18/21 Test #10: Optimizer.PreservesNonFiniteAndCalls ...   Passed    0.01 sec
+      Start  8: Lexer.EmbeddedNul
 19/21 Test  #8: Lexer.EmbeddedNul ......................   Passed    0.01 sec
-20/21 Test #18: campaigns ..............................   Passed    0.94 sec
-21/21 Test #16: differential ...........................   Passed   10.47 sec
+20/21 Test #20: inventory ..............................   Passed    0.13 sec
+21/21 Test #16: differential ...........................   Passed   10.44 sec
 
 100% tests passed out of 21
 
-Total Test time (real) =  10.48 sec
+Total Test time (real) =  10.45 sec

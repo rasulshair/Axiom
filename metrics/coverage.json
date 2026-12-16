@@ -158,10 +158,10 @@
           "filename": "src/driver/main.cpp",
           "summary": {
             "branches": {
-              "count": 102,
-              "covered": 95,
-              "notcovered": 7,
-              "percent": 93.13725490196079
+              "count": 110,
+              "covered": 104,
+              "notcovered": 6,
+              "percent": 94.54545454545455
             },
             "functions": {
               "count": 5,
@@ -174,9 +174,9 @@
               "percent": 100
             },
             "lines": {
-              "count": 145,
-              "covered": 141,
-              "percent": 97.24137931034483
+              "count": 151,
+              "covered": 150,
+              "percent": 99.33774834437085
             },
             "mcdc": {
               "count": 0,
@@ -185,10 +185,10 @@
               "percent": 0
             },
             "regions": {
-              "count": 141,
-              "covered": 138,
-              "notcovered": 3,
-              "percent": 97.87234042553192
+              "count": 152,
+              "covered": 150,
+              "notcovered": 2,
+              "percent": 98.68421052631578
             }
           }
         },
@@ -385,10 +385,10 @@
       ],
       "totals": {
         "branches": {
-          "count": 1006,
-          "covered": 937,
-          "notcovered": 69,
-          "percent": 93.14115308151094
+          "count": 1014,
+          "covered": 946,
+          "notcovered": 68,
+          "percent": 93.29388560157791
         },
         "functions": {
           "count": 98,
@@ -401,9 +401,9 @@
           "percent": 100
         },
         "lines": {
-          "count": 1506,
-          "covered": 1437,
-          "percent": 95.4183266932271
+          "count": 1512,
+          "covered": 1446,
+          "percent": 95.63492063492063
         },
         "mcdc": {
           "count": 0,
@@ -412,10 +412,10 @@
           "percent": 0
         },
         "regions": {
-          "count": 1224,
-          "covered": 1178,
-          "notcovered": 46,
-          "percent": 96.24183006535948
+          "count": 1235,
+          "covered": 1190,
+          "notcovered": 45,
+          "percent": 96.35627530364373
         }
       }
     }

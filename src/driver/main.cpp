@@ -7,6 +7,7 @@
 #include <iostream>
 #include <llvm/Config/llvm-config.h>
 #include <optional>
+#include <stdexcept>
 namespace {
 struct Driver {
   ax::Options opts;
@@ -17,9 +18,11 @@ struct Driver {
   bool parse(int argc, char **argv) {
     for (int i = 1; i < argc; ++i) {
       std::string_view a = argv[i];
-      if (a == "-o" && i + 1 < argc)
+      if (a == "-o") {
+        if (i + 1 == argc || argv[i + 1][0] == '\0')
+          throw std::invalid_argument("expected a nonempty path after -o");
         opts.output = argv[++i];
-      else if (a.size() == 3 && a.starts_with("-O") && a[2] >= '0' && a[2] <= '3')
+      } else if (a.size() == 3 && a.starts_with("-O") && a[2] >= '0' && a[2] <= '3')
         opts.level = a[2] - '0';
       else if (a == "--dump-tokens" || a == "--dump-ast" || a == "--dump-typed" ||
                a == "--dump-opt")
@@ -55,12 +58,17 @@ struct Driver {
     }
     if (opts.input.empty())
       return false;
+    // Checks and dumps stop before code generation and never open an output.
+    if (check || !dump.empty())
+      return true;
     if (opts.output.empty())
       opts.output = opts.emit == ax::Output::Executable ? "a.out"
                     : opts.emit == ax::Output::Object   ? "a.o"
                                                         : "-";
     std::error_code ec;
-    return !std::filesystem::equivalent(opts.input, opts.output, ec);
+    if (std::filesystem::equivalent(opts.input, opts.output, ec))
+      throw std::invalid_argument("input and output refer to the same file: " + opts.input);
+    return true;
   }
   /// Stop on a failed phase so later phases only consume validated data.
   int run() {

@@ -52,7 +52,7 @@ The [recorded configurations](verification/matrix.json) each passed 21 CTest ent
 |trials|1|
 |campaigns|1|
 
-Coverage of src/ reached 95.42% of lines and 93.14% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 95.63% of lines and 93.29% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -69,11 +69,11 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 17,835,156 executions in approximately 1.081 CPU-hours. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
-The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) and 3 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) and 4 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 ## Code inventory
 
-1,739 C++ code lines across src/ and include/. Tests have 553 lines recognized by tokei and 225 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+1,746 C++ code lines across src/ and include/. Tests have 573 lines recognized by tokei and 225 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -84,13 +84,13 @@ The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) a
 |src/ast|36|
 |src/backend|210|
 |src/diag|21|
-|src/driver|149|
+|src/driver|156|
 |src/irgen|403|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|553|
+|tests|573|
 
 ## Compilation
 

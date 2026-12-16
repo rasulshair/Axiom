@@ -30,3 +30,14 @@ The [initial CI failure](https://github.com/rasulshair/Axiom/actions/runs/494445
 - Regression test: tests/lit/regress/bug003.ax
 
 The grammar admits leading zeros in decimal integers. The checker ignores them only for the minimum-value comparison and stores the same canonical value as the unpadded literal. It still rejects [one below the minimum](../tests/errors/type55.ax), [positive overflow](../tests/errors/type56.ax) and [an oversized magnitude with a matching suffix](../tests/errors/type57.ax).
+
+### BUG-004 — Empty output path replaced the default executable
+- Found by: test
+- Phase: driver
+- Severity: data-loss
+- Minimal repro: In a scratch directory with an existing `a.out`, run `axc input.ax -o ""` on a valid program with the old driver.
+- Root cause: An explicitly empty argument and an omitted option shared the same default value. The linker replaced `a.out`. Object mode could also replace `a.o`.
+- Fix: Reject a missing or empty path when parsing `-o`. Check file identity only for commands that generate output. See `fix(driver): reject empty output paths before selecting defaults`.
+- Regression test: tests/driver.py
+
+The regression uses temporary files. It checks both existing outputs, all four emission modes and a symbolic link to the source. It also checks that a source named `a.out` can be inspected without writing to it.

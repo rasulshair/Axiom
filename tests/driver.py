@@ -2,8 +2,8 @@
 import os,pathlib,subprocess,sys,tempfile
 axc=pathlib.Path(sys.argv[1]).resolve()
 src=pathlib.Path(__file__).parents[1]/'bench/kernels/saxpy.ax'
-def run(*args,status=0):
-    p=subprocess.run([axc,*args],capture_output=True,text=True,timeout=40)
+def run(*args, status=0, **options):
+    p=subprocess.run([axc,*args],capture_output=True,text=True,timeout=40,**options)
     if p.returncode!=status:
         raise AssertionError((args,p.returncode,p.stderr))
     return p
@@ -51,6 +51,31 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     local = work/'my data.ax'
     local.write_text((root/'examples/fit.ax').read_text())
     sentinel = work/'a.out'
+    sentinel.write_text('preserve me')
+
+    # An empty quoted output (e.g. an unset shell variable) is distinct from
+    # omitting -o. Neither executable nor object mode may use a fallback here.
+    def direct(*args, status=1):
+        return run(*args, status=status, cwd=work, env=env)
+
+    obj = work/'a.o'
+    obj.write_text('existing object')
+    for flags in ([], ['-c'], ['--emit-llvm'], ['--emit-asm']):
+        failed = direct(local, *flags, '-o', '')
+        assert 'expected a nonempty path after -o' in failed.stderr and not failed.stdout
+    assert 'expected a nonempty path after -o' in direct(local, '-o').stderr
+    assert sentinel.read_text() == 'preserve me' and obj.read_text() == 'existing object'
+    obj.unlink()
+    alias = work/'source link'
+    alias.symlink_to(local)
+    assert 'same file' in direct(local, '-o', alias).stderr
+    alias.unlink()
+    # Read-only operations have no implicit executable output to protect.
+    sentinel.write_bytes(local.read_bytes())
+    assert direct('a.out', '--check', status=0).stdout == ''
+    assert direct('a.out', '--dump-typed', status=0).stdout
+    assert 'same file' in direct('a.out').stderr
+    assert sentinel.read_bytes() == local.read_bytes()
     sentinel.write_text('preserve me')
     assert launch('run', local.name).stdout.splitlines() == ['2', '1', '11']
     local.write_text(local.read_text().replace('predict(samples, 5.0)', 'predict(samples, 6.0)'))

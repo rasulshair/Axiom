@@ -85,7 +85,7 @@ build/release/axc examples/dot.ax -O3 -o build/dot
 build/dot
 ```
 
-The example prints `30`. Keep the runtime archive next to `axc` and a C linker driver on PATH. Use `--help` to list flags. Checked indexing is the default. Use `--unchecked` only after validating the indices and selecting O2 or O3.
+The example prints `30`. Keep the runtime archive next to `axc` and a C linker driver on PATH. Use `--help` to list flags. Choose an output with `-o path`. Omitting it uses `a.out` for executables or `a.o` for objects. An empty argument is an error. Checked indexing is the default. Use `--unchecked` only after validating the indices and selecting O2 or O3.
 
 ## Inspect compilation
 
