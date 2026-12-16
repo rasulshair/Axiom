@@ -9,7 +9,7 @@ enum class Output : std::uint8_t { Executable, Object, Assembly, IR };
 struct Options {
   int level = 0;
   bool noInline = false, unchecked = false, native = false, avx2 = false, remarks = false,
-       timing = false, viaIR = false;
+       timing = false, viaIR = false, irDSE = false;
   Output emit = Output::Executable;
   std::string input, output;
 };

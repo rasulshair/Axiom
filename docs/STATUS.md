@@ -169,6 +169,14 @@ The [read-only analysis](IR.md#inspecting-live-scalar-slots) reports incoming an
 
 All 48 test groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. The 240 release checks include repeated modes. [Coverage](../metrics/coverage.txt) reached 96.75% of lines and 94.42% of branches. Local ASan and UBSan passed with leak detection off. Formatting and [analysis](../metrics/analysis.json) passed. The 78 [native observations](../metrics/verification/scalar-paths.jsonl) and the 48 direct binary hashes reproduced. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
 
+## Dead store elimination
+
+The [liveness change](https://github.com/rasulshair/Axiom/commit/71ac0a75eade23e6fc801c5b1a689019beea9fbb) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/49790304127) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49790312420) jobs. The [optional pass](IR.md#comparing-dead-stores) removes unread writes after convergence, remaps definitions and verifies the result. In the clean Ubuntu check, six graph stores became three and seven O0 LLVM stores became four. Both versions printed 8 and 13 and trapped at line 13, column 11.
+
+All 51 groups passed in each [configuration](../metrics/verification/matrix.json) and the coverage build. The release inventory reports 244 checks including repeated modes. [Coverage](../metrics/coverage.txt) was 96.75% of lines and 94.40% of branches. Formatting, [analysis](../metrics/analysis.json) and ASan and UBSan passed with leak detection off locally. The [112 observations](../metrics/verification/scalar-paths.jsonl) cover 14 distinct input hashes, two levels and four routes including the accepted compiler. All matched the expected exit statuses, stdout and diagnostics. The 48 direct-path binary hashes were unchanged.
+
+The [pass comparison](../bench/README.md#scalar-dead-store-comparison) found fewer O0 instructions on three inputs and identical O2 LLVM modules on all four. Keep the pass opt-in. There is no measured runtime improvement. The extended test, fuzz and benchmark goals remain open.
+
 ## Next objective
 
-Add an opt-in dead store pass. Remove only proven unread writes, preserve argument evaluation, verify the rewritten graph and compare traps and output before and after the pass.
+Test the liveness result independently against paths in generated structured graphs, including joins, first-iteration overwrites and loop-carried values. Preserve trap behavior during every transformation.

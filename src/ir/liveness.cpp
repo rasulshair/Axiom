@@ -86,6 +86,33 @@ std::optional<Liveness> liveness(const Function &fn, Diagnostics &d) {
   return result;
 }
 
+bool eliminateDeadStores(Function &fn, Diagnostics &d) {
+  auto facts = liveness(fn, d);
+  if (!facts)
+    return false;
+  if (facts->deadStores.empty())
+    return true;
+  // Stores define no values. Only positions change, never block IDs.
+  Function next{fn.name, fn.result, fn.loc, {}, fn.starts};
+  next.code.reserve(fn.code.size() - facts->deadStores.size());
+  std::vector<size_t> remap(fn.code.size());
+  for (size_t i = 0; i < fn.code.size(); ++i) {
+    // A deleted first instruction moves its block start to the next survivor.
+    remap[i] = next.code.size();
+    if (facts->deadStores.contains(i))
+      continue;
+    auto &inst = next.code.emplace_back(fn.code[i]);
+    for (auto &id : inst.operands)
+      id = remap[id];
+  }
+  for (auto &start : next.starts)
+    start = remap[start];
+  if (!verify(next, d))
+    return false;
+  fn = std::move(next);
+  return true;
+}
+
 void dumpLiveness(std::ostream &out, const Program &program, Diagnostics &d) {
   std::ostringstream text;
   for (const auto &source : program) {

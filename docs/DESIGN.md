@@ -63,3 +63,9 @@ A slot is live on exit if its current contents might be needed on any outgoing e
 The [analysis](../src/ir/liveness.cpp) verifies reachability and operands before building predecessor lists. It starts with empty sets and revisits predecessors when a block's input changes. Transfer is monotone and the set of slots is finite. A second backwards walk with the final facts identifies stores that cannot reach a read. Reporting stores during the initial walk could incorrectly mark a loop-carried write as dead. The [regressions](../tests/unit/liveness.cpp) include a value read only on the next iteration, conflicting writes and an unreachable block.
 
 Only slot contents are tracked. SSA temporaries, possible integer traps and observable output need separate treatment. The analysis records effect sites and makes no code changes.
+
+## Removing dead stores
+
+The [dead store pass](../src/ir/liveness.cpp) rebuilds a verified function while omitting only stores classified as dead after convergence. The argument computation retains its position relative to prints and traps. The pass never removes an initializer, load or arithmetic instruction. Keeping unused pure arithmetic for later passes limits the reduction but makes the safety argument local.
+
+The replacement graph uses compact instruction indices. Each old index maps to the current length of the replacement before the instruction is processed. Operands refer only to earlier definitions, so they already have a mapping. A removed first instruction maps the block entry to the first survivor. Terminators always survive, block numbers stay fixed and branch targets require no adjustment. The original graph is replaced only after verification succeeds. The [tests](../tests/unit/liveness.cpp) cover a removed block head, idempotence, a loop-carried write and an invalid graph.

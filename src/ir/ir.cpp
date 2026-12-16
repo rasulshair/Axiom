@@ -1,4 +1,5 @@
 #include "axiom/ir.hpp"
+#include "axiom/liveness.hpp"
 #include <charconv>
 #include <cmath>
 #include <optional>
@@ -462,16 +463,16 @@ void print(std::ostream &out, const Function &fn) {
   }
 }
 } // namespace
-std::optional<Function> lower(const ax::Function &source, Diagnostics &d) {
+std::optional<Function> lower(const ax::Function &source, Diagnostics &d, bool dse) {
   Builder builder{{source.name, source.result, source.loc, {}}, d, {}};
-  if (!builder.build(source))
+  if (!builder.build(source) || (dse && !eliminateDeadStores(builder.fn, d)))
     return {};
   return std::move(builder.fn);
 }
-void dump(std::ostream &out, const Program &program, Diagnostics &d) {
+void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse) {
   std::vector<Function> functions;
   for (const auto &source : program) {
-    auto fn = lower(source, d);
+    auto fn = lower(source, d, dse);
     if (!fn)
       return;
     functions.push_back(std::move(*fn));

@@ -1,8 +1,8 @@
 {
-  "source": 2523,
-  "checks": 240,
-  "line_coverage": 96.74943566591422,
-  "branch_coverage": 94.42401960784314,
+  "source": 2555,
+  "checks": 244,
+  "line_coverage": 96.74832962138085,
+  "branch_coverage": 94.39759036144578,
   "fuzz_executions": 18667103,
   "fuzz_cpu_hours": 1.2476591255555556,
   "crash_files": 0,

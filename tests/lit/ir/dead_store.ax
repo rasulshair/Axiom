@@ -1,0 +1,33 @@
+fn main() -> i64 {
+    let mut n = 4;
+    n = 7;
+    n = n + 1;
+    print(n);
+    n = 9;
+    if n > 0 {
+        n = 10;
+    } else {
+        n = 11;
+    }
+    print(13);
+    n = 1 / 0;
+    print(99);
+    return 0;
+}
+// RUN: %axc --dump-ir %s | %check %s --check-prefix=BEFORE
+// RUN: %axc --dump-ir --ir-dse %s | %check %s --check-prefix=AFTER
+// RUN: %axc --via-ir -O0 --emit-llvm %s | %check %s --check-prefix=RAW
+// RUN: %axc --via-ir --ir-dse -O0 --emit-llvm %s | %check %s --check-prefix=OPT
+// BEFORE-COUNT-6: store %
+// BEFORE-NOT: store %
+// AFTER-COUNT-3: store %
+// AFTER-NOT: store %
+// AFTER: div %
+// AFTER-NOT: store %
+// AFTER: ret %
+// RAW-COUNT-7: store i64
+// RAW-NOT: store i64
+// OPT-COUNT-4: store i64
+// OPT-NOT: store i64
+// OPT: call void @ax_bad_div
+// OPT-NOT: store i64

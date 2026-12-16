@@ -68,4 +68,43 @@ TEST(Liveness, RejectUnsupportedWithoutPartialOutput) {
   EXPECT_TRUE(d.failed());
   EXPECT_TRUE(buf.str().empty());
 }
+TEST(DeadStores, RemapRemovedBlockHeadAndOperands) {
+  auto fn =
+      graph("let a=2; let mut x=0; if true {x=a; x=4;} else {x=3;} print(x); return x;");
+  Diagnostics d;
+  auto before = ir::liveness(fn, d);
+  ASSERT_TRUE(before);
+  ASSERT_TRUE(before->deadStores.contains(fn.starts[1]));
+  auto oldSize = fn.code.size();
+  ASSERT_TRUE(ir::eliminateDeadStores(fn, d));
+  EXPECT_EQ(fn.code.size(), oldSize - 1);
+  EXPECT_EQ(fn.code[fn.starts[1]].op, ir::Op::Constant);
+  ASSERT_TRUE(ir::verify(fn, d));
+  ASSERT_TRUE(ir::eliminateDeadStores(fn, d));
+  EXPECT_EQ(fn.code.size(), oldSize - 1);
+}
+TEST(DeadStores, KeepTrapAndLoopCarriedValue) {
+  auto fn = graph("let mut x=0; while x<2 { print(x); x=x+1; } x=3%0; return 0;");
+  Diagnostics d;
+  ASSERT_TRUE(ir::eliminateDeadStores(fn, d));
+  auto after = ir::liveness(fn, d);
+  ASSERT_TRUE(after);
+  EXPECT_EQ(after->mayTrap.size(), 1U);
+  EXPECT_EQ(after->prints.size(), 1U);
+  EXPECT_TRUE(after->deadStores.empty());
+  size_t stores = 0;
+  for (const auto &inst : fn.code)
+    if (inst.op == ir::Op::Store)
+      ++stores;
+  EXPECT_EQ(stores, 1U);
+}
+TEST(DeadStores, RejectInvalidInputBeforeRewriting) {
+  auto fn = graph("let mut x=0; x=1; return 0;");
+  fn.code.back().operands = {3};
+  Diagnostics d;
+  auto size = fn.code.size();
+  EXPECT_FALSE(ir::eliminateDeadStores(fn, d));
+  EXPECT_TRUE(d.failed());
+  EXPECT_EQ(fn.code.size(), size);
+}
 } // namespace

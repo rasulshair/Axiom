@@ -39,3 +39,24 @@ Before replacing either benchmark table, the report stage reads every expected t
 The [regression suite](../tests/benchmark_reports.py) changes copies of real samples in temporary directories. It checks that a bad trial leaves earlier tables intact and that the unchanged archive reproduces both tables byte for byte. Run it with `python3 tests/benchmark_reports.py`.
 
 The generator also checks the recorded hyperfine command against each case, including the requested Python or NumPy implementation. A checksum alone cannot tell which implementation produced an equal value. CPU model, SIMD flags, operating system and tool versions must agree across the run. Each native measurement must use the same logical core as its C++ counterpart. Other stages may use different pinned cores. Matching metadata cannot prove physical machine identity or an idle host.
+
+## Scalar dead store comparison
+
+From the repository root with the release build and LLVM 18 tools available, run the [measurement script](../scripts/compare_dse.py).
+
+```sh
+python3 scripts/compare_dse.py > build/dead-stores.json
+```
+
+The [raw samples](../metrics/verification/dead-stores.json) record the compiler hash, source hashes, host and timings in nanoseconds. The experiment disables AST folding and dead-code elimination and uses `--via-ir` throughout. Compare the graph with and without `--ir-dse` and count the LLVM instructions at O0 and O2. For these fixtures each indented non-comment LLVM instruction occupies one line. Each module must assemble, and its hash must stay constant across repetitions. A slot initializer also emits a store in LLVM.
+
+|Input|Axiom instructions off → on|LLVM O0 instructions off → on|LLVM O2 instructions off → on|Median O2 IR generation in µs off → on|
+|---|---:|---:|---:|---:|
+|[Dead stores](../tests/lit/ir/dead_store.ax)|32 → 29|32 → 29|4 → 4|293.8 → 281.3|
+|[Liveness](../tests/lit/ir/liveness.ax)|40 → 39|44 → 43|2 → 2|281.1 → 301.5|
+|[Loops](../tests/lit/ir/loops.ax)|104 → 103|112 → 111|8 → 8|282.9 → 300.0|
+|[Mutable locals](../tests/lit/ir/state.ax)|48 → 48|48 → 48|6 → 6|294.3 → 336.0|
+
+One pinned core ran one warmup per setting followed by six pairs, alternating which option ran first. Divide the median of `irgen_ns` by 1,000 for microseconds. That phase includes target initialization, lowering and initial LLVM verification. It does not isolate the time spent inside the pass. The raw records also include LLVM phase and full invocation times. The initial three-input run reproduced the instruction counts before adding the mutable-locals control. Only the four-input run is tabulated.
+
+At O2 the paired LLVM module hashes matched in all four cases. The median IR generation time increased in three cases on this shared host. These small samples show no reason to enable the pass by default. This experiment measures compiler behavior. It adds no runtime benchmark cases.

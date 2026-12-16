@@ -517,7 +517,7 @@ public:
     }
     for (const auto &f : p) {
       if (opts.viaIR) {
-        auto graph = ir::lower(f, d);
+        auto graph = ir::lower(f, d, opts.irDSE);
         if (!graph)
           return false;
         defineGraph(*graph);

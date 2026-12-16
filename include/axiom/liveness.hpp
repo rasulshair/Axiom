@@ -11,5 +11,7 @@ struct Liveness {
 };
 /// Compute conservative slot liveness on a verified graph, without rewriting it.
 std::optional<Liveness> liveness(const Function &fn, Diagnostics &d);
+/// Remove only dead writes. Leave the original graph intact on failure.
+bool eliminateDeadStores(Function &fn, Diagnostics &d);
 void dumpLiveness(std::ostream &out, const Program &program, Diagnostics &d);
 } // namespace ax::ir

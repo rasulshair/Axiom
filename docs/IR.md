@@ -144,3 +144,22 @@ In `adjust`, slot `%2` holds `x`. The true arm replaces it, but the false arm st
 In a copy, change `return x;` to `return unused;`. The assignment disappears from the dead store list, while the division remains a possible trap. The loop in `main` keeps both the counter and the accumulated total live at its header. After exit only the total remains live.
 
 The analysis is read-only. It follows both sides of every branch and reports possible traps even if a constant condition would skip one. The compiler also accepts `--dump-liveness` directly. Like `--dump-ir`, it runs before syntax-tree optimizations.
+
+## Comparing dead stores
+
+Run the [dead store example](../tests/lit/ir/dead_store.ax) after the quick start. The optimization is off unless requested.
+
+```sh
+src=tests/lit/ir/dead_store.ax
+axc=build/quickstart/axc
+./axiom live "$src"
+"$axc" --dump-ir "$src" | grep 'store %'
+"$axc" --dump-ir --ir-dse "$src" | grep 'store %'
+work=$(mktemp -d)
+"$axc" --via-ir --ir-dse -O3 "$src" -o "$work/check"
+"$work/check"
+```
+
+The two branches assign 10 and 11. Neither value is read. A final assignment would store the result of `1 / 0`, but evaluating the expression traps. The pass removes all three writes. Both builds still print 8 and 13, report an invalid integer division at line 13, column 11 and exit with status 2. Output on stdout and stderr can appear in a different order when redirected. No path prints 99.
+
+Use `--ir-dse` with `--via-ir` for code generation or with `--dump-ir` to inspect the rewritten graph. It cannot change direct lowering. The [measurement procedure](../bench/README.md#scalar-dead-store-comparison) isolates this pass from the existing AST optimizations.

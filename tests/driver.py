@@ -9,6 +9,9 @@ def run(*args, status=0, **options):
     return p
 assert 'Usage' in run('--help').stderr
 run('--invalid',status=1)
+for flags in ([], ['--via-ir', '--check'], ['--dump-liveness']):
+    failure = run(src, '--ir-dse', *flags, status=1)
+    assert '--ir-dse requires' in failure.stderr and not failure.stdout
 run('--check',src)
 run('does-not-exist.ax',status=1)
 run(src,'-o',src,status=1)

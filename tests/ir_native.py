@@ -15,7 +15,8 @@ def observe(*args):
 
 def check(compiler, fixture, work, reference=None):
     serial = count()
-    routes = [('direct', compiler, []), ('graph', compiler, ['--via-ir'])]
+    routes = [('direct', compiler, []), ('graph', compiler, ['--via-ir']),
+              ('graph-dse', compiler, ['--via-ir', '--ir-dse'])]
     if reference:
         routes.insert(0, ('reference', reference, []))
 
@@ -35,6 +36,7 @@ def check(compiler, fixture, work, reference=None):
                                           stdout=result[1], stderr=result[2])))
 
     compare(fixture, (0, '', ''))
+    compare(fixture.with_name('dead_store.ax'), (2, '8\n13\n', 'axiom:13:11: invalid i64 division\n'))
     compare(fixture.with_name('state.ax'), (0, '18\n4\n6\nfalse\n18.5\n', ''))
     compare(fixture.with_name('returns.ax'), (0, '', ''))
     compare(fixture.with_name('output.ax'), (2, '7\n-0\ntrue\n', 'axiom:5:13: invalid i64 division\n'))
