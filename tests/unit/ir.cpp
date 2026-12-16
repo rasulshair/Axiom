@@ -100,11 +100,33 @@ TEST(IR, TypedOperands) {
   fn.code[1].literal = "nan";
   invalid(fn, "constant");
 }
+TEST(IR, ComparisonOperands) {
+  auto fn = product();
+  fn.result = Bool;
+  auto &compare = fn.code[2];
+  compare.op = Op::Less;
+  invalid(fn, "operands");
+  compare.type = Bool;
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(fn, d));
+  fn.code[0].type = F64;
+  invalid(fn, "operands");
+  compare.op = Op::Equal;
+  invalid(fn, "operands");
+  fn.code[0].type = Bool;
+  fn.code[1].type = Bool;
+  fn.code[1].literal = "false";
+  EXPECT_TRUE(ir::verify(fn, d));
+  compare.op = Op::GreaterEqual;
+  invalid(fn, "operands");
+  compare.operands.clear();
+  invalid(fn, "operands");
+}
 TEST(IR, UnsupportedSourceForms) {
   for (const auto *source :
        {"fn f() {}", "fn f(a: [f64; 2]) -> f64 {return a[0];}",
         "fn f() -> i64 {let mut x=0;return x;}", "fn f() -> i64 {let x=abs(-1);return x;}",
-        "fn f() -> bool {return 1<2;}"}) {
+        "fn f(a:bool) -> bool {return a || false;}"}) {
     Diagnostics d;
     auto p = parse(lex(std::string(source) + " fn main()->i64{return 0;}", d), d);
     analyze(p, d);

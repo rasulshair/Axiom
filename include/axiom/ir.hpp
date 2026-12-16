@@ -12,6 +12,12 @@ enum class Op : uint8_t {
   Mul,
   Div,
   Rem,
+  Equal,
+  NotEqual,
+  Less,
+  Greater,
+  LessEqual,
+  GreaterEqual,
   Return
 };
 

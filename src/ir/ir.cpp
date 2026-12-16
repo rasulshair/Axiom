@@ -44,6 +44,18 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
     return args.size() == 2 && inst.type.numeric() &&
            (inst.op != Op::Rem || inst.type == I64) && fn.code[args[0]].type == inst.type &&
            fn.code[args[1]].type == inst.type;
+  case Op::Equal:
+  case Op::NotEqual:
+  case Op::Less:
+  case Op::Greater:
+  case Op::LessEqual:
+  case Op::GreaterEqual: {
+    if (args.size() != 2 || inst.type != Bool)
+      return false;
+    const auto type = fn.code[args[0]].type;
+    return type == fn.code[args[1]].type &&
+           (type.numeric() || inst.op == Op::Equal || inst.op == Op::NotEqual);
+  }
   case Op::Return:
     return inst.type == Void && has(fn.result);
   }
@@ -87,6 +99,18 @@ std::optional<Op> operation(const Node &n) {
     return n.text == "!" ? Op::Not : Op::Negate;
   if (n.tag != Tag::Binary)
     return {};
+  if (n.text == "==")
+    return Op::Equal;
+  if (n.text == "!=")
+    return Op::NotEqual;
+  if (n.text == "<")
+    return Op::Less;
+  if (n.text == ">")
+    return Op::Greater;
+  if (n.text == "<=")
+    return Op::LessEqual;
+  if (n.text == ">=")
+    return Op::GreaterEqual;
   if (n.text == "+")
     return Op::Add;
   if (n.text == "-")
@@ -166,7 +190,9 @@ struct Builder {
 };
 void print(std::ostream &out, const Function &fn) {
   constexpr const char *names[] = {"param", "const", "neg", "not", "to_f64", "add",
-                                   "sub",   "mul",   "div", "rem", "ret"};
+                                   "sub",   "mul",   "div", "rem", "eq",     "ne",
+                                   "lt",    "gt",    "le",  "ge",  "ret"};
+  static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
   for (size_t i = 0; i < fn.code.size(); ++i) {
     const auto &inst = fn.code[i];

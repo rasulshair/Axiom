@@ -1,0 +1,36 @@
+fn order(a: f64, b: f64) -> bool {
+    let same = a == b;
+    let different = a != b;
+    let smaller = a < b;
+    let larger = a > b;
+    let at_most = a <= b;
+    let at_least = a >= b;
+    return same != different;
+}
+fn negative(x: i64) -> bool { return x < 0; }
+fn main() -> i64 { return 0; }
+// RUN: %axc --dump-ir %s | %check %s
+// RUN: %axc --emit-llvm -O0 %s | %check %s --check-prefix=LLVM
+// CHECK: fn order -> bool
+// CHECK-NEXT: %0: f64 = param
+// CHECK-NEXT: %1: f64 = param
+// CHECK-NEXT: %2: bool = eq %0, %1
+// CHECK-NEXT: %3: bool = ne %0, %1
+// CHECK-NEXT: %4: bool = lt %0, %1
+// CHECK-NEXT: %5: bool = gt %0, %1
+// CHECK-NEXT: %6: bool = le %0, %1
+// CHECK-NEXT: %7: bool = ge %0, %1
+// CHECK-NEXT: %8: bool = ne %2, %3
+// CHECK-NEXT: ret %8
+// CHECK-NEXT: fn negative -> bool
+// CHECK-NEXT: %0: i64 = param
+// CHECK-NEXT: %1: i64 = const 0
+// CHECK-NEXT: %2: bool = lt %0, %1
+// LLVM: fcmp oeq double
+// LLVM: fcmp une double
+// LLVM: fcmp olt double
+// LLVM: fcmp ogt double
+// LLVM: fcmp ole double
+// LLVM: fcmp oge double
+// LLVM: icmp ne i1
+// LLVM: icmp slt i64

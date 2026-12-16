@@ -90,6 +90,19 @@ Note: Google Test filter = IR.TypedOperands
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.ComparisonOperands
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.ComparisonOperands
+[       OK ] IR.ComparisonOperands (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = IR.UnsupportedSourceForms
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -321,13 +334,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 23 tests, 2 workers --
+-- Testing: 25 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 0.74s
+Testing Time: 0.71s
 
-Total Discovered Tests: 23
-  Passed: 23 (100.00%)
+Total Discovered Tests: 25
+  Passed: 25 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -411,13 +424,13 @@ Checked trap 5 % 0 PASS
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.989s
+Ran 8 tests in 0.997s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.155s
+Ran 14 tests in 0.133s
 
 OK
 

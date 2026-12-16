@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Check [typed comparisons](IR.md#reading-comparisons) against LLVM predicates and native behavior with NaN.
 - Inspect [typed scalar instructions](IR.md) with the experimental `--dump-ir` option.
 - Pin the [verified reference compiler](ACCEPTANCE.md) and validate build records during report replay.
 - Refresh the numerical comparison after the native CPU fix and [compare generated executables](../bench/README.md#measured-revisions) across the driver change.
