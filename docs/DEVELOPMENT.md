@@ -94,3 +94,21 @@ The script writes three binary seeds to a fresh directory. Keep them separate fr
 ## Native test output paths
 
 The [Clang debug pull request check](https://github.com/rasulshair/Axiom/actions/runs/49788026183/job/153388091473) at `6bd26d6` failed in Python while opening a previously executed binary for writing. The intended test was whether failed compilation preserves an existing file. The [native comparison](../tests/ir_native.py) now assigns each link a fresh path and creates the marker separately. This avoids Linux `ETXTBSY` without retries or ignoring an execution failure. Run `python3 tests/ir_native.py build/debug/axc tests/lit/ir/native.ax` to exercise all comparisons and the preservation check.
+
+## Comparing native scalar paths
+
+Build the reference in a separate directory. The following commands use the accepted compiler and the release build from the current checkout.
+
+```sh
+scratch=$(mktemp -d)
+mkdir "$scratch/reference"
+git archive d0daefdde1502682b19a494c4e697a227745a6b8 | tar xf - -C "$scratch/reference"
+(cd "$scratch/reference" && cmake --preset release && cmake --build --preset release --target axc)
+cmake --preset release
+cmake --build --preset release --target axc
+python3 tests/ir_native.py build/release/axc tests/lit/ir/native.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/observations.jsonl"
+diff -u metrics/verification/scalar-paths.jsonl "$scratch/observations.jsonl"
+```
+
+The [comparison](../tests/ir_native.py) checks expected exit status, stdout and stderr at O0 and O3. It fails on a discrepancy and records the input hash, including for generated variants that share a filename. The [archive](../metrics/verification/scalar-paths.jsonl) contains one row per input, mode and compiler path. Count distinct hashes when examining input diversity. The CTest run compares both current paths with the expected answers without requiring the historical checkout.

@@ -23,6 +23,7 @@ enum class Op : uint8_t {
   Jump,
   Join,
   Goto,
+  Back,
   Slot,
   Load,
   Store,
@@ -49,7 +50,7 @@ struct Function {
   std::vector<size_t> starts{0};
 };
 
-/// Verify forward edges, dominance, definitions and operand types before use.
+/// Verify structured control flow, dominance, definitions and operand types before use.
 bool verify(const Function &fn, Diagnostics &d);
 /// Lower a type-checked scalar function, returning only a verified graph.
 std::optional<Function> lower(const ax::Function &source, Diagnostics &d);

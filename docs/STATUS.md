@@ -155,6 +155,14 @@ The [storage test](../tests/unit/ir.cpp) rejects slot references where a scalar 
 
 All 40 groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build after integrating the test repair at `6eb7203`. The release count is 229 checks across multiple settings. [Coverage](../metrics/coverage.txt) reached 96.63% of lines and 94.44% of branches. Local ASan and UBSan passed with leak detection off. [Analysis](../metrics/analysis.json), formatting and the 48 direct-path binary comparisons passed. The [replacement PR job](https://github.com/rasulshair/Axiom/actions/runs/49788845777) passed Clang debug. Check the latest head before merging.
 
+## Structured scalar loops
+
+The native marker fix at `6eb7203` passed all [push](https://github.com/rasulshair/Axiom/actions/runs/49788836065) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49788845777) checks. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open. The [loop example](IR.md#following-nested-loops) captures the upper bound, resets the inner counter and skips division by zero. The original and edited walkthrough passed on clean Ubuntu. Unsupported array handling now has a [separate fixture](../tests/lit/ir/array.ax).
+
+A fresh build of the accepted revision matched the earlier reference executable byte for byte. The [three-path comparison](DEVELOPMENT.md#comparing-native-scalar-paths) recorded [78 observations](../metrics/verification/scalar-paths.jsonl) for 13 distinct input hashes, two optimization levels and three compiler paths. All outputs, diagnostics and exit codes matched the expected results, including the second iteration trap and early returns. This is a correctness comparison. It adds no performance cases.
+
+The [matrix](../metrics/verification/matrix.json) and coverage build each passed 42 groups. Local ASan and UBSan passed with leak detection off. [Coverage](../metrics/coverage.txt) reached 96.62% of lines and 94.33% of branches. Formatting and [analysis](../metrics/analysis.json) passed. The [48 reference hashes](../metrics/verification/native-binaries.sha256) matched on the direct path. The graph still lacks arrays and general calls. The 233 release checks include repeated compiler settings. The 1,000 distinct test, 500 million execution and 50 benchmark goals remain open.
+
 ## Next objective
 
-Support counted and conditional loops with verified back edges. Compare nested iteration, a return from the body, bounds evaluated once and a trap on the second condition evaluation against the accepted compiler.
+Compute which scalar slots are live across branch and loop edges. Expose the result for inspection and distinguish stores from potentially trapping computations.

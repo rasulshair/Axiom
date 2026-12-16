@@ -249,6 +249,40 @@ TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
     EXPECT_TRUE(out.str().empty());
   }
 }
+TEST(IR, BackEdgeRequiresDominatingHeader) {
+  ir::Function fn{"loop",
+                  I64,
+                  {},
+                  {{Op::Constant, Bool, {}, {}, "false"},
+                   {Op::Goto, Void, {}, {}, {}, {1}},
+                   {Op::Branch, Void, {}, {0}, {}, {2, 3}},
+                   {Op::Back, Void, {}, {}, {}, {1}},
+                   {Op::Constant, I64, {}, {}, "0"},
+                   {Op::Return, Void, {}, {4}, {}}},
+                  {0, 2, 3, 4}};
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(fn, d));
+  for (auto target : {0U, 2U, 3U, 5U}) {
+    fn.code[3].targets = {target};
+    invalid(fn, "back edge");
+  }
+  fn.code[3].targets = {1};
+  fn.code[1] = {Op::Branch, Void, {}, {0}, {}, {1, 2}};
+  invalid(fn, "dominate");
+  fn.code[1] = {Op::Goto, Void, {}, {}, {}, {1}};
+  fn.code[3].op = Op::Goto;
+  invalid(fn, "forward");
+}
+TEST(IR, BackEdgeCannotBypassJoinArguments) {
+  auto fn = branch();
+  fn.code.pop_back();
+  fn.code.push_back({Op::Branch, Void, {}, {5}, {}, {4, 5}});
+  fn.starts.push_back(fn.code.size());
+  fn.code.push_back({Op::Back, Void, {}, {}, {}, {3}});
+  fn.starts.push_back(fn.code.size());
+  fn.code.push_back({Op::Return, Void, {}, {5}, {}});
+  invalid(fn, "back edge");
+}
 TEST(IR, SlotAndValueOperandsAreDistinct) {
   ir::Function fn{"local",
                   I64,

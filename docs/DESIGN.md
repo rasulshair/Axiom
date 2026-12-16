@@ -24,11 +24,11 @@ See [optimization ownership](OPTIMIZATIONS.md) for floating-point ordering, alia
 
 ## Experimental scalar instructions
 
-The [typed dump](IR.md) uses instruction positions as value IDs within a function. This makes definitions deterministic, catches forward uses with a range check and avoids inventing storage for immutable bindings. Pointer identities would depend on allocation order. Position IDs require remapping when a future transform reorders instructions. For short circuits, a vector records the first instruction index of each block. Each edge goes forward, so processing blocks in order sees all predecessors before a use. Intersecting their immediate-dominator chains identifies which earlier values are available on every path. Instruction order alone would allow one side of a branch to read a value defined only on the other side.
+The [typed dump](IR.md) uses instruction positions as value IDs within a function. This makes definitions deterministic, catches forward uses with a range check and avoids inventing storage for immutable bindings. Pointer identities would depend on allocation order. Position IDs require remapping when a future transform reorders instructions. For short circuits, a vector records the first instruction index of each block. Removing the explicit loop back edges leaves a forward graph. Intersecting their immediate-dominator chains identifies which earlier values are available on every path. Instruction order alone would allow one side of a branch to read a value defined only on the other side.
 
-A jump carries the selected Boolean to a join. This keeps the right operand in its own block, including any potentially trapping division. The skipped path reuses the known left value. Loops will require a verifier that handles back edges before this restriction can be lifted.
+A jump carries the selected Boolean to a join. This keeps the right operand in its own block, including any potentially trapping division. The skipped path reuses the known left value. Loop back edges carry no join arguments.
 
-Statement lowering distinguishes a path that continues, a path that returned and a failed lowering. An `if` with two returning arms has no continuation. When only the true arm returns, the false path can continue directly. An arm that needs to skip an `else` body uses a forward `goto`. The type checker gives local bindings distinct IDs and prevents names declared in an arm from escaping. This allows a continuation without merging mutable state. Mutable bindings remain unsupported by the dump.
+Statement lowering distinguishes a path that continues, a path that returned and a failed lowering. An `if` with two returning arms has no continuation. When only the true arm returns, the false path can continue directly. An arm that needs to skip an `else` body uses a forward `goto`. The type checker gives local bindings distinct IDs and prevents names declared in an arm from escaping. Mutable bindings share storage across arms.
 
 The dump verifies every function before printing any output. This costs memory proportional to the program and avoids giving downstream tools a valid-looking prefix when a later function is unsupported. The direct backend stays independent so it can serve as a reference.
 
@@ -38,7 +38,7 @@ With `--via-ir`, each surviving scalar function goes through the [graph verifier
 
 Axiom numbers blocks in forward order. LLVM allows arbitrary block layout. The [emitter](../src/irgen/lower.cpp) creates all destination blocks first and records a pair of value and actual LLVM predecessor for each value-carrying jump. It can then construct a complete phi instruction when it reaches a join. An integer division inserts a guard, a trap block and a success block. Recording the original block instead of the current insertion block would give the phi an incoming edge that does not exist. The [native fixture](../tests/lit/ir/native.ax) checks the success edge.
 
-Back edges would require a second pass to resolve incoming values. Until verification and emission both support them, a remaining loop yields a diagnostic. Refusing unsupported functions keeps it clear which path produced an executable.
+Value-carrying back edges would require a second pass to resolve incoming values. The graph keeps loop-carried state in initialized scalar slots. Refusing unsupported functions keeps it clear which path produced an executable.
 
 ## Observable output
 
@@ -49,3 +49,9 @@ A `print` instruction consumes one scalar and produces no value. It remains in i
 The graph gives each mutable scalar its own initialized `slot`. A `load` captures a value at the point of use. A `store` changes the slot without changing earlier loads. The [verifier](../tests/unit/ir.cpp) requires a slot as the first operand of a load or store and rejects it everywhere else. Checking the scalar type alone would let a pointer escape as an integer. The declaration must dominate each use, so a value local to one arm cannot be read on a sibling path.
 
 Explicit storage avoids adding merge instructions for every assignment. This costs loads and stores before LLVM optimization. The emitter reserves scalar storage in the entry block for promotion by LLVM and places the initializer at the declaration. A repeated declaration must reset the slot on each visit.
+
+## Structured loops
+
+A `back` terminator targets an earlier block that dominates the source in the graph of forward edges. Entry and Boolean joins cannot be targets. Removing such an edge from a path removes a cycle through an already visited header. It cannot eliminate the only path bypassing a required definition. This lets the verifier retain its forward dominance check while rejecting jumps into a sibling arm. General irreducible graphs and loop-carried join values would require a more general algorithm.
+
+A counted loop evaluates its lower and upper bounds once before entering the header. Only the induction slot changes. The signed comparison excludes the upper bound, so the increment cannot overflow even at the largest legal upper bound. A `while` condition lives inside the header and may itself create short-circuit blocks. Only a body path that continues emits a back edge. The false condition always has a continuation, including when every path through the body returns.

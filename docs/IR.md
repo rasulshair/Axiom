@@ -59,8 +59,8 @@ The [second version of choose](../tests/lit/ir/returns.ax) computes the same Boo
 - The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Values are named by instruction index. Terminators, `store` and `print` occupy indices without defining values. A `slot` defines storage and can only be read or written through a load or store.
 - Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Values have scalar type `i64`, `f64` or `bool`. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
 - Numeric negation preserves its operand type. Boolean negation takes and returns a Boolean. The sole conversion takes an integer to a double. Binary arithmetic requires both inputs and the result to share a numeric type. Remainder is integer-only. Division and remainder remain explicit operations because they may trap. A return takes a value of the declared result type and defines no value.
-- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, scalar `print` statements and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, other calls, loops and procedures require further work.
-- Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Back edges are rejected.
+- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, `while` and `for` loops, scalar `print` statements and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, other calls and procedures require further work.
+- Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto`, `back` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Only `back` can target an earlier block. Its target must be a dominating loop header distinct from the entry and cannot start with a join.
 
 ## Following a mutable binding
 
@@ -114,4 +114,17 @@ sed 's/false &&/true \&\&/' "$src" > "$work/trap.ax"
 
 The edited program exits with status 2 and reports `axiom:14:22: invalid i64 division`. Omit `--via-ir` to compare with the reference. The [native tests](../tests/ir_native.py) check successful values, exact errors and preservation of an existing output on a failed compilation.
 
-The dump always precedes Axiom optimizations. Native compilation uses the selected folding and dead-code passes before graph construction. Use `--no-fold --no-dce` to keep these inputs comparable at higher optimization levels. An unsupported operation still present when graph construction starts stops compilation with a diagnostic. The [loop fixture](../tests/lit/ir/conditional.ax) illustrates a program supported by the direct backend.
+The dump always precedes Axiom optimizations. Native compilation uses the selected folding and dead-code passes before graph construction. Use `--no-fold --no-dce` to keep these inputs comparable at higher optimization levels. An unsupported operation still present when graph construction starts stops compilation with a diagnostic. The [array fixture](../tests/lit/ir/array.ax) illustrates a program supported by the direct backend.
+
+## Following nested loops
+
+```sh
+src=tests/lit/ir/loops.ax
+./axiom graph "$src"
+./axiom run "$src" --via-ir
+echo "$?"
+```
+
+The [outer range](../tests/lit/ir/loops.ax) captures the limit 4 once. Setting the variable to zero inside the loop leaves the three iterations intact. The inner counter starts again at zero on each visit. When it reaches the outer index, the short circuit skips a division by zero. The first three output lines are `1`, `2`, `3`. The next is the sum of their squares, `14`. Empty and reversed ranges skip their bodies. A range starting below zero prints `-2`, `-1`, `0`. A final loop deliberately returns status `37`, so run the example in a shell that permits a nonzero exit.
+
+Change the initial limit to 3 and the expected sum to 5. The first lines become `1`, `2`, `5` and the status stays 37. See [structured loops](DESIGN.md#structured-loops) and the [comparison against the reference](DEVELOPMENT.md#comparing-native-scalar-paths).

@@ -59,9 +59,9 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
         launch('run', mean, *options, status=2)
     launch('graph', mean, '-O1', status=2)
     launch('check', mean, '--via-ir', status=2)
-    loop = root / 'tests/lit/ir/conditional.ax'
-    assert 'experimental IR' in launch('run', loop, '--via-ir', status=1).stderr
-    assert launch('run', loop).stdout == ''
+    unsupported = root / 'tests/lit/ir/array.ax'
+    assert 'experimental IR' in launch('run', unsupported, '--via-ir', status=1).stderr
+    assert launch('run', unsupported).stdout == ''
     assert not list(work.glob('axiom.*'))
     local = work/'my data.ax'
     local.write_text((root/'examples/fit.ax').read_text())

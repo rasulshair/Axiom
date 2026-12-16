@@ -62,6 +62,7 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
   case Op::Join:
     return inst.type == Bool && args.empty();
   case Op::Goto:
+  case Op::Back:
     return inst.type == Void && args.empty();
   case Op::Slot:
   case Op::Load:
@@ -77,11 +78,12 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
   return false;
 }
 bool terminator(Op op) {
-  return op == Op::Branch || op == Op::Jump || op == Op::Goto || op == Op::Return;
+  return op == Op::Branch || op == Op::Jump || op == Op::Goto || op == Op::Back ||
+         op == Op::Return;
 }
 bool definesResult(Op op) { return !terminator(op) && op != Op::Print && op != Op::Store; }
-// Blocks are in topological order. Once a block is visited its predecessors
-// and their immediate dominators are final. This does not accept loop edges.
+// Removing explicit back edges gives a forward graph. A back edge to a
+// dominating header cannot introduce a path that bypasses its definitions.
 struct Flow {
   std::vector<size_t> owner;
   std::vector<size_t> parent;
@@ -120,12 +122,19 @@ struct Flow {
         if (inst.op == Op::Join && (i != start || block == 0))
           return fail(inst.loc, "join must start a non-entry block");
         const auto &targets = inst.targets;
-        size_t expected = inst.op == Op::Branch                          ? 2
-                          : (inst.op == Op::Jump || inst.op == Op::Goto) ? 1
-                                                                         : 0;
+        const bool single =
+            inst.op == Op::Goto || inst.op == Op::Jump || inst.op == Op::Back;
+        const size_t expected = inst.op == Op::Branch ? 2 : single ? 1 : 0;
         if (targets.size() != expected || (expected == 2 && targets[0] == targets[1]))
           return fail(inst.loc, "invalid branch targets");
         for (auto target : targets) {
+          if (inst.op == Op::Back) {
+            if (!target || target >= block || fn.code[starts[target]].op == Op::Join)
+              return fail(inst.loc, "invalid loop back edge");
+            if (!dominates(starts[target], i))
+              return fail(inst.loc, "loop header must dominate back edge");
+            continue;
+          }
           if (target <= block || target >= count)
             return fail(inst.loc, "expected a forward block target");
           if ((inst.op == Op::Jump) != (fn.code[starts[target]].op == Op::Join))
@@ -318,6 +327,52 @@ struct Builder {
     return Exit::Continue;
   }
 
+  Exit loop(const Node &n) {
+    const bool counted = n.tag == Tag::For;
+    size_t slot = 0, limit = 0;
+    if (counted) {
+      // Evaluate both bounds exactly once, before making the index visible.
+      auto first = expression(n.at(0));
+      if (!first)
+        return Exit::Error;
+      auto last = expression(n.at(1));
+      if (!last)
+        return Exit::Error;
+      limit = *last;
+      slot = emit(Op::Slot, I64, n.loc, {*first});
+    }
+    const auto enter = emit(Op::Goto, Void, n.loc);
+    const auto header = beginBlock();
+    fn.code[enter].targets = {header};
+    size_t test = 0;
+    if (counted) {
+      auto index = emit(Op::Load, I64, n.loc, {slot});
+      values[n.id] = index;
+      test = emit(Op::Less, Bool, n.loc, {index, limit});
+    } else {
+      auto cond = expression(n.at(0));
+      if (!cond)
+        return Exit::Error;
+      test = *cond;
+    }
+    const auto branch = emit(Op::Branch, Void, n.loc, {test});
+    const auto body = beginBlock();
+    auto result = statement(n.at(counted ? 2 : 1));
+    if (result == Exit::Error)
+      return result;
+    if (result == Exit::Continue) {
+      if (counted) {
+        auto one = emit(Op::Constant, I64, n.loc, {}, "1");
+        auto next = emit(Op::Add, I64, n.loc, {values.at(n.id), one});
+        emit(Op::Store, Void, n.loc, {slot, next});
+      }
+      auto back = emit(Op::Back, Void, n.loc);
+      fn.code[back].targets = {header};
+    }
+    const auto done = beginBlock();
+    fn.code[branch].targets = {body, done};
+    return Exit::Continue;
+  }
   Exit statement(const Node &n) {
     if (n.tag == Tag::Block) {
       for (const auto &child : n.kids) {
@@ -329,6 +384,8 @@ struct Builder {
     }
     if (n.tag == Tag::If)
       return conditional(n);
+    if (n.tag == Tag::For || n.tag == Tag::While)
+      return loop(n);
     if (n.tag == Tag::Let && scalar(n.type)) {
       auto id = expression(n.at(0));
       if (!id)
@@ -379,9 +436,9 @@ struct Builder {
 };
 void print(std::ostream &out, const Function &fn) {
   constexpr const char *names[] = {
-      "param", "const", "neg",  "not",  "to_f64", "add",   "sub", "mul", "div",
-      "rem",   "eq",    "ne",   "lt",   "gt",     "le",    "ge",  "br",  "jump",
-      "join",  "goto",  "slot", "load", "store",  "print", "ret"};
+      "param", "const", "neg",  "not",  "to_f64", "add",   "sub",   "mul", "div",
+      "rem",   "eq",    "ne",   "lt",   "gt",     "le",    "ge",    "br",  "jump",
+      "join",  "goto",  "back", "slot", "load",   "store", "print", "ret"};
   static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
   size_t block = 0;

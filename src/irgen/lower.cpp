@@ -416,7 +416,7 @@ class Lowering {
     for (size_t i = 0; i < graph.starts.size(); ++i)
       blocks.push_back(block("ir.bb"));
     std::vector<Value *> values(graph.code.size());
-    // All incoming edges precede a join in the verified forward graph.
+    // Back edges cannot carry values to a join. All join inputs precede it.
     std::vector<std::vector<std::pair<Value *, BasicBlock *>>> incoming(blocks.size());
     for (size_t id = 0; id < blocks.size(); ++id) {
       b.SetInsertPoint(blocks[id]);
@@ -436,6 +436,7 @@ class Lowering {
           incoming[inst.targets[0]].emplace_back(operand(), b.GetInsertBlock());
           b.CreateBr(blocks[inst.targets[0]]);
           break;
+        case Op::Back:
         case Op::Goto:
           b.CreateBr(blocks[inst.targets[0]]);
           break;

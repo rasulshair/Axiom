@@ -4,7 +4,10 @@ fn main() -> i64 {
     while false { return 1; }
     return 0;
 }
-// RUN: %axc --dump-ir %s > %t.out 2> %t.err; test $? -eq 1
-// RUN: test ! -s %t.out && %check %s < %t.err
+// RUN: %axc --dump-ir %s | %check %s
 // RUN: %axc -O3 %s -o %t && %t
-// CHECK: :4:5: error: experimental IR does not support this statement
+// RUN: %axc --via-ir -O0 %s -o %t && %t
+// CHECK: fn main
+// CHECK: goto bb
+// CHECK: br %
+// CHECK: ret
