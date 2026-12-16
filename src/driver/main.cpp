@@ -1,4 +1,5 @@
 #include "axiom/backend.hpp"
+#include "axiom/ir.hpp"
 #include "axiom/opt.hpp"
 #include "axiom/sema.hpp"
 #include <chrono>
@@ -25,7 +26,7 @@ struct Driver {
       } else if (a.size() == 3 && a.starts_with("-O") && a[2] >= '0' && a[2] <= '3')
         opts.level = a[2] - '0';
       else if (a == "--dump-tokens" || a == "--dump-ast" || a == "--dump-typed" ||
-               a == "--dump-opt")
+               a == "--dump-opt" || a == "--dump-ir")
         dump = a;
       else if (a == "--emit-llvm")
         opts.emit = ax::Output::IR;
@@ -113,6 +114,10 @@ struct Driver {
     tick("sema");
     if (d.failed())
       return error();
+    if (dump == "--dump-ir") {
+      ax::ir::dump(std::cout, p, d);
+      return d.failed() ? error() : 0;
+    }
     if (dump == "--dump-typed") {
       ax::dumpAST(std::cout, p);
       return 0;
@@ -147,7 +152,8 @@ int main(int argc, char **argv) {
       std::clog << "Usage: axc file.ax [-o path] [-O0|-O1|-O2|-O3] [-march=native|-mavx2] "
                    "[--remarks] [--no-inline]\n"
                    "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
-                   "  --dump-opt | --[no-]fold | --[no-]dce\n  --emit-llvm | --emit-asm | "
+                   "  --dump-ir (experimental scalar IR)\n  --dump-opt | --[no-]fold | "
+                   "--[no-]dce\n  --emit-llvm | --emit-asm | "
                    "-c | --time-passes | --unchecked\n";
       return help ? 0 : 1;
     }

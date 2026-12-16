@@ -21,3 +21,9 @@ Axiom constructs an LLVM module and verifies it before and after LLVM optimizati
 The default target is portable x86-64. For `-march=native`, the CPU name supplies tuning information and LLVM's host feature map records which instructions are available. Virtual machines can hide features of the named CPU. Applying exclusions after inclusions prevents implied features from overriding that restriction. If feature detection fails, the compiler keeps the baseline target. An explicit `-mavx2` requests AVX2 from the target regardless of host support. See [BUG-002](BUGS.md) for a case where the distinction matters.
 
 See [optimization ownership](OPTIMIZATIONS.md) for floating-point ordering, alias analysis and the LLVM pipeline. [Measurement protocol](../bench/README.md) explains why output initialization occurs before the kernel timer.
+
+## Experimental scalar instructions
+
+The [typed dump](IR.md) uses instruction positions as value IDs within a single straight-line function. This makes definitions deterministic, catches forward uses with a range check and avoids inventing storage for immutable bindings. Pointer identities would depend on allocation order. Position IDs require remapping when a future transform reorders instructions. Branches will also require block identities and a dominance check before this representation can support general control flow.
+
+The dump verifies every function before printing any output. This costs memory proportional to the program and avoids giving downstream tools a valid-looking prefix when a later function is unsupported. The direct backend stays independent so it can serve as a reference.

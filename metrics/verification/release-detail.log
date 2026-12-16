@@ -1,4 +1,121 @@
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.DefinitionOrder
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.DefinitionOrder
+[       OK ] IR.DefinitionOrder (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.ArityAndTypes
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.ArityAndTypes
+[       OK ] IR.ArityAndTypes (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.ConstantAndParameter
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.ConstantAndParameter
+[       OK ] IR.ConstantAndParameter (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.Terminator
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.Terminator
+[       OK ] IR.Terminator (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.UnsupportedOperandsPreserveShortCircuit
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.UnsupportedOperandsPreserveShortCircuit
+[       OK ] IR.UnsupportedOperandsPreserveShortCircuit (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.MetadataAndResult
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.MetadataAndResult
+[       OK ] IR.MetadataAndResult (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.TypedOperands
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.TypedOperands
+[       OK ] IR.TypedOperands (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.ComparisonOperands
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.ComparisonOperands
+[       OK ] IR.ComparisonOperands (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.UnsupportedSourceForms
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.UnsupportedSourceForms
+[       OK ] IR.UnsupportedSourceForms (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = Sema.ForwardCallAndShadow
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -217,13 +334,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 20 tests, 2 workers --
+-- Testing: 25 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 0.62s
+Testing Time: 0.71s
 
-Total Discovered Tests: 20
-  Passed: 20 (100.00%)
+Total Discovered Tests: 25
+  Passed: 25 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -307,13 +424,13 @@ Checked trap 5 % 0 PASS
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.898s
+Ran 8 tests in 0.997s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.138s
+Ran 14 tests in 0.133s
 
 OK
 

@@ -1,0 +1,12 @@
+fn scale(x: f64, n: i64) -> f64 {
+    let gain = n as f64;
+    return x * gain;
+}
+fn main() -> i64 {
+    let x = 2 + 3 * 4;
+    return x - 14;
+}
+// RUN: %axc --dump-ir %s > %t && diff -u %S/scale.expected %t
+// RUN: %axc --dump-ir -O3 %s > %t && diff -u %S/scale.expected %t
+// RUN: %axc -O0 %s -o %t && %t
+// RUN: %axc -O3 %s -o %t && %t

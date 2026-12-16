@@ -1,0 +1,22 @@
+// RUN: %axc -O0 %s -o %t && %t | %check %s --match-full-lines
+// RUN: %axc -O3 %s -o %t && %t | %check %s --match-full-lines
+// CHECK: false
+// CHECK-NEXT: true
+// CHECK-NEXT: false
+// CHECK-NEXT: false
+// CHECK-NEXT: false
+// CHECK-NEXT: false
+// CHECK-NEXT: true
+// CHECK-NEXT: true
+fn main() -> i64 {
+    let q = 0.0 / 0.0;
+    print(q == q);
+    print(q != q);
+    print(q < 1.0);
+    print(q > 1.0);
+    print(q <= 1.0);
+    print(q >= 1.0);
+    print(-0.0 == 0.0);
+    print(-1 < 0);
+    return 0;
+}

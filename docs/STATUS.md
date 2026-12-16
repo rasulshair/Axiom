@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 16, 2026, Pacific time · v1.0 reference compiler verified · experimental IR pending**
+**December 16, 2026, Pacific time · v1.0 reference compiler verified · opt-in scalar IR inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -87,6 +87,22 @@ The [v1.0 acceptance review](ACCEPTANCE.md) selected [d0daefd](https://github.co
 
 Six [new evidence checks](../tests/release_evidence.py) reproduced gaps in the handling of damaged build records. The collector now rejects missing commands, contradictory totals, repeated CTest summaries and sanitizer or analysis findings. The [replay](../tests/reproduce.sh) runs these checks on a snapshot. All six local build configurations passed their 21 test groups. There are no known blockers to starting the next experiment.
 
+## Experimental scalar IR
+
+The [typed instruction dump](IR.md) accepts straight-line scalar functions and verifies definitions, operand types, source positions and returns. The [golden tests](../tests/lit/ir) and [verifier tests](../tests/unit/ir.cpp) cover stable output, invalid references, type errors and unsupported constructs. A clean Ubuntu 24.04.5 userspace matched the scale fixture and rejected the conditional dump without partial output. The direct compiler executed the conditional normally. This is a tested workflow. No independent user feedback is available.
+
+At `490727b`, the [five configurations](https://github.com/rasulshair/Axiom/blob/490727bc0050b2905ba51fd2b2e5ac554a8d0414/metrics/verification/matrix.json) and the coverage build each passed 29 test groups. ASan and UBSan reported no errors with local leak detection disabled. [Coverage](https://github.com/rasulshair/Axiom/blob/490727bc0050b2905ba51fd2b2e5ac554a8d0414/metrics/coverage.txt) reached 95.95% of lines and 92.72% of branches. [Static analysis](../metrics/analysis.json) found no project diagnostics. Repeating the [binary comparison](../bench/README.md#measured-revisions) against the accepted compiler matched all 48 archived digests. The numerical measurements still describe the baseline. The experimental representation has no executable backend yet.
+
+## Hosted dependency setup
+
+The [GCC release job](https://github.com/rasulshair/Axiom/actions/runs/49780796406/job/153363265033) for `490727b` failed in package setup when the runner’s unrelated Microsoft feed returned HTTP 403. No compiler test ran in that job. The workflow now selects the runner’s signed Ubuntu sources for both package commands. A clean Ubuntu 24.04.5 userspace reproduced the extra feed in the default URI list and resolved all toolchain packages with only the Ubuntu sources. The package step passed in all eight [push](https://github.com/rasulshair/Axiom/actions/runs/49781307034) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49781315549) jobs at `23f9248`.
+
+## Scalar comparisons
+
+The [comparison fixture](../tests/lit/ir/comparisons.ax) checks the new typed predicates and existing LLVM predicates. [Verifier tests](../tests/unit/ir.cpp) reject mixed types, Boolean ordering, non-Boolean results and missing operands. The [native reference](../tests/lit/run/unordered.ax) produced the expected results for NaN, signed zero and negative integers at O0 and O3 with the accepted compiler and the new build. The Ubuntu minimal installation passed the comparison walkthrough. The typed dump remains inspection-only.
+
+All 30 CTest groups passed in each [matrix configuration](../metrics/verification/matrix.json) and the coverage build. [Coverage](../metrics/coverage.txt) reached 96.06% of lines and 93.33% of branches. No local sanitizer or project clang-tidy diagnostics appeared. Local leak detection remained disabled. All 48 benchmark executable hashes still matched the accepted compiler. No new benchmark cases or fuzz executions are counted for these checks.
+
 ## Next objective
 
-Add an opt-in dump of typed scalar instructions with source coordinates and a verifier for invalid operands, types and references. Keep the direct LLVM path as the default and require exact fixtures for the new output before adding control flow.
+Introduce typed basic blocks and explicit conditional branches for short-circuit Boolean expressions. Verify that every block ends with a terminator and every target exists. Keep the experimental path opt-in and compare skipped traps with the direct compiler.
