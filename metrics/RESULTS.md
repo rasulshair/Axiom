@@ -1,6 +1,6 @@
 # Axiom verification results
 
-**12 of 12 cases** met the 1.3× C++ kernel time target. The median of the per-case ratios was 0.980×. See the [method](../bench/README.md), [full statistics](BENCHMARKS.md) and [raw trials](trials).
+**12 of 12 cases** met the 1.3× C++ kernel time target. The median of the per-case ratios was 0.940×. See the [measured revisions](../bench/README.md#measured-revisions), [full statistics](BENCHMARKS.md) and [raw trials](trials).
 
 ## Kernel timings
 
@@ -8,47 +8,51 @@ Medians in milliseconds. O3 keeps bounds checks. The last two comparisons use un
 
 |Kernel|Extent|O0|O2|O3|O0 / O3|O3 unchecked|C++|Axiom / C++|Python / Axiom|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|matmul|128|8.0846|0.1583|0.1587|50.95×|0.1587|0.3463|0.458×|498.2×|
-|matmul|256|65.9092|1.3692|1.3167|50.06×|1.3370|2.3368|0.572×|485.2×|
-|matmul|512|557.5762|16.6416|15.9046|35.06×|16.0739|19.7217|0.815×|364.5×|
-|matmul|1,024|4558.4375|166.2627|173.5341|26.27×|170.9893|157.6980|1.084×|301.5×|
-|dot|1,000,000|6.1782|0.8687|0.8678|7.12×|0.8478|1.1619|0.730×|42.0×|
-|dot|10,000,000|63.7593|9.3469|9.6047|6.64×|9.0262|11.5063|0.784×|39.7×|
-|saxpy|1,000,000|4.1349|0.4593|0.4681|8.83×|0.3872|0.3174|1.220×|122.0×|
-|saxpy|10,000,000|24.9748|8.0510|9.0644|2.76×|9.0418|8.1548|1.109×|49.6×|
-|sum|10,000,000|61.5386|8.6601|9.2259|6.67×|8.7108|8.9053|0.978×|16.5×|
-|max|10,000,000|64.6986|11.5073|11.5983|5.58×|12.1040|11.6331|1.040×|10.1×|
-|stencil|512|18.5225|0.8789|0.8941|20.72×|0.8912|0.9077|0.982×|267.4×|
-|stencil|1,024|75.9891|5.8373|5.1999|14.61×|6.4057|5.8227|1.100×|180.2×|
+|matmul|128|8.3377|0.1727|0.1873|44.52×|0.1588|0.3180|0.499×|480.7×|
+|matmul|256|69.1205|1.5612|1.3636|50.69×|1.3765|2.3087|0.596×|447.9×|
+|matmul|512|543.3470|16.0230|15.4560|35.15×|18.7271|23.7626|0.788×|312.1×|
+|matmul|1,024|4512.9875|162.5067|157.6458|28.63×|189.4177|168.1228|1.127×|264.0×|
+|dot|1,000,000|6.3100|0.8523|0.8619|7.32×|0.8422|1.1440|0.736×|45.3×|
+|dot|10,000,000|61.9955|9.3878|9.1373|6.78×|9.2762|11.6323|0.797×|37.8×|
+|saxpy|1,000,000|2.5016|0.4174|0.3507|7.13×|0.3755|0.3456|1.086×|110.9×|
+|saxpy|10,000,000|26.1024|7.7034|7.6024|3.43×|7.4831|7.1093|1.053×|57.7×|
+|sum|10,000,000|60.8141|8.6495|9.6353|6.31×|9.3767|8.7088|1.077×|14.8×|
+|max|10,000,000|66.1618|11.4306|11.7195|5.65×|11.5492|11.5118|1.003×|10.5×|
+|stencil|512|20.5183|0.9797|0.8892|23.08×|0.8904|0.9952|0.895×|254.7×|
+|stencil|1,024|75.9419|4.9122|5.3665|14.15×|4.9928|5.0648|0.986×|207.2×|
 
 ### Output storage and the timer
 
-The first run used implicitly zeroed output storage. The next run explicitly zeroed the matrix and stencil outputs before timing both implementations. The numerical kernels are unchanged. The columns below show both sets of native medians. They include run-to-run variability. [Initial trials](initial) · [Separate page fault measurements](first-touch.json)
+The initial trials used implicitly zeroed output. The current trials explicitly prepare the matrix and stencil outputs before timing. These measurements also span different compiler revisions and system loads, so they cannot isolate the effect of initialization. [Original paired comparison](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/RESULTS.md#output-storage-and-the-timer) · [Initial trials](initial) · [Separate page fault measurements](first-touch.json)
 
 |Case|Initial Axiom ms|Initial C++ ms|Initial ratio|Pre-filled Axiom ms|Pre-filled C++ ms|Pre-filled ratio|
 |---|---:|---:|---:|---:|---:|---:|
-|matmul-128|0.2209|0.3182|0.694×|0.1587|0.3463|0.458×|
-|matmul-256|1.7529|3.1173|0.562×|1.3370|2.3368|0.572×|
-|matmul-512|15.8853|24.8244|0.640×|16.0739|19.7217|0.815×|
-|matmul-1024|204.5136|192.1796|1.064×|170.9893|157.6980|1.084×|
-|stencil-512|1.6204|0.9939|1.630×|0.8912|0.9077|0.982×|
-|stencil-1024|9.8619|6.9930|1.410×|6.4057|5.8227|1.100×|
+|matmul-128|0.2209|0.3182|0.694×|0.1588|0.3180|0.499×|
+|matmul-256|1.7529|3.1173|0.562×|1.3765|2.3087|0.596×|
+|matmul-512|15.8853|24.8244|0.640×|18.7271|23.7626|0.788×|
+|matmul-1024|204.5136|192.1796|1.064×|189.4177|168.1228|1.127×|
+|stencil-512|1.6204|0.9939|1.630×|0.8904|0.9952|0.895×|
+|stencil-1024|9.8619|6.9930|1.410×|4.9928|5.0648|0.986×|
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 17 CTest entries. The release configuration expands to 172 checks counted once, including the following groups.
+The [recorded configurations](verification/matrix.json) each passed 21 CTest entries. The release configuration ran 192 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
 |unit|10|
-|lit|15|
-|negative|83|
-|differential|50|
-|examples|12|
+|lit|20|
+|negative|86|
+|differential|55|
+|examples|15|
 |driver|1|
+|inventory|1|
 |version|1|
+|install_local|1|
+|trials|1|
+|campaigns|1|
 
-Coverage of src/ reached 95.03% of lines and 91.23% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 95.63% of lines and 93.29% of branches. Clang-tidy reported 0 actionable project diagnostics across 10 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -56,67 +60,69 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Fuzz campaigns
 
-|Target|Seconds|CPU seconds|Executions|Saved files|Exit|
-|---|---:|---:|---:|---:|---:|
-|[lexer](fuzz-lexer.json)|601.1|599.7|7,431,358|367|0|
-|[parser](fuzz-parser.json)|1801.1|1795.8|4,332,677|1347|0|
-|[frontend](fuzz-frontend.json)|901.1|899.3|3,376,496|1553|0|
+|Target|Log|Seconds|CPU seconds|Executions|Saved files|Exit|
+|---|---|---:|---:|---:|---:|---:|
+|[lexer](fuzz-lexer.json)|[gzip](fuzz-lexer.log.gz)|601.1|599.7|7,431,358|367|0|
+|[parser](fuzz-parser.json)|[gzip](fuzz-parser.log.gz)|1801.1|1795.8|4,332,677|1347|0|
+|[frontend](fuzz-frontend.json)|[gzip](fuzz-frontend.log.gz)|901.1|899.3|3,376,496|1553|0|
+|[frontend-20261216](fuzz-frontend-20261216.json)|[gzip](fuzz-frontend-20261216.log.gz)|601.1|598.1|2,694,625|1453|0|
 
-15,140,531 executions in approximately 0.915 CPU-hours. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
+17,835,156 executions in approximately 1.081 CPU-hours. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
-The [defect register](../docs/BUGS.md) contains 1 confirmed compiler defect(s) and 1 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) and 4 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 ## Code inventory
 
-1,718 C++ code lines across src/ and include/. Tests have 237 lines recognized by tokei and 166 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [Raw tokei output](loc.json)
+1,746 C++ code lines across src/ and include/. Tests have 585 lines recognized by tokei and 225 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|378|
+|bench|481|
 |include|121|
 |runtime|35|
-|scripts|499|
+|scripts|523|
 |src/ast|36|
-|src/backend|194|
+|src/backend|210|
 |src/diag|21|
-|src/driver|149|
+|src/driver|156|
 |src/irgen|403|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
-|src/sema|284|
-|tests|237|
+|src/sema|289|
+|tests|585|
 
 ## Compilation
 
-On 100,000 generated lines the median sum of the lexer, parser and type checker times yielded 1,479,762 lines per second. Wall times for compilation include process launch and linking, with one invocation at each level.
+On 100,000 generated lines the median sum of the lexer, parser and type checker times yielded 857,918 lines per second. Wall times for compilation include process launch and linking, with one invocation at each level.
 
 LLVM reported vectorization for 8/12 hot loops (66.7%) in the no-inline probe. Inlining is enabled in timed builds. A dash indicates no successful loop vectorization remark for the kernel. [Phase data, widths and remarks](ir.json)
 
 |Case|O0 ms|O2 ms|O0 bytes|O2 bytes|Double lanes|
 |---|---:|---:|---:|---:|---:|
-|matmul-128|29.19|73.12|16808|20896|8|
-|matmul-256|32.36|80.20|16808|20896|8|
-|matmul-512|30.51|82.77|16808|24992|8|
-|matmul-1024|35.35|87.68|16808|20896|8|
-|dot-1000000|36.91|98.17|16808|24944|—|
-|dot-10000000|32.31|94.85|16808|24944|—|
-|saxpy-1000000|31.89|106.61|16808|24944|8|
-|saxpy-10000000|34.02|121.08|16816|29040|8|
-|sum-10000000|38.51|64.23|16808|20848|—|
-|max-10000000|29.82|62.23|16808|20848|—|
-|stencil-512|31.57|122.79|16808|33184|8|
-|stencil-1024|31.74|118.60|16808|29088|8|
+|matmul-128|40.80|88.45|16808|20896|8|
+|matmul-256|38.49|115.76|16808|20896|8|
+|matmul-512|41.32|99.24|16808|24992|8|
+|matmul-1024|34.71|89.43|16808|20896|8|
+|dot-1000000|33.49|104.32|16808|24944|—|
+|dot-10000000|34.17|166.97|16808|24944|—|
+|saxpy-1000000|44.02|159.25|16808|24944|8|
+|saxpy-10000000|40.50|149.05|16816|29040|8|
+|sum-10000000|35.59|74.13|16808|20848|—|
+|max-10000000|32.44|66.03|16808|20848|—|
+|stencil-512|32.26|147.21|16808|33184|8|
+|stencil-1024|38.99|119.11|16808|29088|8|
 
 ## Handwritten passes
 
-Folding reduced instruction counts by 3.73% on average before LLVM optimization. DCE removed a further 3.90% relative to the folded programs. Both values are arithmetic means of per-program reductions and include test inputs. Code size and runtime are measured separately.
+Folding reduced instruction counts by 3.48% on average before LLVM optimization. DCE removed a further 3.64% relative to the folded programs. Both values are arithmetic means of per-program reductions and include test inputs. Code size and runtime are measured separately.
 
 |Input|Raw IR|Folded|Reduction|After DCE|Reduction|
 |---|---:|---:|---:|---:|---:|
 |examples/branches.ax|53|44|16.98%|44|0.00%|
 |examples/dot.ax|60|60|0.00%|60|0.00%|
 |examples/factorial.ax|19|19|0.00%|19|0.00%|
+|examples/fit.ax|126|126|0.00%|126|0.00%|
 |examples/matmul.ax|169|169|0.00%|169|0.00%|
 |tests/lit/opt/effects.ax|14|13|7.14%|13|0.00%|
 |tests/lit/opt/fold.ax|15|11|26.67%|5|54.55%|

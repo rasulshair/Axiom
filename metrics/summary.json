@@ -1,16 +1,16 @@
 {
-  "source": 1718,
-  "checks": 172,
-  "line_coverage": 95.02688172043011,
-  "branch_coverage": 91.22983870967742,
-  "fuzz_executions": 15140531,
-  "fuzz_cpu_hours": 0.9152222222222223,
+  "source": 1746,
+  "checks": 192,
+  "line_coverage": 95.63492063492063,
+  "branch_coverage": 93.29388560157791,
+  "fuzz_executions": 17835156,
+  "fuzz_cpu_hours": 1.0813524805555557,
   "crash_files": 0,
   "hot_loops": 12,
   "vectorized": 8,
-  "mean_fold_percent": 3.7329460085921164,
-  "mean_dce_percent": 3.896103896103896,
+  "mean_fold_percent": 3.484082941352642,
+  "mean_dce_percent": 3.6363636363636362,
   "within_target": 12,
   "cases": 12,
-  "median_ratio": 0.9800152330982023
+  "median_ratio": 0.9402508117422275
 }

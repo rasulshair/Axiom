@@ -2,8 +2,8 @@
 import os,pathlib,subprocess,sys,tempfile
 axc=pathlib.Path(sys.argv[1]).resolve()
 src=pathlib.Path(__file__).parents[1]/'bench/kernels/saxpy.ax'
-def run(*args,status=0):
-    p=subprocess.run([axc,*args],capture_output=True,text=True,timeout=40)
+def run(*args, status=0, **options):
+    p=subprocess.run([axc,*args],capture_output=True,text=True,timeout=40,**options)
     if p.returncode!=status:
         raise AssertionError((args,p.returncode,p.stderr))
     return p
@@ -28,9 +28,12 @@ with tempfile.TemporaryDirectory() as td:
 
 # Run the repository launcher from outside the checkout using this build of axc.
 root = pathlib.Path(__file__).resolve().parents[1]
-with tempfile.TemporaryDirectory(prefix='axiom launcher ') as td:
+with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(prefix='axiom launcher ') as td:
     work = pathlib.Path(td)
     env = dict(os.environ, AXIOM_AXC=str(axc), TMPDIR=td)
+    # Direct coverage-preset runs otherwise create default.profraw in the
+    # directory whose contents we check. Preserve coverage.sh's explicit path.
+    env.setdefault('LLVM_PROFILE_FILE', str(pathlib.Path(profiles) / '%p-%m.profraw'))
     def launch(*args, status=0):
         p = subprocess.run([root/'axiom', *args], cwd=work, env=env, capture_output=True,
                            text=True, timeout=45)
@@ -49,9 +52,38 @@ with tempfile.TemporaryDirectory(prefix='axiom launcher ') as td:
     local.write_text((root/'examples/fit.ax').read_text())
     sentinel = work/'a.out'
     sentinel.write_text('preserve me')
+
+    # An empty quoted output (e.g. an unset shell variable) is distinct from
+    # omitting -o. Neither executable nor object mode may use a fallback here.
+    def direct(*args, status=1):
+        return run(*args, status=status, cwd=work, env=env)
+
+    obj = work/'a.o'
+    obj.write_text('existing object')
+    for flags in ([], ['-c'], ['--emit-llvm'], ['--emit-asm']):
+        failed = direct(local, *flags, '-o', '')
+        assert 'expected a nonempty path after -o' in failed.stderr and not failed.stdout
+    assert 'expected a nonempty path after -o' in direct(local, '-o').stderr
+    assert sentinel.read_text() == 'preserve me' and obj.read_text() == 'existing object'
+    obj.unlink()
+    alias = work/'source link'
+    alias.symlink_to(local)
+    assert 'same file' in direct(local, '-o', alias).stderr
+    alias.unlink()
+    # Read-only operations have no implicit executable output to protect.
+    sentinel.write_bytes(local.read_bytes())
+    assert direct('a.out', '--check', status=0).stdout == ''
+    assert direct('a.out', '--dump-typed', status=0).stdout
+    assert 'same file' in direct('a.out').stderr
+    assert sentinel.read_bytes() == local.read_bytes()
+    sentinel.write_text('preserve me')
     assert launch('run', local.name).stdout.splitlines() == ['2', '1', '11']
     local.write_text(local.read_text().replace('predict(samples, 5.0)', 'predict(samples, 6.0)'))
     assert launch('run', local.name, '-O0').stdout.splitlines() == ['2', '1', '13']
+    local.write_text(local.read_text().replace('samples: [f64; 5]', 'samples: [f64; 6]'))
+    shape = launch('check', local.name, status=1)
+    assert 'expected [f64; 5], got [f64; 6]' in shape.stderr
+    assert 'predict(samples, 6.0)' in shape.stderr and '^' in shape.stderr
     local.write_text('fn main() -> i64 { return 7; }')
     launch('run', local.name, status=7)
     local.write_text('fn main() -> i64 { return true; }')
@@ -59,3 +91,29 @@ with tempfile.TemporaryDirectory(prefix='axiom launcher ') as td:
     assert sentinel.read_text() == 'preserve me'
     assert set(work.iterdir()) == {local, sentinel}
 print('Driver modes and diagnostics PASS')
+
+# Treat the exit status, source coordinate and message as part of the runtime
+# diagnostic. A signal or sanitizer abort must never count as the expected trap.
+with tempfile.TemporaryDirectory() as td:
+    program = pathlib.Path(td) / 'trap.ax'
+    binary = pathlib.Path(td) / 'trap'
+    for expr, column, diagnostic in [
+        ('a[0, 3]', 23, 'index 3 outside [0, 3)'),
+        ('a[1, -1]', 23, 'index -1 outside [0, 3)'),
+        ('a[2, 0]', 20, 'index 2 outside [0, 2)'),
+        ('a[-1, 0]', 20, 'index -1 outside [0, 2)'),
+        ('-9223372036854775808 % -1', 39, 'invalid i64 division'),
+        ('5 % 0', 20, 'invalid i64 division'),
+    ]:
+        # Both invalid columns would address a valid element after flattening.
+        # Keeping the binding unused also exercises side-effect analysis.
+        program.write_text('fn main() -> i64 {\n    let a: [f64; 2, 3];\n'
+                           f'    let unused = {expr};\n    return 0;\n}}\n')
+        for level in ('-O0', '-O3'):
+            run(program, level, '-o', binary)
+            result = subprocess.run([binary], capture_output=True, text=True, timeout=10)
+            expected = (2, '', f'axiom:3:{column}: {diagnostic}\n')
+            observed = (result.returncode, result.stdout, result.stderr)
+            if observed != expected:
+                raise AssertionError((expr, level, expected, observed))
+        print('Checked trap', expr, 'PASS')

@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased · December 14, 2026
+## Unreleased · December 16, 2026
 
+- Refresh the numerical comparison after the native CPU fix and [compare generated executables](../bench/README.md#measured-revisions) across the driver change.
+- Reject empty output paths before the compiler can overwrite an existing executable or object ([BUG-004](BUGS.md)).
+- Preserve [distinct fuzz campaigns](DEVELOPMENT.md#fuzz-evidence) and check decimal boundaries under ASan and UBSan.
+- Keep cached checks silent and verify [the minimal Ubuntu installation](DEVELOPMENT.md#minimal-ubuntu-installation-check).
+- Validate benchmark flags, samples and exit statuses before replacing [benchmark tables](../bench/README.md#validating-saved-trials).
+- Added a [local installation](../README.md#install-locally-optional) of the compiler, matching runtime and line-fit example.
+- Added [optimizer and runtime boundary tests](STATUS.md#hardening-and-next-objective) and mapped the [v1.0 release checks](ACCEPTANCE.md) to evidence.
+- Fixed a [decimal integer boundary error](BUGS.md) for the minimum i64 written with leading zeros.
+- Made line inventories deterministic and preserved the last successful scan on failure. Added a [clean report comparison](DEVELOPMENT.md#reproducing-the-reports).
 - Fixed [native code generation on virtual CPUs](BUGS.md) that expose a processor model with a restricted instruction set.
 - Added the `./axiom` launcher for running and inspecting local programs, an editable [linear regression example](../examples/fit.ax) and a [problem report form](../.github/ISSUE_TEMPLATE/problem.yml).
 - Added a [12-week engineering plan](ROADMAP.md) with evidence requirements for v1.0 and subsequent compiler experiments.

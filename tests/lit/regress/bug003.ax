@@ -1,0 +1,12 @@
+// RUN: %axc -O0 %s -o %t && %t | %check %s --match-full-lines
+// RUN: %axc -O3 %s -o %t && %t | %check %s --match-full-lines
+// CHECK: -9223372036854775808
+// CHECK-NEXT: true
+// CHECK-NEXT: 9223372036854775807
+fn main() -> i64 {
+    let low = -09223372036854775808;
+    print(low);
+    print(-0009223372036854775808 == -9223372036854775808);
+    print(low - 1);
+    return 0;
+}

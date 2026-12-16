@@ -7,3 +7,8 @@ fn step(a: mut [f64; 2, 3], p: bool) {
  }
 }
 fn main() -> i64 { let mut x: i64 = 2 + 3 * 4; return x; }
+fn inspect(x: f64) -> bool {
+ let samples: [f64; 4];
+ let pair: [f64; 2, 2];
+ return samples[1] == x || (pair[0, 1] != 0.0 && x >= 1.0e-3);
+}

@@ -209,18 +209,21 @@ type51.ax PASS
 type52.ax PASS
 type53.ax PASS
 type54.ax PASS
+type55.ax PASS
+type56.ax PASS
+type57.ax PASS
 type6.ax PASS
 type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 15 tests, 2 workers --
+-- Testing: 20 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 0.38s
+Testing Time: 0.62s
 
-Total Discovered Tests: 15
-  Passed: 15 (100.00%)
+Total Discovered Tests: 20
+  Passed: 20 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -231,6 +234,9 @@ dot.ax ['-O2', '--unchecked'] PASS
 factorial.ax ['-O0'] PASS
 factorial.ax ['-O3'] PASS
 factorial.ax ['-O2', '--unchecked'] PASS
+fit.ax ['-O0'] PASS
+fit.ax ['-O3'] PASS
+fit.ax ['-O2', '--unchecked'] PASS
 matmul.ax ['-O0'] PASS
 matmul.ax ['-O3'] PASS
 matmul.ax ['-O2', '--unchecked'] PASS
@@ -250,6 +256,11 @@ PASS examples factorial -O1
 PASS examples factorial -O2 --no-fold
 PASS examples factorial -O3 --no-dce
 PASS examples factorial -O3 --unchecked -march=native
+PASS examples fit -O0
+PASS examples fit -O1
+PASS examples fit -O2 --no-fold
+PASS examples fit -O3 --no-dce
+PASS examples fit -O3 --unchecked -march=native
 PASS examples matmul -O0
 PASS examples matmul -O1
 PASS examples matmul -O2 --no-fold
@@ -287,3 +298,25 @@ PASS bench/kernels sum -O3 --no-dce
 PASS bench/kernels sum -O3 --unchecked -march=native
 
 Driver modes and diagnostics PASS
+Checked trap a[0, 3] PASS
+Checked trap a[1, -1] PASS
+Checked trap a[2, 0] PASS
+Checked trap a[-1, 0] PASS
+Checked trap -9223372036854775808 % -1 PASS
+Checked trap 5 % 0 PASS
+
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.898s
+
+OK
+
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.138s
+
+OK
+
+Inventory order, record preservation and failed scan recovery PASS
+
+Relocated compiler, runtime and example PASS

@@ -19,3 +19,25 @@
 - Regression test: tests/lit/regress/bug002.ax
 
 The [initial CI failure](https://github.com/rasulshair/Axiom/actions/runs/49444535571/job/152202144184) occurred while running the native matrix example. The runner's exact feature mask was unavailable. The [restricted CPU test](../tests/masked_cpu.sh) reproduces the failure independently with QEMU. Both the compiler and its output run under the same guest CPU configuration. The expected result is `7`.
+
+### BUG-003 — A leading zero caused rejection of the minimum i64
+- Found by: test
+- Phase: sema
+- Severity: rejects-valid
+- Minimal repro: `fn main() -> i64 { return -09223372036854775808; }`
+- Root cause: The checker recognized only one spelling of the magnitude of the minimum i64. With padding it tried to parse the operand as a positive signed integer before applying negation.
+- Fix: `fix(sema): accept zero-padded minimum i64 literals` in [PR #3](https://github.com/rasulshair/Axiom/pull/3/commits)
+- Regression test: tests/lit/regress/bug003.ax
+
+The grammar admits leading zeros in decimal integers. The checker ignores them only for the minimum-value comparison and stores the same canonical value as the unpadded literal. It still rejects [one below the minimum](../tests/errors/type55.ax), [positive overflow](../tests/errors/type56.ax) and [an oversized magnitude with a matching suffix](../tests/errors/type57.ax).
+
+### BUG-004 — Empty output path replaced the default executable
+- Found by: test
+- Phase: driver
+- Severity: data-loss
+- Minimal repro: In a scratch directory with an existing `a.out`, run `axc input.ax -o ""` on a valid program with the old driver.
+- Root cause: An explicitly empty argument and an omitted option shared the same default value. The linker replaced `a.out`. Object mode could also replace `a.o`.
+- Fix: Reject a missing or empty path when parsing `-o`. Check file identity only for commands that generate output. See `fix(driver): reject empty output paths before selecting defaults`.
+- Regression test: tests/driver.py
+
+The regression uses temporary files. It checks both existing outputs, all four emission modes and a symbolic link to the source. It also checks that a source named `a.out` can be inspected without writing to it.

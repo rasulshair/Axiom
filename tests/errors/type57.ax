@@ -1,0 +1,2 @@
+// ERROR: integer literal out of range
+fn main() -> i64 { return -19223372036854775808; }

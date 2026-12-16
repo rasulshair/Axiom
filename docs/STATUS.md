@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 14, 2026, Pacific time · baseline merged · v1.0 review pending**
+**December 16, 2026, Pacific time · reproducibility review · v1.0 review pending**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -8,11 +8,11 @@ The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [
 
 ## First run
 
-The [quick start](../README.md#quick-start) builds only the compiler and runtime. The [line fit](../examples/fit.ax) uses centered observations and the [C++ reference](../bench/cpp/reference.cpp) solves the normal equations independently. The [driver tests](../tests/driver.py) cover modified inputs, exit codes, diagnostics, paths with spaces and cleanup. The archived measurements below describe the original baseline.
+The [quick start](../README.md#quick-start) builds only the compiler and runtime. The [line fit](../examples/fit.ax) uses centered observations and the [C++ reference](../bench/cpp/reference.cpp) solves the normal equations independently. The [driver tests](../tests/driver.py) cover modified inputs, exit codes, diagnostics, paths with spaces and cleanup. The [measurement protocol](../bench/README.md#measured-revisions) distinguishes the original baseline and current trials.
 
 ## Native target verification
 
-The [native target regression](BUGS.md) reproduced an illegal instruction with the pre-fix compiler at `766b71d` in a restricted QEMU guest. The corrected compiler passed both the reduced test and the matrix multiplication example on that guest. Local Clang and GCC debug and release builds and the separate Clang sanitizer build passed with local leak detection disabled. The [development guide](DEVELOPMENT.md) describes the reproduction procedure. The performance tables predate this change.
+The [native target regression](BUGS.md) reproduced an illegal instruction with the pre-fix compiler at `766b71d` in a restricted QEMU guest. The corrected compiler passed both the reduced test and the matrix multiplication example on that guest. Local Clang and GCC debug and release builds and the separate Clang sanitizer build passed with local leak detection disabled. The [development guide](DEVELOPMENT.md) describes the reproduction procedure. The [previous timings](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/BENCHMARKS.md) predate this change. The latest measurements include it.
 
 ## Baseline evidence
 
@@ -29,8 +29,58 @@ The [native target regression](BUGS.md) reproduced an illegal instruction with t
 
 The temporary workspace reset before the original benchmark samples were published. We reran the complete comparison, retained the new initial timings and repeated the affected cases after fixing setup. The archived logs for the original fuzz campaigns survived. Execution counts come directly from the logs. The rounded CPU times and saved corpus file counts were recovered from the earlier generated report. Each record describes its provenance.
 
+## Reproducibility review
+
+[PR #2](https://github.com/rasulshair/Axiom/pull/2) landed at `c53b577`. The four [main jobs](https://github.com/rasulshair/Axiom/actions/runs/49445641055) passed. Its tree matched development at `78e5b28`. Two report generations in a clean snapshot differed only in `metrics/loc.json`. Both copies of the file lists now sort by path. See the [regression](../tests/inventory.py) and [replay instructions](DEVELOPMENT.md#reproducing-the-reports).
+
+A clean Debian 13 x86-64 build with Clang and LLVM 18.1.8 returned the expected `2`, `1`, `11` for the line fit. The [local matrix](../metrics/verification/matrix.json) includes Clang and GCC debug and release plus a separate sanitized build. Leak detection was disabled locally. Benchmark timings and fuzz logs remain historical observations. Replaying reports does not measure the new compiler.
+
+## Integer boundary review
+
+[BUG-003](BUGS.md) now accepts the minimum i64 with decimal padding. The [native regression](../tests/lit/regress/bug003.ax) exercises both O0 and O3. The command-line launcher returned the same value in both modes, while out-of-range literals retained the expected diagnostic.
+
+## Hardening and next objective
+
+The [arithmetic](../tests/lit/run/arithmetic.ax), [forwarded alias](../tests/lit/run/forwarded.ax) and [nested short-circuit](../tests/lit/run/skip.ax) cases pass. The [driver](../tests/driver.py) checks exact runtime diagnostics and exit status for both array dimensions and trapping remainder at O0 and O3. The [five configurations](../metrics/verification/matrix.json) passed. [Coverage](../metrics/coverage.txt) reached 95.42% of lines and 93.14% of branches.
+
+The [release review](ACCEPTANCE.md) maps every milestone to evidence and gaps.
+
+A new [installation test](../tests/install.py) moves the compiler, runtime and line-fit example to a path containing spaces. A clean Debian 13 source snapshot passed the [quick start and local install](../README.md#install-locally-optional) without enabling the test targets. The relocated compiler linked the example outside the checkout and its output matched the installed reference. No open user issues were found during this review.
+
+## Compiler measurements
+
+[Compiler revision 0dc5c56](https://github.com/rasulshair/Axiom/commit/0dc5c56ffe857763fdd6db494b79c434d10ab547) passed [the restricted CPU regression](../tests/masked_cpu.sh) with QEMU 10.0.13. The [measurement script](../scripts/ir_stats.py) recorded [frontend samples, executable sizes, phase timings, remarks and instruction counts](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/ir.json). Eight of twelve hot loops used eight doubles per vector on the recorded host. The ordered dot products and reductions remained scalar.
+
+Adding the line fit to the measured inputs changed the mean percentage reductions. [Its three instruction counts](../metrics/RESULTS.md#handwritten-passes) are identical. All inputs shared with the [earlier measurement](https://github.com/rasulshair/Axiom/blob/0dc5c56ffe857763fdd6db494b79c434d10ab547/metrics/ir.json) have unchanged counts. This is a change to the sample set, not evidence of a pass regression.
+
+## December 16 verification
+
+The [inventory replay](../tests/reproduce.sh) matched all eight saved outputs at `894751c`. The benchmark report used to write tables before checking sample statistics and could accept failed processes. [Validation](../bench/README.md#validating-saved-trials) now runs before either table changes. The [trial tests](../tests/benchmark_reports.py) cover damaged samples and unchanged input. The historical timing data remains intact.
+
+## Minimal Ubuntu build
+
+Direct coverage runs now keep LLVM’s default profile outside the driver cleanup check. The [coverage script](../scripts/coverage.sh) retains its explicit profile destination.
+
+The [quick-start test](../tests/quickstart.sh) passed on a clean Ubuntu 24.04.5 userspace with the [documented packages](../README.md#quick-start). Ninja 1.11.1 printed a no-work message on successful checks. The launcher filters only that message and still propagates build errors. The [log](../metrics/verification/ubuntu-quickstart.log) covers the edited example, invalid array shape, LLVM IR, assembly and installation outside the source tree. No open user issues were found. This is a local verification result.
+
+## Frontend hardening
+
+The [seven-seed run](../metrics/fuzz-frontend-20261216.json) at `894751c` completed 2,694,625 executions with no crash artifact or sanitizer error. An external symbolizer warning limits stack trace detail. The [archive tests](../tests/campaigns.py) reject repeated logs even after recompression. The [five builds](../metrics/verification/matrix.json) and coverage build each passed 21 CTest entries. Local leak detection remained disabled. [Line and branch coverage](../metrics/coverage.txt) reached 95.42% and 93.14%.
+
+## Driver output protection
+
+[BUG-004](BUGS.md) reproduced with an empty argument after `-o`. The [driver regression](../tests/driver.py) checks that existing files survive and that check-only commands can read a file named `a.out`. The five [local configurations](../metrics/verification/matrix.json) and coverage build each passed all 21 CTest entries. ASan and UBSan passed with leak detection disabled locally. [Coverage](../metrics/coverage.txt) reached 95.63% of lines and 93.29% of branches, with no [project diagnostics](../metrics/analysis.json) from clang-tidy. The Ubuntu quick start, installation and empty-path check passed with Clang 18.1.3.
+
+## Checking the saved reports
+
+The [benchmark tests](../tests/benchmark_reports.py) reject mixed toolchains, missing or incompatible CPU pins and a mislabeled NumPy command. [Replay](../tests/reproduce.sh) now compares against the saved outputs as well as the second pass. Substituting a stale summary in an isolated Git index used to pass both generations. It now identifies the changed digest. Both passes matched all eight outputs at `d454186`. The [restricted CPU test](../tests/masked_cpu.sh) also passed at that revision under QEMU 10.0.13.
+
+## December 16 runtime and compiler measurements
+
+The refreshed [comparison](../metrics/RESULTS.md) uses twelve cases and [84 trial files](../metrics/trials). The [protocol](../bench/README.md#measured-revisions) records the builds, core assignments and links to the earlier report. Each trial has a warmup and ten recorded runs. All checksums matched the C++ reference within tolerance. Unchecked native O3 met the 1.3× C++ target in all twelve cases. The median ratio was 0.940×. For 1,024-square matrix multiplication the ratio was 1.127×. Scalar Python speedups varied from 10.5× to 480.7×. Several cases fell short of a hundredfold speedup. The shared host and concurrent work limit generalization.
+
+All 48 [executable digests](../metrics/verification/native-binaries.sha256) agreed across the driver fix. At `d454186`, the [no-inline probe](../metrics/ir.json) reported vectorization on eight of twelve hot loops. The fifteen sets of instruction counts before and after the handwritten passes matched the earlier measurements. The [trial validation tests](../tests/benchmark_reports.py) include a mislabeled baseline and incompatible machine metadata. No new external usage reports were available. The next usability check is to take the minimal installation through a clean checkout of the merged candidate.
+
 ## Next objective
 
-The first [roadmap milestone](ROADMAP.md) covers reproducibility. Previous runs agreed on the measurements, but the file order in [the raw line inventory](../metrics/loc.json) varied. The next regression test should compare two reports generated from identical inputs in a clean checkout and verify stable ordering without changing the raw counts.
-
-The build still identifies itself as a development version. The v1.0 review must cover each acceptance criterion, including arithmetic edge cases, the CLI and the documented build. The accepted revision will serve as the reference for the typed intermediate representation.
+Verify the exact merged tree and hosted matrix for [PR #3](https://github.com/rasulshair/Axiom/pull/3) against the [acceptance checklist](ACCEPTANCE.md). Merge requires all checks and review clearance. No release has been declared.

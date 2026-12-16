@@ -10,7 +10,7 @@ On x86-64 Ubuntu 24.04, install the build dependencies and run the [line-fitting
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y git build-essential clang-18 llvm-18-dev cmake ninja-build
+sudo apt-get install -y --no-install-recommends ca-certificates git build-essential clang-18 llvm-18-dev cmake ninja-build
 git clone https://github.com/rasulshair/Axiom.git
 cd Axiom
 ./axiom run examples/fit.ax
@@ -20,6 +20,21 @@ The first run builds the compiler in `build/quickstart`. Later runs reuse that b
 
 The example fits a straight line to five measurements. It prints three lines, `2` for the slope, `1` for the intercept and `11` for the predicted value at x = 5. Change `predict(samples, 5.0)` to `predict(samples, 6.0)` and run it again. The prediction becomes `13`. Replace the five sample values to fit your own equally spaced readings.
 
+### Install locally (optional)
+
+After the quick start, install into a dedicated directory you own. Choose an unused prefix and run the example from a scratch directory.
+
+```bash
+prefix="$HOME/.local/axiom-dev"
+cmake --install build/quickstart --prefix "$prefix"
+work=$(mktemp -d)
+"$prefix/bin/axc" --version
+"$prefix/bin/axc" "$prefix/share/axiom/examples/fit.ax" -O2 -o "$work/fit"
+"$work/fit" | diff -u "$prefix/share/axiom/examples/fit.out" -
+```
+
+An empty diff means the output matches. Add `$prefix/bin` to your PATH to use `axc` outside the checkout. Keep `libaxiom_rt.a` next to `axc`. You can move the whole directory on the same machine. The compiler still needs LLVM 18 shared libraries and a working `cc` to link programs. To uninstall, remove the dedicated prefix and its PATH entry. The scratch directory contains only the compiled example.
+
 ### Inspect a program
 
 ```bash
@@ -28,7 +43,7 @@ The example fits a straight line to five measurements. It prints three lines, `2
 ./axiom asm examples/fit.ax -O3
 ```
 
-`check` is silent on success. To see a shape diagnostic, change only the declaration of `samples` from `[f64; 5]` to `[f64; 4]` and run `check` again. The compiler points to the call and reports `expected [f64; 5], got [f64; 4]`. Restore the original shape before running the program.
+After the first build, a successful `check` prints nothing when the build is up to date. To see a shape diagnostic, change only the declaration of `samples` from `[f64; 5]` to `[f64; 4]` and run `check` again. The compiler points to the call and reports `expected [f64; 5], got [f64; 4]`. Restore the original shape before running the program.
 
 If a build fails or a result looks wrong, [report a problem](https://github.com/rasulshair/Axiom/issues/new?template=problem.yml) with the smallest input that reproduces it. Use synthetic data in public reports.
 
@@ -70,7 +85,7 @@ build/release/axc examples/dot.ax -O3 -o build/dot
 build/dot
 ```
 
-The example prints `30`. Keep the runtime archive next to `axc` and a C linker driver on PATH. Use `--help` to list flags. Checked indexing is the default. Use `--unchecked` only after validating the indices and selecting O2 or O3.
+The example prints `30`. Keep the runtime archive next to `axc` and a C linker driver on PATH. Use `--help` to list flags. Choose an output with `-o path`. Omitting it uses `a.out` for executables or `a.o` for objects. An empty argument is an error. Checked indexing is the default. Use `--unchecked` only after validating the indices and selecting O2 or O3.
 
 ## Inspect compilation
 
@@ -96,24 +111,24 @@ The compiler implements parsing, type and shape checking, folding, dead-code eli
 
 ## Measurements
 
-The table compares median kernel time with an equivalent C++ implementation on the same logical CPU. These are archived measurements of the [baseline](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). Lower ratios are faster. Matrix size is its side length. The stencil runs ten iterations.
+The table compares median kernel time with an equivalent C++ implementation on the same logical CPU. The [measured compiler](https://github.com/rasulshair/Axiom/commit/be9dd3ef0eade286002769792f12b7bdd1f1f2fb) includes the native CPU feature fix. See the [earlier results](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/RESULTS.md) for the original baseline. Lower ratios are faster. Matrix size is its side length. The stencil runs ten iterations.
 
 <!-- benchmark-start -->
 
 |Kernel|Extent|Axiom ms|C++ ms|Axiom / C++|
 |---|---:|---:|---:|---:|
-|matmul|128|0.1587|0.3463|0.458×|
-|matmul|256|1.3370|2.3368|0.572×|
-|matmul|512|16.0739|19.7217|0.815×|
-|matmul|1,024|170.9893|157.6980|1.084×|
-|dot|1,000,000|0.8478|1.1619|0.730×|
-|dot|10,000,000|9.0262|11.5063|0.784×|
-|saxpy|1,000,000|0.3872|0.3174|1.220×|
-|saxpy|10,000,000|9.0418|8.1548|1.109×|
-|sum|10,000,000|8.7108|8.9053|0.978×|
-|max|10,000,000|12.1040|11.6331|1.040×|
-|stencil|512|0.8912|0.9077|0.982×|
-|stencil|1,024|6.4057|5.8227|1.100×|
+|matmul|128|0.1588|0.3180|0.499×|
+|matmul|256|1.3765|2.3087|0.596×|
+|matmul|512|18.7271|23.7626|0.788×|
+|matmul|1,024|189.4177|168.1228|1.127×|
+|dot|1,000,000|0.8422|1.1440|0.736×|
+|dot|10,000,000|9.2762|11.6323|0.797×|
+|saxpy|1,000,000|0.3755|0.3456|1.086×|
+|saxpy|10,000,000|7.4831|7.1093|1.053×|
+|sum|10,000,000|9.3767|8.7088|1.077×|
+|max|10,000,000|11.5492|11.5118|1.003×|
+|stencil|512|0.8904|0.9952|0.895×|
+|stencil|1,024|4.9928|5.0648|0.986×|
 
 <!-- benchmark-end -->
 

@@ -11,13 +11,11 @@ import re
 import statistics
 import subprocess
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT / 'bench'))
-from run_bench import MODES, materialize
-from trials import SIZES, stats
+from run_bench import validated_rows
 
 METRICS = Path('metrics')
 
@@ -76,40 +74,37 @@ def defect_counts():
     return counts
 
 
-def fuzz_campaigns():
+def fuzz_campaigns(folder=METRICS):
     samples = {}
-    for kind in ('lexer', 'parser', 'frontend'):
-        prefix = 'fuzz-' + kind
-        run = read(prefix + '.json')
-        log = gzip.decompress((METRICS / (prefix + '.log.gz')).read_bytes()).decode(errors='replace')
-        count = re.search(r'number_of_executed_units:\s*(\d+)', log)
-        require(count and int(count[1]) == run['executions'] and run['returncode'] == 0
-                and f"Done {run['executions']} runs" in log and 'ERROR:' not in log,
-                f'incomplete {kind} campaign')
-        samples[kind] = run
+    digests = set()
+    targets = ('lexer', 'parser', 'frontend')
+    original = [folder / f'fuzz-{target}.json' for target in targets]
+    additional = sorted(set(folder.glob('fuzz-*.json')) - set(original))
+    for path in original + additional:
+        name = path.stem.removeprefix('fuzz-')
+        target = name.split('-', 1)[0]
+        run = json.loads(path.read_text())
+        raw = gzip.decompress(path.with_suffix('.log.gz').read_bytes())
+        digest = hashlib.sha256(raw).digest()
+        require(digest not in digests, f'duplicate fuzz log for {name}')
+        digests.add(digest)
+        log = raw.decode(errors='replace')
+        totals = re.findall(r'^stat::number_of_executed_units:\s*(\d+)$', log, re.M)
+        done = re.findall(r'^Done (\d+) runs in \d+ second\(s\)$', log, re.M)
+        seeds = re.findall(r'^INFO: Seed: (\d+)$', log, re.M)
+        require(target in targets and run['command'][0] == f'build/fuzz/fuzz_{target}'
+                and len(seeds) == 1 and int(seeds[0]) == run.get('seed', int(seeds[0]))
+                and done == totals == [str(run['executions'])] and run['executions'] > 0
+                and run['returncode'] == 0 and 'ERROR:' not in log and 'runtime error:' not in log,
+                f'incomplete or inconsistent {name} campaign')
+        samples[name] = run
     return samples
 
 
 def validate_trials():
     rows = read('bench.json')
-    indexed = {(row['kernel'], row['n']): row for row in rows}
-    cases = {(k, n) for k, sizes in SIZES.items() for n in sizes}
-    require(set(indexed) == cases and len(rows) == len(cases), 'missing or duplicate benchmark')
-    with tempfile.TemporaryDirectory() as td:
-        for (kernel, n), row in indexed.items():
-            source = materialize(kernel, n, Path(td))
-            expected_hash = hashlib.sha256(source.read_bytes()).hexdigest()
-            for mode in ('cpp', 'python', 'numpy', *MODES):
-                name = f'trials/{kernel}-{n}-{mode}.json'
-                t = read(name)
-                if mode in MODES:
-                    require(t['input_sha256'] == expected_hash, f'stale input in {name}')
-                require(math.isclose(t['checksum'], row['checksum'], rel_tol=1e-9), name)
-                for kind, times in [('kernel', t['kernel_seconds']), ('process', t['hyperfine']['times'])]:
-                    require(len(times) >= 10 and all(math.isfinite(x) and x > 0 for x in times), name)
-                    require(stats(times) == row['times'][mode][kind] == t[kind], 'wrong statistics ' + name)
-                require(row['ms'][mode] == t['kernel']['median_ms'], 'wrong median ' + name)
-            require(row['ratio'] == row['ms']['axiom'] / row['ms']['cpp'], 'wrong C++ ratio')
+    require(rows == validated_rows(METRICS / 'trials'),
+            'benchmark table differs from validated raw trials')
     return rows
 
 
@@ -153,7 +148,8 @@ def report():
     lines = ['# Axiom verification results', '',
              f'**{passed} of {len(rows)} cases** met the 1.3× C++ kernel time target. '
              f'The median of the per-case ratios was {median:.3f}×. '
-             'See the [method](../bench/README.md), [full statistics](BENCHMARKS.md) and [raw trials](trials).', '',
+             'See the [measured revisions](../bench/README.md#measured-revisions), '
+             '[full statistics](BENCHMARKS.md) and [raw trials](trials).', '',
              '## Kernel timings', '',
              'Medians in milliseconds. O3 keeps bounds checks. The last two comparisons use unchecked O3. '
              'Process times, dispersion, NumPy and GFLOP/s are included in the full statistics.', '',
@@ -165,9 +161,10 @@ def report():
                      f"{r['o3_over_o0']:.2f}×|{m['axiom']:.4f}|{m['cpp']:.4f}|{r['ratio']:.3f}×|"
                      f"{r['python_speedup']:.1f}×|")
     lines += ['', '### Output storage and the timer', '',
-              'The first run used implicitly zeroed output storage. The next run explicitly zeroed the matrix '
-              'and stencil outputs before timing both implementations. The numerical kernels are unchanged. '
-              'The columns below show both sets of native medians. They include run-to-run variability. '
+              'The initial trials used implicitly zeroed output. The current trials explicitly prepare '
+              'the matrix and stencil outputs before timing. These measurements also span different '
+              'compiler revisions and system loads, so they cannot isolate the effect of initialization. '
+              '[Original paired comparison](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/RESULTS.md#output-storage-and-the-timer) · '
               '[Initial trials](initial) · [Separate page fault measurements](first-touch.json)', '',
               '|Case|Initial Axiom ms|Initial C++ ms|Initial ratio|Pre-filled Axiom ms|Pre-filled C++ ms|Pre-filled ratio|',
               '|---|---:|---:|---:|---:|---:|---:|']
@@ -182,9 +179,11 @@ def report():
                          f"{row['ms']['cpp']:.4f}|{row['ratio']:.3f}×|")
     lines += ['', '## Builds and tests', '',
               f"The [recorded configurations](verification/matrix.json) each passed {release['ctest_count']} CTest entries. "
-              f"The release configuration expands to {release['checks']} checks counted once, including the following groups.",
+              f"The release configuration ran {release['checks']} checks. Example and differential checks include multiple flag combinations and do not count distinct programs.",
               '', '|Group|Checks|', '|---|---:|']
-    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'version'):
+    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version', 'install_local', 'trials', 'campaigns'):
+        if group in ('inventory', 'install_local', 'trials', 'campaigns') and group not in release:  # Older matrices.
+            continue
         lines.append(f'|{group}|{release[group]}|')
     lines += ['', f"Coverage of src/ reached {line:.2f}% of lines and {branch:.2f}% of branches. "
               f"Clang-tidy reported {len(quality['diagnostics'])} actionable project diagnostics across "
@@ -194,10 +193,10 @@ def report():
               'Check the [recorded options](verification/matrix.json) for local settings. '
               'Leak detection was disabled for the original local sandbox. Hosted CI uses its own settings.',
               '', '## Fuzz campaigns', '',
-              '|Target|Seconds|CPU seconds|Executions|Saved files|Exit|',
-              '|---|---:|---:|---:|---:|---:|']
+              '|Target|Log|Seconds|CPU seconds|Executions|Saved files|Exit|',
+              '|---|---|---:|---:|---:|---:|---:|']
     for name, f in fuzz.items():
-        lines.append(f"|[{name}](fuzz-{name}.json)|{f['seconds']:.1f}|{f['cpu_seconds']:.1f}|"
+        lines.append(f"|[{name}](fuzz-{name}.json)|[gzip](fuzz-{name}.log.gz)|{f['seconds']:.1f}|{f['cpu_seconds']:.1f}|"
                      f"{f['executions']:,}|{f['corpus_files']}|{f['returncode']}|")
     lines += ['', f"{executions:,} executions in approximately {cpu:.3f} CPU-hours. "
               f"Unique crash artifacts recorded across the campaigns numbered {len(crashes)}. "
@@ -212,7 +211,7 @@ def report():
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "
               f"additional Axiom lines. The frontend has {len(inv['ast'])} AST node kinds, "
               f"{len(inv['tokens'])} token categories and {len(inv['diagnostic_prefixes'])} distinct "
-              'diagnostic string prefixes. [Inventory](inventory.json) · [Raw tokei output](loc.json)', '',
+              'diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)', '',
               '|Component|Code lines|', '|---|---:|']
     lines.extend(f'|{key}|{count}|' for key, count in inv['tokei'].items())
     front = ir['frontend']

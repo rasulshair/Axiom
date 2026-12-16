@@ -78,10 +78,22 @@ if(BUILD_TESTING)
   add_executable(axiom_reference bench/cpp/reference.cpp)
   add_test(NAME differential COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/differential.py $<TARGET_FILE:axc> $<TARGET_FILE:axiom_reference>)
   add_test(NAME driver COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/driver.py $<TARGET_FILE:axc>)
+  add_test(NAME campaigns COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/campaigns.py)
+  add_test(NAME trials COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/benchmark_reports.py)
+  add_test(NAME inventory COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/inventory.py)
 endif()
 if(AX_BENCH)
   find_package(benchmark CONFIG REQUIRED)
   add_executable(axiom_google bench/cpp/google.cpp)
   target_compile_options(axiom_google PRIVATE -O3 -march=native)
   target_link_libraries(axiom_google PRIVATE benchmark::benchmark)
+endif()
+
+# The native linker locates the runtime next to the real compiler executable.
+# Keep the pair together so that moving a local installation remains safe.
+install(TARGETS axc axiom_rt RUNTIME DESTINATION bin ARCHIVE DESTINATION bin)
+install(FILES examples/fit.ax examples/fit.out DESTINATION share/axiom/examples)
+if(BUILD_TESTING)
+  add_test(NAME install_local COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/install.py
+           ${CMAKE_COMMAND} ${CMAKE_BINARY_DIR})
 endif()

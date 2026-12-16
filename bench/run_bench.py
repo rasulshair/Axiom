@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Build specialized inputs, compare numerical results and preserve every trial."""
 import argparse, hashlib, json, math, os, pathlib, re, statistics, subprocess
-from trials import SIZES, baseline, sample
+from trials import SIZES, baseline, sample, stats
 P = pathlib.Path
 ROOT=P(__file__).resolve().parents[1]
 MODES={'o0':['-O0'],'o2':['-O2'],'checked':['-O3'],'axiom':['-O3','--unchecked']}
-def materialize(kind,n,work):
+def specialized_source(kind,n):
+    """Return the exact program text used for a fixed benchmark shape."""
     source=(P('bench/kernels')/f'{kind}.ax').read_text()
     extent=re.search(r'\[f64;\s*(\d+)',source)[1]
+    return re.sub(r'\b'+extent+r'\b',str(n),source)
+
+def materialize(kind,n,work):
     dest=work/f'{kind}-{n}.ax'
-    dest.write_text(re.sub(r'\b'+extent+r'\b',str(n),source))
+    dest.write_text(specialized_source(kind,n))
     return dest
 
 def native(core,axc,cpp,work,folder):
@@ -33,21 +37,81 @@ def native(core,axc,cpp,work,folder):
                     raise ValueError((kind,n,mode,result['checksum'],expected))
                 path.write_text(json.dumps(result,indent=2)+'\n')
 
-def combine(folder):
+def read_trial(path, mode, source_hash, kind, size):
+    """Check sample pairs and provenance before using cached summaries."""
+    def positive(value):
+        return type(value) in (float, int) and math.isfinite(value) and value > 0
+
+    try:
+        trial = json.loads(path.read_text())
+        if mode == 'cpp':
+            command = f'build/bench/cpp {kind} {size}'
+        elif mode in MODES:
+            command = f'build/bench/{kind}-{size}'
+        else:
+            command = f'python3 bench/python/baseline.py {mode} {kind} {size}'
+        if trial['hyperfine']['command'] != command:
+            raise ValueError('command does not match the case and baseline')
+        host = trial['host']
+        if type(host['core']) is not int or host['core'] < 0:
+            raise ValueError('invalid CPU pin')
+        if mode in MODES and trial['input_sha256'] != source_hash:
+            raise ValueError('stale Axiom source')
+        if mode in MODES or mode == 'cpp':
+            expected = MODES.get(mode, ['-O3']) + ['-march=native']
+            if trial['flags'] != expected:
+                raise ValueError(f'expected flags {expected}')
+        if not positive(trial['warmup_seconds']) or not math.isfinite(trial['checksum']):
+            raise ValueError('invalid warmup or checksum')
+        kernel = trial['kernel_seconds']
+        process = trial['hyperfine']['times']
+        exits = trial['hyperfine']['exit_codes']
+        if len(kernel) < 10 or len(kernel) != len(process) or len(exits) != len(kernel):
+            raise ValueError('need at least ten paired kernel and process measurements')
+        if any(type(code) is not int or code != 0 for code in exits):
+            raise ValueError('unsuccessful process sample')
+        for kind, times in [('kernel', kernel), ('process', process)]:
+            if not all(map(positive, times)) or stats(times) != trial[kind]:
+                raise ValueError(f'invalid {kind} samples or statistics')
+        return trial
+    except (KeyError, TypeError, ValueError, OverflowError) as error:
+        raise ValueError(f'{path}: {error}') from error
+
+
+def validated_rows(folder):
+    """Rebuild all rows in protocol order without writing any output."""
     rows=[]
+    machine = None
+    # Separate baseline stages may share a machine but use different CPU pins.
+    identity = ('cpu', 'simd', 'os', 'llvm', 'hyperfine', 'python', 'numpy')
     for k,sizes in SIZES.items():
         for n in sizes:
-            trials={mode:json.loads((folder/f'{k}-{n}-{mode}.json').read_text())
-                    for mode in ['cpp','python','numpy',*MODES]}
-            ref=trials['cpp']['checksum']
-            for name,t in trials.items():
-                if not math.isclose(t['checksum'],ref,rel_tol=1e-9) or len(t['kernel_seconds'])<10:
-                    raise ValueError((k,n,name,t['checksum'],ref))
+            digest = hashlib.sha256(specialized_source(k, n).encode()).hexdigest()
+            trials = {}
+            for mode in ['cpp', 'python', 'numpy', *MODES]:
+                path = folder / f'{k}-{n}-{mode}.json'
+                trials[mode] = read_trial(path, mode, digest, k, n)
+                host = trials[mode]['host']
+                current = tuple(host.get(key) for key in identity)
+                if None in current or (machine is not None and machine != current):
+                    raise ValueError(f'{path}: incompatible host or toolchain')
+                machine = current
+                if mode in MODES and host['core'] != trials['cpp']['host']['core']:
+                    raise ValueError(f'{path}: native comparison changed CPU pin')
+                ref = trials['cpp']['checksum']
+                if not math.isclose(trials[mode]['checksum'], ref, rel_tol=1e-9):
+                    raise ValueError(f'{path}: checksum differs from C++')
             t={m:data['kernel']['median_ms'] for m,data in trials.items()}
             times={m:{'kernel':data['kernel'],'process':data['process']} for m,data in trials.items()}
             rows.append(dict(kernel=k,n=n,checksum=ref,times=times,ms=t,ratio=t['axiom']/t['cpp'],
                 python_speedup=t['python']/t['axiom'],o3_over_o0=t['o0']/t['checked'],
                 checks_ratio=t['checked']/t['axiom'],gflops=2*n**3/(t['axiom']*1e6) if k=='matmul' else None))
+    return rows
+
+
+def combine(folder):
+    """Publish benchmark tables only after the complete input set validates."""
+    rows = validated_rows(folder)
     P('metrics/bench.json').write_text(json.dumps(rows,indent=2)+'\n')
     lines=['# Numerical kernels','',
        'Kernel medians in milliseconds. The C++ and Axiom loops use the same algorithm. '

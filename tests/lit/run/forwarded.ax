@@ -1,0 +1,24 @@
+// RUN: %axc --emit-llvm -O0 %s | %check %s --check-prefix=IR
+// RUN: %axc -O0 %s -o %t && %t | %check %s --match-full-lines
+// RUN: %axc -O3 --no-inline %s -o %t && %t | %check %s --match-full-lines
+// RUN: %axc -O3 --unchecked %s -o %t && %t | %check %s --match-full-lines
+// IR: @ax.update(ptr %a, ptr %b)
+// CHECK: 5
+// CHECK-NEXT: 12
+fn update(a: [f64; 2], b: mut [f64; 2]) {
+    b[0] = a[0] + 7.0;
+    b[1] = a[0];
+}
+fn forward(a: [f64; 2], b: mut [f64; 2]) {
+    update(a, b);
+}
+fn main() -> i64 {
+    let mut x: [f64; 2];
+    let mut y: [f64; 2];
+    x[0] = 5.0;
+    update(x, y);
+    print(y[1]);
+    forward(x, x);
+    print(x[1]);
+    return 0;
+}

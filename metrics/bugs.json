@@ -1,13 +1,19 @@
 {
   "Found by": {
-    "test": 1
+    "test": 4
   },
   "Phase": {
-    "irgen": 1
+    "irgen": 1,
+    "backend": 1,
+    "sema": 1,
+    "driver": 1
   },
   "Severity": {
-    "miscompile": 1
+    "miscompile": 1,
+    "crash": 1,
+    "rejects-valid": 1,
+    "data-loss": 1
   },
-  "entries": 1,
-  "fixes_with_test": 1
+  "entries": 4,
+  "fixes_with_test": 4
 }

@@ -1,0 +1,30 @@
+"""Run the installed compiler outside the checkout after relocating its prefix."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+cmake, build = sys.argv[1:]
+with tempfile.TemporaryDirectory(prefix='axiom install ') as tmp:
+    work = Path(tmp)
+    prefix = work / 'stage'
+    subprocess.run([cmake, '--install', build, '--prefix', prefix], check=True,
+                   stdout=subprocess.PIPE, cwd=work)
+    moved = work / 'new home'
+    prefix.rename(moved)
+    axc = moved / 'bin/axc'
+    example = moved / 'share/axiom/examples/fit.ax'
+    expected = example.with_suffix('.out').read_bytes()
+
+    def run(*args):
+        return subprocess.check_output(args, cwd=work, timeout=40)
+
+    if b'axc ' not in run(axc, '--version'):
+        raise AssertionError('installed compiler did not identify itself')
+    output = work / 'my fit'
+    run(axc, example, '-O2', '-o', output)
+    if run(output) != expected:
+        raise AssertionError('installed fit example produced incorrect output')
+    if b'define ' not in run(axc, example, '--emit-llvm'):
+        raise AssertionError('installed compiler did not emit IR')
+    print('Relocated compiler, runtime and example PASS')
