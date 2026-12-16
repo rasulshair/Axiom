@@ -37,13 +37,24 @@ def native(core,axc,cpp,work,folder):
                     raise ValueError((kind,n,mode,result['checksum'],expected))
                 path.write_text(json.dumps(result,indent=2)+'\n')
 
-def read_trial(path, mode, source_hash):
+def read_trial(path, mode, source_hash, kind, size):
     """Check sample pairs and provenance before using cached summaries."""
     def positive(value):
         return type(value) in (float, int) and math.isfinite(value) and value > 0
 
     try:
         trial = json.loads(path.read_text())
+        if mode == 'cpp':
+            command = f'build/bench/cpp {kind} {size}'
+        elif mode in MODES:
+            command = f'build/bench/{kind}-{size}'
+        else:
+            command = f'python3 bench/python/baseline.py {mode} {kind} {size}'
+        if trial['hyperfine']['command'] != command:
+            raise ValueError('command does not match the case and baseline')
+        host = trial['host']
+        if type(host['core']) is not int or host['core'] < 0:
+            raise ValueError('invalid CPU pin')
         if mode in MODES and trial['input_sha256'] != source_hash:
             raise ValueError('stale Axiom source')
         if mode in MODES or mode == 'cpp':
@@ -70,13 +81,23 @@ def read_trial(path, mode, source_hash):
 def validated_rows(folder):
     """Rebuild all rows in protocol order without writing any output."""
     rows=[]
+    machine = None
+    # Separate baseline stages may share a machine but use different CPU pins.
+    identity = ('cpu', 'simd', 'os', 'llvm', 'hyperfine', 'python', 'numpy')
     for k,sizes in SIZES.items():
         for n in sizes:
             digest = hashlib.sha256(specialized_source(k, n).encode()).hexdigest()
             trials = {}
             for mode in ['cpp', 'python', 'numpy', *MODES]:
                 path = folder / f'{k}-{n}-{mode}.json'
-                trials[mode] = read_trial(path, mode, digest)
+                trials[mode] = read_trial(path, mode, digest, k, n)
+                host = trials[mode]['host']
+                current = tuple(host.get(key) for key in identity)
+                if None in current or (machine is not None and machine != current):
+                    raise ValueError(f'{path}: incompatible host or toolchain')
+                machine = current
+                if mode in MODES and host['core'] != trials['cpp']['host']['core']:
+                    raise ValueError(f'{path}: native comparison changed CPU pin')
                 ref = trials['cpp']['checksum']
                 if not math.isclose(trials[mode]['checksum'], ref, rel_tol=1e-9):
                     raise ValueError(f'{path}: checksum differs from C++')

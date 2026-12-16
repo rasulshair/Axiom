@@ -8,9 +8,11 @@ git archive "${1:-HEAD}" | tar xf - -C "$work"
 cd "$work"
 files=(README.md metrics/{BENCHMARKS.md,RESULTS.md,bench.json,bugs.json,inventory.json,loc.json,summary.json})
 tokei --version
+sha256sum "${files[@]}" > tracked.sha
 for pass in 1 2; do
     python3 bench/run_bench.py --stage report
     sha256sum "${files[@]}" > "$pass.sha"
 done
 diff -u 1.sha 2.sha
+diff -u tracked.sha 1.sha
 cat 1.sha

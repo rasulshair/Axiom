@@ -49,6 +49,20 @@ class TrialValidation(unittest.TestCase):
     def test_missing_exit_code(self):
         self.reject('dot-1000000-python.json', lambda t: t['hyperfine']['exit_codes'].pop())
 
+    def test_mislabeled_baseline(self):
+        def use_numpy(trial):
+            trial['hyperfine']['command'] = 'python3 bench/python/baseline.py numpy dot 1000000'
+        self.reject('dot-1000000-python.json', use_numpy)
+
+    def test_incompatible_host(self):
+        self.reject('matmul-512-cpp.json', lambda t: t['host'].update(cpu='different CPU'))
+
+    def test_missing_pin(self):
+        self.reject('max-10000000-numpy.json', lambda t: t['host'].pop('core'))
+
+    def test_native_core_changed(self):
+        self.reject('sum-10000000-axiom.json', lambda t: t['host'].update(core=t['host']['core'] + 1))
+
     def test_missing_warmup(self):
         self.reject('matmul-128-cpp.json', lambda t: t.pop('warmup_seconds'))
 

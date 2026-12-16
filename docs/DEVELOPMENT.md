@@ -48,7 +48,7 @@ Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated L
 
 ## Reproducing the reports
 
-Run `bash tests/reproduce.sh HEAD` with Git, Python 3 and tokei with JSON support. The script extracts a clean Git snapshot, regenerates the reports twice from the saved trials and compares SHA-256 digests. It never runs benchmarks or changes working-tree measurements. Pass a different revision to check older inputs. Compare runs using the same tokei version because language recognition can change.
+Run `bash tests/reproduce.sh HEAD` with Git, Python 3 and tokei with JSON support. The script extracts a clean Git snapshot, regenerates the reports twice from the saved trials and compares SHA-256 digests across both passes and against the eight tracked outputs. A mismatch between passes indicates unstable generation. A mismatch only against the archive indicates stale output or a changed toolchain. It never runs benchmarks or changes working-tree measurements. Pass a different revision to check older inputs. Compare runs using the same tokei version because language recognition can change.
 
 A parallel scan can return file records in different orders. Sorting JSON keys alone leaves arrays untouched. [The normalizer](../scripts/order_loc.py) sorts both per-language reports and child lists by path, including the copies in the total. It preserves file statistics and repeated entries. The scan replaces the previous inventory only after the entire pipeline succeeds. [The CTest regression](../tests/inventory.py) forces opposite orders and a scanner failure, so it can exercise these cases without relying on thread timing or a system tokei installation.
 

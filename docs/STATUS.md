@@ -71,6 +71,10 @@ The [seven-seed run](../metrics/fuzz-frontend-20261216.json) at `894751c` comple
 
 [BUG-004](BUGS.md) reproduced with an empty argument after `-o`. The [driver regression](../tests/driver.py) checks that existing files survive and that check-only commands can read a file named `a.out`. The five [local configurations](../metrics/verification/matrix.json) and coverage build each passed all 21 CTest entries. ASan and UBSan passed with leak detection disabled locally. [Coverage](../metrics/coverage.txt) reached 95.63% of lines and 93.29% of branches, with no [project diagnostics](../metrics/analysis.json) from clang-tidy. The Ubuntu quick start, installation and empty-path check passed with Clang 18.1.3.
 
+## Checking the saved reports
+
+The [benchmark tests](../tests/benchmark_reports.py) reject mixed toolchains, missing or incompatible CPU pins and a mislabeled NumPy command. [Replay](../tests/reproduce.sh) now compares against the saved outputs as well as the second pass. Substituting a stale summary in an isolated Git index used to pass both generations. It now identifies the changed digest. Both passes matched all eight outputs at `d454186`. The [restricted CPU test](../tests/masked_cpu.sh) also passed at that revision under QEMU 10.0.13.
+
 ## Next objective
 
 Repeat the full [runtime comparison](../bench/README.md) after the CPU feature fix and keep the earlier measurements identifiable. [PR #3](https://github.com/rasulshair/Axiom/pull/3) needs final CI and merge review. The [release review](ACCEPTANCE.md) is still open.
