@@ -33,6 +33,19 @@ status=0
 test "$status" -eq 1
 grep -Fq 'expected [f64; 5], got [f64; 4]' "$work/diagnostic"
 echo "Edited prediction and incorrect array shape passed"
+mean=examples/mean.ax
+./axiom graph "$mean" >"$work/mean.ir"
+grep -Fq 'print %' "$work/mean.ir"
+./axiom run "$mean" --via-ir >"$work/mean.out"
+diff -u examples/mean.out "$work/mean.out"
+sed 's/let reading = 10.0/let reading = 6.0/' "$mean" >"$work/edited mean.ax"
+./axiom run "$work/edited mean.ax" -O3 --via-ir >"$work/edited.out"
+printf '4\n4.5\nfalse\n' | diff -u - "$work/edited.out"
+./axiom ir "$mean" --via-ir -O0 >"$work/mean.ll"
+grep -Fq 'call void @ax_print_f64' "$work/mean.ll"
+./axiom asm "$mean" --via-ir >"$work/mean.s"
+grep -Fq 'ax_print_f64' "$work/mean.s"
+echo "Running mean, typed graph and experimental code generation passed"
 cmake --install build/quickstart --prefix "$work/stage"
 mv "$work/stage" "$work/local install"
 (

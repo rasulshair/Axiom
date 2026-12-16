@@ -4,13 +4,16 @@ set -euo pipefail
 
 usage() {
     cat <<'HELP'
-Usage: ./axiom <run|check|ir|asm> file.ax [-O0|-O1|-O2|-O3]
+Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir]
+       ./axiom <check|graph> file.ax
   run    Compile and run a trusted local program with bounds checks
   check  Check syntax, types and array shapes without running the program
+  graph  Print the experimental typed scalar graph before optimization
   ir     Print LLVM IR
   asm    Print x86-64 assembly
 
 The default optimization level is -O2. Try ./axiom run examples/fit.ax
+Use --via-ir for experimental scalar compilation, e.g. ./axiom run examples/mean.ax --via-ir
 HELP
 }
 
@@ -21,13 +24,30 @@ fail() {
 
 case "${1:-}" in
     -h|--help) usage; exit 0 ;;
-    run|check|ir|asm) mode=$1 ;;
+    run|check|graph|ir|asm) mode=$1 ;;
     *) usage >&2; exit 2 ;;
 esac
-[[ $# -eq 2 || $# -eq 3 ]] || { usage >&2; exit 2; }
+[[ $# -ge 2 && $# -le 4 ]] || { usage >&2; exit 2; }
 source_file=$2
-level=${3--O2}
-[[ $level == -O[0-3] ]] || fail "expected -O0, -O1, -O2 or -O3"
+shift 2
+level=
+route=()
+for arg in "$@"; do
+    case "$arg" in
+        -O[0-3])
+            [[ $mode != graph ]] || fail "graph runs before optimization"
+            [[ -z $level ]] || fail "choose only one optimization level"
+            level=$arg
+            ;;
+        --via-ir)
+            [[ $mode != graph && $mode != check ]] || fail "--via-ir requires run, ir or asm"
+            [[ ${#route[@]} -eq 0 ]] || fail "duplicate --via-ir"
+            route=(--via-ir)
+            ;;
+        *) fail "expected -O0, -O1, -O2, -O3 or --via-ir" ;;
+    esac
+done
+level=${level:--O2}
 [[ -f $source_file && -r $source_file ]] || fail "cannot read $source_file"
 [[ $source_file == /* ]] || source_file="$PWD/$source_file"
 
@@ -57,12 +77,13 @@ fi
 
 case "$mode" in
     check) exec "$compiler" "$source_file" --check ;;
-    ir) exec "$compiler" "$source_file" "$level" --emit-llvm ;;
-    asm) exec "$compiler" "$source_file" "$level" --emit-asm ;;
+    graph) exec "$compiler" "$source_file" --dump-ir ;;
+    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" --emit-llvm ;;
+    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" --emit-asm ;;
     run)
         work=$(mktemp -d "${TMPDIR:-/tmp}/axiom.XXXXXXXX")
         trap 'rm -rf -- "$work"' EXIT
-        "$compiler" "$source_file" "$level" -o "$work/program"
+        "$compiler" "$source_file" "$level" "${route[@]}" -o "$work/program"
         "$work/program"
         ;;
 esac

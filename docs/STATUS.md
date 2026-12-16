@@ -137,6 +137,12 @@ All [push](https://github.com/rasulshair/Axiom/actions/runs/49786974716) and [PR
 
 The [matrix](../metrics/verification/matrix.json) and coverage build passed 39 groups each. The 227 release checks include multiple settings per example. [Coverage](../metrics/coverage.txt) reached 96.67% of lines and 94.50% of branches. Formatting, static analysis and ASan and UBSan passed with local leak detection off. The 48 benchmark executables on the default route still matched the reference. The [timed suite](../bench/README.md#measured-revisions) predates this example. No new benchmark or fuzz run is counted here.
 
+## Launcher comparison
+
+The [launcher](../axiom) now accepts `graph` for a pre-optimization dump and `--via-ir` for native execution, LLVM IR and assembly. The [driver tests](../tests/driver.py) exercise both option orders, duplicate and incompatible options, a rejected program and cleanup outside the checkout. The [clean Ubuntu check](../tests/quickstart.sh) passed with a path containing spaces, the edited mean, generated code and installation relocation. This resolves an observed launcher limitation. No user report or independent adoption evidence was available.
+
+All 39 groups passed in each [configuration](../metrics/verification/matrix.json) and the coverage build, including local ASan and UBSan with leak detection disabled. The [source coverage](../metrics/coverage.txt) was 96.67% of lines and 94.50% of branches. Compiler and runtime sources did not change. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
 ## Next objective
 
-The repository launcher accepts optimization levels but rejects `--via-ir`. Let users inspect the graph and compare the native routes from the same launcher. Check errors and cleanup from outside the checkout.
+Represent mutable scalar locals explicitly. Verify storage and value uses separately, then compare updates across branches and shadowed names with the reference backend.

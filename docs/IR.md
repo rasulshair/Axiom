@@ -68,13 +68,13 @@ The [editable example](../examples/mean.ax) starts with three readings averaging
 
 ```sh
 ./axiom run examples/mean.ax
-build/quickstart/axc --dump-ir examples/mean.ax
-work=$(mktemp -d)
-build/quickstart/axc --via-ir -O3 examples/mean.ax -o "$work/mean"
-"$work/mean"
+./axiom graph examples/mean.ax
+./axiom run examples/mean.ax --via-ir -O3
+./axiom ir examples/mean.ax --via-ir -O0
+./axiom asm examples/mean.ax --via-ir
 ```
 
-Expect `4`, `5.5` and `true`, each on its own line. Change the reading to `6.0` and recompile. The answers become `4`, `4.5` and `false`. Each `print` takes one argument. Look up its definition by index to find the value's type. The [C++ check](../bench/cpp/reference.cpp) uses the four readings directly.
+Both run commands print `4`, `5.5` and `true`, each on its own line. The graph command shows Axiom instructions before optimization. The final two commands show LLVM IR and assembly. Change the reading to `6.0` and recompile. The answers become `4`, `4.5` and `false`. Each `print` takes one argument. Look up its definition by index to find the value's type. The [C++ check](../bench/cpp/reference.cpp) uses the four readings directly.
 
 ## Running the graph
 

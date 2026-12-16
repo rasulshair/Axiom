@@ -48,6 +48,21 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     assert launch('check', src).stdout == ''
     assert 'define ' in launch('ir', src, '-O0').stdout
     assert 'main:' in launch('asm', src, '-O2').stdout
+    mean = root / 'examples' / 'mean.ax'
+    expected = mean.with_suffix('.out').read_text()
+    assert launch('run', mean, '--via-ir').stdout == expected
+    assert launch('run', mean, '-O3', '--via-ir').stdout == expected
+    assert 'print %' in launch('graph', mean).stdout
+    assert 'call void @ax_print_f64' in launch('ir', mean, '--via-ir', '-O0').stdout
+    assert 'ax_print_i64' in launch('asm', mean, '-O3', '--via-ir').stdout
+    for options in [('--via-ir', '--via-ir'), ('-O1', '-O0'), ('--via-ir', '--unchecked')]:
+        launch('run', mean, *options, status=2)
+    launch('graph', mean, '-O1', status=2)
+    launch('check', mean, '--via-ir', status=2)
+    loop = root / 'tests/lit/ir/conditional.ax'
+    assert 'experimental IR' in launch('run', loop, '--via-ir', status=1).stderr
+    assert launch('run', loop).stdout == ''
+    assert not list(work.glob('axiom.*'))
     local = work/'my data.ax'
     local.write_text((root/'examples/fit.ax').read_text())
     sentinel = work/'a.out'
