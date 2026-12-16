@@ -2,6 +2,7 @@
 """Regenerate results from real tool output. Stop on missing or inconsistent evidence."""
 import collections
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -73,17 +74,30 @@ def defect_counts():
     return counts
 
 
-def fuzz_campaigns():
+def fuzz_campaigns(folder=METRICS):
     samples = {}
-    for kind in ('lexer', 'parser', 'frontend'):
-        prefix = 'fuzz-' + kind
-        run = read(prefix + '.json')
-        log = gzip.decompress((METRICS / (prefix + '.log.gz')).read_bytes()).decode(errors='replace')
-        count = re.search(r'number_of_executed_units:\s*(\d+)', log)
-        require(count and int(count[1]) == run['executions'] and run['returncode'] == 0
-                and f"Done {run['executions']} runs" in log and 'ERROR:' not in log,
-                f'incomplete {kind} campaign')
-        samples[kind] = run
+    digests = set()
+    targets = ('lexer', 'parser', 'frontend')
+    original = [folder / f'fuzz-{target}.json' for target in targets]
+    additional = sorted(set(folder.glob('fuzz-*.json')) - set(original))
+    for path in original + additional:
+        name = path.stem.removeprefix('fuzz-')
+        target = name.split('-', 1)[0]
+        run = json.loads(path.read_text())
+        raw = gzip.decompress(path.with_suffix('.log.gz').read_bytes())
+        digest = hashlib.sha256(raw).digest()
+        require(digest not in digests, f'duplicate fuzz log for {name}')
+        digests.add(digest)
+        log = raw.decode(errors='replace')
+        totals = re.findall(r'^stat::number_of_executed_units:\s*(\d+)$', log, re.M)
+        done = re.findall(r'^Done (\d+) runs in \d+ second\(s\)$', log, re.M)
+        seeds = re.findall(r'^INFO: Seed: (\d+)$', log, re.M)
+        require(target in targets and run['command'][0] == f'build/fuzz/fuzz_{target}'
+                and len(seeds) == 1 and int(seeds[0]) == run.get('seed', int(seeds[0]))
+                and done == totals == [str(run['executions'])] and run['executions'] > 0
+                and run['returncode'] == 0 and 'ERROR:' not in log and 'runtime error:' not in log,
+                f'incomplete or inconsistent {name} campaign')
+        samples[name] = run
     return samples
 
 
@@ -165,8 +179,8 @@ def report():
               f"The [recorded configurations](verification/matrix.json) each passed {release['ctest_count']} CTest entries. "
               f"The release configuration ran {release['checks']} checks. Example and differential checks include multiple flag combinations and do not count distinct programs.",
               '', '|Group|Checks|', '|---|---:|']
-    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version', 'install_local', 'trials'):
-        if group in ('inventory', 'install_local', 'trials') and group not in release:  # Older matrices.
+    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version', 'install_local', 'trials', 'campaigns'):
+        if group in ('inventory', 'install_local', 'trials', 'campaigns') and group not in release:  # Older matrices.
             continue
         lines.append(f'|{group}|{release[group]}|')
     lines += ['', f"Coverage of src/ reached {line:.2f}% of lines and {branch:.2f}% of branches. "
@@ -177,10 +191,10 @@ def report():
               'Check the [recorded options](verification/matrix.json) for local settings. '
               'Leak detection was disabled for the original local sandbox. Hosted CI uses its own settings.',
               '', '## Fuzz campaigns', '',
-              '|Target|Seconds|CPU seconds|Executions|Saved files|Exit|',
-              '|---|---:|---:|---:|---:|---:|']
+              '|Target|Log|Seconds|CPU seconds|Executions|Saved files|Exit|',
+              '|---|---|---:|---:|---:|---:|---:|']
     for name, f in fuzz.items():
-        lines.append(f"|[{name}](fuzz-{name}.json)|{f['seconds']:.1f}|{f['cpu_seconds']:.1f}|"
+        lines.append(f"|[{name}](fuzz-{name}.json)|[gzip](fuzz-{name}.log.gz)|{f['seconds']:.1f}|{f['cpu_seconds']:.1f}|"
                      f"{f['executions']:,}|{f['corpus_files']}|{f['returncode']}|")
     lines += ['', f"{executions:,} executions in approximately {cpu:.3f} CPU-hours. "
               f"Unique crash artifacts recorded across the campaigns numbered {len(crashes)}. "

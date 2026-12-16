@@ -1,10 +1,10 @@
 {
   "source": 1739,
-  "checks": 191,
+  "checks": 192,
   "line_coverage": 95.4183266932271,
   "branch_coverage": 93.14115308151094,
-  "fuzz_executions": 15140531,
-  "fuzz_cpu_hours": 0.9152222222222223,
+  "fuzz_executions": 17835156,
+  "fuzz_cpu_hours": 1.0813524805555557,
   "crash_files": 0,
   "hot_loops": 12,
   "vectorized": 8,

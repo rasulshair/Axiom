@@ -63,6 +63,10 @@ Direct coverage runs now keep LLVM’s default profile outside the driver cleanu
 
 The [quick-start test](../tests/quickstart.sh) passed on a clean Ubuntu 24.04.5 userspace with the [documented packages](../README.md#quick-start). Ninja 1.11.1 printed a no-work message on successful checks. The launcher filters only that message and still propagates build errors. The [log](../metrics/verification/ubuntu-quickstart.log) covers the edited example, invalid array shape, LLVM IR, assembly and installation outside the source tree. No open user issues were found. This is a local verification result.
 
+## Frontend hardening
+
+The [seven-seed run](../metrics/fuzz-frontend-20261216.json) at `894751c` completed 2,694,625 executions with no crash artifact or sanitizer error. An external symbolizer warning limits stack trace detail. The [archive tests](../tests/campaigns.py) reject repeated logs even after recompression. The [five builds](../metrics/verification/matrix.json) and coverage build each passed 21 CTest entries. Local leak detection remained disabled. [Line and branch coverage](../metrics/coverage.txt) reached 95.42% and 93.14%.
+
 ## Next objective
 
-Recheck the frontend with the decimal-boundary regression in the fuzz corpus, preserving logs from previous runs. [PR #3](https://github.com/rasulshair/Axiom/pull/3) needs merge clearance and main CI. The [release review](ACCEPTANCE.md) is still open.
+Repeat the full [runtime comparison](../bench/README.md) after the CPU feature fix and keep the earlier measurements identifiable. [PR #3](https://github.com/rasulshair/Axiom/pull/3) needs final CI and merge review. The [release review](ACCEPTANCE.md) is still open.

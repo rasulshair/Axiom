@@ -220,7 +220,7 @@ type9.ax PASS
 -- Testing: 20 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 0.50s
+Testing Time: 0.61s
 
 Total Discovered Tests: 20
   Passed: 20 (100.00%)
@@ -305,9 +305,15 @@ Checked trap a[-1, 0] PASS
 Checked trap -9223372036854775808 % -1 PASS
 Checked trap 5 % 0 PASS
 
+........
+----------------------------------------------------------------------
+Ran 8 tests in 1.032s
+
+OK
+
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.091s
+Ran 10 tests in 0.093s
 
 OK
 

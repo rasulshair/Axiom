@@ -1,0 +1,29 @@
+{
+  "command": [
+    "build/fuzz/fuzz_frontend",
+    "build/corpus-frontend",
+    "tests/fuzz/corpus",
+    "-max_total_time=600",
+    "-max_len=4096",
+    "-timeout=10",
+    "-print_final_stats=1",
+    "-artifact_prefix=tests/fuzz/corpus/regress/"
+  ],
+  "returncode": 0,
+  "seconds": 601.115539116,
+  "cpu_seconds": 598.06893,
+  "executions": 2694625,
+  "corpus_files": 1453,
+  "asan": "halt_on_error=1:detect_leaks=0",
+  "crash_artifacts": [],
+  "seed": 1481388049,
+  "revision": "894751cba638c5325b77c5ca94d9ed10e24cbb6f",
+  "ubsan": "halt_on_error=1:print_stacktrace=1",
+  "extra_seeds": [
+    "tests/lit/regress/bug003.ax",
+    "tests/errors/type55.ax",
+    "tests/errors/type56.ax",
+    "tests/errors/type57.ax"
+  ],
+  "provenance": "Clean archive of revision, Clang 18.1.8 fuzz preset. Copied extra_seeds into tests/fuzz/corpus before running scripts/fuzz.sh frontend 600 with an empty writable corpus. The external symbolizer was unavailable. The log shows no sanitizer error. Elapsed time includes log processing."
+}

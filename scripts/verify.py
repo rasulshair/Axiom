@@ -37,12 +37,12 @@ for mode in ('release','debug','gccrelease','gccdebug','asan'):
         data['negative']=len(list(P('tests/errors').glob('*.ax')))
         data['differential']=len(re.findall(r'(?m)^PASS (?:examples|bench/kernels) ',suite.find("./testcase[@name='differential']/system-out").text))
         data['examples']=len(re.findall(r'(?m)^.*\.ax .* PASS',suite.find("./testcase[@name='examples']/system-out").text))
-        for name in ('driver', 'inventory', 'version', 'install_local', 'trials'):
+        for name in ('driver', 'inventory', 'version', 'install_local', 'trials', 'campaigns'):
             if suite.find(f"./testcase[@name='{name}']") is None:
                 raise SystemExit(f'missing {name} test')
             data[name]=1
         data['checks']=sum(data[k] for k in ('unit','lit','negative','differential','examples',
-                                           'driver','inventory','version','install_local','trials'))
+                                           'driver','inventory','version','install_local','trials', 'campaigns'))
         if data['differential'] != 5*(len(list(P('examples').glob('*.ax')))+len(list(P('bench/kernels').glob('*.ax')))) or data['examples']==0: raise SystemExit('missing subtest log')
         detail='\n'.join((j.findtext('system-out') or '') for j in jobs).replace(str(P.cwd()),'.')
         (logdir/'release-detail.log').write_text('\n'.join(line.rstrip() for line in detail.splitlines())+'\n')

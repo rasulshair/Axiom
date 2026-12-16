@@ -57,3 +57,19 @@ A parallel scan can return file records in different orders. Sorting JSON keys a
 In a clean Ubuntu 24.04 environment, install only the packages in the [quick start](../README.md#quick-start). Run `bash tests/quickstart.sh` in a fresh source checkout. This deliberately runs outside CTest so the test, coverage and benchmark dependencies cannot mask a missing build dependency. It refuses to reuse a pre-existing quick-start build.
 
 The [Ubuntu 24.04.5 log](../metrics/verification/ubuntu-quickstart.log) comes from a clean Ubuntu Base amd64 filesystem in a Linux user namespace. We extracted a source snapshot into a directory with spaces, used the distribution toolchain and omitted recommended packages. The log records package versions and normalizes the temporary directory name. This covers local compilation, inspecting code, a modified prediction, a shape diagnostic and moving the installation. It does not exercise network cloning or a different kernel.
+
+## Fuzz evidence
+
+Build the Clang [fuzz targets](../README.md) and run the frontend with the decimal boundary cases.
+
+```sh
+cmake --preset fuzz
+cmake --build --preset fuzz --target fuzz_frontend
+scripts/fuzz.sh frontend 600
+python3 tests/campaigns.py
+python3 scripts/collect_metrics.py
+```
+
+Each run gets a fresh writable corpus and a UTC timestamp in its filenames. Keep the matching JSON and compressed log together. The frontend adds the padded minimum integer and three overflow cases to the three original seeds. The [December 16 record](../metrics/fuzz-frontend-20261216.json) lists the files and exact compiler revision. That run used the same seven inputs in a single read-only seed directory. Its external symbolizer was unavailable, which limits symbolic stack traces. The fuzzer completed with no sanitizer error.
+
+The [collector](../scripts/collect_metrics.py) compares final counts, seed and target with the metadata. It hashes the decompressed bytes so recompressing a log cannot add executions. A failure or partial record blocks regeneration. Retain failing inputs for reduction as required by the [specification](SPEC.md). Keep interrupted attempts separate from complete campaigns.
