@@ -56,11 +56,84 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
     return type == fn.code[args[1]].type &&
            (type.numeric() || inst.op == Op::Equal || inst.op == Op::NotEqual);
   }
+  case Op::Branch:
+  case Op::Jump:
+    return inst.type == Void && has(Bool);
+  case Op::Join:
+    return inst.type == Bool && args.empty();
   case Op::Return:
     return inst.type == Void && has(fn.result);
   }
   return false;
 }
+bool terminator(Op op) { return op == Op::Branch || op == Op::Jump || op == Op::Return; }
+// Blocks are in topological order. Once a block is visited its predecessors
+// and their immediate dominators are final. This does not accept loop edges.
+struct Flow {
+  std::vector<size_t> owner;
+  std::vector<size_t> parent;
+
+  bool dominates(size_t def, size_t use) const {
+    auto block = owner[use];
+    while (block > owner[def])
+      block = parent[block];
+    return block == owner[def];
+  }
+  bool check(const Function &fn, Diagnostics &d) {
+    auto fail = [&](Loc loc, const char *what) {
+      d.error(loc, what);
+      return false;
+    };
+    const auto &starts = fn.starts;
+    const auto count = starts.size();
+    if (starts.empty() || starts[0] != 0)
+      return fail(fn.loc, "missing entry block");
+    for (size_t i = 1; i < count; ++i)
+      if (starts[i] <= starts[i - 1] || starts[i] >= fn.code.size())
+        return fail(fn.loc, "invalid block boundary");
+    owner.resize(fn.code.size());
+    parent.assign(count, count);
+    parent[0] = 0;
+    for (size_t block = 0; block < count; ++block) {
+      const auto start = starts[block];
+      const auto end = block + 1 < count ? starts[block + 1] : fn.code.size();
+      if (parent[block] == count)
+        return fail(fn.code[start].loc, "unreachable block");
+      for (size_t i = start; i < end; ++i) {
+        owner[i] = block;
+        const auto &inst = fn.code[i];
+        if (terminator(inst.op) != (i + 1 == end))
+          return fail(inst.loc, "expected one terminator at the end of a block");
+        if (inst.op == Op::Join && (i != start || block == 0))
+          return fail(inst.loc, "join must start a non-entry block");
+        const auto &targets = inst.targets;
+        size_t expected = inst.op == Op::Branch ? 2 : inst.op == Op::Jump ? 1 : 0;
+        if (targets.size() != expected || (expected == 2 && targets[0] == targets[1]))
+          return fail(inst.loc, "invalid branch targets");
+        for (auto target : targets) {
+          if (target <= block || target >= count)
+            return fail(inst.loc, "expected a forward block target");
+          if ((inst.op == Op::Jump) != (fn.code[starts[target]].op == Op::Join))
+            return fail(inst.loc, "jump argument and join must agree");
+          // Intersect the predecessor chains by climbing the later block.
+          auto &common = parent[target];
+          if (common == count) {
+            common = block;
+            continue;
+          }
+          auto incoming = block;
+          while (common != incoming) {
+            if (common > incoming)
+              common = parent[common];
+            else
+              incoming = parent[incoming];
+          }
+        }
+      }
+    }
+    return true;
+  }
+};
 } // namespace
 bool verify(const Function &fn, Diagnostics &d) {
   auto error = [&](Loc loc, const char *message) {
@@ -69,21 +142,25 @@ bool verify(const Function &fn, Diagnostics &d) {
   };
   if (!scalar(fn.result) || fn.code.empty() || fn.code.back().op != Op::Return)
     return error(fn.loc, "expected a scalar return");
+  Flow flow;
+  if (!flow.check(fn, d))
+    return false;
   for (size_t i = 0; i < fn.code.size(); ++i) {
     const auto &inst = fn.code[i];
     if (inst.loc.line == 0 || inst.loc.column == 0)
       return error(fn.loc, "invalid IR source location");
-    if (inst.op == Op::Return && i + 1 != fn.code.size())
-      return error(inst.loc, "return must end the function");
-    if (inst.op != Op::Return && !scalar(inst.type))
+    if (!terminator(inst.op) && !scalar(inst.type))
       return error(inst.loc, "expected scalar result type");
     if (inst.op == Op::Param && i && fn.code[i - 1].op != Op::Param)
       return error(inst.loc, "parameter follows a computation");
     if (inst.op == Op::Constant ? !constant(inst) : !inst.literal.empty())
       return error(inst.loc, "invalid constant payload");
-    for (auto id : inst.operands)
-      if (id >= i)
+    for (auto id : inst.operands) {
+      if (id >= i || terminator(fn.code[id].op))
         return error(inst.loc, "operand requires an earlier definition");
+      if (!flow.dominates(id, i))
+        return error(inst.loc, "definition must dominate its use");
+    }
     if (!operandsMatch(fn, inst))
       return error(inst.loc, inst.op == Op::Return ? "invalid return operands"
                                                    : "invalid instruction operands");
@@ -134,6 +211,31 @@ struct Builder {
     fn.code.push_back({op, type, loc, std::move(args), std::move(literal)});
     return fn.code.size() - 1;
   }
+  size_t beginBlock() {
+    fn.starts.push_back(fn.code.size());
+    return fn.starts.size() - 1;
+  }
+  std::optional<size_t> logical(const Node &n) {
+    auto lhs = expression(n.at(0));
+    if (!lhs)
+      return {};
+    // Patch by index. Lowering a nested expression can grow both vectors.
+    const auto branch = emit(Op::Branch, Void, n.loc, {*lhs});
+    const auto evaluate = beginBlock();
+    auto rhs = expression(n.at(1));
+    if (!rhs)
+      return {};
+    const auto evaluated = emit(Op::Jump, Void, n.loc, {*rhs});
+    const auto skip = beginBlock();
+    const auto skipped = emit(Op::Jump, Void, n.loc, {*lhs});
+    const auto join = beginBlock();
+    fn.code[branch].targets = {evaluate, skip};
+    if (n.text == "||")
+      std::swap(fn.code[branch].targets[0], fn.code[branch].targets[1]);
+    fn.code[evaluated].targets = {join};
+    fn.code[skipped].targets = {join};
+    return emit(Op::Join, Bool, n.loc);
+  }
   std::optional<size_t> expression(const Node &n) {
     if (n.tag == Tag::Name) {
       if (auto it = values.find(n.id); it != values.end())
@@ -141,7 +243,8 @@ struct Builder {
     }
     if (n.tag == Tag::Int || n.tag == Tag::Real || n.tag == Tag::Boolean)
       return emit(Op::Constant, n.type, n.loc, {}, n.text);
-    // Reject control-dependent operations before visiting either operand.
+    if (n.tag == Tag::Binary && (n.text == "&&" || n.text == "||"))
+      return logical(n);
     auto op = operation(n);
     if (!op) {
       d.error(n.loc, "experimental IR does not support this expression");
@@ -189,21 +292,28 @@ struct Builder {
   }
 };
 void print(std::ostream &out, const Function &fn) {
-  constexpr const char *names[] = {"param", "const", "neg", "not", "to_f64", "add",
-                                   "sub",   "mul",   "div", "rem", "eq",     "ne",
-                                   "lt",    "gt",    "le",  "ge",  "ret"};
+  constexpr const char *names[] = {"param", "const", "neg", "not",  "to_f64", "add", "sub",
+                                   "mul",   "div",   "rem", "eq",   "ne",     "lt",  "gt",
+                                   "le",    "ge",    "br",  "jump", "join",   "ret"};
   static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
+  size_t block = 0;
   for (size_t i = 0; i < fn.code.size(); ++i) {
+    if (fn.starts.size() > 1 && block < fn.starts.size() && fn.starts[block] == i) {
+      out << "bb" << block << ":\n";
+      ++block;
+    }
     const auto &inst = fn.code[i];
     out << "  ";
-    if (inst.op != Op::Return)
+    if (!terminator(inst.op))
       out << '%' << i << ": " << inst.type.str() << " = ";
     out << names[static_cast<size_t>(inst.op)];
     if (!inst.literal.empty())
       out << ' ' << inst.literal;
     for (size_t j = 0; j < inst.operands.size(); ++j)
       out << (j ? ", %" : " %") << inst.operands[j];
+    for (auto target : inst.targets)
+      out << ", bb" << target;
     out << " @" << inst.loc.line << ':' << inst.loc.column << '\n';
   }
 }

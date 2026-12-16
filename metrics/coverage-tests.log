@@ -1,65 +1,73 @@
 Test project ./build/coverage
-      Start 25: differential
-      Start 24: examples
-      Start 27: campaigns
- 1/30 Test #24: examples .....................................   Passed    1.30 sec
-      Start 26: driver
- 2/30 Test #27: campaigns ....................................   Passed    1.30 sec
-      Start 22: types
- 3/30 Test #22: types ........................................   Passed    0.96 sec
-      Start 23: golden
- 4/30 Test #26: driver .......................................   Passed    1.31 sec
-      Start 21: syntax
- 5/30 Test #21: syntax .......................................   Passed    0.41 sec
-      Start 28: trials
- 6/30 Test #23: golden .......................................   Passed    0.94 sec
-      Start 30: install_local
- 7/30 Test #28: trials .......................................   Passed    0.24 sec
-      Start 29: inventory
- 8/30 Test #30: install_local ................................   Passed    0.11 sec
-      Start 20: version
- 9/30 Test #20: version ......................................   Passed    0.02 sec
-      Start 15: Lexer.Symbols
-10/30 Test #15: Lexer.Symbols ................................   Passed    0.00 sec
-      Start  1: IR.DefinitionOrder
-11/30 Test  #1: IR.DefinitionOrder ...........................   Passed    0.00 sec
-      Start 10: Sema.ForwardCallAndShadow
-12/30 Test #10: Sema.ForwardCallAndShadow ....................   Passed    0.00 sec
-      Start 11: Sema.BuiltinsAndCasts
-13/30 Test #11: Sema.BuiltinsAndCasts ........................   Passed    0.00 sec
-      Start 13: Parser.LeftAssociative
-14/30 Test #13: Parser.LeftAssociative .......................   Passed    0.00 sec
+      Start 29: differential
+      Start 28: examples
+      Start 31: campaigns
+ 1/34 Test #31: campaigns ..............................   Passed    0.94 sec
+      Start 30: driver
+ 2/34 Test #28: examples ...............................   Passed    1.09 sec
+      Start 26: types
+ 3/34 Test #26: types ..................................   Passed    0.69 sec
+      Start 27: golden
+ 4/34 Test #30: driver .................................   Passed    0.97 sec
+      Start 25: syntax
+ 5/34 Test #25: syntax .................................   Passed    0.49 sec
+      Start 32: trials
+ 6/34 Test #32: trials .................................   Passed    0.19 sec
+      Start 34: install_local
+ 7/34 Test #34: install_local ..........................   Passed    0.11 sec
+      Start 33: inventory
+ 8/34 Test #33: inventory ..............................   Passed    0.12 sec
+      Start 24: version
+ 9/34 Test #24: version ................................   Passed    0.02 sec
+      Start 19: Lexer.Symbols
+10/34 Test #19: Lexer.Symbols ..........................   Passed    0.00 sec
       Start  3: IR.ConstantAndParameter
-15/30 Test  #3: IR.ConstantAndParameter ......................   Passed    0.00 sec
-      Start 18: Optimizer.Identities
-16/30 Test #18: Optimizer.Identities .........................   Passed    0.00 sec
-      Start 19: Optimizer.PreservesNonFiniteAndCalls
-17/30 Test #19: Optimizer.PreservesNonFiniteAndCalls .........   Passed    0.00 sec
-      Start 12: Parser.Recovery
-18/30 Test #12: Parser.Recovery ..............................   Passed    0.00 sec
+11/34 Test  #3: IR.ConstantAndParameter ................   Passed    0.00 sec
+      Start 14: Sema.ForwardCallAndShadow
+12/34 Test #14: Sema.ForwardCallAndShadow ..............   Passed    0.00 sec
+      Start 15: Sema.BuiltinsAndCasts
+13/34 Test #15: Sema.BuiltinsAndCasts ..................   Passed    0.00 sec
+      Start  1: IR.DefinitionOrder
+14/34 Test  #1: IR.DefinitionOrder .....................   Passed    0.00 sec
+      Start 22: Optimizer.Identities
+15/34 Test #22: Optimizer.Identities ...................   Passed    0.00 sec
+      Start 17: Parser.LeftAssociative
+16/34 Test #17: Parser.LeftAssociative .................   Passed    0.00 sec
+      Start 23: Optimizer.PreservesNonFiniteAndCalls
+17/34 Test #23: Optimizer.PreservesNonFiniteAndCalls ...   Passed    0.00 sec
+      Start 16: Parser.Recovery
+18/34 Test #16: Parser.Recovery ........................   Passed    0.00 sec
+      Start 18: Lexer.Tokens
+19/34 Test #18: Lexer.Tokens ...........................   Passed    0.00 sec
       Start  9: IR.UnsupportedSourceForms
-19/30 Test  #9: IR.UnsupportedSourceForms ....................   Passed    0.00 sec
+20/34 Test  #9: IR.UnsupportedSourceForms ..............   Passed    0.00 sec
+      Start 20: Lexer.BadBytesAndExponent
+21/34 Test #27: golden .................................   Passed    1.10 sec
       Start  4: IR.Terminator
-20/30 Test  #4: IR.Terminator ................................   Passed    0.00 sec
-      Start 14: Lexer.Tokens
-21/30 Test #14: Lexer.Tokens .................................   Passed    0.00 sec
-      Start 16: Lexer.BadBytesAndExponent
-22/30 Test #16: Lexer.BadBytesAndExponent ....................   Passed    0.00 sec
-      Start  5: IR.UnsupportedOperandsPreserveShortCircuit
-23/30 Test  #5: IR.UnsupportedOperandsPreserveShortCircuit ...   Passed    0.00 sec
+22/34 Test #20: Lexer.BadBytesAndExponent ..............   Passed    0.00 sec
       Start  6: IR.MetadataAndResult
-24/30 Test  #6: IR.MetadataAndResult .........................   Passed    0.00 sec
-      Start 17: Lexer.EmbeddedNul
-25/30 Test #17: Lexer.EmbeddedNul ............................   Passed    0.00 sec
-      Start  7: IR.TypedOperands
-26/30 Test  #7: IR.TypedOperands .............................   Passed    0.00 sec
-      Start  2: IR.ArityAndTypes
-27/30 Test  #2: IR.ArityAndTypes .............................   Passed    0.00 sec
+23/34 Test  #4: IR.Terminator ..........................   Passed    0.00 sec
       Start  8: IR.ComparisonOperands
-28/30 Test  #8: IR.ComparisonOperands ........................   Passed    0.00 sec
-29/30 Test #29: inventory ....................................   Passed    0.14 sec
-30/30 Test #25: differential .................................   Passed    4.75 sec
+24/34 Test  #6: IR.MetadataAndResult ...................   Passed    0.00 sec
+      Start 21: Lexer.EmbeddedNul
+25/34 Test  #8: IR.ComparisonOperands ..................   Passed    0.00 sec
+      Start  7: IR.TypedOperands
+26/34 Test #21: Lexer.EmbeddedNul ......................   Passed    0.00 sec
+      Start  2: IR.ArityAndTypes
+27/34 Test  #7: IR.TypedOperands .......................   Passed    0.00 sec
+      Start  5: IR.ShortCircuitGuardsDivision
+28/34 Test  #2: IR.ArityAndTypes .......................   Passed    0.00 sec
+      Start 10: IR.BranchTargets
+29/34 Test  #5: IR.ShortCircuitGuardsDivision ..........   Passed    0.00 sec
+      Start 11: IR.BlockBoundaries
+30/34 Test #10: IR.BranchTargets .......................   Passed    0.00 sec
+      Start 12: IR.Dominance
+31/34 Test #11: IR.BlockBoundaries .....................   Passed    0.00 sec
+      Start 13: IR.JoinArguments
+32/34 Test #12: IR.Dominance ...........................   Passed    0.00 sec
+33/34 Test #13: IR.JoinArguments .......................   Passed    0.00 sec
+34/34 Test #29: differential ...........................   Passed    4.43 sec
 
-100% tests passed out of 30
+100% tests passed out of 34
 
-Total Test time (real) =   4.77 sec
+Total Test time (real) =   4.45 sec

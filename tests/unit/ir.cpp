@@ -63,7 +63,7 @@ TEST(IR, Terminator) {
   fn.code.clear();
   invalid(fn, "return");
 }
-TEST(IR, UnsupportedOperandsPreserveShortCircuit) {
+TEST(IR, ShortCircuitGuardsDivision) {
   Diagnostics d;
   auto program = parse(
       lex("fn test(a: bool) -> bool {return a && 1/0 == 0;} fn main()->i64{return 0;}", d),
@@ -72,8 +72,9 @@ TEST(IR, UnsupportedOperandsPreserveShortCircuit) {
   ASSERT_FALSE(d.failed());
   std::ostringstream out;
   ir::dump(out, program, d);
-  EXPECT_TRUE(d.failed());
-  EXPECT_TRUE(out.str().empty());
+  ASSERT_FALSE(d.failed());
+  EXPECT_LT(out.str().find("br %0"), out.str().find("div %"));
+  EXPECT_NE(out.str().find("div %"), std::string::npos);
 }
 TEST(IR, MetadataAndResult) {
   auto fn = product();
@@ -126,7 +127,7 @@ TEST(IR, UnsupportedSourceForms) {
   for (const auto *source :
        {"fn f() {}", "fn f(a: [f64; 2]) -> f64 {return a[0];}",
         "fn f() -> i64 {let mut x=0;return x;}", "fn f() -> i64 {let x=abs(-1);return x;}",
-        "fn f(a:bool) -> bool {return a || false;}"}) {
+        "fn f(a:bool) -> bool {return a || g();} fn g()->bool{return false;}"}) {
     Diagnostics d;
     auto p = parse(lex(std::string(source) + " fn main()->i64{return 0;}", d), d);
     analyze(p, d);
@@ -136,5 +137,78 @@ TEST(IR, UnsupportedSourceForms) {
     EXPECT_TRUE(d.failed()) << source;
     EXPECT_TRUE(out.str().empty());
   }
+}
+ir::Function branch() {
+  return {"either",
+          Bool,
+          {},
+          {{Op::Param, Bool, {}, {}, {}},
+           {Op::Branch, Void, {}, {0}, {}, {1, 2}},
+           {Op::Constant, Bool, {}, {}, "true"},
+           {Op::Jump, Void, {}, {2}, {}, {3}},
+           {Op::Jump, Void, {}, {0}, {}, {3}},
+           {Op::Join, Bool, {}, {}, {}},
+           {Op::Return, Void, {}, {5}, {}}},
+          {0, 2, 4, 5}};
+}
+TEST(IR, BranchTargets) {
+  auto fn = branch();
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(fn, d));
+  fn.code[1].targets = {1, 4};
+  invalid(fn, "target");
+  fn.code[1].targets = {1, 1};
+  invalid(fn, "target");
+  fn.code[1].targets = {0, 1};
+  invalid(fn, "target");
+  fn.code[1].targets.clear();
+  invalid(fn, "target");
+  fn = branch();
+  fn.code[1].targets = {1, 3};
+  invalid(fn, "join");
+}
+TEST(IR, BlockBoundaries) {
+  auto fn = branch();
+  fn.starts = {0, 2, 2, 5};
+  invalid(fn, "block");
+  fn.starts = {0, 2, 4, 99};
+  invalid(fn, "block");
+  fn.starts.clear();
+  invalid(fn, "block");
+  fn = branch();
+  fn.starts[1] = 1;
+  invalid(fn, "terminator");
+  fn = branch();
+  fn.code[0].targets = {2};
+  invalid(fn, "target");
+}
+TEST(IR, Dominance) {
+  auto fn = branch();
+  fn.code[4].operands = {2};
+  invalid(fn, "dominate");
+  fn = branch();
+  fn.code.back().operands = {2};
+  invalid(fn, "dominate");
+  fn.code.back().operands = {3};
+  invalid(fn, "definition");
+  fn.code.back().operands = {0};
+  Diagnostics d;
+  EXPECT_TRUE(ir::verify(fn, d));
+}
+TEST(IR, JoinArguments) {
+  auto fn = branch();
+  fn.code[2].type = I64;
+  fn.code[2].literal = "1";
+  invalid(fn, "operands");
+  fn = branch();
+  fn.code[5].type = I64;
+  invalid(fn, "operands");
+  fn = branch();
+  fn.code[5].op = Op::Constant;
+  fn.code[5].literal = "false";
+  invalid(fn, "join");
+  fn = branch();
+  fn.code[0].op = Op::Join;
+  invalid(fn, "join");
 }
 } // namespace

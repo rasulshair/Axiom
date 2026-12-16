@@ -89,7 +89,7 @@ The example prints `30`. Keep the runtime archive next to `axc` and a C linker d
 
 ## Inspect compilation
 
-After the quick start, try `build/quickstart/axc --dump-ir tests/lit/ir/scale.ax` to trace a multiplication from its source location to its operands. The [experimental typed dump](docs/IR.md) covers straight-line scalar arithmetic. Native code still uses the direct LLVM backend.
+After the quick start, try `build/quickstart/axc --dump-ir tests/lit/ir/scale.ax` to trace a multiplication from its source location to its operands. The [experimental typed dump](docs/IR.md) covers scalar arithmetic, comparisons and [short-circuit branches](docs/IR.md#following-a-short-circuit). Native code still uses the direct LLVM backend.
 
 ```bash
 build/release/axc examples/dot.ax --dump-typed

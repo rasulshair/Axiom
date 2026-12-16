@@ -18,6 +18,9 @@ enum class Op : uint8_t {
   Greater,
   LessEqual,
   GreaterEqual,
+  Branch,
+  Jump,
+  Join,
   Return
 };
 
@@ -28,15 +31,18 @@ struct Instruction {
   Loc loc;
   std::vector<size_t> operands;
   std::string literal;
+  std::vector<size_t> targets{};
 };
 struct Function {
   std::string name;
   Type result;
   Loc loc;
   std::vector<Instruction> code;
+  // First instruction of each nonempty block. Block 0 is the entry.
+  std::vector<size_t> starts{0};
 };
 
-/// Check definitions, scalar operand types and the final return before use.
+/// Verify forward edges, dominance, definitions and operand types before use.
 bool verify(const Function &fn, Diagnostics &d);
 /// Print an analyzed program only if all functions lower and verify successfully.
 void dump(std::ostream &out, const Program &program, Diagnostics &d);

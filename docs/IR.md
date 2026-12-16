@@ -33,11 +33,24 @@ build/quickstart/axc --dump-ir tests/lit/ir/comparisons.ax
 
 The [comparison fixture](../tests/lit/ir/comparisons.ax) places the typed predicates and direct LLVM predicates next to each other. A comparison takes two values of the same type and produces `bool`. Equality and inequality accept all three scalar types. Ordering requires numeric operands. For integers, ordering is signed. The [native test](../tests/lit/run/unordered.ax) includes a NaN made by dividing zero by zero. Comparing that value with itself gives false for equality and true for inequality. All four ordering tests with a NaN give false. Signed zero compares equal to positive zero.
 
+## Following a short circuit
+
+```sh
+src=tests/lit/ir/logic.ax
+build/quickstart/axc --dump-ir "$src"
+./axiom run "$src"
+```
+
+The [logic fixture](../tests/lit/ir/logic.ax) begins with `a || (b && c)`. Each label starts a basic block. The first branch, `br %0, bb5, bb1`, chooses the first target when `a` is true. Block 5 sends the true value to block 6. When `a` is false, block 1 evaluates the nested expression instead. Block 6 receives the selected Boolean at its `join` instruction. The [test walker](../tests/ir_logic.py) compares all eight input combinations with the expression and with native calls at O0 and O3.
+
+In `main`, both divisions by zero belong to skipped blocks. The program exits quietly. In a copy, change `false &&` to `true &&`. Running the changed file now reaches the division and reports `invalid i64 division`. The dump describes both paths in either case.
+
 ## Contract
 
-- The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Each instruction other than the final return defines exactly one value.
+- The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Each non-terminator defines a value at its instruction index. Terminators use indices without defining values.
 - Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Values have scalar type `i64`, `f64` or `bool`. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
 - Numeric negation preserves its operand type. Boolean negation takes and returns a Boolean. The sole conversion takes an integer to a double. Binary arithmetic requires both inputs and the result to share a numeric type. Remainder is integer-only. Division and remainder remain explicit operations because they may trap. A return takes a value of the declared result type and defines no value.
-- The only supported bodies are straight-line immutable scalar bindings and a scalar return. A return ends lowering of that function. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mutable bindings, calls, short-circuit expressions, branches, loops and procedures require further work. In particular, eager evaluation of both sides of a Boolean expression could execute a skipped trap.
+- Bodies support immutable scalar bindings, nested short-circuit expressions and a scalar return. A return ends lowering of that function. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mutable bindings, calls, statement-level branches, loops and procedures require further work.
+- Blocks are listed in forward order. Each ends with one `br`, `jump` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. Every block must be reachable, and every operand definition must dominate its use. Back edges are rejected.
 
 This format is inspection-only. The existing [LLVM lowering](../src/irgen/lower.cpp) still compiles all native programs directly from the AST. No program has been executed through the new IR. The [conditional fixture](../tests/lit/ir/conditional.ax) checks both rejection by the dump and success on the direct path.

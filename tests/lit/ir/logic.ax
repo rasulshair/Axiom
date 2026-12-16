@@ -1,0 +1,47 @@
+fn choose(a: bool, b: bool, c: bool) -> bool {
+    return a || (b && c);
+}
+fn main() -> i64 {
+    let skip = false && 1 / 0 == 0;
+    let take = true || 1 / 0 == 0;
+    return 0;
+}
+// RUN: %axc --dump-ir %s | %check %s
+// RUN: python3 %S/../../ir_logic.py %axc %s
+// RUN: %axc -O0 %s -o %t && %t
+// RUN: %axc -O3 --no-fold --no-dce %s -o %t && %t
+// CHECK: fn choose -> bool
+// CHECK-NEXT: bb0:
+// CHECK: br %0, bb5, bb1
+// CHECK-NEXT: bb1:
+// CHECK-NEXT: br %1, bb2, bb3
+// CHECK-NEXT: bb2:
+// CHECK-NEXT: jump %2, bb4
+// CHECK-NEXT: bb3:
+// CHECK-NEXT: jump %1, bb4
+// CHECK-NEXT: bb4:
+// CHECK-NEXT: %7: bool = join
+// CHECK-NEXT: jump %7, bb6
+// CHECK-NEXT: bb5:
+// CHECK-NEXT: jump %0, bb6
+// CHECK-NEXT: bb6:
+// CHECK-NEXT: %10: bool = join
+// CHECK-NEXT: ret %10
+// CHECK-NEXT: fn main -> i64
+// CHECK-NEXT: bb0:
+// CHECK-NEXT: %0: bool = const false
+// CHECK-NEXT: br %0, bb1, bb2
+// CHECK-NEXT: bb1:
+// CHECK: div %2, %3
+// CHECK: bb2:
+// CHECK-NEXT: jump %0, bb3
+// CHECK-NEXT: bb3:
+// CHECK-NEXT: %9: bool = join
+// CHECK-NEXT: %10: bool = const true
+// CHECK-NEXT: br %10, bb5, bb4
+// CHECK-NEXT: bb4:
+// CHECK: div %12, %13
+// CHECK: bb5:
+// CHECK-NEXT: jump %10, bb6
+// CHECK-NEXT: bb6:
+// CHECK-NEXT: %19: bool = join

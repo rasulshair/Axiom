@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Show [short-circuit control flow](IR.md#following-a-short-circuit) in typed dumps and verify definitions on every incoming path.
 - Check [typed comparisons](IR.md#reading-comparisons) against LLVM predicates and native behavior with NaN.
 - Inspect [typed scalar instructions](IR.md) with the experimental `--dump-ir` option.
 - Pin the [verified reference compiler](ACCEPTANCE.md) and validate build records during report replay.

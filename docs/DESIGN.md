@@ -24,6 +24,8 @@ See [optimization ownership](OPTIMIZATIONS.md) for floating-point ordering, alia
 
 ## Experimental scalar instructions
 
-The [typed dump](IR.md) uses instruction positions as value IDs within a single straight-line function. This makes definitions deterministic, catches forward uses with a range check and avoids inventing storage for immutable bindings. Pointer identities would depend on allocation order. Position IDs require remapping when a future transform reorders instructions. Branches will also require block identities and a dominance check before this representation can support general control flow.
+The [typed dump](IR.md) uses instruction positions as value IDs within a function. This makes definitions deterministic, catches forward uses with a range check and avoids inventing storage for immutable bindings. Pointer identities would depend on allocation order. Position IDs require remapping when a future transform reorders instructions. For short circuits, a vector records the first instruction index of each block. Each edge goes forward, so processing blocks in order sees all predecessors before a use. Intersecting their immediate-dominator chains identifies which earlier values are available on every path. Instruction order alone would allow one side of a branch to read a value defined only on the other side.
+
+A jump carries the selected Boolean to a join. This keeps the right operand in its own block, including any potentially trapping division. The skipped path reuses the known left value. Loops will require a verifier that handles back edges before this restriction can be lifted.
 
 The dump verifies every function before printing any output. This costs memory proportional to the program and avoids giving downstream tools a valid-looking prefix when a later function is unsupported. The direct backend stays independent so it can serve as a reference.
