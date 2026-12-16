@@ -113,8 +113,16 @@ At `4af3e3c`, the [matrix](https://github.com/rasulshair/Axiom/blob/4af3e3c2f542
 
 The [return fixture](../tests/lit/ir/returns.ax) computes the same truth table using early returns, nested conditionals and fallthrough paths. The [walker](../tests/ir_logic.py) checked every combination against both the reference expression and native execution. Changing the guard on a skipped division in the Ubuntu walkthrough produced the expected error at line 10, column 24. The direct LLVM path remains the reference. General loops and mutable bindings are still unsupported by the dump.
 
-The [matrix](../metrics/verification/matrix.json) and coverage build passed 36 groups each. Clang-tidy flagged an oversized internal enum. The [quality check](../metrics/analysis.json) passed after narrowing its representation and all configurations passed again. Local ASan and UBSan reported no errors with leak detection off. [Coverage](../metrics/coverage.txt) was 96.55% of lines and 93.97% of branches. The 48 native binary comparisons were unchanged.
+At `38f6a1c`, the [matrix](https://github.com/rasulshair/Axiom/blob/38f6a1cdb5e92aa88c4dc3e1652610fc55b606b9/metrics/verification/matrix.json) and coverage build passed 36 groups each. Clang-tidy flagged an oversized internal enum. The [quality check](../metrics/analysis.json) passed after narrowing its representation and all configurations passed again. Local ASan and UBSan reported no errors with leak detection off. [Coverage](../metrics/coverage.txt) was 96.55% of lines and 93.97% of branches. The 48 native binary comparisons were unchanged.
+
+## Generated control-flow checks
+
+The [logic fuzzer](../tests/fuzz/logic.cpp) builds well-typed conditions and compares their expected answers to paths in the verified graph. Its [record](../metrics/fuzz-logic-20261216T111813Z.json) and [raw log](../metrics/fuzz-logic-20261216T111813Z.log.gz) show 831,947 executions without a crash or sanitizer finding. The [collector tests](../tests/campaigns.py) reject mismatched seeds, input directories and source-corpus options. The [five archived runs](../metrics/RESULTS.md#fuzz-campaigns) cover 17,835,156 source inputs and 831,947 generated inputs, including repeats.
+
+The [verification matrix](../metrics/verification/matrix.json) and coverage build passed 38 groups each. [Coverage](../metrics/coverage.txt) reached 96.56% of lines and 94.12% of branches. The local sanitizer runs disabled leak detection. [Static analysis](../metrics/analysis.json), formatting and a minimal Ubuntu install passed. All 48 [binary hashes](../metrics/verification/native-binaries.sha256) matched the reference. The 216 release checks do not establish 1,000 distinct tests. The extended targets of 500 million fuzz executions and 50 comparable benchmarks remain open, with 12 measured benchmark cases.
+
+[PR #6](https://github.com/rasulshair/Axiom/pull/6) awaits merge clearance. The [push](https://github.com/rasulshair/Axiom/actions/runs/49784256739) and [pull request](https://github.com/rasulshair/Axiom/actions/runs/49784265707) checks passed at `38f6a1c`. Check the latest head again before merging.
 
 ## Next objective
 
-Exercise the experimental Boolean graph under sanitizers using generated, well-typed programs with known answers and deliberately skipped traps. Keep any new executions separate from the source-input fuzzer records.
+Lower verified forward scalar graphs to LLVM behind an explicit option. Compare native results and exact trap locations with direct lowering at O0 and O3. Diagnose unsupported operations before writing output.

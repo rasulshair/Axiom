@@ -373,13 +373,19 @@ void print(std::ostream &out, const Function &fn) {
   }
 }
 } // namespace
+std::optional<Function> lower(const ax::Function &source, Diagnostics &d) {
+  Builder builder{{source.name, source.result, source.loc, {}}, d, {}};
+  if (!builder.build(source))
+    return {};
+  return std::move(builder.fn);
+}
 void dump(std::ostream &out, const Program &program, Diagnostics &d) {
   std::vector<Function> functions;
   for (const auto &source : program) {
-    Builder builder{{source.name, source.result, source.loc, {}}, d, {}};
-    if (!builder.build(source))
+    auto fn = lower(source, d);
+    if (!fn)
       return;
-    functions.push_back(std::move(builder.fn));
+    functions.push_back(std::move(*fn));
   }
   for (const auto &fn : functions)
     print(out, fn);

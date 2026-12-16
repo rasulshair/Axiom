@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 kind=${1:-frontend}
 seconds=${2:-600}
-case "$kind" in lexer|parser|frontend) ;; *) exit 2;; esac
+case "$kind" in lexer|parser|frontend|logic) ;; *) exit 2;; esac
 [[ $seconds =~ ^[1-9][0-9]*$ ]] || { echo 'Expected a positive duration in seconds' >&2; exit 2; }
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 work="build/corpus-$kind-$stamp"
@@ -18,8 +18,16 @@ python3 - "$kind" "$seconds" "$work" "$stamp" <<'PY'
 import gzip, json, pathlib, resource, subprocess, sys, time, re, os
 kind,seconds,work,stamp=sys.argv[1:]
 path=pathlib.Path('metrics')/('fuzz-'+kind+'-'+stamp)
-command=['build/fuzz/fuzz_'+kind,work,'tests/fuzz/corpus','-max_total_time='+seconds,
-         '-max_len=4096','-timeout=10','-print_final_stats=1','-artifact_prefix=tests/fuzz/corpus/regress/']
+corpus=['tests/fuzz/corpus']
+limit=4096
+if kind=='logic':
+    # This target consumes expression descriptions, not Axiom source text.
+    corpus=[]
+    limit=128
+    for i,seed in enumerate(([5,3,4,2], [6,0,5,1,2], [4,6,5,1,0,3])):
+        (pathlib.Path(work)/f'seed-{i}').write_bytes(bytes(seed))
+command=['build/fuzz/fuzz_'+kind,work,*corpus,'-max_total_time='+seconds,
+         '-max_len='+str(limit),'-timeout=10','-print_final_stats=1','-artifact_prefix=tests/fuzz/corpus/regress/']
 if any(path.with_suffix(ext).exists() for ext in ('.log.gz', '.json')):
     sys.exit(f'Refusing to overwrite {path}')
 start=time.monotonic()

@@ -1,5 +1,6 @@
 #pragma once
 #include "axiom/ast.hpp"
+#include <optional>
 namespace ax::ir {
 enum class Op : uint8_t {
   Param,
@@ -45,6 +46,8 @@ struct Function {
 
 /// Verify forward edges, dominance, definitions and operand types before use.
 bool verify(const Function &fn, Diagnostics &d);
+/// Lower a type-checked scalar function, returning only a verified graph.
+std::optional<Function> lower(const ax::Function &source, Diagnostics &d);
 /// Print an analyzed program only if all functions lower and verify successfully.
 void dump(std::ostream &out, const Program &program, Diagnostics &d);
 } // namespace ax::ir

@@ -248,4 +248,28 @@ TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
     EXPECT_TRUE(out.str().empty());
   }
 }
+TEST(IR, VerifiedGraphAccess) {
+  Diagnostics d;
+  auto p = parse(lex("fn f(a:bool) -> bool {return !a;} fn main()->i64 {return 0;}", d), d);
+  analyze(p, d);
+  ASSERT_FALSE(d.failed());
+  auto graph = ir::lower(p[0], d);
+  ASSERT_TRUE(graph);
+  ASSERT_EQ(graph->code.size(), 3U);
+  EXPECT_EQ(graph->code[1].op, Op::Not);
+  EXPECT_TRUE(ir::verify(*graph, d));
+  graph->code[1].operands.clear();
+  invalid(*graph, "operands");
+  // A caller cannot damage the original AST through the returned graph.
+  EXPECT_TRUE(ir::lower(p[0], d));
+}
 } // namespace
+
+extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size);
+TEST(IR, GeneratedLogicInputs) {
+  // Seeds exercise both skipped traps, a nested negation and an incomplete prefix.
+  for (const std::vector<uint8_t> &bytes : std::vector<std::vector<uint8_t>>{
+           {2}, {3}, {4, 6, 5, 1, 0, 3}, {5, 3, 4, 2}, {6, 0, 5, 1, 2}, {4, 5}}) {
+    EXPECT_EQ(LLVMFuzzerTestOneInput(bytes.data(), bytes.size()), 0);
+  }
+}

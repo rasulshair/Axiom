@@ -75,3 +75,18 @@ python3 scripts/collect_metrics.py
 Each run gets a fresh writable corpus and a UTC timestamp in its filenames. Keep the matching JSON and compressed log together. The frontend adds the padded minimum integer and three overflow cases to the three original seeds. The [December 16 record](../metrics/fuzz-frontend-20261216.json) lists the files and exact compiler revision. That run used the same seven inputs in a single read-only seed directory. Its external symbolizer was unavailable, which limits symbolic stack traces. The fuzzer completed with no sanitizer error.
 
 The [collector](../scripts/collect_metrics.py) compares final counts, seed and target with the metadata. It hashes the decompressed bytes so recompressing a log cannot add executions. A failure or partial record blocks regeneration. Retain failing inputs for reduction as required by the [specification](SPEC.md). Keep interrupted attempts separate from complete campaigns.
+
+## Generated Boolean programs
+
+Mutating text can produce syntax errors before control flow is checked. The [logic target](../tests/fuzz/logic.cpp) takes up to 128 bytes and builds a well-typed condition with at most eight levels of generator recursion. Each choice contributes a fragment of source and an independently computed Boolean answer. Some fragments hide an integer division by zero behind a short-circuit operator.
+
+```sh
+cmake --preset fuzz
+cmake --build --preset fuzz --target fuzz_logic
+scripts/fuzz.sh logic 600
+python3 tests/campaigns.py
+```
+
+The target lexes, parses and type checks a program with an early return. It lowers the function using the same verifier as `--dump-ir`. A bounded walker follows only the chosen path. A reachable division, failed lowering or different return value aborts the run. The [unit tests](../tests/unit/ir.cpp) exercise the harness without requiring libFuzzer. This comparison covers the forward graph. The [native comparison](../tests/ir_logic.py) checks the reference compiler separately.
+
+The script writes three binary seeds to a fresh directory. Keep them separate from the source corpus. Replay a saved input with `build/fuzz/fuzz_logic path/to/input`. Record the metadata and compressed log once per completed run. The [results](../metrics/RESULTS.md#fuzz-campaigns) separate generated executions from source fuzzing. An execution need not represent a distinct program.

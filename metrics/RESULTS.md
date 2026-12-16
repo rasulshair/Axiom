@@ -36,11 +36,11 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 36 CTest entries. The release configuration ran 214 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 38 CTest entries. The release configuration ran 216 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|25|
+|unit|27|
 |lit|27|
 |negative|86|
 |differential|55|
@@ -52,7 +52,7 @@ The [recorded configurations](verification/matrix.json) each passed 36 CTest ent
 |trials|1|
 |campaigns|1|
 
-Coverage of src/ reached 96.55% of lines and 93.97% of branches. Clang-tidy reported 0 actionable project diagnostics across 11 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.56% of lines and 94.12% of branches. Clang-tidy reported 0 actionable project diagnostics across 11 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -66,32 +66,33 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 |[parser](fuzz-parser.json)|[gzip](fuzz-parser.log.gz)|1801.1|1795.8|4,332,677|1347|0|
 |[frontend](fuzz-frontend.json)|[gzip](fuzz-frontend.log.gz)|901.1|899.3|3,376,496|1553|0|
 |[frontend-20261216](fuzz-frontend-20261216.json)|[gzip](fuzz-frontend-20261216.log.gz)|601.1|598.1|2,694,625|1453|0|
+|[logic-20261216T111813Z](fuzz-logic-20261216T111813Z.json)|[gzip](fuzz-logic-20261216T111813Z.log.gz)|601.1|598.7|831,947|320|0|
 
-17,835,156 executions in approximately 1.081 CPU-hours. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
+18,667,103 executions in approximately 1.248 CPU-hours. Source inputs accounted for 17,835,156 executions and [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
 The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) and 4 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 ## Code inventory
 
-2,170 C++ code lines across src/ and include/. Tests have 962 lines recognized by tokei and 295 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 66 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+2,178 C++ code lines across src/ and include/. Tests have 1096 lines recognized by tokei and 295 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 66 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|481|
-|include|165|
+|include|167|
 |runtime|35|
-|scripts|540|
+|scripts|557|
 |src/ast|36|
 |src/backend|210|
 |src/diag|21|
 |src/driver|162|
-|src/ir|374|
+|src/ir|380|
 |src/irgen|403|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|962|
+|tests|1096|
 
 ## Compilation
 

@@ -194,6 +194,32 @@ Note: Google Test filter = IR.UnsupportedArmDoesNotPrintAPrefix
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.VerifiedGraphAccess
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.VerifiedGraphAccess
+[       OK ] IR.VerifiedGraphAccess (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.GeneratedLogicInputs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.GeneratedLogicInputs
+[       OK ] IR.GeneratedLogicInputs (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = Sema.ForwardCallAndShadow
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -415,7 +441,7 @@ type9.ax PASS
 -- Testing: 27 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 1.09s
+Testing Time: 1.18s
 
 Total Discovered Tests: 27
   Passed: 27 (100.00%)
@@ -500,15 +526,15 @@ Checked trap a[-1, 0] PASS
 Checked trap -9223372036854775808 % -1 PASS
 Checked trap 5 % 0 PASS
 
-........
+.........
 ----------------------------------------------------------------------
-Ran 8 tests in 1.040s
+Ran 9 tests in 1.410s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.139s
+Ran 14 tests in 0.142s
 
 OK
 
