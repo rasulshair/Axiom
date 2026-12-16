@@ -5,10 +5,11 @@ set -euo pipefail
 usage() {
     cat <<'HELP'
 Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir]
-       ./axiom <check|graph> file.ax
+       ./axiom <check|graph|live> file.ax
   run    Compile and run a trusted local program with bounds checks
   check  Check syntax, types and array shapes without running the program
   graph  Print the experimental typed scalar graph before optimization
+  live   Show scalar slot liveness and potential traps by instruction index
   ir     Print LLVM IR
   asm    Print x86-64 assembly
 
@@ -24,7 +25,7 @@ fail() {
 
 case "${1:-}" in
     -h|--help) usage; exit 0 ;;
-    run|check|graph|ir|asm) mode=$1 ;;
+    run|check|graph|live|ir|asm) mode=$1 ;;
     *) usage >&2; exit 2 ;;
 esac
 [[ $# -ge 2 && $# -le 4 ]] || { usage >&2; exit 2; }
@@ -35,12 +36,12 @@ route=()
 for arg in "$@"; do
     case "$arg" in
         -O[0-3])
-            [[ $mode != graph ]] || fail "graph runs before optimization"
+            [[ $mode != graph && $mode != live ]] || fail "$mode runs before optimization"
             [[ -z $level ]] || fail "choose only one optimization level"
             level=$arg
             ;;
         --via-ir)
-            [[ $mode != graph && $mode != check ]] || fail "--via-ir requires run, ir or asm"
+            [[ $mode != graph && $mode != live && $mode != check ]] || fail "--via-ir requires run, ir or asm"
             [[ ${#route[@]} -eq 0 ]] || fail "duplicate --via-ir"
             route=(--via-ir)
             ;;
@@ -78,6 +79,7 @@ fi
 case "$mode" in
     check) exec "$compiler" "$source_file" --check ;;
     graph) exec "$compiler" "$source_file" --dump-ir ;;
+    live) exec "$compiler" "$source_file" --dump-liveness ;;
     ir) exec "$compiler" "$source_file" "$level" "${route[@]}" --emit-llvm ;;
     asm) exec "$compiler" "$source_file" "$level" "${route[@]}" --emit-asm ;;
     run)

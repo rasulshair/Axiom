@@ -55,3 +55,11 @@ Explicit storage avoids adding merge instructions for every assignment. This cos
 A `back` terminator targets an earlier block that dominates the source in the graph of forward edges. Entry and Boolean joins cannot be targets. Removing such an edge from a path removes a cycle through an already visited header. It cannot eliminate the only path bypassing a required definition. This lets the verifier retain its forward dominance check while rejecting jumps into a sibling arm. General irreducible graphs and loop-carried join values would require a more general algorithm.
 
 A counted loop evaluates its lower and upper bounds once before entering the header. Only the induction slot changes. The signed comparison excludes the upper bound, so the increment cannot overflow even at the largest legal upper bound. A `while` condition lives inside the header and may itself create short-circuit blocks. Only a body path that continues emits a back edge. The false condition always has a continuation, including when every path through the body returns.
+
+## Scalar slot liveness
+
+A slot is live on exit if its current contents might be needed on any outgoing edge. Union the live-in sets of successors. Traverse instructions backwards to find live-in. A load adds its slot, a store removes it and a declaration removes the new slot. A self-update reads the old value before the store, so the earlier load makes the old value live again.
+
+The [analysis](../src/ir/liveness.cpp) verifies reachability and operands before building predecessor lists. It starts with empty sets and revisits predecessors when a block's input changes. Transfer is monotone and the set of slots is finite. A second backwards walk with the final facts identifies stores that cannot reach a read. Reporting stores during the initial walk could incorrectly mark a loop-carried write as dead. The [regressions](../tests/unit/liveness.cpp) include a value read only on the next iteration, conflicting writes and an unreachable block.
+
+Only slot contents are tracked. SSA temporaries, possible integer traps and observable output need separate treatment. The analysis records effect sites and makes no code changes.

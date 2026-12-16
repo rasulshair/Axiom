@@ -1,4 +1,82 @@
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.RejectUnreachableBlock
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.RejectUnreachableBlock
+[       OK ] Liveness.RejectUnreachableBlock (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.RewriteBeforeRead
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.RewriteBeforeRead
+[       OK ] Liveness.RewriteBeforeRead (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.BothArmsKillOldValue
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.BothArmsKillOldValue
+[       OK ] Liveness.BothArmsKillOldValue (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.BackEdgeCarriesOnlyReadOnNextIteration
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.BackEdgeCarriesOnlyReadOnNextIteration
+[       OK ] Liveness.BackEdgeCarriesOnlyReadOnNextIteration (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.TrapClassification
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.TrapClassification
+[       OK ] Liveness.TrapClassification (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.RejectUnsupportedWithoutPartialOutput
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.RejectUnsupportedWithoutPartialOutput
+[       OK ] Liveness.RejectUnsupportedWithoutPartialOutput (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = IR.DefinitionOrder
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -490,13 +568,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 32 tests, 2 workers --
+-- Testing: 33 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 3.47s
+Testing Time: 3.75s
 
-Total Discovered Tests: 32
-  Passed: 32 (100.00%)
+Total Discovered Tests: 33
+  Passed: 33 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -588,13 +666,13 @@ Checked trap 5 % 0 PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 1.530s
+Ran 9 tests in 1.757s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.143s
+Ran 14 tests in 0.196s
 
 OK
 

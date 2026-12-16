@@ -53,6 +53,10 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     assert launch('run', mean, '--via-ir').stdout == expected
     assert launch('run', mean, '-O3', '--via-ir').stdout == expected
     assert 'print %' in launch('graph', mean).stdout
+    flow = root / 'tests/lit/ir/liveness.ax'
+    assert 'dead stores={%12}' in launch('live', flow).stdout
+    launch('live', flow, '--via-ir', status=2)
+    launch('live', flow, '-O2', status=2)
     assert 'call void @ax_print_f64' in launch('ir', mean, '--via-ir', '-O0').stdout
     assert 'ax_print_i64' in launch('asm', mean, '-O3', '--via-ir').stdout
     for options in [('--via-ir', '--via-ir'), ('-O1', '-O0'), ('--via-ir', '--unchecked')]:

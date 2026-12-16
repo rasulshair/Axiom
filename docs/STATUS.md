@@ -163,6 +163,12 @@ A fresh build of the accepted revision matched the earlier reference executable 
 
 The [matrix](../metrics/verification/matrix.json) and coverage build each passed 42 groups. Local ASan and UBSan passed with leak detection off. [Coverage](../metrics/coverage.txt) reached 96.62% of lines and 94.33% of branches. Formatting and [analysis](../metrics/analysis.json) passed. The [48 reference hashes](../metrics/verification/native-binaries.sha256) matched on the direct path. The graph still lacks arrays and general calls. The 233 release checks include repeated compiler settings. The 1,000 distinct test, 500 million execution and 50 benchmark goals remain open.
 
+## Live scalar slots
+
+The [read-only analysis](IR.md#inspecting-live-scalar-slots) reports incoming and outgoing slot sets, dead stores, possible integer traps and prints. [Unit tests](../tests/unit/liveness.cpp) cover convergence around a back edge, both arms replacing the old value and invalid graphs. The [example](../tests/lit/ir/liveness.ax) passed on clean Ubuntu. Returning the formerly unused value made its store live without changing the trap report.
+
+All 48 test groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. The 240 release checks include repeated modes. [Coverage](../metrics/coverage.txt) reached 96.75% of lines and 94.42% of branches. Local ASan and UBSan passed with leak detection off. Formatting and [analysis](../metrics/analysis.json) passed. The 78 [native observations](../metrics/verification/scalar-paths.jsonl) and the 48 direct binary hashes reproduced. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
 ## Next objective
 
-Compute which scalar slots are live across branch and loop edges. Expose the result for inspection and distinguish stores from potentially trapping computations.
+Add an opt-in dead store pass. Remove only proven unread writes, preserve argument evaluation, verify the rewritten graph and compare traps and output before and after the pass.

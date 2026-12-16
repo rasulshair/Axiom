@@ -128,3 +128,19 @@ echo "$?"
 The [outer range](../tests/lit/ir/loops.ax) captures the limit 4 once. Setting the variable to zero inside the loop leaves the three iterations intact. The inner counter starts again at zero on each visit. When it reaches the outer index, the short circuit skips a division by zero. The first three output lines are `1`, `2`, `3`. The next is the sum of their squares, `14`. Empty and reversed ranges skip their bodies. A range starting below zero prints `-2`, `-1`, `0`. A final loop deliberately returns status `37`, so run the example in a shell that permits a nonzero exit.
 
 Change the initial limit to 3 and the expected sum to 5. The first lines become `1`, `2`, `5` and the status stays 37. See [structured loops](DESIGN.md#structured-loops) and the [comparison against the reference](DEVELOPMENT.md#comparing-native-scalar-paths).
+
+## Inspecting live scalar slots
+
+```sh
+src=tests/lit/ir/liveness.ax
+./axiom graph "$src"
+./axiom live "$src"
+```
+
+A stored value is live at a point if execution could read that value before replacing it. The report lists scalar slots at the entry and exit of each block. The final lines for each function list instruction indices for dead stores, integer divisions or remainders that could trap, and prints. Match those indices to the [graph](../tests/lit/ir/liveness.ax) by counting from zero, including instructions without a result.
+
+In `adjust`, slot `%2` holds `x`. The true arm replaces it, but the false arm still needs the original value. That is why the entry block has `out={%2}`. The assignment at index 12 writes an unused slot. Its argument at index 11 still divides by zero. A dead store does not make the computation of its value safe to discard.
+
+In a copy, change `return x;` to `return unused;`. The assignment disappears from the dead store list, while the division remains a possible trap. The loop in `main` keeps both the counter and the accumulated total live at its header. After exit only the total remains live.
+
+The analysis is read-only. It follows both sides of every branch and reports possible traps even if a constant condition would skip one. The compiler also accepts `--dump-liveness` directly. Like `--dump-ir`, it runs before syntax-tree optimizations.

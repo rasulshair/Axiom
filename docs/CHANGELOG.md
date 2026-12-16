@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Inspect [live scalar slots](IR.md#inspecting-live-scalar-slots) across branches and loops with `./axiom live`.
 - Compile [nested scalar loops](IR.md#following-nested-loops) with checked back edges. Compare both native paths with the accepted reference.
 - Track [mutable scalar bindings](IR.md#following-a-mutable-binding) across branches and preserve earlier reads.
 - Inspect typed operations with `./axiom graph` and select the graph for `run`, `ir` and `asm` with `--via-ir`.
