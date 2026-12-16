@@ -143,6 +143,12 @@ The [launcher](../axiom) now accepts `graph` for a pre-optimization dump and `--
 
 All 39 groups passed in each [configuration](../metrics/verification/matrix.json) and the coverage build, including local ASan and UBSan with leak detection disabled. The [source coverage](../metrics/coverage.txt) was 96.67% of lines and 94.50% of branches. Compiler and runtime sources did not change. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
 
+## Native comparison reliability
+
+The launcher [push](https://github.com/rasulshair/Axiom/actions/runs/49788014006) passed but the [PR run](https://github.com/rasulshair/Axiom/actions/runs/49788026183) failed in Clang debug at `6bd26d6`. A test reused an executable as a marker. Holding its path busy reproduced the error. [Separate output paths](DEVELOPMENT.md#native-test-output-paths) passed the same experiment. The [test](../tests/ir_native.py) still checks exact output, trap locations and preservation of a preexisting file.
+
+Each [local build](../metrics/verification/matrix.json) and the coverage build passed all 39 test groups after the change. ASan and UBSan passed with leak detection disabled locally. Confirm the new PR checks before merging.
+
 ## Next objective
 
 Represent mutable scalar locals explicitly. Verify storage and value uses separately, then compare updates across branches and shadowed names with the reference backend.

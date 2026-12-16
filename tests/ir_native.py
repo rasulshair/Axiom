@@ -1,4 +1,5 @@
 """Compare native results and exact trap diagnostics on both lowering paths."""
+from itertools import count
 from pathlib import Path
 import subprocess
 import sys
@@ -11,11 +12,13 @@ def observe(*args):
 
 
 def check(compiler, fixture, work):
-    binary = work / 'result'
+    serial = count()
 
     def compare(source, expected):
         for level in ('-O0', '-O3'):
             for flags in ([], ['--via-ir']):
+                # Each link gets a fresh path, including repeated source/flag pairs.
+                binary = work / f'program-{next(serial)}'
                 subprocess.run([compiler, source, level, *flags, '-o', binary], check=True, timeout=30)
                 result = observe(binary)
                 if result != expected:
@@ -42,11 +45,13 @@ def check(compiler, fixture, work):
         compare(source, (2, '', f'axiom:2:{column}: invalid i64 division\n'))
 
     # No silent fallback and no partial writes when the second function fails.
-    binary.write_bytes(b'keep')
+    # Never truncate a recently executed file to create the marker (ETXTBSY).
+    marker = work / 'existing-output'
+    marker.write_bytes(b'keep')
     loop = fixture.with_name('conditional.ax')
-    code, out, err = observe(compiler, '--via-ir', loop, '-o', binary)
+    code, out, err = observe(compiler, '--via-ir', loop, '-o', marker)
     if (code != 1 or out or ':4:5: error: experimental IR does not support this statement' not in err
-            or binary.read_bytes() != b'keep'):
+            or marker.read_bytes() != b'keep'):
         raise AssertionError((code, out, err))
 
 

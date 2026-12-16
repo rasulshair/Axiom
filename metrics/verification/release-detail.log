@@ -454,7 +454,7 @@ type9.ax PASS
 -- Testing: 29 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 2.26s
+Testing Time: 2.10s
 
 Total Discovered Tests: 29
   Passed: 29 (100.00%)
@@ -549,13 +549,13 @@ Checked trap 5 % 0 PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 1.536s
+Ran 9 tests in 1.512s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.219s
+Ran 14 tests in 0.168s
 
 OK
 

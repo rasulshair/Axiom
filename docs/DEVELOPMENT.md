@@ -90,3 +90,7 @@ python3 tests/campaigns.py
 The target lexes, parses and type checks a program with an early return. It lowers the function using the same verifier as `--dump-ir`. A bounded walker follows only the chosen path. A reachable division, failed lowering or different return value aborts the run. The [unit tests](../tests/unit/ir.cpp) exercise the harness without requiring libFuzzer. This comparison covers the forward graph. The [native comparison](../tests/ir_logic.py) checks the reference compiler separately.
 
 The script writes three binary seeds to a fresh directory. Keep them separate from the source corpus. Replay a saved input with `build/fuzz/fuzz_logic path/to/input`. Record the metadata and compressed log once per completed run. The [results](../metrics/RESULTS.md#fuzz-campaigns) separate generated executions from source fuzzing. An execution need not represent a distinct program.
+
+## Native test output paths
+
+The [Clang debug pull request check](https://github.com/rasulshair/Axiom/actions/runs/49788026183/job/153388091473) at `6bd26d6` failed in Python while opening a previously executed binary for writing. The intended test was whether failed compilation preserves an existing file. The [native comparison](../tests/ir_native.py) now assigns each link a fresh path and creates the marker separately. This avoids Linux `ETXTBSY` without retries or ignoring an execution failure. Run `python3 tests/ir_native.py build/debug/axc tests/lit/ir/native.ax` to exercise all comparisons and the preservation check.
