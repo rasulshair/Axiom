@@ -45,12 +45,21 @@ The [logic fixture](../tests/lit/ir/logic.ax) begins with `a || (b && c)`. Each 
 
 In `main`, both divisions by zero belong to skipped blocks. The program exits quietly. In a copy, change `false &&` to `true &&`. Running the changed file now reaches the division and reports `invalid i64 division`. The dump describes both paths in either case.
 
+## Following an early return
+
+```sh
+build/quickstart/axc --dump-ir tests/lit/ir/returns.ax
+./axiom run tests/lit/ir/returns.ax
+```
+
+The [second version of choose](../tests/lit/ir/returns.ax) computes the same Boolean result using nested `if` statements. A true first argument reaches `ret` in block 1 without visiting the rest of the function. A false first argument reaches block 2. The false paths for `b` and `c` converge at block 6. There is no incoming value to select, so an unconditional transfer to this block uses `goto` rather than a value-carrying jump. The same eight input combinations exercise both forms.
+
 ## Contract
 
 - The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Each non-terminator defines a value at its instruction index. Terminators use indices without defining values.
 - Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Values have scalar type `i64`, `f64` or `bool`. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
 - Numeric negation preserves its operand type. Boolean negation takes and returns a Boolean. The sole conversion takes an integer to a double. Binary arithmetic requires both inputs and the result to share a numeric type. Remainder is integer-only. Division and remainder remain explicit operations because they may trap. A return takes a value of the declared result type and defines no value.
-- Bodies support immutable scalar bindings, nested short-circuit expressions and a scalar return. A return ends lowering of that function. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mutable bindings, calls, statement-level branches, loops and procedures require further work.
-- Blocks are listed in forward order. Each ends with one `br`, `jump` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. Every block must be reachable, and every operand definition must dominate its use. Back edges are rejected.
+- Bodies support immutable scalar bindings, nested short-circuit expressions, conditionals and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mutable bindings, calls, loops and procedures require further work.
+- Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Back edges are rejected.
 
-This format is inspection-only. The existing [LLVM lowering](../src/irgen/lower.cpp) still compiles all native programs directly from the AST. No program has been executed through the new IR. The [conditional fixture](../tests/lit/ir/conditional.ax) checks both rejection by the dump and success on the direct path.
+This format is inspection-only. The existing [LLVM lowering](../src/irgen/lower.cpp) still compiles all native programs directly from the AST. No program has been executed through the new IR. The [unsupported loop fixture](../tests/lit/ir/conditional.ax) checks both rejection by the dump and success on the direct path.

@@ -61,12 +61,16 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
     return inst.type == Void && has(Bool);
   case Op::Join:
     return inst.type == Bool && args.empty();
+  case Op::Goto:
+    return inst.type == Void && args.empty();
   case Op::Return:
     return inst.type == Void && has(fn.result);
   }
   return false;
 }
-bool terminator(Op op) { return op == Op::Branch || op == Op::Jump || op == Op::Return; }
+bool terminator(Op op) {
+  return op == Op::Branch || op == Op::Jump || op == Op::Goto || op == Op::Return;
+}
 // Blocks are in topological order. Once a block is visited its predecessors
 // and their immediate dominators are final. This does not accept loop edges.
 struct Flow {
@@ -107,7 +111,9 @@ struct Flow {
         if (inst.op == Op::Join && (i != start || block == 0))
           return fail(inst.loc, "join must start a non-entry block");
         const auto &targets = inst.targets;
-        size_t expected = inst.op == Op::Branch ? 2 : inst.op == Op::Jump ? 1 : 0;
+        size_t expected = inst.op == Op::Branch                          ? 2
+                          : (inst.op == Op::Jump || inst.op == Op::Goto) ? 1
+                                                                         : 0;
         if (targets.size() != expected || (expected == 2 && targets[0] == targets[1]))
           return fail(inst.loc, "invalid branch targets");
         for (auto target : targets) {
@@ -259,6 +265,70 @@ struct Builder {
     }
     return emit(*op, n.type, n.loc, std::move(operands));
   }
+  enum class Exit : uint8_t { Continue, Return, Error };
+
+  Exit conditional(const Node &n) {
+    auto condition = expression(n.at(0));
+    if (!condition)
+      return Exit::Error;
+    const auto branch = emit(Op::Branch, Void, n.loc, {*condition});
+    const auto yes = beginBlock();
+    auto taken = statement(n.at(1));
+    if (taken == Exit::Error)
+      return Exit::Error;
+    std::optional<size_t> resume;
+    if (taken == Exit::Continue)
+      resume = emit(Op::Goto, Void, n.loc);
+    const auto no = beginBlock();
+    fn.code[branch].targets = {yes, no};
+    // Without an else the false arm is itself the continuation.
+    if (n.kids.size() == 2) {
+      if (resume)
+        fn.code[*resume].targets = {no};
+      return Exit::Continue;
+    }
+    auto other = statement(n.at(2));
+    if (other == Exit::Error || !resume)
+      return other;
+    // Only arms that did not return can reach a shared continuation.
+    std::optional<size_t> fallthrough;
+    if (other == Exit::Continue)
+      fallthrough = emit(Op::Goto, Void, n.loc);
+    auto next = beginBlock();
+    fn.code[*resume].targets = {next};
+    if (fallthrough)
+      fn.code[*fallthrough].targets = {next};
+    return Exit::Continue;
+  }
+
+  Exit statement(const Node &n) {
+    if (n.tag == Tag::Block) {
+      for (const auto &child : n.kids) {
+        auto exit = statement(*child);
+        if (exit != Exit::Continue)
+          return exit;
+      }
+      return Exit::Continue;
+    }
+    if (n.tag == Tag::If)
+      return conditional(n);
+    if (n.tag == Tag::Let && !n.mut && scalar(n.type)) {
+      auto id = expression(n.at(0));
+      if (!id)
+        return Exit::Error;
+      values[n.id] = *id;
+      return Exit::Continue;
+    }
+    if (n.tag == Tag::Return) {
+      auto id = expression(n.at(0));
+      if (!id)
+        return Exit::Error;
+      emit(Op::Return, Void, n.loc, {*id});
+      return Exit::Return;
+    }
+    d.error(n.loc, "experimental IR does not support this statement");
+    return Exit::Error;
+  }
   bool build(const ax::Function &source) {
     if (!scalar(source.result)) {
       d.error(source.loc, "experimental IR requires a scalar return type");
@@ -271,30 +341,15 @@ struct Builder {
       }
       values[param.id] = emit(Op::Param, param.type, param.loc);
     }
-    for (const auto &stmt : source.body->kids) {
-      if (stmt->tag == Tag::Let && !stmt->mut && scalar(stmt->type)) {
-        auto id = expression(stmt->at(0));
-        if (!id)
-          return false;
-        values[stmt->id] = *id;
-      } else if (stmt->tag == Tag::Return) {
-        auto id = expression(stmt->at(0));
-        if (!id)
-          return false;
-        emit(Op::Return, Void, stmt->loc, {*id});
-        break;
-      } else {
-        d.error(stmt->loc, "experimental IR does not support this statement");
-        return false;
-      }
-    }
+    if (statement(*source.body) == Exit::Error)
+      return false;
     return verify(fn, d);
   }
 };
 void print(std::ostream &out, const Function &fn) {
-  constexpr const char *names[] = {"param", "const", "neg", "not",  "to_f64", "add", "sub",
-                                   "mul",   "div",   "rem", "eq",   "ne",     "lt",  "gt",
-                                   "le",    "ge",    "br",  "jump", "join",   "ret"};
+  constexpr const char *names[] = {
+      "param", "const", "neg", "not", "to_f64", "add", "sub",  "mul",  "div",  "rem", "eq",
+      "ne",    "lt",    "gt",  "le",  "ge",     "br",  "jump", "join", "goto", "ret"};
   static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
   size_t block = 0;
@@ -313,7 +368,7 @@ void print(std::ostream &out, const Function &fn) {
     for (size_t j = 0; j < inst.operands.size(); ++j)
       out << (j ? ", %" : " %") << inst.operands[j];
     for (auto target : inst.targets)
-      out << ", bb" << target;
+      out << (inst.operands.empty() ? " bb" : ", bb") << target;
     out << " @" << inst.loc.line << ':' << inst.loc.column << '\n';
   }
 }

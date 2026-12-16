@@ -1,6 +1,6 @@
 {
   "release": {
-    "utc": "2026-12-16T11:11:31.911280+00:00",
+    "utc": "2026-12-16T11:16:18.418154+00:00",
     "commands": [
       {
         "command": [
@@ -11,7 +11,7 @@
           "build/release"
         ],
         "returncode": 0,
-        "seconds": 0.3595091920001323
+        "seconds": 0.31727739400002974
       },
       {
         "command": [
@@ -20,7 +20,7 @@
           "build/release"
         ],
         "returncode": 0,
-        "seconds": 0.11216143799993006
+        "seconds": 2.2320969150000565
       },
       {
         "command": [
@@ -34,15 +34,15 @@
           "summary.xml"
         ],
         "returncode": 0,
-        "seconds": 4.018271215000368
+        "seconds": 4.807504585999595
       }
     ],
     "compiler": "Debian clang version 18.1.8 (18+b1)",
-    "ctest_count": 34,
+    "ctest_count": 36,
     "asan_options": "halt_on_error=1:detect_leaks=0",
     "ubsan_options": "halt_on_error=1",
-    "unit": 23,
-    "lit": 26,
+    "unit": 25,
+    "lit": 27,
     "negative": 86,
     "differential": 55,
     "examples": 15,
@@ -52,10 +52,10 @@
     "install_local": 1,
     "trials": 1,
     "campaigns": 1,
-    "checks": 211
+    "checks": 214
   },
   "debug": {
-    "utc": "2026-12-16T11:11:46.078931+00:00",
+    "utc": "2026-12-16T11:16:32.512610+00:00",
     "commands": [
       {
         "command": [
@@ -66,7 +66,7 @@
           "build/debug"
         ],
         "returncode": 0,
-        "seconds": 0.35517358900006
+        "seconds": 0.43253918999971575
       },
       {
         "command": [
@@ -75,7 +75,7 @@
           "build/debug"
         ],
         "returncode": 0,
-        "seconds": 2.6321482230000584
+        "seconds": 2.565530244999991
       },
       {
         "command": [
@@ -89,16 +89,16 @@
           "summary.xml"
         ],
         "returncode": 0,
-        "seconds": 11.161577909999778
+        "seconds": 11.076925730999847
       }
     ],
     "compiler": "Debian clang version 18.1.8 (18+b1)",
-    "ctest_count": 34,
+    "ctest_count": 36,
     "asan_options": "halt_on_error=1:detect_leaks=0",
     "ubsan_options": "halt_on_error=1"
   },
   "gccrelease": {
-    "utc": "2026-12-16T11:11:53.838283+00:00",
+    "utc": "2026-12-16T11:16:39.499184+00:00",
     "commands": [
       {
         "command": [
@@ -109,7 +109,7 @@
           "build/gccrelease"
         ],
         "returncode": 0,
-        "seconds": 0.3265806139997949
+        "seconds": 0.33352997600013623
       },
       {
         "command": [
@@ -118,7 +118,7 @@
           "build/gccrelease"
         ],
         "returncode": 0,
-        "seconds": 3.1485881620001237
+        "seconds": 2.4728990389999126
       },
       {
         "command": [
@@ -132,16 +132,16 @@
           "summary.xml"
         ],
         "returncode": 0,
-        "seconds": 4.260589998000341
+        "seconds": 4.155812216999948
       }
     ],
     "compiler": "g++-13 (Debian 13.3.0-16) 13.3.0",
-    "ctest_count": 34,
+    "ctest_count": 36,
     "asan_options": "halt_on_error=1:detect_leaks=0",
     "ubsan_options": "halt_on_error=1"
   },
   "gccdebug": {
-    "utc": "2026-12-16T11:12:05.107255+00:00",
+    "utc": "2026-12-16T11:16:51.515861+00:00",
     "commands": [
       {
         "command": [
@@ -152,7 +152,7 @@
           "build/gccdebug"
         ],
         "returncode": 0,
-        "seconds": 0.33370064600012483
+        "seconds": 0.5294574200001989
       },
       {
         "command": [
@@ -161,7 +161,7 @@
           "build/gccdebug"
         ],
         "returncode": 0,
-        "seconds": 2.573919935000049
+        "seconds": 2.654834246000064
       },
       {
         "command": [
@@ -175,16 +175,16 @@
           "summary.xml"
         ],
         "returncode": 0,
-        "seconds": 8.359263422999902
+        "seconds": 8.829692723000335
       }
     ],
     "compiler": "g++-13 (Debian 13.3.0-16) 13.3.0",
-    "ctest_count": 34,
+    "ctest_count": 36,
     "asan_options": "halt_on_error=1:detect_leaks=0",
     "ubsan_options": "halt_on_error=1"
   },
   "asan": {
-    "utc": "2026-12-16T11:12:19.789267+00:00",
+    "utc": "2026-12-16T11:17:06.932737+00:00",
     "commands": [
       {
         "command": [
@@ -195,7 +195,7 @@
           "build/asan"
         ],
         "returncode": 0,
-        "seconds": 0.361340478999864
+        "seconds": 0.4335063639996406
       },
       {
         "command": [
@@ -204,7 +204,7 @@
           "build/asan"
         ],
         "returncode": 0,
-        "seconds": 3.815250737000042
+        "seconds": 3.9973200839999663
       },
       {
         "command": [
@@ -218,11 +218,11 @@
           "summary.xml"
         ],
         "returncode": 0,
-        "seconds": 10.502681123999992
+        "seconds": 10.983393678000084
       }
     ],
     "compiler": "Debian clang version 18.1.8 (18+b1)",
-    "ctest_count": 34,
+    "ctest_count": 36,
     "asan_options": "halt_on_error=1:detect_leaks=0",
     "ubsan_options": "halt_on_error=1"
   }

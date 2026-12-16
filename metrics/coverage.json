@@ -196,25 +196,25 @@
           "filename": "src/ir/ir.cpp",
           "summary": {
             "branches": {
-              "count": 318,
-              "covered": 293,
-              "notcovered": 25,
-              "percent": 92.13836477987421
+              "count": 356,
+              "covered": 332,
+              "notcovered": 24,
+              "percent": 93.25842696629213
             },
             "functions": {
-              "count": 19,
-              "covered": 19,
+              "count": 21,
+              "covered": 21,
               "percent": 100
             },
             "instantiations": {
-              "count": 20,
-              "covered": 20,
+              "count": 22,
+              "covered": 22,
               "percent": 100
             },
             "lines": {
-              "count": 317,
-              "covered": 312,
-              "percent": 98.42271293375394
+              "count": 367,
+              "covered": 363,
+              "percent": 98.9100817438692
             },
             "mcdc": {
               "count": 0,
@@ -223,10 +223,10 @@
               "percent": 0
             },
             "regions": {
-              "count": 348,
-              "covered": 343,
-              "notcovered": 5,
-              "percent": 98.5632183908046
+              "count": 393,
+              "covered": 389,
+              "notcovered": 4,
+              "percent": 98.9821882951654
             }
           }
         },
@@ -235,9 +235,9 @@
           "summary": {
             "branches": {
               "count": 234,
-              "covered": 221,
-              "notcovered": 13,
-              "percent": 94.44444444444444
+              "covered": 222,
+              "notcovered": 12,
+              "percent": 94.87179487179486
             },
             "functions": {
               "count": 23,
@@ -311,9 +311,9 @@
           "summary": {
             "branches": {
               "count": 138,
-              "covered": 125,
-              "notcovered": 13,
-              "percent": 90.57971014492753
+              "covered": 128,
+              "notcovered": 10,
+              "percent": 92.7536231884058
             },
             "functions": {
               "count": 11,
@@ -327,8 +327,8 @@
             },
             "lines": {
               "count": 144,
-              "covered": 135,
-              "percent": 93.75
+              "covered": 139,
+              "percent": 96.52777777777779
             },
             "mcdc": {
               "count": 0,
@@ -338,9 +338,9 @@
             },
             "regions": {
               "count": 173,
-              "covered": 161,
-              "notcovered": 12,
-              "percent": 93.0635838150289
+              "covered": 165,
+              "notcovered": 8,
+              "percent": 95.37572254335261
             }
           }
         },
@@ -423,25 +423,25 @@
       ],
       "totals": {
         "branches": {
-          "count": 1338,
-          "covered": 1250,
-          "notcovered": 88,
-          "percent": 93.42301943198804
+          "count": 1376,
+          "covered": 1293,
+          "notcovered": 83,
+          "percent": 93.96802325581395
         },
         "functions": {
-          "count": 117,
-          "covered": 117,
+          "count": 119,
+          "covered": 119,
           "percent": 100
         },
         "instantiations": {
-          "count": 118,
-          "covered": 118,
+          "count": 120,
+          "covered": 120,
           "percent": 100
         },
         "lines": {
-          "count": 1834,
-          "covered": 1764,
-          "percent": 96.18320610687023
+          "count": 1884,
+          "covered": 1819,
+          "percent": 96.54989384288747
         },
         "mcdc": {
           "count": 0,
@@ -450,10 +450,10 @@
           "percent": 0
         },
         "regions": {
-          "count": 1591,
-          "covered": 1546,
-          "notcovered": 45,
-          "percent": 97.17159019484602
+          "count": 1636,
+          "covered": 1596,
+          "notcovered": 40,
+          "percent": 97.55501222493888
         }
       }
     }

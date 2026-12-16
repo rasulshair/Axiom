@@ -21,6 +21,7 @@ enum class Op : uint8_t {
   Branch,
   Jump,
   Join,
+  Goto,
   Return
 };
 

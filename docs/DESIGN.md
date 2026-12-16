@@ -28,4 +28,6 @@ The [typed dump](IR.md) uses instruction positions as value IDs within a functio
 
 A jump carries the selected Boolean to a join. This keeps the right operand in its own block, including any potentially trapping division. The skipped path reuses the known left value. Loops will require a verifier that handles back edges before this restriction can be lifted.
 
+Statement lowering distinguishes a path that continues, a path that returned and a failed lowering. An `if` with two returning arms has no continuation. When only the true arm returns, the false path can continue directly. An arm that needs to skip an `else` body uses a forward `goto`. The type checker gives local bindings distinct IDs and prevents names declared in an arm from escaping. This allows a continuation without merging mutable state. Mutable bindings remain unsupported by the dump.
+
 The dump verifies every function before printing any output. This costs memory proportional to the program and avoids giving downstream tools a valid-looking prefix when a later function is unsupported. The direct backend stays independent so it can serve as a reference.

@@ -26,6 +26,9 @@ def walk(text, inputs):
             if words[0] == 'br':
                 block = words[2] if values[words[1]] else words[3]
                 break
+            if words[0] == 'goto':
+                block = words[1]
+                break
             if words[0] == 'jump':
                 incoming = values[words[1]]
                 block = words[2]

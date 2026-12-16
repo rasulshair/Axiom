@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Inspect [nested conditionals and early returns](IR.md#following-an-early-return) in the experimental dump.
 - Show [short-circuit control flow](IR.md#following-a-short-circuit) in typed dumps and verify definitions on every incoming path.
 - Check [typed comparisons](IR.md#reading-comparisons) against LLVM predicates and native behavior with NaN.
 - Inspect [typed scalar instructions](IR.md) with the experimental `--dump-ir` option.

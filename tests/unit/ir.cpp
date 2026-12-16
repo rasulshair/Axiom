@@ -211,4 +211,41 @@ TEST(IR, JoinArguments) {
   fn.code[0].op = Op::Join;
   invalid(fn, "join");
 }
+TEST(IR, PlainContinuation) {
+  ir::Function fn{"select",
+                  Bool,
+                  {},
+                  {{Op::Param, Bool, {}, {}, {}},
+                   {Op::Branch, Void, {}, {0}, {}, {1, 2}},
+                   {Op::Goto, Void, {}, {}, {}, {2}},
+                   {Op::Return, Void, {}, {0}, {}}},
+                  {0, 2, 3}};
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(fn, d));
+  fn.code[2].operands = {0};
+  invalid(fn, "operands");
+  fn.code[2].operands.clear();
+  fn.code[2].targets = {1};
+  invalid(fn, "target");
+  fn.code[2].targets = {2};
+  fn.code[1].op = Op::Goto;
+  fn.code[1].operands.clear();
+  fn.code[1].targets = {2};
+  invalid(fn, "unreachable");
+}
+TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
+  for (const auto *arm : {"if probe() { return 0; }", "if true { print(1); }",
+                          "if false {return 1;} else {print(2);}"}) {
+    Diagnostics d;
+    std::string src = std::string("fn probe()->bool {return true;} fn main()->i64 {") +
+                      arm + "return 0;}";
+    auto p = parse(lex(src, d), d);
+    analyze(p, d);
+    ASSERT_FALSE(d.failed());
+    std::ostringstream out;
+    ir::dump(out, p, d);
+    EXPECT_TRUE(d.failed());
+    EXPECT_TRUE(out.str().empty());
+  }
+}
 } // namespace
