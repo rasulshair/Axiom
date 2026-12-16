@@ -93,6 +93,10 @@ The [typed instruction dump](IR.md) accepts straight-line scalar functions and v
 
 The [five configurations](../metrics/verification/matrix.json) and the coverage build each passed 29 test groups. ASan and UBSan reported no errors with local leak detection disabled. [Coverage](../metrics/coverage.txt) reached 95.95% of lines and 92.72% of branches. [Static analysis](../metrics/analysis.json) found no project diagnostics. Repeating the [binary comparison](../bench/README.md#measured-revisions) against the accepted compiler matched all 48 archived digests. The numerical measurements still describe the baseline. The experimental representation has no executable backend yet.
 
+## Hosted dependency setup
+
+The [GCC release job](https://github.com/rasulshair/Axiom/actions/runs/49780796406/job/153363265033) for `490727b` failed in package setup when the runner’s unrelated Microsoft feed returned HTTP 403. No compiler test ran in that job. The workflow now selects the runner’s signed Ubuntu sources for both package commands. A clean Ubuntu 24.04.5 userspace reproduced the extra feed in the default URI list and resolved all toolchain packages with only the Ubuntu sources. Hosted verification is still required.
+
 ## Next objective
 
 Extend the typed dump and verifier to numeric comparisons and Boolean equality. Cover mixed-type rejection and floating-point comparisons. Continue rejecting short-circuit expressions until conditional control flow can preserve skipped operands.

@@ -12,9 +12,14 @@ jobs:
         mode: [debug, release]
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y clang-18 llvm-18-dev llvm-18-tools libclang-rt-18-dev clang-tidy-18 clang-format-18 g++-13 ninja-build libgtest-dev libbenchmark-dev python3-venv
+      - name: Install toolchain from Ubuntu
+        run: |
+          # An unrelated vendor feed on the hosted image can fail before any build.
+          sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$sources"
+          apt_sources=(-o "Dir::Etc::sourcelist=$sources" -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_sources[@]}" update --error-on=any
+          sudo apt-get "${apt_sources[@]}" install -y clang-18 llvm-18-dev llvm-18-tools libclang-rt-18-dev clang-tidy-18 clang-format-18 g++-13 ninja-build libgtest-dev libbenchmark-dev python3-venv
           python3 -m venv .venv
           .venv/bin/pip install lit==18.1.8
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
