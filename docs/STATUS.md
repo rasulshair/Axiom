@@ -149,6 +149,12 @@ The launcher [push](https://github.com/rasulshair/Axiom/actions/runs/49788014006
 
 Each [local build](../metrics/verification/matrix.json) and the coverage build passed all 39 test groups after the change. ASan and UBSan passed with leak detection disabled locally. Confirm the new PR checks before merging.
 
+## Mutable scalar locals
+
+The [storage test](../tests/unit/ir.cpp) rejects slot references where a scalar value is required, an uninitialized slot and stores of the wrong type. The [native comparisons](../tests/ir_native.py) preserve snapshots, shadowing, arithmetic and updates across a branch. The [example](IR.md#following-a-mutable-binding) and its alternate branch passed with a clean Ubuntu build. The [design record](DESIGN.md#mutable-scalar-storage) explains declaration-time initialization.
+
+All 40 groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build after integrating the test repair at `6eb7203`. The release count is 229 checks across multiple settings. [Coverage](../metrics/coverage.txt) reached 96.63% of lines and 94.44% of branches. Local ASan and UBSan passed with leak detection off. [Analysis](../metrics/analysis.json), formatting and the 48 direct-path binary comparisons passed. The [replacement PR job](https://github.com/rasulshair/Axiom/actions/runs/49788845777) passed Clang debug. Check the latest head before merging.
+
 ## Next objective
 
-Represent mutable scalar locals explicitly. Verify storage and value uses separately, then compare updates across branches and shadowed names with the reference backend.
+Support counted and conditional loops with verified back edges. Compare nested iteration, a return from the body, bounds evaluated once and a trap on the second condition evaluation against the accepted compiler.

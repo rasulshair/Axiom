@@ -194,6 +194,19 @@ Note: Google Test filter = IR.UnsupportedArmDoesNotPrintAPrefix
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.SlotAndValueOperandsAreDistinct
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.SlotAndValueOperandsAreDistinct
+[       OK ] IR.SlotAndValueOperandsAreDistinct (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = IR.PrintIsAnEffect
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -451,13 +464,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 29 tests, 2 workers --
+-- Testing: 30 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 2.10s
+Testing Time: 2.19s
 
-Total Discovered Tests: 29
-  Passed: 29 (100.00%)
+Total Discovered Tests: 30
+  Passed: 30 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -549,13 +562,13 @@ Checked trap 5 % 0 PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 1.512s
+Ran 9 tests in 1.417s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.168s
+Ran 14 tests in 0.131s
 
 OK
 

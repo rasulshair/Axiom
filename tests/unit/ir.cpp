@@ -126,7 +126,8 @@ TEST(IR, ComparisonOperands) {
 TEST(IR, UnsupportedSourceForms) {
   for (const auto *source :
        {"fn f() {}", "fn f(a: [f64; 2]) -> f64 {return a[0];}",
-        "fn f() -> i64 {let mut x=0;return x;}", "fn f() -> i64 {let x=abs(-1);return x;}",
+        "fn f() -> i64 {let mut x:[f64;2];return 0;}",
+        "fn f() -> i64 {let x=abs(-1);return x;}",
         "fn f(a:bool) -> bool {return a || g();} fn g()->bool{return false;}"}) {
     Diagnostics d;
     auto p = parse(lex(std::string(source) + " fn main()->i64{return 0;}", d), d);
@@ -247,6 +248,43 @@ TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
     EXPECT_TRUE(d.failed());
     EXPECT_TRUE(out.str().empty());
   }
+}
+TEST(IR, SlotAndValueOperandsAreDistinct) {
+  ir::Function fn{"local",
+                  I64,
+                  {},
+                  {{Op::Constant, I64, {}, {}, "7"},
+                   {Op::Slot, I64, {}, {0}, {}},
+                   {Op::Store, Void, {}, {1, 0}, {}},
+                   {Op::Load, I64, {}, {1}, {}},
+                   {Op::Return, Void, {}, {3}, {}}}};
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(fn, d));
+  auto bad = fn;
+  bad.code[4].operands = {1};
+  invalid(bad, "slot");
+  bad = fn;
+  bad.code[3].operands = {0};
+  invalid(bad, "slot");
+  bad = fn;
+  bad.code[2].operands = {1, 1};
+  invalid(bad, "slot");
+  bad = fn;
+  bad.code[3].type = F64;
+  invalid(bad, "operands");
+  bad = fn;
+  bad.code[1].operands.clear();
+  invalid(bad, "operands");
+  bad = fn;
+  bad.code[0] = {Op::Constant, Bool, {}, {}, "true"};
+  bad.code[1].type = Bool;
+  bad.code[2].operands = {1, 0};
+  bad.code[3].type = Bool;
+  bad.result = Bool;
+  EXPECT_TRUE(ir::verify(bad, d));
+  bad.code.insert(bad.code.begin() + 2, {Op::Constant, I64, {}, {}, "1"});
+  bad.code[3].operands = {1, 2};
+  invalid(bad, "operands");
 }
 TEST(IR, PrintIsAnEffect) {
   auto fn = product();

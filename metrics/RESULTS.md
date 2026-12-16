@@ -36,12 +36,12 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 39 CTest entries. The release configuration ran 227 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 40 CTest entries. The release configuration ran 229 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|28|
-|lit|29|
+|unit|29|
+|lit|30|
 |negative|86|
 |differential|60|
 |examples|18|
@@ -52,7 +52,7 @@ The [recorded configurations](verification/matrix.json) each passed 39 CTest ent
 |trials|1|
 |campaigns|1|
 
-Coverage of src/ reached 96.67% of lines and 94.50% of branches. Clang-tidy reported 0 actionable project diagnostics across 11 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.63% of lines and 94.44% of branches. Clang-tidy reported 0 actionable project diagnostics across 11 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -74,25 +74,25 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 
 ## Code inventory
 
-2,301 C++ code lines across src/ and include/. Tests have 1186 lines recognized by tokei and 321 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 66 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+2,337 C++ code lines across src/ and include/. Tests have 1225 lines recognized by tokei and 346 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 67 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|490|
-|include|168|
+|include|171|
 |runtime|35|
 |scripts|557|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
 |src/driver|165|
-|src/ir|391|
-|src/irgen|510|
+|src/ir|412|
+|src/irgen|522|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|1186|
+|tests|1225|
 
 ## Compilation
 

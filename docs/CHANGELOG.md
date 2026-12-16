@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Track [mutable scalar bindings](IR.md#following-a-mutable-binding) across branches and preserve earlier reads.
 - Inspect typed operations with `./axiom graph` and select the graph for `run`, `ir` and `asm` with `--via-ir`.
 - Run an [editable running mean](IR.md#updating-a-running-mean) and print scalar values through either native path.
 - Compile [forward scalar graphs](IR.md#running-the-graph) with `--via-ir` and compare their native results and traps with direct lowering.

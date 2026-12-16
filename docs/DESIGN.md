@@ -43,3 +43,9 @@ Back edges would require a second pass to resolve incoming values. Until verific
 ## Observable output
 
 A `print` instruction consumes one scalar and produces no value. It remains in its original block even if no later instruction uses its input. Modeling it as a value would allow an invalid use of the runtime's void result. The [verifier](../tests/unit/ir.cpp) rejects such uses and the [execution test](../tests/ir_native.py) checks that a trapping argument prints nothing, earlier output survives and later calls never run. Both native paths use the same runtime interface. It takes a zero-extended 32-bit value for a Boolean.
+
+## Mutable scalar storage
+
+The graph gives each mutable scalar its own initialized `slot`. A `load` captures a value at the point of use. A `store` changes the slot without changing earlier loads. The [verifier](../tests/unit/ir.cpp) requires a slot as the first operand of a load or store and rejects it everywhere else. Checking the scalar type alone would let a pointer escape as an integer. The declaration must dominate each use, so a value local to one arm cannot be read on a sibling path.
+
+Explicit storage avoids adding merge instructions for every assignment. This costs loads and stores before LLVM optimization. The emitter reserves scalar storage in the entry block for promotion by LLVM and places the initializer at the declaration. A repeated declaration must reset the slot on each visit.

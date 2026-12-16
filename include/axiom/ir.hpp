@@ -23,11 +23,15 @@ enum class Op : uint8_t {
   Jump,
   Join,
   Goto,
+  Slot,
+  Load,
+  Store,
   Print,
   Return
 };
 
-// A value is identified by the zero-based position of its defining instruction.
+// A value or scalar storage slot is identified by the zero-based position of its defining
+// instruction.
 struct Instruction {
   Op op;
   Type type;

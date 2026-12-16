@@ -56,11 +56,22 @@ The [second version of choose](../tests/lit/ir/returns.ax) computes the same Boo
 
 ## Contract
 
-- The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Values are named by instruction index. Terminators and `print` occupy indices without defining values.
+- The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Values are named by instruction index. Terminators, `store` and `print` occupy indices without defining values. A `slot` defines storage and can only be read or written through a load or store.
 - Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Values have scalar type `i64`, `f64` or `bool`. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
 - Numeric negation preserves its operand type. Boolean negation takes and returns a Boolean. The sole conversion takes an integer to a double. Binary arithmetic requires both inputs and the result to share a numeric type. Remainder is integer-only. Division and remainder remain explicit operations because they may trap. A return takes a value of the declared result type and defines no value.
-- Bodies support immutable scalar bindings, nested short-circuit expressions, conditionals, scalar `print` statements and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mutable bindings, other calls, loops and procedures require further work.
+- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, scalar `print` statements and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, other calls, loops and procedures require further work.
 - Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Back edges are rejected.
+
+## Following a mutable binding
+
+```sh
+./axiom graph tests/lit/ir/state.ax
+./axiom run tests/lit/ir/state.ax --via-ir
+```
+
+In [the example](../tests/lit/ir/state.ax), `previous` captures 4 before the outer `n` changes to 6. The inner `n` starts at three times that updated value, so the first line is 18. The remaining lines are `4`, `6`, `false` and `18.5`. Change `let mut take = true;` to `let mut take = false;`. Now the output is `4`, `0`, `false` and `0.5`.
+
+A `slot` is labeled with its stored scalar type. `load` reads a slot and defines a value. `store` takes a slot and a value of that type, with no result. The two names spelled `n` refer to different slots.
 
 ## Updating a running mean
 

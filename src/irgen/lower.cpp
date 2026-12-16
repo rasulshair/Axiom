@@ -446,6 +446,19 @@ class Lowering {
           values[i] = phi;
           break;
         }
+        case Op::Slot: {
+          // Allocate once per invocation, but initialize on every visit.
+          Builder entry(&fn->getEntryBlock(), fn->getEntryBlock().begin());
+          values[i] = entry.CreateAlloca(type(inst.type));
+          b.CreateStore(operand(), values[i]);
+          break;
+        }
+        case Op::Load:
+          values[i] = b.CreateLoad(type(inst.type), operand());
+          break;
+        case Op::Store:
+          b.CreateStore(values[inst.operands[1]], operand());
+          break;
         case Op::Print:
           printValue(operand());
           break;

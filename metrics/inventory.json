@@ -1,27 +1,27 @@
 {
   "tokei": {
     "bench": 490,
-    "include": 168,
+    "include": 171,
     "runtime": 35,
     "scripts": 557,
     "src/ast": 36,
     "src/backend": 211,
     "src/diag": 21,
     "src/driver": 165,
-    "src/ir": 391,
-    "src/irgen": 510,
+    "src/ir": 412,
+    "src/irgen": 522,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 1186
+    "tests": 1225
   },
   "axiom_lines": {
-    "tests": 321,
+    "tests": 346,
     "bench": 120,
     "examples": 94
   },
-  "source": 2301,
+  "source": 2337,
   "ast": [
     "Block",
     "Let",
@@ -95,6 +95,7 @@
     "invalid branch targets",
     "invalid constant payload",
     "invalid return operands",
+    "invalid slot operand",
     "join must start a non-entry block",
     "jump argument and join must agree",
     "missing entry block",

@@ -25,6 +25,7 @@ def check(compiler, fixture, work):
                     raise AssertionError((source, level, flags, expected, result))
 
     compare(fixture, (0, '', ''))
+    compare(fixture.with_name('state.ax'), (0, '18\n4\n6\nfalse\n18.5\n', ''))
     compare(fixture.with_name('returns.ax'), (0, '', ''))
     compare(fixture.with_name('output.ax'), (2, '7\n-0\ntrue\n', 'axiom:5:13: invalid i64 division\n'))
     mean = Path(__file__).resolve().parents[1] / 'examples/mean.ax'
