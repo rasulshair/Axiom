@@ -3,7 +3,7 @@
     "bench": 481,
     "include": 121,
     "runtime": 35,
-    "scripts": 523,
+    "scripts": 540,
     "src/ast": 36,
     "src/backend": 210,
     "src/diag": 21,
@@ -13,7 +13,7 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 585
+    "tests": 640
   },
   "axiom_lines": {
     "tests": 225,

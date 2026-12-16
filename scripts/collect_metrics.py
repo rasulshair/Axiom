@@ -112,17 +112,39 @@ def change(before, after):
     return 100 * (before - after) / before if before else 0
 
 
+CHECK_GROUPS = ('unit', 'lit', 'negative', 'differential', 'examples', 'driver',
+                'inventory', 'version', 'install_local', 'trials', 'campaigns')
+
+
+def validate_builds(matrix, quality):
+    """Check the raw CTest summaries before using the release counts for all builds."""
+    release = matrix['release']
+    for mode in ('release', 'debug', 'gccrelease', 'gccdebug', 'asan'):
+        result = matrix[mode]
+        commands = result['commands']
+        stages = [step['command'][:2] for step in commands]
+        require(stages == [['cmake', '--preset'], ['cmake', '--build'], ['ctest', '--test-dir']]
+                and all(step['returncode'] == 0 for step in commands),
+                f'missing or failed commands for {mode}')
+        log = (METRICS / 'verification' / f'{mode}.log').read_text()
+        # CTest 3 includes the failed count. CTest 4 omits it for a clean run.
+        totals = re.findall(r'^100% tests passed(?:, 0 tests failed)? out of (\d+)$', log, re.M)
+        count = result['ctest_count']
+        require(count == release['ctest_count'] and count > 0 and totals == [str(count)]
+                and 'runtime error:' not in log and 'ERROR: AddressSanitizer' not in log,
+                f'inconsistent or failed CTest log for {mode}')
+    require(sum(release.get(key, 0) for key in CHECK_GROUPS) == release['checks'],
+            'release checks do not match the group totals')
+    require(quality['returncode'] == 0 and quality['translation_units'] > 0
+            and not quality['diagnostics'], 'static analysis missing or reported diagnostics')
+
+
 def report():
     matrix = read('verification/matrix.json')
-    for mode in ['release', 'debug', 'gccrelease', 'gccdebug', 'asan']:
-        result = matrix[mode]
-        require(result['ctest_count'] and all(c['returncode'] == 0 for c in result['commands'])
-                and '100% tests passed' in (METRICS / 'verification' / (mode + '.log')).read_text(),
-                'missing passing matrix record for ' + mode)
+    quality = read('analysis.json')
+    validate_builds(matrix, quality)
     release = matrix['release']
     coverage = read('coverage.json')['data'][0]['totals']
-    quality = read('analysis.json')
-    require(quality['returncode'] == 0 and quality['translation_units'] > 0, 'static analysis missing')
     ir = read('ir.json')
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
@@ -181,7 +203,7 @@ def report():
               f"The [recorded configurations](verification/matrix.json) each passed {release['ctest_count']} CTest entries. "
               f"The release configuration ran {release['checks']} checks. Example and differential checks include multiple flag combinations and do not count distinct programs.",
               '', '|Group|Checks|', '|---|---:|']
-    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version', 'install_local', 'trials', 'campaigns'):
+    for group in CHECK_GROUPS:
         if group in ('inventory', 'install_local', 'trials', 'campaigns') and group not in release:  # Older matrices.
             continue
         lines.append(f'|{group}|{release[group]}|')
