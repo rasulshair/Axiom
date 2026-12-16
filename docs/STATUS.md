@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 15, 2026, Pacific time · reproducibility review · v1.0 review pending**
+**December 16, 2026, Pacific time · reproducibility review · v1.0 review pending**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -53,6 +53,10 @@ A new [installation test](../tests/install.py) moves the compiler, runtime and l
 
 Adding the line fit to the measured inputs changed the mean percentage reductions. [Its three instruction counts](../metrics/RESULTS.md#handwritten-passes) are identical. All inputs shared with the [earlier measurement](https://github.com/rasulshair/Axiom/blob/0dc5c56ffe857763fdd6db494b79c434d10ab547/metrics/ir.json) have unchanged counts. This is a change to the sample set, not evidence of a pass regression.
 
+## December 16 verification
+
+The [inventory replay](../tests/reproduce.sh) matched all eight saved outputs at `894751c`. The benchmark report used to write tables before checking sample statistics and could accept failed processes. [Validation](../bench/README.md#validating-saved-trials) now runs before either table changes. The [trial tests](../tests/benchmark_reports.py) cover damaged samples and unchanged input. The historical timing data remains intact.
+
 ## Next objective
 
-Verify [PR #3](https://github.com/rasulshair/Axiom/pull/3) and its resulting main tree. On that baseline, test the minimal dependency list and local installation on a fresh Ubuntu 24.04 system separately from the full test dependencies. Preserve the original timings when measuring the candidate. See [the remaining release gates](ACCEPTANCE.md).
+Exercise the complete quick start and installation on a clean Ubuntu 24.04 environment without the full test dependencies. [PR #3](https://github.com/rasulshair/Axiom/pull/3) still needs merge clearance and verification on main. Keep the [remaining release checks](ACCEPTANCE.md) open.

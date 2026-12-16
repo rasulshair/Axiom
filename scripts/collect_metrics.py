@@ -2,7 +2,6 @@
 """Regenerate results from real tool output. Stop on missing or inconsistent evidence."""
 import collections
 import gzip
-import hashlib
 import json
 import math
 import os
@@ -11,13 +10,11 @@ import re
 import statistics
 import subprocess
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT / 'bench'))
-from run_bench import MODES, materialize
-from trials import SIZES, stats
+from run_bench import validated_rows
 
 METRICS = Path('metrics')
 
@@ -92,24 +89,8 @@ def fuzz_campaigns():
 
 def validate_trials():
     rows = read('bench.json')
-    indexed = {(row['kernel'], row['n']): row for row in rows}
-    cases = {(k, n) for k, sizes in SIZES.items() for n in sizes}
-    require(set(indexed) == cases and len(rows) == len(cases), 'missing or duplicate benchmark')
-    with tempfile.TemporaryDirectory() as td:
-        for (kernel, n), row in indexed.items():
-            source = materialize(kernel, n, Path(td))
-            expected_hash = hashlib.sha256(source.read_bytes()).hexdigest()
-            for mode in ('cpp', 'python', 'numpy', *MODES):
-                name = f'trials/{kernel}-{n}-{mode}.json'
-                t = read(name)
-                if mode in MODES:
-                    require(t['input_sha256'] == expected_hash, f'stale input in {name}')
-                require(math.isclose(t['checksum'], row['checksum'], rel_tol=1e-9), name)
-                for kind, times in [('kernel', t['kernel_seconds']), ('process', t['hyperfine']['times'])]:
-                    require(len(times) >= 10 and all(math.isfinite(x) and x > 0 for x in times), name)
-                    require(stats(times) == row['times'][mode][kind] == t[kind], 'wrong statistics ' + name)
-                require(row['ms'][mode] == t['kernel']['median_ms'], 'wrong median ' + name)
-            require(row['ratio'] == row['ms']['axiom'] / row['ms']['cpp'], 'wrong C++ ratio')
+    require(rows == validated_rows(METRICS / 'trials'),
+            'benchmark table differs from validated raw trials')
     return rows
 
 
@@ -184,8 +165,8 @@ def report():
               f"The [recorded configurations](verification/matrix.json) each passed {release['ctest_count']} CTest entries. "
               f"The release configuration ran {release['checks']} checks. Example and differential checks include multiple flag combinations and do not count distinct programs.",
               '', '|Group|Checks|', '|---|---:|']
-    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version', 'install_local'):
-        if group in ('inventory', 'install_local') and group not in release:  # Older matrices.
+    for group in ('unit', 'lit', 'negative', 'differential', 'examples', 'driver', 'inventory', 'version', 'install_local', 'trials'):
+        if group in ('inventory', 'install_local', 'trials') and group not in release:  # Older matrices.
             continue
         lines.append(f'|{group}|{release[group]}|')
     lines += ['', f"Coverage of src/ reached {line:.2f}% of lines and {branch:.2f}% of branches. "

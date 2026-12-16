@@ -19,3 +19,9 @@ Both Axiom cases now write zeroes to their output before reading the clock. The 
 Run `scripts/first_touch.py --core 0` on Linux to probe the effect separately. The script builds a temporary diagnostic executable, reads per-process minor page faults around each kernel and checks all three outputs. It compares C++, implicit allocation and explicit preparation. The [observations](../metrics/first-touch.json) contain the raw fault counts. This instrumentation is absent from the timed executables. The diagnostic does not establish how much wall time each fault consumed.
 
 The archived native results use the same virtual core across C++ and Axiom. Python and NumPy ran on separate virtual cores. The baseline trials, verification and other system activity overlapped. Treat the ratios as observations on this host. Kernel medians from this run cannot establish a universal speed guarantee.
+
+## Validating saved trials
+
+Before replacing either benchmark table, the report stage reads every expected trial and verifies the source digest for Axiom, native flags, a positive warmup, paired kernel and process times, successful process exits, statistics and agreement with the C++ checksum. The direct metrics collector independently compares the entire saved table with rows rebuilt from those samples. If validation fails, inspect the named trial and rerun the affected stage on the original configuration. Keep the raw files for diagnosis.
+
+The [regression suite](../tests/benchmark_reports.py) changes copies of real samples in temporary directories. It checks that a bad trial leaves earlier tables intact and that the unchanged archive reproduces both tables byte for byte. Run it with `python3 tests/benchmark_reports.py`.
