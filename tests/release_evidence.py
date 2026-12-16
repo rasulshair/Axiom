@@ -32,6 +32,10 @@ class Evidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, reason):
                 metrics.report()
 
+    def test_partial_matrix(self):
+        del self.data['asan']
+        self.reject('missing configuration asan')
+
     def test_missing_commands(self):
         self.data['debug']['commands'].clear()
         self.reject('debug')
@@ -58,6 +62,57 @@ class Evidence(unittest.TestCase):
         quality['diagnostics'] = ['src/example.cpp:1:1: warning: diagnostic']
         path.write_text(json.dumps(quality))
         self.reject('static analysis')
+
+
+class ScalarEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in
+                     (ROOT / 'metrics/verification/scalar-paths.jsonl').read_text().splitlines()]
+        self.phases = json.loads((ROOT / 'metrics/verification/dead-stores.json').read_text())
+        self.case = self.phases['inputs']['tests/lit/ir/dead_store.ax']['modes']
+
+    def test_missing_observation(self):
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            metrics.validate_scalar_paths(self.rows[1:])
+
+    def test_missing_program(self):
+        digest = self.rows[0]['sha256']
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            metrics.validate_scalar_paths([r for r in self.rows if r['sha256'] != digest])
+
+    def test_duplicate_route(self):
+        self.rows[1] = self.rows[0]
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            metrics.validate_scalar_paths(self.rows)
+
+    def test_same_wrong_answer_across_routes(self):
+        for row in self.rows:
+            row['status'] = 0
+        with self.assertRaisesRegex(ValueError, 'outcome'):
+            metrics.validate_scalar_paths(self.rows)
+
+    def test_wrong_source(self):
+        self.rows[0]['source'] = 'other.ax'
+        with self.assertRaisesRegex(ValueError, 'source'):
+            metrics.validate_scalar_paths(self.rows)
+
+    def test_short_timing_series(self):
+        self.case['-O2']['on']['samples'].pop()
+        with self.assertRaisesRegex(ValueError, 'timing'):
+            metrics.scalar_pass_table(self.phases)
+
+    def test_wrong_graph(self):
+        self.case['-O0']['off']['graph']['instructions'] += 1
+        with self.assertRaisesRegex(ValueError, 'graph'):
+            metrics.scalar_pass_table(self.phases)
+
+    def test_inconsistent_llvm_counts(self):
+        off = self.case['-O2']['off']
+        self.case['-O2']['on']['llvm_sha256'] = off['llvm_sha256']
+        self.case['-O2']['on']['llvm_instructions'] = off['llvm_instructions'] + 1
+        with self.assertRaisesRegex(ValueError, 'LLVM'):
+            metrics.scalar_pass_table(self.phases)
+
 
 
 if __name__ == '__main__':

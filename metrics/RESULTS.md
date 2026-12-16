@@ -74,14 +74,14 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 
 ## Code inventory
 
-2,555 C++ code lines across src/ and include/. Tests have 1402 lines recognized by tokei and 408 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 69 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+2,555 C++ code lines across src/ and include/. Tests have 1447 lines recognized by tokei and 408 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 69 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|490|
 |include|185|
 |runtime|35|
-|scripts|623|
+|scripts|711|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
@@ -92,7 +92,7 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|1402|
+|tests|1447|
 
 ## Compilation
 
@@ -136,3 +136,16 @@ Folding reduced instruction counts by 3.48% on average before LLVM optimization.
 |bench/kernels/saxpy.ax|123|123|0.00%|123|0.00%|
 |bench/kernels/stencil.ax|272|268|1.47%|268|0.00%|
 |bench/kernels/sum.ax|73|73|0.00%|73|0.00%|
+
+## Experimental scalar graphs
+
+The [native comparison](verification/scalar-paths.jsonl) contains 112 observations of 14 distinct input hashes. Each input ran at O0 and O3 through the accepted reference, the direct backend and the graph with dead store elimination off and on. Replay checks each status and output against the expected answer. [Reproduction](../docs/DEVELOPMENT.md#comparing-native-scalar-paths)
+
+Each column compares dead store elimination off → on. Times are medians across six invocations. The compiler measurements add no runtime benchmark cases. [Phase samples](verification/dead-stores.json) · [Method](../bench/README.md#scalar-dead-store-comparison)
+
+|Input|Axiom instructions|LLVM O0|LLVM O2|O2 IR generation (µs)|
+|---|---:|---:|---:|---:|
+|[dead_store](../tests/lit/ir/dead_store.ax)|32 → 29|32 → 29|4 → 4|293.8 → 281.3|
+|[liveness](../tests/lit/ir/liveness.ax)|40 → 39|44 → 43|2 → 2|281.1 → 301.5|
+|[loops](../tests/lit/ir/loops.ax)|104 → 103|112 → 111|8 → 8|282.9 → 300.0|
+|[state](../tests/lit/ir/state.ax)|48 → 48|48 → 48|6 → 6|294.3 → 336.0|

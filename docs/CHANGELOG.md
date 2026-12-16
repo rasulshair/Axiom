@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Validate [scalar comparisons and timing records](../metrics/RESULTS.md#experimental-scalar-graphs) during report replay.
 - Remove [unread scalar writes](IR.md#comparing-dead-stores) with the optional `--ir-dse` pass while preserving traps and printed output.
 - Inspect [live scalar slots](IR.md#inspecting-live-scalar-slots) across branches and loops with `./axiom live`.
 - Compile [nested scalar loops](IR.md#following-nested-loops) with checked back edges. Compare both native paths with the accepted reference.

@@ -177,6 +177,12 @@ All 51 groups passed in each [configuration](../metrics/verification/matrix.json
 
 The [pass comparison](../bench/README.md#scalar-dead-store-comparison) found fewer O0 instructions on three inputs and identical O2 LLVM modules on all four. Keep the pass opt-in. There is no measured runtime improvement. The extended test, fuzz and benchmark goals remain open.
 
+## Scalar evidence replay
+
+The [dead store pass](https://github.com/rasulshair/Axiom/commit/bd337b72075c7b98a322bb6f5120808a96aaf292) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/49791172215) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49791179937) jobs. Removing a row from a private copy of the native results initially left report generation successful. The [validator](../scripts/graph_evidence.py) now rebuilds expected inputs and rejects missing combinations, repeated routes and wrong answers even if the backends agree. The [scalar table](../metrics/RESULTS.md#experimental-scalar-graphs) comes from checked phase records. An incomplete build matrix now identifies the missing configuration.
+
+The [evidence tests](../tests/release_evidence.py) passed all 15 cases on the complete records. All 51 groups passed in each clean matrix build and the coverage configuration, including local ASan and UBSan with leak detection off. The release build reproduced all 112 native observations. This changes how results are checked and reported, without adding new executions to the totals. [PR #6](https://github.com/rasulshair/Axiom/pull/6) awaits merge clearance.
+
 ## Next objective
 
 Test the liveness result independently against paths in generated structured graphs, including joins, first-iteration overwrites and loop-carried values. Preserve trap behavior during every transformation.

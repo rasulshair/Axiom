@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT / 'bench'))
 from run_bench import validated_rows
+sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'tests'))
+from graph_evidence import scalar_pass_table, validate_scalar_paths
 
 METRICS = Path('metrics')
 
@@ -123,8 +126,11 @@ CHECK_GROUPS = ('unit', 'lit', 'negative', 'differential', 'examples', 'driver',
 
 def validate_builds(matrix, quality):
     """Check the raw CTest summaries before using the release counts for all builds."""
+    modes = ('release', 'debug', 'gccrelease', 'gccdebug', 'asan')
+    for mode in modes:
+        require(mode in matrix, f'missing configuration {mode} in verification matrix')
     release = matrix['release']
-    for mode in ('release', 'debug', 'gccrelease', 'gccdebug', 'asan'):
+    for mode in modes:
         result = matrix[mode]
         commands = result['commands']
         stages = [step['command'][:2] for step in commands]
@@ -151,6 +157,10 @@ def report():
     release = matrix['release']
     coverage = read('coverage.json')['data'][0]['totals']
     ir = read('ir.json')
+    observations = [json.loads(line) for line in
+                    (METRICS / 'verification/scalar-paths.jsonl').read_text().splitlines()]
+    programs = validate_scalar_paths(observations)
+    scalar_table = scalar_pass_table(read('verification/dead-stores.json'))
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -267,6 +277,16 @@ def report():
     for name, v in ab.items():
         x, y, z = v['raw'], v['folded'], v['both']
         lines.append(f'|{name}|{x}|{y}|{change(x, y):.2f}%|{z}|{change(y, z):.2f}%|')
+    lines += ['', '## Experimental scalar graphs', '',
+              f'The [native comparison](verification/scalar-paths.jsonl) contains {len(observations)} observations '
+              f'of {programs} distinct input hashes. Each input ran at O0 and O3 through the accepted reference, '
+              'the direct backend and the graph with dead store elimination off and on. '
+              'Replay checks each status and output against the expected answer. '
+              '[Reproduction](../docs/DEVELOPMENT.md#comparing-native-scalar-paths)', '',
+              'Each column compares dead store elimination off → on. Times are medians across six invocations. '
+              'The compiler measurements add no runtime benchmark cases. '
+              '[Phase samples](verification/dead-stores.json) · '
+              '[Method](../bench/README.md#scalar-dead-store-comparison)', '', *scalar_table]
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

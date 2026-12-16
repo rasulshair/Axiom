@@ -50,12 +50,7 @@ python3 scripts/compare_dse.py > build/dead-stores.json
 
 The [raw samples](../metrics/verification/dead-stores.json) record the compiler hash, source hashes, host and timings in nanoseconds. The experiment disables AST folding and dead-code elimination and uses `--via-ir` throughout. Compare the graph with and without `--ir-dse` and count the LLVM instructions at O0 and O2. For these fixtures each indented non-comment LLVM instruction occupies one line. Each module must assemble, and its hash must stay constant across repetitions. A slot initializer also emits a store in LLVM.
 
-|Input|Axiom instructions off → on|LLVM O0 instructions off → on|LLVM O2 instructions off → on|Median O2 IR generation in µs off → on|
-|---|---:|---:|---:|---:|
-|[Dead stores](../tests/lit/ir/dead_store.ax)|32 → 29|32 → 29|4 → 4|293.8 → 281.3|
-|[Liveness](../tests/lit/ir/liveness.ax)|40 → 39|44 → 43|2 → 2|281.1 → 301.5|
-|[Loops](../tests/lit/ir/loops.ax)|104 → 103|112 → 111|8 → 8|282.9 → 300.0|
-|[Mutable locals](../tests/lit/ir/state.ax)|48 → 48|48 → 48|6 → 6|294.3 → 336.0|
+The [generated table](../metrics/RESULTS.md#experimental-scalar-graphs) compares the instruction counts and phase timing with the pass disabled and enabled. Run `python3 bench/run_bench.py --stage report` to rebuild it from the archived records.
 
 One pinned core ran one warmup per setting followed by six pairs, alternating which option ran first. Divide the median of `irgen_ns` by 1,000 for microseconds. That phase includes target initialization, lowering and initial LLVM verification. It does not isolate the time spent inside the pass. The raw records also include LLVM phase and full invocation times. The initial three-input run reproduced the instruction counts before adding the mutable-locals control. Only the four-input run is tabulated.
 
