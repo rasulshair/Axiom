@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Refresh the numerical comparison after the native CPU fix and [compare generated executables](../bench/README.md#measured-revisions) across the driver change.
 - Reject empty output paths before the compiler can overwrite an existing executable or object ([BUG-004](BUGS.md)).
 - Preserve [distinct fuzz campaigns](DEVELOPMENT.md#fuzz-evidence) and check decimal boundaries under ASan and UBSan.
 - Keep cached checks silent and verify [the minimal Ubuntu installation](DEVELOPMENT.md#minimal-ubuntu-installation-check).

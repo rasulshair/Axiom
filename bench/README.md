@@ -14,11 +14,23 @@ For the Google Benchmark cross-check, configure the release preset with `-DAX_BE
 
 The C++ reference constructs zero-initialized vectors before starting its timer. The initial Axiom matrix multiply and stencil benchmarks used zero-filled output from calloc. On Linux, some of that memory can stay unallocated until the first write. This can charge page allocation to one kernel while the other has already paid that cost during setup.
 
-Both Axiom cases now write zeroes to their output before reading the clock. The loop bodies, order of arithmetic, ten stencil steps, checksums and compiler flags stay the same. The full process measurements include setup. The matrix and stencil cases were rerun for all native modes. The other native trials were unchanged. See [initial samples](../metrics/initial) for the original cases.
+Both Axiom cases now write zeroes to their output before reading the clock. The loop bodies, order of arithmetic, ten stencil steps, checksums and compiler flags stay the same. The full process measurements include setup. The original comparison reran only the matrix and stencil cases for all native modes. The December 16 refresh covers the entire suite. See [initial samples](../metrics/initial) for the original cases.
 
 Run `scripts/first_touch.py --core 0` on Linux to probe the effect separately. The script builds a temporary diagnostic executable, reads per-process minor page faults around each kernel and checks all three outputs. It compares C++, implicit allocation and explicit preparation. The [observations](../metrics/first-touch.json) contain the raw fault counts. This instrumentation is absent from the timed executables. The diagnostic does not establish how much wall time each fault consumed.
 
-The archived native results use the same virtual core across C++ and Axiom. Python and NumPy ran on separate virtual cores. The baseline trials, verification and other system activity overlapped. Treat the ratios as observations on this host. Kernel medians from this run cannot establish a universal speed guarantee.
+## Measured revisions
+
+The December 16 runtime suite used [be9dd3e](https://github.com/rasulshair/Axiom/commit/be9dd3ef0eade286002769792f12b7bdd1f1f2fb) for all twelve cases. Clang 18.1.8 compiled the release preset. The [earlier trials](https://github.com/rasulshair/Axiom/tree/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/trials) remain available with their [original report](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/RESULTS.md). A new run of a case does not increase the case count.
+
+The [compiler measurements](../metrics/ir.json) use [d454186](https://github.com/rasulshair/Axiom/commit/d4541867d9a0f8fd451122a5874f25a4da9414f2), which includes the empty output path fix. The following check recompiles each benchmark in all four Axiom modes using both builds. It stops on a byte difference. Both builds need the matching runtime next to each compiler, the same native CPU and a common linker. Run from this checkout after building the two revisions in separate directories.
+
+```sh
+python3 bench/compare_binaries.py ../be9dd3e/build/release/axc ../d454186/build/release/axc
+```
+
+All 48 pairs matched on this host. See the [executable digests](../metrics/verification/native-binaries.sha256). The digests document this comparison. Different linkers, library versions or CPU features can change them. Matching binaries do not establish equal wall times.
+
+Axiom and C++ used logical CPU 6. Python and NumPy used logical CPU 3 in separate stages. The baseline trials, verification and other system activity overlapped. Treat the ratios as observations on this host. Kernel medians from this run cannot establish a universal speed guarantee.
 
 ## Validating saved trials
 

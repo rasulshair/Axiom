@@ -148,7 +148,8 @@ def report():
     lines = ['# Axiom verification results', '',
              f'**{passed} of {len(rows)} cases** met the 1.3× C++ kernel time target. '
              f'The median of the per-case ratios was {median:.3f}×. '
-             'See the [method](../bench/README.md), [full statistics](BENCHMARKS.md) and [raw trials](trials).', '',
+             'See the [measured revisions](../bench/README.md#measured-revisions), '
+             '[full statistics](BENCHMARKS.md) and [raw trials](trials).', '',
              '## Kernel timings', '',
              'Medians in milliseconds. O3 keeps bounds checks. The last two comparisons use unchecked O3. '
              'Process times, dispersion, NumPy and GFLOP/s are included in the full statistics.', '',
@@ -160,9 +161,10 @@ def report():
                      f"{r['o3_over_o0']:.2f}×|{m['axiom']:.4f}|{m['cpp']:.4f}|{r['ratio']:.3f}×|"
                      f"{r['python_speedup']:.1f}×|")
     lines += ['', '### Output storage and the timer', '',
-              'The first run used implicitly zeroed output storage. The next run explicitly zeroed the matrix '
-              'and stencil outputs before timing both implementations. The numerical kernels are unchanged. '
-              'The columns below show both sets of native medians. They include run-to-run variability. '
+              'The initial trials used implicitly zeroed output. The current trials explicitly prepare '
+              'the matrix and stencil outputs before timing. These measurements also span different '
+              'compiler revisions and system loads, so they cannot isolate the effect of initialization. '
+              '[Original paired comparison](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/RESULTS.md#output-storage-and-the-timer) · '
               '[Initial trials](initial) · [Separate page fault measurements](first-touch.json)', '',
               '|Case|Initial Axiom ms|Initial C++ ms|Initial ratio|Pre-filled Axiom ms|Pre-filled C++ ms|Pre-filled ratio|',
               '|---|---:|---:|---:|---:|---:|---:|']

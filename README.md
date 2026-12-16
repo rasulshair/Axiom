@@ -111,24 +111,24 @@ The compiler implements parsing, type and shape checking, folding, dead-code eli
 
 ## Measurements
 
-The table compares median kernel time with an equivalent C++ implementation on the same logical CPU. These are archived measurements of the [baseline](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). Lower ratios are faster. Matrix size is its side length. The stencil runs ten iterations.
+The table compares median kernel time with an equivalent C++ implementation on the same logical CPU. The [measured compiler](https://github.com/rasulshair/Axiom/commit/be9dd3ef0eade286002769792f12b7bdd1f1f2fb) includes the native CPU feature fix. See the [earlier results](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/RESULTS.md) for the original baseline. Lower ratios are faster. Matrix size is its side length. The stencil runs ten iterations.
 
 <!-- benchmark-start -->
 
 |Kernel|Extent|Axiom ms|C++ ms|Axiom / C++|
 |---|---:|---:|---:|---:|
-|matmul|128|0.1587|0.3463|0.458×|
-|matmul|256|1.3370|2.3368|0.572×|
-|matmul|512|16.0739|19.7217|0.815×|
-|matmul|1,024|170.9893|157.6980|1.084×|
-|dot|1,000,000|0.8478|1.1619|0.730×|
-|dot|10,000,000|9.0262|11.5063|0.784×|
-|saxpy|1,000,000|0.3872|0.3174|1.220×|
-|saxpy|10,000,000|9.0418|8.1548|1.109×|
-|sum|10,000,000|8.7108|8.9053|0.978×|
-|max|10,000,000|12.1040|11.6331|1.040×|
-|stencil|512|0.8912|0.9077|0.982×|
-|stencil|1,024|6.4057|5.8227|1.100×|
+|matmul|128|0.1588|0.3180|0.499×|
+|matmul|256|1.3765|2.3087|0.596×|
+|matmul|512|18.7271|23.7626|0.788×|
+|matmul|1,024|189.4177|168.1228|1.127×|
+|dot|1,000,000|0.8422|1.1440|0.736×|
+|dot|10,000,000|9.2762|11.6323|0.797×|
+|saxpy|1,000,000|0.3755|0.3456|1.086×|
+|saxpy|10,000,000|7.4831|7.1093|1.053×|
+|sum|10,000,000|9.3767|8.7088|1.077×|
+|max|10,000,000|11.5492|11.5118|1.003×|
+|stencil|512|0.8904|0.9952|0.895×|
+|stencil|1,024|4.9928|5.0648|0.986×|
 
 <!-- benchmark-end -->
 

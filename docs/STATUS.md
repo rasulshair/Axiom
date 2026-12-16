@@ -8,11 +8,11 @@ The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [
 
 ## First run
 
-The [quick start](../README.md#quick-start) builds only the compiler and runtime. The [line fit](../examples/fit.ax) uses centered observations and the [C++ reference](../bench/cpp/reference.cpp) solves the normal equations independently. The [driver tests](../tests/driver.py) cover modified inputs, exit codes, diagnostics, paths with spaces and cleanup. The archived measurements below describe the original baseline.
+The [quick start](../README.md#quick-start) builds only the compiler and runtime. The [line fit](../examples/fit.ax) uses centered observations and the [C++ reference](../bench/cpp/reference.cpp) solves the normal equations independently. The [driver tests](../tests/driver.py) cover modified inputs, exit codes, diagnostics, paths with spaces and cleanup. The [measurement protocol](../bench/README.md#measured-revisions) distinguishes the original baseline and current trials.
 
 ## Native target verification
 
-The [native target regression](BUGS.md) reproduced an illegal instruction with the pre-fix compiler at `766b71d` in a restricted QEMU guest. The corrected compiler passed both the reduced test and the matrix multiplication example on that guest. Local Clang and GCC debug and release builds and the separate Clang sanitizer build passed with local leak detection disabled. The [development guide](DEVELOPMENT.md) describes the reproduction procedure. The performance tables predate this change.
+The [native target regression](BUGS.md) reproduced an illegal instruction with the pre-fix compiler at `766b71d` in a restricted QEMU guest. The corrected compiler passed both the reduced test and the matrix multiplication example on that guest. Local Clang and GCC debug and release builds and the separate Clang sanitizer build passed with local leak detection disabled. The [development guide](DEVELOPMENT.md) describes the reproduction procedure. The [previous timings](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/BENCHMARKS.md) predate this change. The latest measurements include it.
 
 ## Baseline evidence
 
@@ -49,7 +49,7 @@ A new [installation test](../tests/install.py) moves the compiler, runtime and l
 
 ## Compiler measurements
 
-[Compiler revision 0dc5c56](https://github.com/rasulshair/Axiom/commit/0dc5c56ffe857763fdd6db494b79c434d10ab547) passed [the restricted CPU regression](../tests/masked_cpu.sh) with QEMU 10.0.13. The [measurement script](../scripts/ir_stats.py) recorded [frontend samples, executable sizes, phase timings, remarks and instruction counts](../metrics/ir.json). Eight of twelve hot loops used eight doubles per vector on the recorded host. The ordered dot products and reductions remained scalar.
+[Compiler revision 0dc5c56](https://github.com/rasulshair/Axiom/commit/0dc5c56ffe857763fdd6db494b79c434d10ab547) passed [the restricted CPU regression](../tests/masked_cpu.sh) with QEMU 10.0.13. The [measurement script](../scripts/ir_stats.py) recorded [frontend samples, executable sizes, phase timings, remarks and instruction counts](https://github.com/rasulshair/Axiom/blob/502f375c3f586b3de9c4a76409d9ccf883843f6e/metrics/ir.json). Eight of twelve hot loops used eight doubles per vector on the recorded host. The ordered dot products and reductions remained scalar.
 
 Adding the line fit to the measured inputs changed the mean percentage reductions. [Its three instruction counts](../metrics/RESULTS.md#handwritten-passes) are identical. All inputs shared with the [earlier measurement](https://github.com/rasulshair/Axiom/blob/0dc5c56ffe857763fdd6db494b79c434d10ab547/metrics/ir.json) have unchanged counts. This is a change to the sample set, not evidence of a pass regression.
 
@@ -75,6 +75,12 @@ The [seven-seed run](../metrics/fuzz-frontend-20261216.json) at `894751c` comple
 
 The [benchmark tests](../tests/benchmark_reports.py) reject mixed toolchains, missing or incompatible CPU pins and a mislabeled NumPy command. [Replay](../tests/reproduce.sh) now compares against the saved outputs as well as the second pass. Substituting a stale summary in an isolated Git index used to pass both generations. It now identifies the changed digest. Both passes matched all eight outputs at `d454186`. The [restricted CPU test](../tests/masked_cpu.sh) also passed at that revision under QEMU 10.0.13.
 
+## December 16 runtime and compiler measurements
+
+The refreshed [comparison](../metrics/RESULTS.md) uses twelve cases and [84 trial files](../metrics/trials). The [protocol](../bench/README.md#measured-revisions) records the builds, core assignments and links to the earlier report. Each trial has a warmup and ten recorded runs. All checksums matched the C++ reference within tolerance. Unchecked native O3 met the 1.3× C++ target in all twelve cases. The median ratio was 0.940×. For 1,024-square matrix multiplication the ratio was 1.127×. Scalar Python speedups varied from 10.5× to 480.7×. Several cases fell short of a hundredfold speedup. The shared host and concurrent work limit generalization.
+
+All 48 [executable digests](../metrics/verification/native-binaries.sha256) agreed across the driver fix. At `d454186`, the [no-inline probe](../metrics/ir.json) reported vectorization on eight of twelve hot loops. The fifteen sets of instruction counts before and after the handwritten passes matched the earlier measurements. The [trial validation tests](../tests/benchmark_reports.py) include a mislabeled baseline and incompatible machine metadata. No new external usage reports were available. The next usability check is to take the minimal installation through a clean checkout of the merged candidate.
+
 ## Next objective
 
-Repeat the full [runtime comparison](../bench/README.md) after the CPU feature fix and keep the earlier measurements identifiable. [PR #3](https://github.com/rasulshair/Axiom/pull/3) needs final CI and merge review. The [release review](ACCEPTANCE.md) is still open.
+Verify the exact merged tree and hosted matrix for [PR #3](https://github.com/rasulshair/Axiom/pull/3) against the [acceptance checklist](ACCEPTANCE.md). Merge requires all checks and review clearance. No release has been declared.

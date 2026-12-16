@@ -1,9 +1,9 @@
 {
   "tokei": {
-    "bench": 447,
+    "bench": 481,
     "include": 121,
     "runtime": 35,
-    "scripts": 521,
+    "scripts": 523,
     "src/ast": 36,
     "src/backend": 210,
     "src/diag": 21,
