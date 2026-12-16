@@ -31,3 +31,11 @@ A jump carries the selected Boolean to a join. This keeps the right operand in i
 Statement lowering distinguishes a path that continues, a path that returned and a failed lowering. An `if` with two returning arms has no continuation. When only the true arm returns, the false path can continue directly. An arm that needs to skip an `else` body uses a forward `goto`. The type checker gives local bindings distinct IDs and prevents names declared in an arm from escaping. This allows a continuation without merging mutable state. Mutable bindings remain unsupported by the dump.
 
 The dump verifies every function before printing any output. This costs memory proportional to the program and avoids giving downstream tools a valid-looking prefix when a later function is unsupported. The direct backend stays independent so it can serve as a reference.
+
+## Native lowering of forward graphs
+
+With `--via-ir`, each surviving scalar function goes through the [graph verifier](../src/ir/ir.cpp) after the selected syntax-tree passes. Each value ID indexes its LLVM definition, so immutable bindings and parameters need no stack slots. Direct lowering remains the default and the reference for [differential tests](../tests/ir_native.py). Both paths share literal parsing, checked integer division, LLVM verification and object emission. The comparison isolates graph construction and instruction selection. Independent expected answers and error locations guard against common errors in shared code.
+
+Axiom numbers blocks in forward order. LLVM allows arbitrary block layout. The [emitter](../src/irgen/lower.cpp) creates all destination blocks first and records a pair of value and actual LLVM predecessor for each value-carrying jump. It can then construct a complete phi instruction when it reaches a join. An integer division inserts a guard, a trap block and a success block. Recording the original block instead of the current insertion block would give the phi an incoming edge that does not exist. The [native fixture](../tests/lit/ir/native.ax) checks the success edge.
+
+Back edges would require a second pass to resolve incoming values. Until verification and emission both support them, a remaining loop yields a diagnostic. Refusing unsupported functions keeps it clear which path produced an executable.

@@ -5,23 +5,23 @@
     "runtime": 35,
     "scripts": 557,
     "src/ast": 36,
-    "src/backend": 210,
+    "src/backend": 211,
     "src/diag": 21,
-    "src/driver": 162,
+    "src/driver": 165,
     "src/ir": 380,
-    "src/irgen": 403,
+    "src/irgen": 505,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 1096
+    "tests": 1133
   },
   "axiom_lines": {
-    "tests": 295,
+    "tests": 313,
     "bench": 120,
     "examples": 83
   },
-  "source": 2178,
+  "source": 2284,
   "ast": [
     "Block",
     "Let",

@@ -11,6 +11,7 @@ fn negative(x: i64) -> bool { return x < 0; }
 fn main() -> i64 { return 0; }
 // RUN: %axc --dump-ir %s | %check %s
 // RUN: %axc --emit-llvm -O0 %s | %check %s --check-prefix=LLVM
+// RUN: %axc --via-ir --emit-llvm -O0 %s | %check %s --check-prefix=LLVM
 // CHECK: fn order -> bool
 // CHECK-NEXT: %0: f64 = param
 // CHECK-NEXT: %1: f64 = param

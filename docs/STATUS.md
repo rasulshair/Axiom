@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 16, 2026, Pacific time · v1.0 reference compiler verified · opt-in scalar IR inspection**
+**December 16, 2026, Pacific time · v1.0 reference compiler verified · opt-in scalar IR compilation**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -117,12 +117,20 @@ At `38f6a1c`, the [matrix](https://github.com/rasulshair/Axiom/blob/38f6a1cdb5e9
 
 ## Generated control-flow checks
 
-The [logic fuzzer](../tests/fuzz/logic.cpp) builds well-typed conditions and compares their expected answers to paths in the verified graph. Its [record](../metrics/fuzz-logic-20261216T111813Z.json) and [raw log](../metrics/fuzz-logic-20261216T111813Z.log.gz) show 831,947 executions without a crash or sanitizer finding. The [collector tests](../tests/campaigns.py) reject mismatched seeds, input directories and source-corpus options. The [five archived runs](../metrics/RESULTS.md#fuzz-campaigns) cover 17,835,156 source inputs and 831,947 generated inputs, including repeats.
+The [logic fuzzer](../tests/fuzz/logic.cpp) builds well-typed conditions and compares their expected answers to paths in the verified graph. Its [record](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/fuzz-logic-20261216T111813Z.json) and [raw log](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/fuzz-logic-20261216T111813Z.log.gz) show 831,947 executions without a crash or sanitizer finding. The [collector tests](../tests/campaigns.py) reject mismatched seeds, input directories and source-corpus options. The [five archived runs](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/RESULTS.md#fuzz-campaigns) cover 17,835,156 source inputs and 831,947 generated inputs, including repeats.
 
-The [verification matrix](../metrics/verification/matrix.json) and coverage build passed 38 groups each. [Coverage](../metrics/coverage.txt) reached 96.56% of lines and 94.12% of branches. The local sanitizer runs disabled leak detection. [Static analysis](../metrics/analysis.json), formatting and a minimal Ubuntu install passed. All 48 [binary hashes](../metrics/verification/native-binaries.sha256) matched the reference. The 216 release checks do not establish 1,000 distinct tests. The extended targets of 500 million fuzz executions and 50 comparable benchmarks remain open, with 12 measured benchmark cases.
+The [verification matrix](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/verification/matrix.json) and coverage build passed 38 groups each. [Coverage](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/coverage.txt) reached 96.56% of lines and 94.12% of branches. The local sanitizer runs disabled leak detection. [Static analysis](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/analysis.json), formatting and a minimal Ubuntu install passed. All 48 [binary hashes](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/verification/native-binaries.sha256) matched the reference. The 216 release checks do not establish 1,000 distinct tests. The extended targets of 500 million fuzz executions and 50 comparable benchmarks remain open, with 12 measured benchmark cases.
 
 [PR #6](https://github.com/rasulshair/Axiom/pull/6) awaits merge clearance. The [push](https://github.com/rasulshair/Axiom/actions/runs/49784256739) and [pull request](https://github.com/rasulshair/Axiom/actions/runs/49784265707) checks passed at `38f6a1c`. Check the latest head again before merging.
 
+## Native execution of forward graphs
+
+The [experimental route](IR.md#running-the-graph) now compiles verified scalar graphs to LLVM with `--via-ir`. The [differential tests](../tests/ir_native.py) compare successful exits and exact division and remainder diagnostics at O0 and O3. They check that rejecting unsupported control flow leaves an existing output intact. [Instruction checks](../tests/lit/ir/native.ax) exercise actual LLVM predecessors at a Boolean join after a checked division.
+
+The [matrix](../metrics/verification/matrix.json) and coverage build passed 38 test groups each. The release inventory reports 217 checks. [Coverage](../metrics/coverage.txt) measured 96.69% of lines and 94.63% of branches. Formatting, [static analysis](../metrics/analysis.json) and local ASan and UBSan passed with leak detection off. All 48 direct-path [binary hashes](../metrics/verification/native-binaries.sha256) still matched the reference. These measurements do not establish performance of the new path.
+
+A clean Ubuntu 24.04.5 userspace passed the editable line fit, relocation and the [graph walkthrough](IR.md#running-the-graph). Both paths reported a division error at line 14, column 22 for the edited guard at O0 and O3. This was a local workflow check. No independent usage feedback was available. The [baseline review](ACCEPTANCE.md) stands. Forward scalar graphs still exclude calls, mutable state, loops and arrays.
+
 ## Next objective
 
-Lower verified forward scalar graphs to LLVM behind an explicit option. Compare native results and exact trap locations with direct lowering at O0 and O3. Diagnose unsupported operations before writing output.
+Support scalar `print` in the graph. Verify argument types, preserve side effects and compare stdout before and after a trap with the direct compiler.

@@ -11,12 +11,12 @@
 [6/11] Processing file src/ir/ir.cpp.
 4552 warnings generated.
 [7/11] Processing file src/irgen/lower.cpp.
-5346 warnings generated.
+5382 warnings generated.
 [8/11] Processing file src/lexer/lexer.cpp.
-5577 warnings generated.
+5613 warnings generated.
 [9/11] Processing file src/opt/opt.cpp.
-5931 warnings generated.
+5967 warnings generated.
 [10/11] Processing file src/parser/parser.cpp.
-6245 warnings generated.
+6281 warnings generated.
 [11/11] Processing file src/sema/sema.cpp.
-6631 warnings generated.
+6667 warnings generated.

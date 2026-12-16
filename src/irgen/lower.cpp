@@ -1,4 +1,5 @@
 #include "axiom/backend.hpp"
+#include "axiom/ir.hpp"
 #include <charconv>
 #include <llvm/IR/IRBuilder.h>
 #include <llvm/IR/Intrinsics.h>
@@ -141,6 +142,25 @@ class Lowering {
     phi->addIncoming(v, end);
     return phi;
   }
+  Value *integerDivision(Value *l, Value *r, bool quotient, Loc loc) {
+    auto *bad = b.CreateOr(b.CreateICmpEQ(r, b.getInt64(0)),
+                           b.CreateAnd(b.CreateICmpEQ(l, b.getInt64(INT64_MIN)),
+                                       b.CreateICmpEQ(r, b.getInt64(-1))));
+    guard(bad, "ax_bad_div", {b.getInt64(loc.line), b.getInt64(loc.column)});
+    return quotient ? b.CreateSDiv(l, r) : b.CreateSRem(l, r);
+  }
+  Value *literal(Type t, const std::string &text) {
+    if (t == Bool)
+      return b.getInt1(text == "true");
+    if (t == I64) {
+      int64_t x = 0;
+      std::from_chars(text.data(), text.data() + text.size(), x);
+      return b.getInt64(x);
+    }
+    double x = 0;
+    std::from_chars(text.data(), text.data() + text.size(), x);
+    return ConstantFP::get(b.getDoubleTy(), x);
+  }
   Value *binary(const Node &n) {
     const auto &op = n.text;
     auto *l = expr(n.at(0));
@@ -157,11 +177,7 @@ class Lowering {
     if (op == "/" || op == "%") {
       if (fp)
         return b.CreateFDiv(l, r);
-      auto *bad = b.CreateOr(b.CreateICmpEQ(r, b.getInt64(0)),
-                             b.CreateAnd(b.CreateICmpEQ(l, b.getInt64(INT64_MIN)),
-                                         b.CreateICmpEQ(r, b.getInt64(-1))));
-      guard(bad, "ax_bad_div", {b.getInt64(n.loc.line), b.getInt64(n.loc.column)});
-      return op == "/" ? b.CreateSDiv(l, r) : b.CreateSRem(l, r);
+      return integerDivision(l, r, op == "/", n.loc);
     }
     if (op == "==")
       return fp ? b.CreateFCmpOEQ(l, r) : b.CreateICmpEQ(l, r);
@@ -182,18 +198,10 @@ class Lowering {
       if (n.type.base == Base::Array)
         return address(n);
       return b.CreateLoad(type(n.type), address(n));
-    case Tag::Int: {
-      int64_t x = 0;
-      std::from_chars(n.text.data(), n.text.data() + n.text.size(), x);
-      return b.getInt64(x);
-    }
-    case Tag::Real: {
-      double x = 0;
-      std::from_chars(n.text.data(), n.text.data() + n.text.size(), x);
-      return ConstantFP::get(b.getDoubleTy(), x);
-    }
+    case Tag::Int:
+    case Tag::Real:
     case Tag::Boolean:
-      return b.getInt1(n.text == "true");
+      return literal(n.type, n.text);
     case Tag::Cast:
       return b.CreateSIToFP(expr(n.at(0)), b.getDoubleTy());
     case Tag::Call:
@@ -357,6 +365,94 @@ class Lowering {
     for (const auto &child : node.kids)
       inspect(*child, parameters);
   }
+  // Unlike AST lowering, each operand already has a dominating definition.
+  Value *scalar(const ir::Instruction &inst, const std::vector<Value *> &values) {
+    using ir::Op;
+    if (inst.op == Op::Constant)
+      return literal(inst.type, inst.literal);
+    auto *l = values[inst.operands[0]];
+    bool fp = l->getType()->isDoubleTy();
+    if (inst.op == Op::Negate)
+      return fp ? b.CreateFNeg(l) : b.CreateNeg(l);
+    if (inst.op == Op::Not)
+      return b.CreateNot(l);
+    if (inst.op == Op::ToF64)
+      return b.CreateSIToFP(l, b.getDoubleTy());
+    auto *r = values[inst.operands[1]];
+    switch (inst.op) {
+    case Op::Add:
+      return fp ? b.CreateFAdd(l, r) : b.CreateAdd(l, r);
+    case Op::Sub:
+      return fp ? b.CreateFSub(l, r) : b.CreateSub(l, r);
+    case Op::Mul:
+      return fp ? b.CreateFMul(l, r) : b.CreateMul(l, r);
+    case Op::Div:
+    case Op::Rem:
+      return fp ? b.CreateFDiv(l, r) : integerDivision(l, r, inst.op == Op::Div, inst.loc);
+    case Op::Equal:
+      return fp ? b.CreateFCmpOEQ(l, r) : b.CreateICmpEQ(l, r);
+    case Op::NotEqual:
+      return fp ? b.CreateFCmpUNE(l, r) : b.CreateICmpNE(l, r);
+    case Op::Less:
+      return fp ? b.CreateFCmpOLT(l, r) : b.CreateICmpSLT(l, r);
+    case Op::Greater:
+      return fp ? b.CreateFCmpOGT(l, r) : b.CreateICmpSGT(l, r);
+    case Op::LessEqual:
+      return fp ? b.CreateFCmpOLE(l, r) : b.CreateICmpSLE(l, r);
+    case Op::GreaterEqual:
+      return fp ? b.CreateFCmpOGE(l, r) : b.CreateICmpSGE(l, r);
+    default:
+      llvm_unreachable("expected verified binary instruction");
+    }
+  }
+  void defineGraph(const ir::Function &graph) {
+    using ir::Op;
+    fn = mod.getFunction("ax." + graph.name);
+    if (opts.noInline)
+      fn->addFnAttr(llvm::Attribute::NoInline);
+    std::vector<BasicBlock *> blocks;
+    for (size_t i = 0; i < graph.starts.size(); ++i)
+      blocks.push_back(block("ir.bb"));
+    std::vector<Value *> values(graph.code.size());
+    // All incoming edges precede a join in the verified forward graph.
+    std::vector<std::vector<std::pair<Value *, BasicBlock *>>> incoming(blocks.size());
+    for (size_t id = 0; id < blocks.size(); ++id) {
+      b.SetInsertPoint(blocks[id]);
+      auto end = id + 1 < blocks.size() ? graph.starts[id + 1] : graph.code.size();
+      for (size_t i = graph.starts[id]; i < end; ++i) {
+        const auto &inst = graph.code[i];
+        auto operand = [&] { return values[inst.operands[0]]; };
+        switch (inst.op) {
+        case Op::Param:
+          values[i] = fn->getArg(i);
+          break;
+        case Op::Branch:
+          b.CreateCondBr(operand(), blocks[inst.targets[0]], blocks[inst.targets[1]]);
+          break;
+        case Op::Jump:
+          // A checked division can move the insertion point into its success block.
+          incoming[inst.targets[0]].emplace_back(operand(), b.GetInsertBlock());
+          b.CreateBr(blocks[inst.targets[0]]);
+          break;
+        case Op::Goto:
+          b.CreateBr(blocks[inst.targets[0]]);
+          break;
+        case Op::Join: {
+          auto *phi = b.CreatePHI(type(inst.type), incoming[id].size());
+          for (auto [value, from] : incoming[id])
+            phi->addIncoming(value, from);
+          values[i] = phi;
+          break;
+        }
+        case Op::Return:
+          b.CreateRet(operand());
+          break;
+        default:
+          values[i] = scalar(inst, values);
+        }
+      }
+    }
+  }
   void define(const Function &f) {
     fn = mod.getFunction("ax." + f.name);
     if (opts.noInline)
@@ -388,7 +484,7 @@ public:
   Lowering(llvm::Module &m, const Options &o)
       : mod(m), ctx(m.getContext()), b(ctx), opts(o) {}
   /// Declare functions first so forward and recursive calls lower identically.
-  void run(const Program &p) {
+  bool run(const Program &p, Diagnostics &d) {
     for (const auto &f : p) {
       std::unordered_set<unsigned> parameters;
       for (const auto &param : f.params)
@@ -400,17 +496,26 @@ public:
       llvm::Function::Create(FunctionType::get(type(f.result), params, false),
                              llvm::Function::InternalLinkage, "ax." + f.name, mod);
     }
-    for (const auto &f : p)
-      define(f);
+    for (const auto &f : p) {
+      if (opts.viaIR) {
+        auto graph = ir::lower(f, d);
+        if (!graph)
+          return false;
+        defineGraph(*graph);
+      } else {
+        define(f);
+      }
+    }
     // The native C entry point returns int. Calls inside Axiom still return i64.
     fn = llvm::Function::Create(FunctionType::get(b.getInt32Ty(), false),
                                 llvm::Function::ExternalLinkage, "main", mod);
     b.SetInsertPoint(block("entry"));
     b.CreateRet(b.CreateTrunc(b.CreateCall(mod.getFunction("ax.main")), b.getInt32Ty()));
+    return true;
   }
 };
 } // namespace
-void lower(llvm::Module &m, const Program &p, const Options &opts) {
-  Lowering(m, opts).run(p);
+bool lower(llvm::Module &m, const Program &p, const Options &opts, Diagnostics &d) {
+  return Lowering(m, opts).run(p, d);
 }
 } // namespace ax

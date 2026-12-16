@@ -1,6 +1,6 @@
 # Reading Axiom scalar IR
 
-After the [quick start](../README.md#quick-start), compare the checked syntax tree with the experimental instructions and the LLVM IR that actually drives native code generation.
+After the [quick start](../README.md#quick-start), compare the checked syntax tree with the experimental instructions and the LLVM IR emitted by the default backend.
 
 ```sh
 src=tests/lit/ir/scale.ax
@@ -62,4 +62,31 @@ The [second version of choose](../tests/lit/ir/returns.ax) computes the same Boo
 - Bodies support immutable scalar bindings, nested short-circuit expressions, conditionals and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mutable bindings, calls, loops and procedures require further work.
 - Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Back edges are rejected.
 
-This format is inspection-only. The existing [LLVM lowering](../src/irgen/lower.cpp) still compiles all native programs directly from the AST. No program has been executed through the new IR. The [unsupported loop fixture](../tests/lit/ir/conditional.ax) checks both rejection by the dump and success on the direct path.
+## Running the graph
+
+The default compiler lowers the syntax tree directly to LLVM. Use `--via-ir` to compile the scalar subset through the verified graph. From the repository root after the quick start, run this [self-check](../tests/lit/ir/native.ax).
+
+```sh
+axc=build/quickstart/axc
+src=tests/lit/ir/native.ax
+"$axc" --via-ir -O0 --emit-llvm "$src"
+"$axc" --via-ir -O0 --emit-asm "$src"
+work=$(mktemp -d)
+"$axc" --via-ir -O3 "$src" -o "$work/check"
+"$work/check"
+echo "$?"
+```
+
+Expect exit status `0` and no program output. In the LLVM listing, look for `phi i1`. It selects the Boolean from the predecessor that actually ran. For checked division, the successful predecessor is a block named `ok` or a numbered variant. The [design note](DESIGN.md#native-lowering-of-forward-graphs) explains why.
+
+To trigger the skipped trap, run the following in the same shell.
+
+```sh
+sed 's/false &&/true \&\&/' "$src" > "$work/trap.ax"
+"$axc" --via-ir -O3 "$work/trap.ax" -o "$work/trap"
+"$work/trap"
+```
+
+The edited program exits with status 2 and reports `axiom:14:22: invalid i64 division`. Omit `--via-ir` to compare with the reference. The [native tests](../tests/ir_native.py) check successful values, exact errors and preservation of an existing output on a failed compilation.
+
+The dump always precedes Axiom optimizations. Native compilation uses the selected folding and dead-code passes before graph construction. Use `--no-fold --no-dce` to keep these inputs comparable at higher optimization levels. An unsupported operation still present when graph construction starts stops compilation with a diagnostic. The [loop fixture](../tests/lit/ir/conditional.ax) illustrates a program supported by the direct backend.

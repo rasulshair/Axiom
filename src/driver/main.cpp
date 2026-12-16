@@ -28,6 +28,8 @@ struct Driver {
       else if (a == "--dump-tokens" || a == "--dump-ast" || a == "--dump-typed" ||
                a == "--dump-opt" || a == "--dump-ir")
         dump = a;
+      else if (a == "--via-ir")
+        opts.viaIR = true;
       else if (a == "--emit-llvm")
         opts.emit = ax::Output::IR;
       else if (a == "--emit-asm")
@@ -152,7 +154,8 @@ int main(int argc, char **argv) {
       std::clog << "Usage: axc file.ax [-o path] [-O0|-O1|-O2|-O3] [-march=native|-mavx2] "
                    "[--remarks] [--no-inline]\n"
                    "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
-                   "  --dump-ir (experimental scalar IR)\n  --dump-opt | --[no-]fold | "
+                   "  --dump-ir | --via-ir (experimental scalar IR)\n  --dump-opt | "
+                   "--[no-]fold | "
                    "--[no-]dce\n  --emit-llvm | --emit-asm | "
                    "-c | --time-passes | --unchecked\n";
       return help ? 0 : 1;

@@ -438,13 +438,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 27 tests, 2 workers --
+-- Testing: 28 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 1.18s
+Testing Time: 2.51s
 
-Total Discovered Tests: 27
-  Passed: 27 (100.00%)
+Total Discovered Tests: 28
+  Passed: 28 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -528,13 +528,13 @@ Checked trap 5 % 0 PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 1.410s
+Ran 9 tests in 1.366s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.142s
+Ran 14 tests in 0.156s
 
 OK
 

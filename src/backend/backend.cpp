@@ -128,7 +128,8 @@ bool compile(const Program &p, const Options &o, Diagnostics &d) {
   llvm::Module module(o.input, ctx);
   module.setTargetTriple(triple);
   module.setDataLayout(machine->createDataLayout());
-  lower(module, p, o);
+  if (!lower(module, p, o, d))
+    return false;
   if (!verify(module, d))
     return false;
   tick("irgen");

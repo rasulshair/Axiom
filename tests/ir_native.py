@@ -1,0 +1,49 @@
+"""Compare native results and exact trap diagnostics on both lowering paths."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+def observe(*args):
+    p = subprocess.run(args, capture_output=True, text=True, timeout=30)
+    return p.returncode, p.stdout, p.stderr
+
+
+def check(compiler, fixture, work):
+    binary = work / 'result'
+
+    def compare(source, expected):
+        for level in ('-O0', '-O3'):
+            for flags in ([], ['--via-ir']):
+                subprocess.run([compiler, source, level, *flags, '-o', binary], check=True, timeout=30)
+                result = observe(binary)
+                if result != expected:
+                    raise AssertionError((source, level, flags, expected, result))
+
+    compare(fixture, (0, '', ''))
+    compare(fixture.with_name('returns.ax'), (0, '', ''))
+    source = work / 'guard.ax'
+    # A nonzero success value makes ignoring a taken path observable.
+    source.write_text('fn main() -> i64 { if 4 / 2 == 2 && !(1 > 2) { return 37; } return 0; }')
+    compare(source, (37, '', ''))
+    source = work / 'trap.ax'
+    for expression in ('1 / 0', '-9223372036854775808 % -1'):
+        # The comparison's checked division splits the right-hand predecessor of a join.
+        line = f'    if true && {expression} == 0 {{ return 1; }}'
+        column = line.index('/' if '/' in expression else '%') + 1
+        source.write_text('fn main() -> i64 {\n' + line + '\n    return 0;\n}\n')
+        compare(source, (2, '', f'axiom:2:{column}: invalid i64 division\n'))
+
+    # No silent fallback and no partial writes when the second function fails.
+    binary.write_bytes(b'keep')
+    loop = fixture.with_name('conditional.ax')
+    code, out, err = observe(compiler, '--via-ir', loop, '-o', binary)
+    if (code != 1 or out or ':4:5: error: experimental IR does not support this statement' not in err
+            or binary.read_bytes() != b'keep'):
+        raise AssertionError((code, out, err))
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory() as tmp:
+        check(sys.argv[1], Path(sys.argv[2]), Path(tmp))
