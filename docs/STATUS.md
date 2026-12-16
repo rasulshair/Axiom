@@ -57,6 +57,12 @@ Adding the line fit to the measured inputs changed the mean percentage reduction
 
 The [inventory replay](../tests/reproduce.sh) matched all eight saved outputs at `894751c`. The benchmark report used to write tables before checking sample statistics and could accept failed processes. [Validation](../bench/README.md#validating-saved-trials) now runs before either table changes. The [trial tests](../tests/benchmark_reports.py) cover damaged samples and unchanged input. The historical timing data remains intact.
 
+## Minimal Ubuntu build
+
+Direct coverage runs now keep LLVM’s default profile outside the driver cleanup check. The [coverage script](../scripts/coverage.sh) retains its explicit profile destination.
+
+The [quick-start test](../tests/quickstart.sh) passed on a clean Ubuntu 24.04.5 userspace with the [documented packages](../README.md#quick-start). Ninja 1.11.1 printed a no-work message on successful checks. The launcher filters only that message and still propagates build errors. The [log](../metrics/verification/ubuntu-quickstart.log) covers the edited example, invalid array shape, LLVM IR, assembly and installation outside the source tree. No open user issues were found. This is a local verification result.
+
 ## Next objective
 
-Exercise the complete quick start and installation on a clean Ubuntu 24.04 environment without the full test dependencies. [PR #3](https://github.com/rasulshair/Axiom/pull/3) still needs merge clearance and verification on main. Keep the [remaining release checks](ACCEPTANCE.md) open.
+Recheck the frontend with the decimal-boundary regression in the fuzz corpus, preserving logs from previous runs. [PR #3](https://github.com/rasulshair/Axiom/pull/3) needs merge clearance and main CI. The [release review](ACCEPTANCE.md) is still open.

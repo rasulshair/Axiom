@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Exercise the documented first run from a clean source tree without test tools.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+unset AXIOM_AXC
+if [[ -e build/quickstart ]]; then
+    echo "Use a fresh checkout to verify the first build." >&2
+    exit 1
+fi
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+example=examples/fit.ax
+./axiom run "$example" >"$work/output"
+diff -u examples/fit.out "$work/output"
+echo "First build and line fit passed"
+./axiom check "$example" >"$work/check" 2>&1 || { cat "$work/check" >&2; exit 1; }
+if [[ -s "$work/check" ]]; then
+    echo "Expected a silent successful check, got:" >&2
+    cat "$work/check" >&2
+    exit 1
+fi
+./axiom ir "$example" -O0 >"$work/fit.ll"
+grep -Fq '@ax.predict(' "$work/fit.ll"
+./axiom asm "$example" -O3 >"$work/fit.s"
+grep -q '^main:' "$work/fit.s"
+echo "Type check, LLVM IR and native assembly passed"
+sed 's/predict(samples, 5.0)/predict(samples, 6.0)/' "$example" >"$work/edit.ax"
+./axiom run "$work/edit.ax" >"$work/answer"
+printf '2\n1\n13\n' | diff -u - "$work/answer"
+sed 's/samples: \[f64; 5\]/samples: [f64; 4]/' "$example" >"$work/shape.ax"
+status=0
+./axiom check "$work/shape.ax" 2>"$work/diagnostic" || status=$?
+test "$status" -eq 1
+grep -Fq 'expected [f64; 5], got [f64; 4]' "$work/diagnostic"
+echo "Edited prediction and incorrect array shape passed"
+cmake --install build/quickstart --prefix "$work/stage"
+mv "$work/stage" "$work/local install"
+(
+    cd "$work"
+    prefix="$work/local install"
+    "$prefix/bin/axc" --version
+    "$prefix/bin/axc" "$prefix/share/axiom/examples/fit.ax" -O2 -o fit
+    ./fit >installed.out
+    diff -u "$prefix/share/axiom/examples/fit.out" installed.out
+)
+echo "Relocated installation and native execution passed"

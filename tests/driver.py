@@ -28,9 +28,12 @@ with tempfile.TemporaryDirectory() as td:
 
 # Run the repository launcher from outside the checkout using this build of axc.
 root = pathlib.Path(__file__).resolve().parents[1]
-with tempfile.TemporaryDirectory(prefix='axiom launcher ') as td:
+with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(prefix='axiom launcher ') as td:
     work = pathlib.Path(td)
     env = dict(os.environ, AXIOM_AXC=str(axc), TMPDIR=td)
+    # Direct coverage-preset runs otherwise create default.profraw in the
+    # directory whose contents we check. Preserve coverage.sh's explicit path.
+    env.setdefault('LLVM_PROFILE_FILE', str(pathlib.Path(profiles) / '%p-%m.profraw'))
     def launch(*args, status=0):
         p = subprocess.run([root/'axiom', *args], cwd=work, env=env, capture_output=True,
                            text=True, timeout=45)

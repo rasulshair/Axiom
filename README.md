@@ -10,7 +10,7 @@ On x86-64 Ubuntu 24.04, install the build dependencies and run the [line-fitting
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y git build-essential clang-18 llvm-18-dev cmake ninja-build
+sudo apt-get install -y --no-install-recommends ca-certificates git build-essential clang-18 llvm-18-dev cmake ninja-build
 git clone https://github.com/rasulshair/Axiom.git
 cd Axiom
 ./axiom run examples/fit.ax
@@ -43,7 +43,7 @@ An empty diff means the output matches. Add `$prefix/bin` to your PATH to use `a
 ./axiom asm examples/fit.ax -O3
 ```
 
-`check` is silent on success. To see a shape diagnostic, change only the declaration of `samples` from `[f64; 5]` to `[f64; 4]` and run `check` again. The compiler points to the call and reports `expected [f64; 5], got [f64; 4]`. Restore the original shape before running the program.
+After the first build, a successful `check` prints nothing when the build is up to date. To see a shape diagnostic, change only the declaration of `samples` from `[f64; 5]` to `[f64; 4]` and run `check` again. The compiler points to the call and reports `expected [f64; 5], got [f64; 4]`. Restore the original shape before running the program.
 
 If a build fails or a result looks wrong, [report a problem](https://github.com/rasulshair/Axiom/issues/new?template=problem.yml) with the smallest input that reproduces it. Use synthetic data in public reports.
 

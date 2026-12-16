@@ -13,7 +13,7 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 446
+    "tests": 491
   },
   "axiom_lines": {
     "tests": 225,

@@ -51,3 +51,9 @@ Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated L
 Run `bash tests/reproduce.sh HEAD` with Git, Python 3 and tokei with JSON support. The script extracts a clean Git snapshot, regenerates the reports twice from the saved trials and compares SHA-256 digests. It never runs benchmarks or changes working-tree measurements. Pass a different revision to check older inputs. Compare runs using the same tokei version because language recognition can change.
 
 A parallel scan can return file records in different orders. Sorting JSON keys alone leaves arrays untouched. [The normalizer](../scripts/order_loc.py) sorts both per-language reports and child lists by path, including the copies in the total. It preserves file statistics and repeated entries. The scan replaces the previous inventory only after the entire pipeline succeeds. [The CTest regression](../tests/inventory.py) forces opposite orders and a scanner failure, so it can exercise these cases without relying on thread timing or a system tokei installation.
+
+## Minimal Ubuntu installation check
+
+In a clean Ubuntu 24.04 environment, install only the packages in the [quick start](../README.md#quick-start). Run `bash tests/quickstart.sh` in a fresh source checkout. This deliberately runs outside CTest so the test, coverage and benchmark dependencies cannot mask a missing build dependency. It refuses to reuse a pre-existing quick-start build.
+
+The [Ubuntu 24.04.5 log](../metrics/verification/ubuntu-quickstart.log) comes from a clean Ubuntu Base amd64 filesystem in a Linux user namespace. We extracted a source snapshot into a directory with spaces, used the distribution toolchain and omitted recommended packages. The log records package versions and normalizes the temporary directory name. This covers local compilation, inspecting code, a modified prediction, a shape diagnostic and moving the installation. It does not exercise network cloning or a different kernel.

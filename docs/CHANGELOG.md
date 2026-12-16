@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Keep cached checks silent and verify [the minimal Ubuntu installation](DEVELOPMENT.md#minimal-ubuntu-installation-check).
 - Validate benchmark flags, samples and exit statuses before replacing [benchmark tables](../bench/README.md#validating-saved-trials).
 - Added a [local installation](../README.md#install-locally-optional) of the compiler, matching runtime and line-fit example.
 - Added [optimizer and runtime boundary tests](STATUS.md#hardening-and-next-objective) and mapped the [v1.0 release checks](ACCEPTANCE.md) to evidence.

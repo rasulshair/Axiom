@@ -1,6 +1,6 @@
 # Compiler release review
 
-December 15, 2026 · v1.0 pending. This is an evidence map for [the specification](SPEC.md#5-compiler-milestones). A passing local test alone cannot approve a release. Recheck the merged commit and its hosted matrix before selecting the reference compiler.
+December 16, 2026 · v1.0 pending. This is an evidence map for [the specification](SPEC.md#5-compiler-milestones). A passing local test alone cannot approve a release. Recheck the merged commit and its hosted matrix before selecting the reference compiler.
 
 | Milestone | Evidence | Review status |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ December 15, 2026 · v1.0 pending. This is an evidence map for [the specificatio
 
 ## Remaining release checks
 
-- Confirm the exact candidate SHA, all four hosted jobs and the post-merge tree. The [README](../README.md) covers setup, syntax, pipeline, measured timings and [pass ownership](OPTIMIZATIONS.md). The [relocation test](../tests/install.py) exercises the installed compiler. Verify the minimal quick-start dependency list on clean Ubuntu 24.04 separately from the full CI toolchain.
+- Confirm the exact candidate SHA, all four hosted jobs and the post-merge tree. The [README](../README.md) covers setup, syntax, pipeline, measured timings and [pass ownership](OPTIMIZATIONS.md). The [relocation test](../tests/install.py) exercises the installed compiler. The [minimal Ubuntu run](../metrics/verification/ubuntu-quickstart.log) passed independently of the full CI dependencies. Recheck the merged revision.
 - Regenerate [results](../metrics/RESULTS.md) and check for missing fields and placeholders. Separate historical and candidate measurements. The [inventory regression](../tests/inventory.py) verifies that scan order cannot change counts or replace a good inventory on failure.
 - Review [confirmed defects](BUGS.md) against their fixes and regressions. Check every [release criterion](SPEC.md#9-release-criteria-for-v10) on the merged revision. The compiler still identifies itself as a development build.
 

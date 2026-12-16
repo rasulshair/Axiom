@@ -71,7 +71,7 @@ The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) a
 
 ## Code inventory
 
-1,739 C++ code lines across src/ and include/. Tests have 446 lines recognized by tokei and 225 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+1,739 C++ code lines across src/ and include/. Tests have 491 lines recognized by tokei and 225 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 46 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -88,7 +88,7 @@ The [defect register](../docs/BUGS.md) contains 3 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|446|
+|tests|491|
 
 ## Compilation
 
