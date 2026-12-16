@@ -1,4 +1,5 @@
 #include "axiom/liveness.hpp"
+#include "../fuzz/flow_oracle.hpp"
 #include "axiom/sema.hpp"
 #include <gtest/gtest.h>
 #include <sstream>
@@ -106,5 +107,14 @@ TEST(DeadStores, RejectInvalidInputBeforeRewriting) {
   EXPECT_FALSE(ir::eliminateDeadStores(fn, d));
   EXPECT_TRUE(d.failed());
   EXPECT_EQ(fn.code.size(), size);
+}
+TEST(Liveness, CompareForwardPathsWithBackwardFacts) {
+  for (const std::vector<uint8_t> &input : std::vector<std::vector<uint8_t>>{
+           {},
+           {8, 6, 3},
+           {11, 5, 10, 1},
+           {12, 13, 9, 14, 15},
+           {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}})
+    ax::test::checkFlow(input);
 }
 } // namespace

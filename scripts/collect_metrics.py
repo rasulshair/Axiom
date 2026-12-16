@@ -81,6 +81,7 @@ def fuzz_campaigns(folder=METRICS):
     samples = {}
     digests = set()
     required = ('lexer', 'parser', 'frontend')
+    generated = {'logic': 128, 'flow': 16}
     original = [folder / f'fuzz-{target}.json' for target in required]
     additional = sorted(set(folder.glob('fuzz-*.json')) - set(original))
     for path in original + additional:
@@ -95,12 +96,15 @@ def fuzz_campaigns(folder=METRICS):
         totals = re.findall(r'^stat::number_of_executed_units:\s*(\d+)$', log, re.M)
         done = re.findall(r'^Done (\d+) runs in \d+ second\(s\)$', log, re.M)
         seeds = re.findall(r'^INFO: Seed: (\d+)$', log, re.M)
-        if target == 'logic':
-            require('-max_len=128' in run['command'] and 'tests/fuzz/corpus' not in run['command']
+        if target in generated:
+            lengths = [flag for flag in run['command'] if flag.startswith('-max_len=')]
+            require(lengths == [f'-max_len={generated[target]}']
+                    and run['command'][1] == f'build/corpus-{name}'
+                    and 'tests/fuzz/corpus' not in run['command']
                     and run.get('seed') is not None
                     and re.search(r'^INFO:\s+3 files found in ' + re.escape(run['command'][1]) + r'$', log, re.M),
                     f'inconsistent generated inputs for {name}')
-        require(target in (*required, 'logic') and run['command'][0] == f'build/fuzz/fuzz_{target}'
+        require(target in (*required, *generated) and run['command'][0] == f'build/fuzz/fuzz_{target}'
                 and len(seeds) == 1 and int(seeds[0]) == run.get('seed', int(seeds[0]))
                 and done == totals == [str(run['executions'])] and run['executions'] > 0
                 and run['returncode'] == 0 and 'ERROR:' not in log and 'runtime error:' not in log,
@@ -167,7 +171,9 @@ def report():
     inv = inventory()
     cpu = sum(t['cpu_seconds'] for t in fuzz.values()) / 3600
     executions = sum(t['executions'] for t in fuzz.values())
-    generated = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'logic')
+    logic = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'logic')
+    flow = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'flow')
+    source_inputs = executions - logic - flow
     crashes = {f for t in fuzz.values() for f in t['crash_artifacts']}
     ratios = [item['ratio'] for item in rows]
     passed = sum(r <= 1.3 for r in ratios)
@@ -181,7 +187,7 @@ def report():
     median = statistics.median(ratios)
     write('summary.json', dict(source=inv['source'], checks=release['checks'], line_coverage=line,
           branch_coverage=branch, fuzz_executions=executions, fuzz_cpu_hours=cpu, crash_files=len(crashes),
-          source_fuzz_executions=executions - generated, logic_fuzz_executions=generated,
+          source_fuzz_executions=source_inputs, logic_fuzz_executions=logic, flow_fuzz_executions=flow,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
           within_target=passed, cases=len(rows), median_ratio=median))
     lines = ['# Axiom verification results', '',
@@ -238,8 +244,9 @@ def report():
         lines.append(f"|[{name}](fuzz-{name}.json)|[gzip](fuzz-{name}.log.gz)|{f['seconds']:.1f}|{f['cpu_seconds']:.1f}|"
                      f"{f['executions']:,}|{f['corpus_files']}|{f['returncode']}|")
     lines += ['', f"{executions:,} executions in approximately {cpu:.3f} CPU-hours. "
-              f"Source inputs accounted for {executions - generated:,} executions and "
-              f"[generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for {generated:,}. "
+              f"Source inputs accounted for {source_inputs:,} executions, "
+              f"[generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for {logic:,} and "
+              f"[generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for {flow:,}. "
               "Execution counts include repeated inputs. "
               f"Unique crash artifacts recorded across the campaigns numbered {len(crashes)}. "
               'Each archived log covers the compiler at that milestone. '

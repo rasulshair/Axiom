@@ -114,3 +114,20 @@ diff -u metrics/verification/scalar-paths.jsonl "$scratch/observations.jsonl"
 The [comparison](../tests/ir_native.py) checks expected exit status, stdout and stderr at O0 and O3. It fails on a discrepancy and records the input hash, including for generated variants that share a filename. The [archive](../metrics/verification/scalar-paths.jsonl) contains one row per input, mode and compiler path. Count distinct hashes when examining input diversity. The graph runs with dead store elimination off and on. The CTest run compares the current paths with the expected answers without requiring the historical checkout.
 
 The [report validator](../scripts/graph_evidence.py) regenerates the input texts without compiling them. It checks the complete set of input hashes, compiler routes and optimization levels, plus each recorded outcome against the native test's independent expected answer. It also checks phase sample counts, source hashes and consistency of instruction counts across identical modules. If a fixture changes, rerun its comparison and refresh the affected archive before updating reports. Replaying saved observations checks internal consistency. Rebuilding and executing the programs is a separate check.
+
+## Generated control flow
+
+The [path checker](../tests/fuzz/flow_oracle.hpp) builds a scalar program from at most 16 bytes. Each byte selects a complete statement, including branches, loops, shadowed bindings, assignments, returns and potentially trapping operations. The target analyzes the resulting graph without executing the generated native code.
+
+```sh
+cmake --preset fuzz
+cmake --build --preset fuzz --target fuzz_flow
+scripts/fuzz.sh flow 600
+python3 tests/campaigns.py
+```
+
+The compiler computes live slots backwards. The independent check starts at a block boundary or just after a write, then searches forward for a read. A declaration, another write to the same slot or a return stops that path. Visiting each instruction at most once per search bounds the work in cycles. Both sides of a branch remain possible, including branches that could be simplified later. The two methods must agree about each slot at each block boundary and the full set of dead stores.
+
+After elimination, every surviving operation must retain its type, source position, literal and branch targets. The checker computes each expected operand by subtracting the number of earlier removed writes. The revised graph must also pass the ordinary verifier. This tests structural correctness, with the [native comparisons](#comparing-native-scalar-paths) checking observable behavior separately.
+
+The [unit suite](../tests/unit/liveness.cpp) runs fixed examples without libFuzzer. To check sensitivity in a disposable copy, change the worklist condition in [liveness.cpp](../src/ir/liveness.cpp) from `!queued[pred]` to `pred < block && !queued[pred]`. Rebuild the release unit target and run `build/release/unit --gtest_filter=Liveness.CompareForwardPathsWithBackwardFacts`. Omitting loop predecessors caused the checker to abort in this experiment. The unmodified test passed. The deliberately faulty variant is excluded from compiler defect and fuzz counts.
