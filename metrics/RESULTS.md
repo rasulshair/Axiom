@@ -36,15 +36,15 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 38 CTest entries. The release configuration ran 217 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 39 CTest entries. The release configuration ran 227 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|27|
-|lit|28|
+|unit|28|
+|lit|29|
 |negative|86|
-|differential|55|
-|examples|15|
+|differential|60|
+|examples|18|
 |driver|1|
 |inventory|1|
 |version|1|
@@ -52,7 +52,7 @@ The [recorded configurations](verification/matrix.json) each passed 38 CTest ent
 |trials|1|
 |campaigns|1|
 
-Coverage of src/ reached 96.69% of lines and 94.63% of branches. Clang-tidy reported 0 actionable project diagnostics across 11 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.67% of lines and 94.50% of branches. Clang-tidy reported 0 actionable project diagnostics across 11 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -74,25 +74,25 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 
 ## Code inventory
 
-2,284 C++ code lines across src/ and include/. Tests have 1133 lines recognized by tokei and 313 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 66 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+2,301 C++ code lines across src/ and include/. Tests have 1155 lines recognized by tokei and 321 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 66 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|481|
-|include|167|
+|bench|490|
+|include|168|
 |runtime|35|
 |scripts|557|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
 |src/driver|165|
-|src/ir|380|
-|src/irgen|505|
+|src/ir|391|
+|src/irgen|510|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|1133|
+|tests|1155|
 
 ## Compilation
 

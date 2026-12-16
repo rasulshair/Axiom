@@ -1,0 +1,20 @@
+fn main() -> i64 {
+    print(7);
+    if false { print(99); } else { print(-0.0); }
+    print(true || 1 / 0 == 0);
+    print(3 / 0);
+    print(41);
+    return 0;
+}
+// RUN: %axc --dump-ir %s | %check %s
+// RUN: %axc --via-ir --emit-llvm %s | %check %s --check-prefix=LLVM
+// CHECK: print %0 @2:5
+// CHECK: print %
+// CHECK: print %
+// CHECK: print %
+// CHECK: div %
+// CHECK-NEXT: print %
+// LLVM: call void @ax_print_i64
+// LLVM: call void @ax_print_f64
+// LLVM: zext i1
+// LLVM: call void @ax_print_bool

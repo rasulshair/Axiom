@@ -1,81 +1,83 @@
 Test project ./build/gccdebug
-      Start 33: differential
-      Start 34: driver
-      Start 32: examples
- 1/38 Test #32: examples ...............................   Passed    2.18 sec
-      Start 31: golden
- 2/38 Test #34: driver .................................   Passed    2.27 sec
-      Start 30: types
- 3/38 Test #30: types ..................................   Passed    1.36 sec
-      Start 35: campaigns
- 4/38 Test #35: campaigns ..............................   Passed    1.64 sec
-      Start 29: syntax
- 5/38 Test #29: syntax .................................   Passed    0.64 sec
-      Start 36: trials
- 6/38 Test #36: trials .................................   Passed    0.23 sec
-      Start 38: install_local
- 7/38 Test #38: install_local ..........................   Passed    0.18 sec
-      Start 37: inventory
- 8/38 Test #37: inventory ..............................   Passed    0.11 sec
-      Start 28: version
- 9/38 Test #28: version ................................   Passed    0.03 sec
-      Start 17: IR.GeneratedLogicInputs
-10/38 Test #17: IR.GeneratedLogicInputs ................   Passed    0.06 sec
-      Start 24: Lexer.BadBytesAndExponent
-11/38 Test #24: Lexer.BadBytesAndExponent ..............   Passed    0.02 sec
-      Start  9: IR.UnsupportedSourceForms
-12/38 Test  #9: IR.UnsupportedSourceForms ..............   Passed    0.01 sec
-      Start 13: IR.JoinArguments
-13/38 Test #13: IR.JoinArguments .......................   Passed    0.01 sec
+      Start 34: differential
+      Start 35: driver
+      Start 33: examples
+ 1/39 Test #35: driver .................................   Passed    2.00 sec
+      Start 32: golden
+ 2/39 Test #33: examples ...............................   Passed    2.29 sec
+      Start 31: types
+ 3/39 Test #31: types ..................................   Passed    1.39 sec
+      Start 36: campaigns
+ 4/39 Test #36: campaigns ..............................   Passed    1.44 sec
+      Start 30: syntax
+ 5/39 Test #30: syntax .................................   Passed    0.75 sec
+      Start 37: trials
+ 6/39 Test #37: trials .................................   Passed    0.23 sec
+      Start 39: install_local
+ 7/39 Test #32: golden .................................   Passed    4.24 sec
+      Start 38: inventory
+ 8/39 Test #39: install_local ..........................   Passed    0.18 sec
+      Start 18: IR.GeneratedLogicInputs
+ 9/39 Test #18: IR.GeneratedLogicInputs ................   Passed    0.01 sec
+      Start 29: version
+10/39 Test #29: version ................................   Passed    0.02 sec
       Start 15: IR.UnsupportedArmDoesNotPrintAPrefix
-14/38 Test #15: IR.UnsupportedArmDoesNotPrintAPrefix ...   Passed    0.04 sec
+11/39 Test #15: IR.UnsupportedArmDoesNotPrintAPrefix ...   Passed    0.01 sec
+      Start 25: Lexer.BadBytesAndExponent
+12/39 Test #25: Lexer.BadBytesAndExponent ..............   Passed    0.01 sec
+      Start  9: IR.UnsupportedSourceForms
+13/39 Test  #9: IR.UnsupportedSourceForms ..............   Passed    0.01 sec
       Start 12: IR.Dominance
-15/38 Test #12: IR.Dominance ...........................   Passed    0.02 sec
+14/39 Test #12: IR.Dominance ...........................   Passed    0.01 sec
+      Start 13: IR.JoinArguments
+15/39 Test #38: inventory ..............................   Passed    0.12 sec
       Start  8: IR.ComparisonOperands
-16/38 Test  #8: IR.ComparisonOperands ..................   Passed    0.01 sec
-      Start 18: Sema.ForwardCallAndShadow
-17/38 Test #18: Sema.ForwardCallAndShadow ..............   Passed    0.01 sec
-      Start  3: IR.ConstantAndParameter
-18/38 Test  #3: IR.ConstantAndParameter ................   Passed    0.01 sec
-      Start 16: IR.VerifiedGraphAccess
-19/38 Test #16: IR.VerifiedGraphAccess .................   Passed    0.01 sec
+16/39 Test #13: IR.JoinArguments .......................   Passed    0.01 sec
+      Start 17: IR.VerifiedGraphAccess
+17/39 Test  #8: IR.ComparisonOperands ..................   Passed    0.01 sec
+      Start 19: Sema.ForwardCallAndShadow
+18/39 Test #17: IR.VerifiedGraphAccess .................   Passed    0.01 sec
       Start  5: IR.ShortCircuitGuardsDivision
-20/38 Test  #5: IR.ShortCircuitGuardsDivision ..........   Passed    0.01 sec
+19/39 Test #19: Sema.ForwardCallAndShadow ..............   Passed    0.01 sec
+      Start  3: IR.ConstantAndParameter
+20/39 Test  #5: IR.ShortCircuitGuardsDivision ..........   Passed    0.01 sec
       Start 10: IR.BranchTargets
-21/38 Test #10: IR.BranchTargets .......................   Passed    0.01 sec
+21/39 Test  #3: IR.ConstantAndParameter ................   Passed    0.02 sec
+22/39 Test #10: IR.BranchTargets .......................   Passed    0.01 sec
       Start 11: IR.BlockBoundaries
-22/38 Test #11: IR.BlockBoundaries .....................   Passed    0.01 sec
-      Start 14: IR.PlainContinuation
-23/38 Test #14: IR.PlainContinuation ...................   Passed    0.01 sec
-      Start 20: Parser.Recovery
-24/38 Test #20: Parser.Recovery ........................   Passed    0.01 sec
       Start  1: IR.DefinitionOrder
-25/38 Test  #1: IR.DefinitionOrder .....................   Passed    0.01 sec
-      Start 22: Lexer.Tokens
-26/38 Test #22: Lexer.Tokens ...........................   Passed    0.01 sec
+23/39 Test #11: IR.BlockBoundaries .....................   Passed    0.01 sec
+24/39 Test  #1: IR.DefinitionOrder .....................   Passed    0.01 sec
+      Start 21: Parser.Recovery
+      Start 23: Lexer.Tokens
+25/39 Test #23: Lexer.Tokens ...........................   Passed    0.01 sec
+      Start 28: Optimizer.PreservesNonFiniteAndCalls
+26/39 Test #21: Parser.Recovery ........................   Passed    0.01 sec
+      Start 14: IR.PlainContinuation
+27/39 Test #28: Optimizer.PreservesNonFiniteAndCalls ...   Passed    0.01 sec
       Start  6: IR.MetadataAndResult
-27/38 Test  #6: IR.MetadataAndResult ...................   Passed    0.01 sec
-      Start 27: Optimizer.PreservesNonFiniteAndCalls
-28/38 Test #27: Optimizer.PreservesNonFiniteAndCalls ...   Passed    0.01 sec
-      Start 19: Sema.BuiltinsAndCasts
-29/38 Test #19: Sema.BuiltinsAndCasts ..................   Passed    0.01 sec
-      Start 25: Lexer.EmbeddedNul
-30/38 Test #25: Lexer.EmbeddedNul ......................   Passed    0.01 sec
-      Start  4: IR.Terminator
-31/38 Test  #4: IR.Terminator ..........................   Passed    0.01 sec
+28/39 Test #14: IR.PlainContinuation ...................   Passed    0.01 sec
+      Start 20: Sema.BuiltinsAndCasts
+29/39 Test  #6: IR.MetadataAndResult ...................   Passed    0.01 sec
       Start  7: IR.TypedOperands
-32/38 Test  #7: IR.TypedOperands .......................   Passed    0.01 sec
-      Start 21: Parser.LeftAssociative
-33/38 Test #21: Parser.LeftAssociative .................   Passed    0.01 sec
-      Start 26: Optimizer.Identities
-34/38 Test #26: Optimizer.Identities ...................   Passed    0.01 sec
-      Start 23: Lexer.Symbols
-35/38 Test #23: Lexer.Symbols ..........................   Passed    0.01 sec
+30/39 Test #20: Sema.BuiltinsAndCasts ..................   Passed    0.01 sec
+      Start 26: Lexer.EmbeddedNul
+31/39 Test  #7: IR.TypedOperands .......................   Passed    0.01 sec
+      Start 22: Parser.LeftAssociative
+32/39 Test #22: Parser.LeftAssociative .................   Passed    0.01 sec
+      Start  4: IR.Terminator
+33/39 Test #26: Lexer.EmbeddedNul ......................   Passed    0.01 sec
+      Start 27: Optimizer.Identities
+34/39 Test  #4: IR.Terminator ..........................   Passed    0.01 sec
+      Start 24: Lexer.Symbols
+35/39 Test #27: Optimizer.Identities ...................   Passed    0.01 sec
       Start  2: IR.ArityAndTypes
-36/38 Test  #2: IR.ArityAndTypes .......................   Passed    0.01 sec
-37/38 Test #31: golden .................................   Passed    4.88 sec
-38/38 Test #33: differential ...........................   Passed    8.73 sec
+36/39 Test #24: Lexer.Symbols ..........................   Passed    0.01 sec
+      Start 16: IR.PrintIsAnEffect
+37/39 Test  #2: IR.ArityAndTypes .......................   Passed    0.01 sec
+38/39 Test #16: IR.PrintIsAnEffect .....................   Passed    0.01 sec
+39/39 Test #34: differential ...........................   Passed    8.70 sec
 
-100% tests passed out of 38
+100% tests passed out of 39
 
-Total Test time (real) =   8.73 sec
+Total Test time (real) =   8.72 sec

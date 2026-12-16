@@ -89,6 +89,8 @@ The example prints `30`. Keep the runtime archive next to `axc` and a C linker d
 
 ## Inspect compilation
 
+For a small numerical example, try `./axiom run examples/mean.ax`. It prints the count, updated mean and whether the mean exceeds 5. The [walkthrough](docs/IR.md#updating-a-running-mean) explains how to change the reading and inspect the calculation.
+
 After the quick start, try `build/quickstart/axc --dump-ir tests/lit/ir/scale.ax` to trace a multiplication from its source location to its operands. The [experimental typed dump](docs/IR.md) covers scalar arithmetic, comparisons and [short-circuit branches](docs/IR.md#following-a-short-circuit). Native code uses the direct LLVM backend by default. [Run a scalar example through the graph](docs/IR.md#running-the-graph) with the experimental `--via-ir` option.
 
 ```bash

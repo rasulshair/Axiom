@@ -2,6 +2,7 @@
 
 ## Unreleased · December 16, 2026
 
+- Run an [editable running mean](IR.md#updating-a-running-mean) and print scalar values through either native path.
 - Compile [forward scalar graphs](IR.md#running-the-graph) with `--via-ir` and compare their native results and traps with direct lowering.
 - Compare [generated Boolean programs](DEVELOPMENT.md#generated-boolean-programs) with their verified control-flow graphs under sanitizers.
 - Inspect [nested conditionals and early returns](IR.md#following-an-early-return) in the experimental dump.

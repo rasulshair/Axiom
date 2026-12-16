@@ -194,6 +194,19 @@ Note: Google Test filter = IR.UnsupportedArmDoesNotPrintAPrefix
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.PrintIsAnEffect
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.PrintIsAnEffect
+[       OK ] IR.PrintIsAnEffect (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = IR.VerifiedGraphAccess
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -438,13 +451,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 28 tests, 2 workers --
+-- Testing: 29 tests, 2 workers --
 Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
 
-Testing Time: 2.51s
+Testing Time: 2.08s
 
-Total Discovered Tests: 28
-  Passed: 28 (100.00%)
+Total Discovered Tests: 29
+  Passed: 29 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -461,6 +474,9 @@ fit.ax ['-O2', '--unchecked'] PASS
 matmul.ax ['-O0'] PASS
 matmul.ax ['-O3'] PASS
 matmul.ax ['-O2', '--unchecked'] PASS
+mean.ax ['-O0'] PASS
+mean.ax ['-O3'] PASS
+mean.ax ['-O2', '--unchecked'] PASS
 
 PASS examples branches -O0
 PASS examples branches -O1
@@ -487,6 +503,11 @@ PASS examples matmul -O1
 PASS examples matmul -O2 --no-fold
 PASS examples matmul -O3 --no-dce
 PASS examples matmul -O3 --unchecked -march=native
+PASS examples mean -O0
+PASS examples mean -O1
+PASS examples mean -O2 --no-fold
+PASS examples mean -O3 --no-dce
+PASS examples mean -O3 --unchecked -march=native
 PASS bench/kernels dot -O0
 PASS bench/kernels dot -O1
 PASS bench/kernels dot -O2 --no-fold
@@ -528,13 +549,13 @@ Checked trap 5 % 0 PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 1.366s
+Ran 9 tests in 1.289s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.156s
+Ran 14 tests in 0.135s
 
 OK
 

@@ -39,3 +39,7 @@ With `--via-ir`, each surviving scalar function goes through the [graph verifier
 Axiom numbers blocks in forward order. LLVM allows arbitrary block layout. The [emitter](../src/irgen/lower.cpp) creates all destination blocks first and records a pair of value and actual LLVM predecessor for each value-carrying jump. It can then construct a complete phi instruction when it reaches a join. An integer division inserts a guard, a trap block and a success block. Recording the original block instead of the current insertion block would give the phi an incoming edge that does not exist. The [native fixture](../tests/lit/ir/native.ax) checks the success edge.
 
 Back edges would require a second pass to resolve incoming values. Until verification and emission both support them, a remaining loop yields a diagnostic. Refusing unsupported functions keeps it clear which path produced an executable.
+
+## Observable output
+
+A `print` instruction consumes one scalar and produces no value. It remains in its original block even if no later instruction uses its input. Modeling it as a value would allow an invalid use of the runtime's void result. The [verifier](../tests/unit/ir.cpp) rejects such uses and the [execution test](../tests/ir_native.py) checks that a trapping argument prints nothing, earlier output survives and later calls never run. Both native paths use the same runtime interface. It takes a zero-extended 32-bit value for a Boolean.

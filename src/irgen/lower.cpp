@@ -95,6 +95,13 @@ class Lowering {
     }
     return b.CreateInBoundsGEP(b.getDoubleTy(), slot.ptr, offset);
   }
+  Value *printValue(Value *value) {
+    auto *ty = value->getType();
+    if (ty->isIntegerTy(1))
+      return runtime("ax_print_bool", b.getVoidTy(), {b.CreateZExt(value, b.getInt32Ty())});
+    return runtime(ty->isDoubleTy() ? "ax_print_f64" : "ax_print_i64", b.getVoidTy(),
+                   {value});
+  }
   Value *call(const Node &n) {
     llvm::SmallVector<Value *, 4> args;
     for (const auto &arg : n.kids)
@@ -102,13 +109,8 @@ class Lowering {
     const auto &s = n.text;
     if (s == "clock")
       return runtime("ax_clock", b.getDoubleTy(), {});
-    if (s == "print") {
-      if (n.at(0).type == Bool)
-        return runtime("ax_print_bool", b.getVoidTy(),
-                       {b.CreateZExt(args[0], b.getInt32Ty())});
-      return runtime(n.at(0).type == F64 ? "ax_print_f64" : "ax_print_i64", b.getVoidTy(),
-                     args);
-    }
+    if (s == "print")
+      return printValue(args[0]);
     if (s == "sqrt")
       return b.CreateUnaryIntrinsic(llvm::Intrinsic::sqrt, args[0]);
     if (s == "abs") {
@@ -444,6 +446,9 @@ class Lowering {
           values[i] = phi;
           break;
         }
+        case Op::Print:
+          printValue(operand());
+          break;
         case Op::Return:
           b.CreateRet(operand());
           break;

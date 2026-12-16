@@ -1,0 +1,13 @@
+// Update a running mean without storing the previous samples.
+// Change the new reading from 10.0 to 6.0 to cross the threshold.
+fn main() -> i64 {
+    let count = 3;
+    let mean = 4.0;
+    let reading = 10.0;
+    let next = count + 1;
+    let updated = mean + (reading - mean) / (next as f64);
+    print(next);
+    print(updated);
+    print(updated > 5.0);
+    return 0;
+}

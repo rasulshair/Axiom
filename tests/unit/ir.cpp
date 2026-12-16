@@ -234,8 +234,8 @@ TEST(IR, PlainContinuation) {
   invalid(fn, "unreachable");
 }
 TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
-  for (const auto *arm : {"if probe() { return 0; }", "if true { print(1); }",
-                          "if false {return 1;} else {print(2);}"}) {
+  for (const auto *arm : {"if probe() { return 0; }", "if true { probe(); }",
+                          "if false {return 1;} else {probe();}"}) {
     Diagnostics d;
     std::string src = std::string("fn probe()->bool {return true;} fn main()->i64 {") +
                       arm + "return 0;}";
@@ -247,6 +247,22 @@ TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
     EXPECT_TRUE(d.failed());
     EXPECT_TRUE(out.str().empty());
   }
+}
+TEST(IR, PrintIsAnEffect) {
+  auto fn = product();
+  fn.code.insert(fn.code.begin() + 3, {Op::Print, Void, {}, {2}, {}});
+  Diagnostics d;
+  EXPECT_TRUE(ir::verify(fn, d));
+  fn.code[4].operands = {3};
+  invalid(fn, "earlier definition");
+  fn.code[4].operands = {2};
+  fn.code[3].type = I64;
+  invalid(fn, "operands");
+  fn.code[3].type = Void;
+  fn.code[3].operands.clear();
+  invalid(fn, "operands");
+  fn.code[3].operands = {1, 2};
+  invalid(fn, "operands");
 }
 TEST(IR, VerifiedGraphAccess) {
   Diagnostics d;

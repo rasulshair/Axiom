@@ -63,6 +63,8 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
     return inst.type == Bool && args.empty();
   case Op::Goto:
     return inst.type == Void && args.empty();
+  case Op::Print:
+    return inst.type == Void && args.size() == 1 && scalar(fn.code[args[0]].type);
   case Op::Return:
     return inst.type == Void && has(fn.result);
   }
@@ -71,6 +73,7 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
 bool terminator(Op op) {
   return op == Op::Branch || op == Op::Jump || op == Op::Goto || op == Op::Return;
 }
+bool definesValue(Op op) { return !terminator(op) && op != Op::Print; }
 // Blocks are in topological order. Once a block is visited its predecessors
 // and their immediate dominators are final. This does not accept loop edges.
 struct Flow {
@@ -155,14 +158,14 @@ bool verify(const Function &fn, Diagnostics &d) {
     const auto &inst = fn.code[i];
     if (inst.loc.line == 0 || inst.loc.column == 0)
       return error(fn.loc, "invalid IR source location");
-    if (!terminator(inst.op) && !scalar(inst.type))
+    if (definesValue(inst.op) && !scalar(inst.type))
       return error(inst.loc, "expected scalar result type");
     if (inst.op == Op::Param && i && fn.code[i - 1].op != Op::Param)
       return error(inst.loc, "parameter follows a computation");
     if (inst.op == Op::Constant ? !constant(inst) : !inst.literal.empty())
       return error(inst.loc, "invalid constant payload");
     for (auto id : inst.operands) {
-      if (id >= i || terminator(fn.code[id].op))
+      if (id >= i || !definesValue(fn.code[id].op))
         return error(inst.loc, "operand requires an earlier definition");
       if (!flow.dominates(id, i))
         return error(inst.loc, "definition must dominate its use");
@@ -319,6 +322,13 @@ struct Builder {
       values[n.id] = *id;
       return Exit::Continue;
     }
+    if (n.tag == Tag::Eval && n.at(0).tag == Tag::Call && n.at(0).text == "print") {
+      auto id = expression(n.at(0).at(0));
+      if (!id)
+        return Exit::Error;
+      emit(Op::Print, Void, n.at(0).loc, {*id});
+      return Exit::Continue;
+    }
     if (n.tag == Tag::Return) {
       auto id = expression(n.at(0));
       if (!id)
@@ -347,9 +357,10 @@ struct Builder {
   }
 };
 void print(std::ostream &out, const Function &fn) {
-  constexpr const char *names[] = {
-      "param", "const", "neg", "not", "to_f64", "add", "sub",  "mul",  "div",  "rem", "eq",
-      "ne",    "lt",    "gt",  "le",  "ge",     "br",  "jump", "join", "goto", "ret"};
+  constexpr const char *names[] = {"param", "const", "neg",   "not", "to_f64", "add",
+                                   "sub",   "mul",   "div",   "rem", "eq",     "ne",
+                                   "lt",    "gt",    "le",    "ge",  "br",     "jump",
+                                   "join",  "goto",  "print", "ret"};
   static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
   size_t block = 0;
@@ -360,7 +371,7 @@ void print(std::ostream &out, const Function &fn) {
     }
     const auto &inst = fn.code[i];
     out << "  ";
-    if (!terminator(inst.op))
+    if (definesValue(inst.op))
       out << '%' << i << ": " << inst.type.str() << " = ";
     out << names[static_cast<size_t>(inst.op)];
     if (!inst.literal.empty())

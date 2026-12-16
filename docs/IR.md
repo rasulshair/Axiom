@@ -56,11 +56,25 @@ The [second version of choose](../tests/lit/ir/returns.ax) computes the same Boo
 
 ## Contract
 
-- The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Each non-terminator defines a value at its instruction index. Terminators use indices without defining values.
+- The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Values are named by instruction index. Terminators and `print` occupy indices without defining values.
 - Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Values have scalar type `i64`, `f64` or `bool`. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
 - Numeric negation preserves its operand type. Boolean negation takes and returns a Boolean. The sole conversion takes an integer to a double. Binary arithmetic requires both inputs and the result to share a numeric type. Remainder is integer-only. Division and remainder remain explicit operations because they may trap. A return takes a value of the declared result type and defines no value.
-- Bodies support immutable scalar bindings, nested short-circuit expressions, conditionals and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mutable bindings, calls, loops and procedures require further work.
+- Bodies support immutable scalar bindings, nested short-circuit expressions, conditionals, scalar `print` statements and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mutable bindings, other calls, loops and procedures require further work.
 - Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Back edges are rejected.
+
+## Updating a running mean
+
+The [editable example](../examples/mean.ax) starts with three readings averaging 4. A new reading of 10 changes the mean by one fourth of the difference between 10 and 4. Try the direct path, inspect the typed operations and run the graph.
+
+```sh
+./axiom run examples/mean.ax
+build/quickstart/axc --dump-ir examples/mean.ax
+work=$(mktemp -d)
+build/quickstart/axc --via-ir -O3 examples/mean.ax -o "$work/mean"
+"$work/mean"
+```
+
+Expect `4`, `5.5` and `true`, each on its own line. Change the reading to `6.0` and recompile. The answers become `4`, `4.5` and `false`. Each `print` takes one argument. Look up its definition by index to find the value's type. The [C++ check](../bench/cpp/reference.cpp) uses the four readings directly.
 
 ## Running the graph
 

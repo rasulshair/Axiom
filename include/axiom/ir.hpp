@@ -23,6 +23,7 @@ enum class Op : uint8_t {
   Jump,
   Join,
   Goto,
+  Print,
   Return
 };
 

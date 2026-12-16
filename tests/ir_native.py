@@ -23,6 +23,12 @@ def check(compiler, fixture, work):
 
     compare(fixture, (0, '', ''))
     compare(fixture.with_name('returns.ax'), (0, '', ''))
+    compare(fixture.with_name('output.ax'), (2, '7\n-0\ntrue\n', 'axiom:5:13: invalid i64 division\n'))
+    mean = Path(__file__).resolve().parents[1] / 'examples/mean.ax'
+    compare(mean, (0, mean.with_suffix('.out').read_text(), ''))
+    edited = work / 'mean.ax'
+    edited.write_text(mean.read_text().replace('let reading = 10.0;', 'let reading = 6.0;'))
+    compare(edited, (0, '4\n4.5\nfalse\n', ''))
     source = work / 'guard.ax'
     # A nonzero success value makes ignoring a taken path observable.
     source.write_text('fn main() -> i64 { if 4 / 2 == 2 && !(1 > 2) { return 37; } return 0; }')
