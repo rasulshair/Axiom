@@ -41,6 +41,9 @@ class Campaigns(unittest.TestCase):
     def test_pruned_execute_inputs(self):
         self.check_generated('fuzz-execute-20261217T105050Z', 16)
 
+    def test_array_inputs(self):
+        self.check_generated('fuzz-array-20261217T112106Z', 16)
+
     def check_generated(self, name, limit):
         path = self.folder / (name + '.json')
         for ext in ('.json', '.log.gz'):

@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 17, 2026, Pacific time · v1.0 reference compiler verified · opt-in scalar IR compilation**
+**December 17, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph compilation**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -301,7 +301,47 @@ No independent usage feedback. The direct backend remains unchanged;
 experimental passes and the graph are opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6)
 remains open pending merge clearance.
 
+## Independent generated-array verification
+
+The graph alias proof at [fac5e55](https://github.com/rasulshair/Axiom/commit/fac5e55b131a81a78ce89b822ec6c8f39d4a8464)
+passed all four [push CI](https://github.com/rasulshair/Axiom/actions/runs/50046106515)
+jobs. All four [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50046117268)
+jobs also succeeded; the development branch has not been merged.
+
+The [bounded source model](../tests/fuzz/array_oracle.hpp) independently calculates
+array updates, zero initialization, signed-zero bit patterns, scalar snapshots,
+scope exit, early return and the first failing bounds check. It compares exact
+results and trap metadata with the graph interpreter, and checks that both
+scalar passes individually and together preserve graph behavior. The two
+new [fixed tests](../tests/unit/execute.cpp) cover the generated cases and
+detect an intentional changed floating-point literal. The campaign does not
+run LLVM or native code and does not model borrowed parameter aliasing; the
+separate native suites cover that behavior.
+
+The [campaign](../metrics/fuzz-array-20261217T112106Z.json) and [raw log](../metrics/fuzz-array-20261217T112106Z.log.gz)
+record 253,106 executions in 901.38 seconds (898.10 CPU seconds) with no
+crash artifacts or sanitizer findings. The recorded compiler source hashes
+match [6e5126c](https://github.com/rasulshair/Axiom/commit/6e5126c616adaa7ad6ab090ed7248bd0aa9848a5);
+the test-only oracle files have separate hashes. All 813 saved input files
+were preserved in the [corpus archive](../metrics/verification/array-corpus.tar.gz).
+The current sanitizer-instrumented graph frontend replayed those inputs:
+[814 executions](../metrics/verification/array-corpus-replay.log.gz) without
+findings, excluded from cumulative counts. Nine distinct campaign logs now
+total 19,524,577 executions towards 500 million.
+
+All 83 test groups passed in each of the five [local configurations](../metrics/verification/matrix.json)
+and coverage build. The 341 release checks include repeated modes; the 1,000
+distinct-test target is not established. Coverage remained 96.34% lines and
+93.71% branches. Local ASan and UBSan passed with leak detection disabled.
+Formatting, static analysis, 13 campaign record tests and 50 release-evidence
+checks passed, and all eight reports reproduced twice from the staged tree.
+Compiler/runtime source did not change from the preceding validated alias
+revision. The benchmark count is still 12 of 50. No independent usage feedback.
+The opt-in backend is not the default and the main revision remains the
+accepted v1.0 reference.
+
 ## Next objective
 
-Integrate and reproduce the independently modeled generated-array campaign,
-including replay of its saved corpus on the current graph path.
+Verify short and nonmultiple vector lengths, non-vector-aligned row strides,
+loop-carried alias dependencies and ordered floating-point reductions in the
+graph and accepted native paths.

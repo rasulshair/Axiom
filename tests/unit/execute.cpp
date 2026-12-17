@@ -1,4 +1,4 @@
-#include "../fuzz/execute_oracle.hpp"
+#include "../fuzz/array_oracle.hpp"
 #include <gtest/gtest.h>
 using namespace ax;
 namespace {
@@ -61,5 +61,27 @@ TEST(ExecuteGraph, CompareAllPasses) {
                                          {24, 25, 26, 27, 28, 29, 30, 31},
                                          {31, 5, 12, 0, 11}})
     checkGeneratedExecution(data);
+}
+TEST(ExecuteArrays, IndependentSourceModel) {
+  for (const auto &data : std::vector<std::vector<uint8_t>>{{},
+                                                            {0, 1, 11, 5, 1},
+                                                            {4, 9, 4, 9},
+                                                            {14, 6, 4},
+                                                            {98, 7, 5, 1},
+                                                            {3, 10, 8, 1},
+                                                            {255, 254, 253, 252, 251, 250}})
+    checkArrayExecution(data);
+}
+TEST(ExecuteArrays, DetectArrayDataChange) {
+  auto graph =
+      graphFor("fn main()->i64{let mut a:[f64;2];a[1]=-0.0;print(a[1]);return 0;}");
+  auto expected = execute(graph);
+  EXPECT_EQ(expected.output, (std::vector<std::string>{floatTrace(uint64_t{1} << 63)}));
+  for (auto &inst : graph.code)
+    if (inst.op == ir::Op::Constant && inst.type == F64)
+      inst.literal = "2.0";
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(graph, d));
+  EXPECT_NE(execute(graph), expected);
 }
 } // namespace

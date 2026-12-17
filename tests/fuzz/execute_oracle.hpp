@@ -10,6 +10,9 @@ struct Execution {
   Stop stop = Stop::Budget;
   int64_t value = 0;
   unsigned line = 0, column = 0;
+  bool bounds = false;
+  int64_t index = 0;
+  uint64_t extent = 0;
   std::vector<std::string> output;
   std::vector<size_t> blocks;
   bool operator==(const Execution &) const = default;
@@ -29,12 +32,15 @@ inline ir::Function graphFor(const std::string &source) {
   return *fn;
 }
 
-// Test-only interpreter for no-parameter integer/Boolean graphs. Values hold
+inline std::string floatTrace(uint64_t bits) { return "f64:" + std::to_string(bits); }
+
+// Test-only interpreter for bounded, no-parameter graphs. Values hold
 // bits, not C++ signed arithmetic. Block-entry fuel is invariant under DSE
 // because the passes preserve control-flow edges (even on a nonterminating path).
 inline Execution execute(const ir::Function &fn, size_t fuel = 128) {
   using ir::Op;
   std::vector<std::optional<uint64_t>> value(fn.code.size()), storage(fn.code.size());
+  std::vector<std::optional<std::vector<uint64_t>>> arrays(fn.code.size());
   uint64_t incoming = 0;
   size_t block = 0;
   Execution result;
@@ -44,14 +50,25 @@ inline Execution execute(const ir::Function &fn, size_t fuel = 128) {
     const auto end = block + 1 < fn.starts.size() ? fn.starts[block + 1] : fn.code.size();
     for (size_t i = fn.starts[block]; i < end; ++i) {
       const auto &inst = fn.code[i];
-      if (inst.type == F64)
-        std::abort();
       auto arg = [&](size_t n) { return value.at(inst.operands.at(n)).value(); };
+      auto element = [&]() -> uint64_t & {
+        const auto ref = inst.operands[0];
+        const auto shape = fn.code.at(ref).type;
+        const auto offset = shape.cols ? arg(1) * shape.cols + arg(2) : arg(1);
+        return arrays.at(ref).value().at(offset);
+      };
       auto &out = value[i];
+      if (inst.type == F64 && inst.op != Op::Constant && inst.op != Op::Slot &&
+          inst.op != Op::Load && inst.op != Op::Negate && inst.op != Op::ArrayLoad &&
+          inst.op != Op::ToF64)
+        std::abort();
       switch (inst.op) {
       case Op::Constant:
-        out = inst.type == Bool ? uint64_t(inst.literal == "true")
-                                : uint64_t(std::stoll(inst.literal));
+        if (inst.type == F64)
+          out = std::bit_cast<uint64_t>(std::stod(inst.literal));
+        else
+          out = inst.type == Bool ? uint64_t(inst.literal == "true")
+                                  : uint64_t(std::stoll(inst.literal));
         break;
       case Op::Slot:
         storage[i] = arg(0);
@@ -63,7 +80,7 @@ inline Execution execute(const ir::Function &fn, size_t fuel = 128) {
         storage.at(inst.operands[0]) = arg(1);
         break;
       case Op::Negate:
-        out = uint64_t{0} - arg(0);
+        out = inst.type == F64 ? arg(0) ^ (uint64_t{1} << 63) : uint64_t{0} - arg(0);
         break;
       case Op::Not:
         out = !arg(0);
@@ -121,12 +138,17 @@ inline Execution execute(const ir::Function &fn, size_t fuel = 128) {
       case Op::Back:
         block = inst.targets.at(0);
         break;
-      case Op::Print:
-        result.output.push_back(fn.code[inst.operands[0]].type == Bool
-                                    ? (arg(0) ? "true" : "false")
-                                    : std::to_string(signedValue(arg(0))));
+      case Op::Print: {
+        const auto type = fn.code[inst.operands[0]].type;
+        result.output.push_back(type == F64    ? floatTrace(arg(0))
+                                : type == Bool ? (arg(0) ? "true" : "false")
+                                               : std::to_string(signedValue(arg(0))));
         break;
+      }
       case Op::Return:
+        for (const auto &array : arrays)
+          if (array)
+            std::abort();
         result.stop = Stop::Returned;
         result.value = signedValue(arg(0));
         return result;
@@ -138,22 +160,51 @@ inline Execution execute(const ir::Function &fn, size_t fuel = 128) {
       case Op::Min:
       case Op::Max:
       case Op::Clock:
-      case Op::ArrayLocal:
-      case Op::ArrayEnd:
-      case Op::CheckIndex:
-      case Op::ArrayLoad:
-      case Op::ArrayStore:
-      case Op::ToF64:
         std::abort();
+      case Op::ArrayLocal:
+        if (arrays[i] || inst.type.count() > 8193)
+          std::abort();
+        arrays[i].emplace(inst.type.count(), 0);
+        break;
+      case Op::ArrayEnd:
+        if (!arrays.at(inst.operands[0]))
+          std::abort();
+        arrays.at(inst.operands[0]).reset();
+        break;
+      case Op::CheckIndex: {
+        auto shape = fn.code.at(inst.operands[0]).type;
+        auto extent = inst.dimension ? shape.cols : shape.rows;
+        const auto idx = signedValue(arg(1));
+        if (idx < 0 || uint64_t(idx) >= extent) {
+          result.stop = Stop::Trap;
+          result.bounds = true;
+          result.index = idx;
+          result.extent = extent;
+          result.line = inst.loc.line;
+          result.column = inst.loc.column;
+          return result;
+        }
+        out = arg(1);
+        break;
+      }
+      case Op::ArrayLoad:
+        out = element();
+        break;
+      case Op::ArrayStore:
+        element() = arg(inst.operands.size() - 1);
+        break;
+      case Op::ToF64:
+        out = std::bit_cast<uint64_t>(double(signedValue(arg(0))));
+        break;
       }
     }
   }
   return result;
 }
 
-inline void checkExecution(const std::string &source) {
+inline Execution checkExecution(const std::string &source, size_t fuel = 128) {
   const auto graph = graphFor(source);
-  const auto expected = execute(graph);
+  const auto expected = execute(graph, fuel);
   // Also compare the two transformations in combination, in compiler order.
   for (unsigned mode = 1; mode < 4; ++mode) {
     auto candidate = graph;
@@ -162,9 +213,10 @@ inline void checkExecution(const std::string &source) {
       std::abort();
     if ((mode & 2) && !ir::eliminateDeadStores(candidate, d))
       std::abort();
-    if (!ir::verify(candidate, d) || d.failed() || execute(candidate) != expected)
+    if (!ir::verify(candidate, d) || d.failed() || execute(candidate, fuel) != expected)
       std::abort();
   }
+  return expected;
 }
 
 inline void checkGeneratedExecution(std::span<const uint8_t> input) {

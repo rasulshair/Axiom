@@ -315,5 +315,37 @@ class AliasEvidence(unittest.TestCase):
             metrics.validate_alias_paths(self.paths[:-1])
 
 
+class ArrayReplayEvidence(unittest.TestCase):
+    def setUp(self):
+        self.campaign = json.loads((ROOT / 'metrics/fuzz-array-20261217T112106Z.json').read_text())
+        base = ROOT / 'metrics/verification'
+        self.record = json.loads((base / 'array-corpus-replay.json').read_text())
+        self.archive = (base / 'array-corpus.tar.gz').read_bytes()
+        self.log = gzip.decompress((base / 'array-corpus-replay.log.gz').read_bytes())
+
+    def test_complete_corpus_replay(self):
+        self.assertEqual(metrics.validate_array_replay(self.campaign, self.record,
+                                                       self.archive, self.log), (813, 814))
+
+    def test_archive_changed(self):
+        with self.assertRaisesRegex(ValueError, 'invalid array replay provenance'):
+            metrics.validate_array_replay(self.campaign, self.record, self.archive + b'x', self.log)
+
+    def test_replay_not_part_of_total(self):
+        self.record['included_in_campaign_totals'] = True
+        with self.assertRaisesRegex(ValueError, 'invalid array replay provenance'):
+            metrics.validate_array_replay(self.campaign, self.record, self.archive, self.log)
+
+    def test_wrong_seed_in_archive(self):
+        self.campaign['seeds']['seed-0'] = '11'
+        with self.assertRaisesRegex(ValueError, 'changed saved array corpus'):
+            metrics.validate_array_replay(self.campaign, self.record, self.archive, self.log)
+
+    def test_wrong_execution_count(self):
+        self.record['executions'] += 1
+        with self.assertRaisesRegex(ValueError, 'incomplete or failed'):
+            metrics.validate_array_replay(self.campaign, self.record, self.archive, self.log)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 kind=${1:-frontend}
 seconds=${2:-600}
-case "$kind" in lexer|parser|frontend|logic|flow|execute) ;; *) exit 2;; esac
+case "$kind" in lexer|parser|frontend|logic|flow|execute|array) ;; *) exit 2;; esac
 [[ $seconds =~ ^[1-9][0-9]*$ ]] || { echo 'Expected a positive duration in seconds' >&2; exit 2; }
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 work="build/corpus-$kind-$stamp"
@@ -20,10 +20,12 @@ kind,seconds,work,stamp=sys.argv[1:]
 path=pathlib.Path('metrics')/('fuzz-'+kind+'-'+stamp)
 corpus=['tests/fuzz/corpus']
 limit=4096
-if kind in ('flow','execute'):
+if kind in ('flow','execute','array'):
     corpus=[]
     limit=16
     seeds = ([8,6,3], [11,5,10,1], [12,13,9,14,15]) if kind=='flow' else ([8,6,3], [28,29,31], [24,26,12,19,17,30])
+    if kind=='array':
+        seeds = ([0,1,11,5,1], [4,9,4,9], [14,6,4], [98,7,5,1], [3,10,8,1])
     for i,seed in enumerate(seeds):
         (pathlib.Path(work)/f'seed-{i}').write_bytes(bytes(seed))
 elif kind=='logic':

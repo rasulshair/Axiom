@@ -275,3 +275,35 @@ syntax and type fixture, checks identical diagnostics and ensures an existing
 output file remains unchanged. These are additional route checks on the same
 negative inputs, not additional distinct tests. Discarding a valid local or
 borrowed array reference does not load an element or extend ownership.
+
+## Generated array programs
+
+```sh
+cmake --preset fuzz
+cmake --build build/fuzz --target fuzz_array
+bash scripts/fuzz.sh array 900
+```
+
+Each input of at most 16 bytes describes a bounded fixed-shape array program.
+The [generator and independent model](../tests/fuzz/array_oracle.hpp) build
+expected values and exact floating-point bit traces independently of the IR
+builder. They cover checked array indices, zero initialization, writes,
+signed zero, scalar snapshots, nested scopes and loops, early return, and the
+first out-of-bounds index, extent and location. The interpreter then compares
+all four combinations of scalar passes. It does not execute native code, and
+the generated programs do not exercise parameter forwarding or LLVM alias
+attributes; the native suites cover those separately. Seed-corpus replay after
+compiler changes is a regression check, excluded from cumulative campaign totals.
+The archived campaign records compiler source hashes and the independently
+matching published compiler revision, alongside the test-only oracle hashes.
+
+Replay the preserved corpus, excluding this run from campaign totals:
+
+```sh
+mkdir -p build/array-corpus-replay
+tar xzf metrics/verification/array-corpus.tar.gz -C build/array-corpus-replay
+build/fuzz/fuzz_array build/array-corpus-replay -runs=0 -max_len=16 -timeout=10 -print_final_stats=1
+```
+
+The report validator checks the archive digest, safe member names and the
+actual seeds/hashes, and compares the file inventory with the replay log.

@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'tests'))
 from graph_runtime_evidence import graph_runtime_table
 from alias_evidence import alias_runtime_table, alias_codegen_table
+from array_evidence import validate_array_replay
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
                             validate_builtin_paths, validate_procedure_paths, validate_array_paths,
@@ -86,7 +87,7 @@ def fuzz_campaigns(folder=METRICS):
     samples = {}
     digests = set()
     required = ('lexer', 'parser', 'frontend')
-    generated = {'logic': 128, 'flow': 16, 'execute': 16}
+    generated = {'logic': 128, 'flow': 16, 'execute': 16, 'array': 16}
     original = [folder / f'fuzz-{target}.json' for target in required]
     additional = sorted(set(folder.glob('fuzz-*.json')) - set(original))
     for path in original + additional:
@@ -102,18 +103,27 @@ def fuzz_campaigns(folder=METRICS):
         done = re.findall(r'^Done (\d+) runs in \d+ second\(s\)$', log, re.M)
         seeds = re.findall(r'^INFO: Seed: (\d+)$', log, re.M)
         if target in generated:
+            seed_count = 5 if target == 'array' else 3
             lengths = [flag for flag in run['command'] if flag.startswith('-max_len=')]
             require(lengths == [f'-max_len={generated[target]}']
                     and run['command'][1] == f'build/corpus-{name}'
                     and 'tests/fuzz/corpus' not in run['command']
                     and run.get('seed') is not None
-                    and re.search(r'^INFO:\s+3 files found in ' + re.escape(run['command'][1]) + r'$', log, re.M),
+                    and re.search(rf'^INFO:\s+{seed_count} files found in ' + re.escape(run['command'][1]) + r'$', log, re.M),
                     f'inconsistent generated inputs for {name}')
         require(target in (*required, *generated) and run['command'][0] == f'build/fuzz/fuzz_{target}'
                 and len(seeds) == 1 and int(seeds[0]) == run.get('seed', int(seeds[0]))
                 and done == totals == [str(run['executions'])] and run['executions'] > 0
                 and run['returncode'] == 0 and 'ERROR:' not in log and 'runtime error:' not in log,
                 f'incomplete or inconsistent {name} campaign')
+        if target == 'array':
+            require(run.get('compiler_revision') and re.fullmatch(r'[0-9a-f]{40}', run['compiler_revision'])
+                    and re.fullmatch(r'[0-9a-f]{64}', run['binary_sha256'])
+                    and len(run['seeds']) == 5 and all(
+                        re.fullmatch(r'(?:[0-9a-f]{2}){1,16}', seed) for seed in run['seeds'].values())
+                    and run['crash_artifacts'] == []
+                    and all(re.fullmatch(r'[0-9a-f]{64}', digest) for digest in run['source_sha256'].values()),
+                    f'inconsistent array provenance for {name}')
         samples[name] = run
     return samples
 
@@ -203,11 +213,16 @@ def report():
     rows = validate_trials()
     inv = inventory()
     cpu = sum(t['cpu_seconds'] for t in fuzz.values()) / 3600
+    replay_files, replay_runs = validate_array_replay(fuzz['array-20261217T112106Z'],
+        read('verification/array-corpus-replay.json'),
+        (METRICS / 'verification/array-corpus.tar.gz').read_bytes(),
+        gzip.decompress((METRICS / 'verification/array-corpus-replay.log.gz').read_bytes()))
     executions = sum(t['executions'] for t in fuzz.values())
     logic = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'logic')
     flow = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'flow')
     execute = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'execute')
-    source_inputs = executions - logic - flow - execute
+    array_runs = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'array')
+    source_inputs = executions - logic - flow - execute - array_runs
     crashes = {f for t in fuzz.values() for f in t['crash_artifacts']}
     ratios = [item['ratio'] for item in rows]
     passed = sum(r <= 1.3 for r in ratios)
@@ -222,7 +237,7 @@ def report():
     write('summary.json', dict(source=inv['source'], checks=release['checks'], line_coverage=line,
           branch_coverage=branch, fuzz_executions=executions, fuzz_cpu_hours=cpu, crash_files=len(crashes),
           source_fuzz_executions=source_inputs, logic_fuzz_executions=logic, flow_fuzz_executions=flow,
-          execute_fuzz_executions=execute,
+          execute_fuzz_executions=execute, array_fuzz_executions=array_runs,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
           within_target=passed, cases=len(rows), median_ratio=median))
     lines = ['# Axiom verification results', '',
@@ -281,13 +296,19 @@ def report():
     lines += ['', f"{executions:,} executions in approximately {cpu:.3f} CPU-hours. "
               f"Source inputs accounted for {source_inputs:,} executions, "
               f"[generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for {logic:,}, "
-              f"[generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for {flow:,}, and "
-              f"[bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for {execute:,}. "
+              f"[generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for {flow:,}, "
+              f"[bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for {execute:,}, and "
+              f"[generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for {array_runs:,}. "
               "Execution counts include repeated inputs. "
               f"Unique crash artifacts recorded across the campaigns numbered {len(crashes)}. "
               'Each archived log covers the compiler at that milestone. '
               'The metadata records any reconstruction of rounded measurements. '
-              'Saved files count the corpus on disk at exit, which can differ from the live queue.',
+               'Saved files count the corpus on disk at exit, which can differ from the live queue.',
+              '', f'The [saved array corpus](verification/array-corpus.tar.gz) contains {replay_files} files. '
+              f'The [replay log](verification/array-corpus-replay.log.gz) records {replay_runs} executions '
+              'with the current graph frontend and sanitizer-instrumented interpreter. Those replay '
+              'executions are deliberately excluded from the campaign total. '
+              '[Replay provenance](verification/array-corpus-replay.json).', '' ,
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
               f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
