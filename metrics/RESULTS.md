@@ -36,12 +36,12 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 73 CTest entries. The release configuration ran 269 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 76 CTest entries. The release configuration ran 273 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|61|
-|lit|37|
+|unit|64|
+|lit|38|
 |negative|86|
 |differential|60|
 |examples|18|
@@ -53,7 +53,7 @@ The [recorded configurations](verification/matrix.json) each passed 73 CTest ent
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.46% of lines and 93.88% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.52% of lines and 94.30% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -78,25 +78,25 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 
 ## Code inventory
 
-2,885 C++ code lines across src/ and include/. Tests have 2389 lines recognized by tokei and 466 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 75 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+2,903 C++ code lines across src/ and include/. Tests have 2469 lines recognized by tokei and 488 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 75 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|490|
-|include|206|
+|include|207|
 |runtime|35|
-|scripts|1015|
+|scripts|1026|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
 |src/driver|182|
-|src/ir|882|
-|src/irgen|548|
+|src/ir|893|
+|src/irgen|554|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|2389|
+|tests|2469|
 
 ## Compilation
 
@@ -197,3 +197,7 @@ The [scaling records](verification/constant-scale.json) compare dumps of generat
 ## Scalar math built-ins
 
 The [built-in comparison](verification/builtin-paths.jsonl) records 48 outcomes for 4 distinct input hashes, two levels and six routes. It checks scalar math, NaN handling, signed zero, trapping arguments and clock reads that must remain after dead-store elimination. Clock values are not compared or timed; the numerical example checks monotonic order. These are correctness results.
+
+## Scalar procedures
+
+The [procedure comparison](verification/procedure-paths.jsonl) records 60 outcomes for 5 distinct inputs, two levels and six routes. It checks implicit and explicit void returns, recursion, return expressions with effects, discarded trapping expressions and empty procedures. These are correctness results.

@@ -147,11 +147,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (14 ms)
-[----------] 1 test from Constants (14 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (16 ms)
+[----------] 1 test from Constants (16 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (14 ms total)
+[==========] 1 test from 1 test suite ran. (16 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -252,6 +252,19 @@ Note: Google Test filter = Liveness.ClockReadSurvivesDeadStore
 [----------] 1 test from Liveness
 [ RUN      ] Liveness.ClockReadSurvivesDeadStore
 [       OK ] Liveness.ClockReadSurvivesDeadStore (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.VoidCallsRemainPotentiallyTrapping
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.VoidCallsRemainPotentiallyTrapping
+[       OK ] Liveness.VoidCallsRemainPotentiallyTrapping (0 ms)
 [----------] 1 test from Liveness (0 ms total)
 
 [----------] Global test environment tear-down
@@ -662,6 +675,32 @@ Note: Google Test filter = IRCalls.PreserveGraphAndVerifyAfterPasses
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRProcedures.VoidCallAndReturnHaveNoValue
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRProcedures
+[ RUN      ] IRProcedures.VoidCallAndReturnHaveNoValue
+[       OK ] IRProcedures.VoidCallAndReturnHaveNoValue (0 ms)
+[----------] 1 test from IRProcedures (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRProcedures.RejectValueOnVoidReturn
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRProcedures
+[ RUN      ] IRProcedures.RejectValueOnVoidReturn
+[       OK ] IRProcedures.RejectValueOnVoidReturn (0 ms)
+[----------] 1 test from IRProcedures (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = Sema.ForwardCallAndShadow
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -880,13 +919,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 37 tests, 2 workers --
+-- Testing: 38 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 5.63s
+Testing Time: 10.57s
 
-Total Discovered Tests: 37
-  Passed: 37 (100.00%)
+Total Discovered Tests: 38
+  Passed: 38 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -980,13 +1019,13 @@ Constant propagation graph and native comparisons PASS
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 2.653s
+Ran 12 tests in 3.377s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.140s
+Ran 14 tests in 0.160s
 
 OK
 

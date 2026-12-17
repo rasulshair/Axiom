@@ -2,6 +2,7 @@
 
 ## Unreleased · December 17, 2026
 
+- Support [scalar procedures and discarded expressions](IR.md#procedures-and-discarded-values) without dropping returns, traps or effects.
 - Support [scalar math built-ins and the clock](IR.md#working-with-scalar-math) using the same LLVM operations as direct lowering.
 - Limit retained constant facts to values that may be used across block boundaries; verify preservation of loop snapshots.
 - Compile [scalar calls and recursion](IR.md#calling-another-scalar-function) in the opt-in graph with program-level signature verification.

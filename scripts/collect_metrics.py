@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'tests'))
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
-                            validate_builtin_paths)
+                            validate_builtin_paths, validate_procedure_paths)
 
 METRICS = Path('metrics')
 
@@ -178,6 +178,9 @@ def report():
     builtins = [json.loads(line) for line in
                 (METRICS / 'verification/builtin-paths.jsonl').read_text().splitlines()]
     builtin_programs = validate_builtin_paths(builtins)
+    procedures = [json.loads(line) for line in
+                  (METRICS / 'verification/procedure-paths.jsonl').read_text().splitlines()]
+    procedure_programs = validate_procedure_paths(procedures)
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -338,6 +341,11 @@ def report():
               'It checks scalar math, NaN handling, signed zero, trapping arguments and clock reads '
               'that must remain after dead-store elimination. Clock values are not compared or timed; '
               'the numerical example checks monotonic order. These are correctness results.']
+    lines += ['', '## Scalar procedures', '',
+              f'The [procedure comparison](verification/procedure-paths.jsonl) records {len(procedures)} outcomes '
+              f'for {procedure_programs} distinct inputs, two levels and six routes. It checks implicit and '
+              'explicit void returns, recursion, return expressions with effects, discarded trapping '
+              'expressions and empty procedures. These are correctness results.']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

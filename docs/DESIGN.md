@@ -113,7 +113,7 @@ checks the result type. Duplicate names, an absent or invalid main entry
 and mismatched signatures are errors. Forward and recursive references use the same lookup rather than
 depending on definition order.
 
-Only scalar parameters and scalar returns are supported. A call may print,
+Scalar parameters and scalar or void returns are supported. A call may print,
 trap or recurse without returning. The [liveness analysis](../src/ir/liveness.cpp)
 classifies it conservatively as potentially trapping. Passes preserve every
 call, including one whose result feeds a dead store, and the program is
@@ -168,3 +168,20 @@ failed clock query.
 The [native tests](../tests/ir_builtins.py) compare exact values and traps
 except for actual timestamps, which are checked only for monotonic order.
 The bounded graph execution oracle still excludes built-ins.
+
+## Void calls, returns and discarded expressions
+
+Procedures use `call_void` rather than a value-producing `call`.
+This makes the local operand rule explicit: an effect or terminator
+cannot define a scalar value. The whole-program check verifies the
+void signature exactly as for scalar calls. A void function's return has
+no operand. When a body can fall through, the builder creates a return
+at that final block. Explicit returns of void expressions first evaluate
+the expression (so a print or procedure effect remains).
+
+The experimental builder evaluates scalar expression statements even when
+their values are discarded. It preserves the operation rather than
+guessing that it is pure. The [tests](../tests/ir_procedures.py) exercise
+a discarded integer division by zero and compare observable effects with
+the direct compiler. No language semantics or default backend behavior
+change.

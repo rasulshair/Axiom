@@ -1,0 +1,10 @@
+First build and line fit passed
+Type check, LLVM IR and native assembly passed
+Edited prediction and incorrect array shape passed
+Running mean, typed graph and experimental code generation passed
+Constant scale and conflicting branch passed
+Verified scalar calls, recursion and edited arguments passed
+Scalar magnitude, clipping, monotonic clock and edited input passed
+Void procedures, recursion and edited countdown passed
+axc 0.1.0 (LLVM 18.1.8)
+Relocated installation and native execution passed

@@ -1,13 +1,9 @@
 """Compare scalar math and clock effects across native compiler routes."""
 from argparse import ArgumentParser
-import hashlib
-from itertools import count
-import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import subprocess
 
-from ir_constants import ROUTES
+from scalar_compare import compare_programs, ROUTES
 from ir_native import observe
 
 
@@ -22,30 +18,16 @@ def cases(fixture):
                               'sample=2.0;print(sample);clock();return 0;}'), (0, '2\n', '')
 
 
+def check_clock(compiler, name, path):
+    if name == 'discarded-clock':
+        rc, graph, err = observe(compiler, '--dump-ir', '--ir-cprop', '--ir-dse', path)
+        assert rc == 0 and not err and graph.count(' = clock @') == 2, (rc, graph, err)
+        rc, llvm, err = observe(compiler, '--via-ir', '--ir-cprop', '--ir-dse', '--emit-llvm', '-O0', path)
+        assert rc == 0 and not err and llvm.count('call double @ax_clock()') == 2, (rc, llvm, err)
+
+
 def check(compiler, fixture, reference, work):
-    routes = [(name, compiler, flags) for name, flags in ROUTES]
-    if reference:
-        routes.insert(0, ('reference', reference, []))
-    serial = count()
-    for name, text, expected in cases(fixture):
-        path = work / (name + '.ax')
-        path.write_text(text)
-        for level in ('-O0', '-O3'):
-            for route, exe, flags in routes:
-                binary = work / f'program-{next(serial)}'
-                subprocess.run([exe, path, level, *flags, '-o', binary], check=True, timeout=30)
-                outcome = observe(binary)
-                if outcome != expected:
-                    raise AssertionError((name, level, route, expected, outcome))
-                if reference:
-                    print(json.dumps(dict(source=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                                          level=level, route=route, status=outcome[0],
-                                          stdout=outcome[1], stderr=outcome[2])))
-        if name == 'discarded-clock':
-            rc, graph, err = observe(compiler, '--dump-ir', '--ir-cprop', '--ir-dse', path)
-            assert rc == 0 and not err and graph.count(' = clock @') == 2, (rc, graph, err)
-            rc, llvm, err = observe(compiler, '--via-ir', '--ir-cprop', '--ir-dse', '--emit-llvm', '-O0', path)
-            assert rc == 0 and not err and llvm.count('call double @ax_clock()') == 2, (rc, llvm, err)
+    compare_programs(compiler, cases(fixture), reference, work, check_clock)
 
 
 if __name__ == '__main__':

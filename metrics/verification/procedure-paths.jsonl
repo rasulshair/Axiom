@@ -1,0 +1,60 @@
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O0", "route": "reference", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O0", "route": "direct", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O0", "route": "graph", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O0", "route": "graph-dse", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O0", "route": "graph-cprop", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O0", "route": "graph-both", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O3", "route": "reference", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O3", "route": "direct", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O3", "route": "graph", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O3", "route": "graph-dse", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O3", "route": "graph-cprop", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "procedures", "sha256": "2062cc3f0a9ce7f8b6a247bd9f10463589186fde7cbad296af4a2f6fa59b0507", "level": "-O3", "route": "graph-both", "status": 0, "stdout": "1\n2\n3\n2\n1\n9\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O0", "route": "reference", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O0", "route": "direct", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O0", "route": "graph", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O0", "route": "graph-dse", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O0", "route": "graph-cprop", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O0", "route": "graph-both", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O3", "route": "reference", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O3", "route": "direct", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O3", "route": "graph", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O3", "route": "graph-dse", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O3", "route": "graph-cprop", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "empty", "sha256": "27d822ea5253f93aaedace02ddbc9d61fe8e89398a67c8f1bd4439ce87f5cfe3", "level": "-O3", "route": "graph-both", "status": 37, "stdout": "3\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O0", "route": "reference", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O0", "route": "direct", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O0", "route": "graph", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O0", "route": "graph-dse", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O0", "route": "graph-cprop", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O0", "route": "graph-both", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O3", "route": "reference", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O3", "route": "direct", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O3", "route": "graph", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O3", "route": "graph-dse", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O3", "route": "graph-cprop", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "both-arms", "sha256": "f287088fd3ee3171608ad9ba20f60852bfd1296c90bc83d585339900d7d0bc96", "level": "-O3", "route": "graph-both", "status": 0, "stdout": "1\n2\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O0", "route": "reference", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O0", "route": "direct", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O0", "route": "graph", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O0", "route": "graph-dse", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O0", "route": "graph-cprop", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O0", "route": "graph-both", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O3", "route": "reference", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O3", "route": "direct", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O3", "route": "graph", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O3", "route": "graph-dse", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O3", "route": "graph-cprop", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "loop-return", "sha256": "5e822ca75dd22c038eb5aeb3a6b44a07384ed4ca35c0828061ab6709dcc57078", "level": "-O3", "route": "graph-both", "status": 0, "stdout": "0\n1\n8\n", "stderr": ""}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O0", "route": "reference", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O0", "route": "direct", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O0", "route": "graph", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O0", "route": "graph-dse", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O0", "route": "graph-cprop", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O0", "route": "graph-both", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O3", "route": "reference", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O3", "route": "direct", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O3", "route": "graph", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O3", "route": "graph-dse", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O3", "route": "graph-cprop", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}
+{"source": "discarded-expression-trap", "sha256": "af5465912b017eb042fff8686135a7958c391078bcf9e74a9a8aebf13b0a89d2", "level": "-O3", "route": "graph-both", "status": 2, "stdout": "7\n", "stderr": "axiom:1:21: invalid i64 division\n"}

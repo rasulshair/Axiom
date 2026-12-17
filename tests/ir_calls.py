@@ -1,14 +1,9 @@
 """Compare scalar calls in all backends with separately specified answers."""
 from argparse import ArgumentParser
-import hashlib
-from itertools import count
-import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import subprocess
 
-from ir_constants import ROUTES
-from ir_native import observe
+from scalar_compare import compare_programs, ROUTES
 
 
 def cases(fixture):
@@ -34,24 +29,7 @@ def cases(fixture):
                        'let n=uncommon();print(n!=n);return 0;}'), (0, '-0\n0\ntrue\n', '')
 
 def check(compiler, fixture, reference, work):
-    routes = [(name, compiler, flags) for name, flags in ROUTES]
-    if reference:
-        routes.insert(0, ('reference', reference, []))
-    serial = count()
-    for name, text, expected in cases(fixture):
-        path = work / (name + '.ax')
-        path.write_text(text)
-        for level in ('-O0', '-O3'):
-            for route, exe, flags in routes:
-                binary = work / f'program-{next(serial)}'
-                subprocess.run([exe, path, level, *flags, '-o', binary], check=True, timeout=30)
-                outcome = observe(binary)
-                if outcome != expected:
-                    raise AssertionError((name, level, route, expected, outcome))
-                if reference:
-                    print(json.dumps(dict(source=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                                          level=level, route=route, status=outcome[0],
-                                          stdout=outcome[1], stderr=outcome[2])))
+    compare_programs(compiler, cases(fixture), reference, work)
 
 
 if __name__ == '__main__':

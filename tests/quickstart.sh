@@ -78,6 +78,15 @@ sed 's/magnitude(3.0, 4.0)/magnitude(0.0, 4.0)/' "$numerics" >"$work/edited nume
 ./axiom run "$work/edited numerics.ax" --via-ir --ir-cprop --ir-dse -O3 >"$work/edited numerics.out"
 printf '4\n2\n-2\n7\n-9\n2\ntrue\n' | diff -u - "$work/edited numerics.out"
 echo "Scalar magnitude, clipping, monotonic clock and edited input passed"
+procedures=tests/lit/ir/procedures.ax
+./axiom graph "$procedures" --ir-cprop --ir-dse >"$work/procedures.ir"
+grep -Fq 'call_void countdown' "$work/procedures.ir"
+./axiom run "$procedures" --via-ir --ir-cprop --ir-dse >"$work/procedures.out"
+printf '1\n2\n3\n2\n1\n9\n' | diff -u - "$work/procedures.out"
+sed 's/countdown(3)/countdown(2)/' "$procedures" >"$work/edited procedures.ax"
+./axiom run "$work/edited procedures.ax" --via-ir --ir-cprop --ir-dse -O3 >"$work/edited procedures.out"
+printf '1\n2\n2\n1\n9\n' | diff -u - "$work/edited procedures.out"
+echo "Void procedures, recursion and edited countdown passed"
 cmake --install build/quickstart --prefix "$work/stage"
 mv "$work/stage" "$work/local install"
 (

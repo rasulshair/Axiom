@@ -34,6 +34,7 @@ enum class Op : uint8_t {
   Max,
   Clock,
   Call,
+  CallVoid,
   Return
 };
 
@@ -44,7 +45,7 @@ struct Instruction {
   Type type;
   Loc loc;
   std::vector<size_t> operands;
-  std::string literal; // Constant spelling, or callee name for Call.
+  std::string literal; // Constant spelling, or callee name for Call or CallVoid.
   std::vector<size_t> targets{};
 };
 struct Function {

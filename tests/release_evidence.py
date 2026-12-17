@@ -209,5 +209,20 @@ class BuiltinEvidence(unittest.TestCase):
             metrics.validate_builtin_paths(self.rows)
 
 
+class ProcedureEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in
+                     (ROOT / 'metrics/verification/procedure-paths.jsonl').read_text().splitlines()]
+
+    def test_missing_procedure_observation(self):
+        with self.assertRaisesRegex(ValueError, 'missing procedure observations'):
+            metrics.validate_procedure_paths(self.rows[:-1])
+
+    def test_wrong_procedure_result(self):
+        self.rows[0]['stdout'] = 'not the expected trace\n'
+        with self.assertRaisesRegex(ValueError, 'wrong procedure outcome'):
+            metrics.validate_procedure_paths(self.rows)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -132,6 +132,7 @@ inline Execution execute(const ir::Function &fn, size_t fuel = 128) {
         return result;
       case Op::Param:
       case Op::Call:
+      case Op::CallVoid:
       case Op::Sqrt:
       case Op::Abs:
       case Op::Min:

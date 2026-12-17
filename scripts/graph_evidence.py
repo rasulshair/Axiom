@@ -202,3 +202,7 @@ def constant_scale_table(record):
                 'changed optimized scaling graph')
         fields.append('|' + '|'.join([str(n), *times, *memory]) + '|')
     return fields
+
+def validate_procedure_paths(rows):
+    from ir_procedures import cases, ROUTES
+    return validate_program_paths(rows, cases(Path('tests/lit/ir/procedures.ax')), ROUTES, 'procedure')

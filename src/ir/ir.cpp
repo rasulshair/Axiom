@@ -31,7 +31,9 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
   auto has = [&](Type t) { return args.size() == 1 && fn.code[args[0]].type == t; };
   switch (inst.op) {
   case Op::Call:
-    return std::all_of(args.begin(), args.end(),
+  case Op::CallVoid:
+    return (inst.op != Op::CallVoid || inst.type == Void) &&
+           std::all_of(args.begin(), args.end(),
                        [&](size_t id) { return scalar(fn.code[id].type); });
   case Op::Param:
   case Op::Constant:
@@ -86,7 +88,7 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
   case Op::Print:
     return inst.type == Void && args.size() == 1 && scalar(fn.code[args[0]].type);
   case Op::Return:
-    return inst.type == Void && has(fn.result);
+    return inst.type == Void && (fn.result == Void ? args.empty() : has(fn.result));
   }
   return false;
 }
@@ -94,7 +96,9 @@ bool terminator(Op op) {
   return op == Op::Branch || op == Op::Jump || op == Op::Goto || op == Op::Back ||
          op == Op::Return;
 }
-bool definesResult(Op op) { return !terminator(op) && op != Op::Print && op != Op::Store; }
+bool definesResult(Op op) {
+  return !terminator(op) && op != Op::Print && op != Op::Store && op != Op::CallVoid;
+}
 // Removing explicit back edges gives a forward graph. A back edge to a
 // dominating header cannot introduce a path that bypasses its definitions.
 struct Flow {
@@ -191,8 +195,9 @@ bool verify(const Function &fn, Diagnostics &d) {
     d.error(loc, message);
     return false;
   };
-  if (!scalar(fn.result) || fn.code.empty() || fn.code.back().op != Op::Return)
-    return error(fn.loc, "expected a scalar return");
+  if ((!scalar(fn.result) && fn.result != Void) || fn.code.empty() ||
+      fn.code.back().op != Op::Return)
+    return error(fn.loc, "expected a scalar or void return");
   Flow flow;
   if (!flow.check(fn, d))
     return false;
@@ -204,7 +209,7 @@ bool verify(const Function &fn, Diagnostics &d) {
       return error(inst.loc, "expected scalar result type");
     if (inst.op == Op::Param && i && fn.code[i - 1].op != Op::Param)
       return error(inst.loc, "parameter follows a computation");
-    if (inst.op == Op::Call) {
+    if (inst.op == Op::Call || inst.op == Op::CallVoid) {
       if (inst.literal.empty())
         return error(inst.loc, "missing call target");
     } else if (inst.op == Op::Constant ? !constant(inst) : !inst.literal.empty())
@@ -245,7 +250,7 @@ bool verify(const Graphs &program, Diagnostics &d) {
   }
   for (const auto &fn : program)
     for (const auto &inst : fn.code) {
-      if (inst.op != Op::Call)
+      if (inst.op != Op::Call && inst.op != Op::CallVoid)
         continue;
       auto target = functions.find(inst.literal);
       if (target == functions.end()) {
@@ -351,8 +356,14 @@ struct Builder {
     if (n.tag == Tag::Binary && (n.text == "&&" || n.text == "||"))
       return logical(n);
     auto op = operation(n);
-    if (n.tag == Tag::Call && scalar(n.type))
-      op = builtin(n.text).value_or(Op::Call);
+    if (n.tag == Tag::Call) {
+      if (n.text == "print")
+        op = Op::Print;
+      else if (n.type == Void)
+        op = Op::CallVoid;
+      else if (scalar(n.type))
+        op = builtin(n.text).value_or(Op::Call);
+    }
     if (!op) {
       d.error(n.loc, "experimental IR does not support this expression");
       return {};
@@ -365,7 +376,7 @@ struct Builder {
       operands.push_back(*id);
     }
     return emit(*op, n.type, n.loc, std::move(operands),
-                *op == Op::Call ? n.text : std::string{});
+                (*op == Op::Call || *op == Op::CallVoid) ? n.text : std::string{});
   }
   enum class Exit : uint8_t { Continue, Return, Error };
 
@@ -476,29 +487,26 @@ struct Builder {
       emit(Op::Store, Void, n.loc, {values.at(n.at(0).id), *rhs});
       return Exit::Continue;
     }
-    if (n.tag == Tag::Eval && n.at(0).tag == Tag::Call && n.at(0).text == "print") {
-      auto id = expression(n.at(0).at(0));
-      if (!id)
-        return Exit::Error;
-      emit(Op::Print, Void, n.at(0).loc, {*id});
-      return Exit::Continue;
-    }
-    if (n.tag == Tag::Eval && n.at(0).tag == Tag::Call && scalar(n.at(0).type)) {
+    if (n.tag == Tag::Eval && (scalar(n.at(0).type) || n.at(0).type == Void))
       return expression(n.at(0)) ? Exit::Continue : Exit::Error;
-    }
     if (n.tag == Tag::Return) {
-      auto id = expression(n.at(0));
-      if (!id)
-        return Exit::Error;
-      emit(Op::Return, Void, n.loc, {*id});
+      std::vector<size_t> operands;
+      if (!n.kids.empty()) {
+        auto id = expression(n.at(0));
+        if (!id)
+          return Exit::Error;
+        if (fn.result != Void)
+          operands.push_back(*id);
+      }
+      emit(Op::Return, Void, n.loc, std::move(operands));
       return Exit::Return;
     }
     d.error(n.loc, "experimental IR does not support this statement");
     return Exit::Error;
   }
   bool build(const ax::Function &source) {
-    if (!scalar(source.result)) {
-      d.error(source.loc, "experimental IR requires a scalar return type");
+    if (!scalar(source.result) && source.result != Void) {
+      d.error(source.loc, "experimental IR requires a scalar or void return type");
       return false;
     }
     for (const auto &param : source.params) {
@@ -508,17 +516,20 @@ struct Builder {
       }
       values[param.id] = emit(Op::Param, param.type, param.loc);
     }
-    if (statement(*source.body) == Exit::Error)
+    auto exit = statement(*source.body);
+    if (exit == Exit::Error)
       return false;
+    if (exit == Exit::Continue && source.result == Void)
+      emit(Op::Return, Void, source.body->loc);
     return verify(fn, d);
   }
 };
 void print(std::ostream &out, const Function &fn) {
   constexpr const char *names[] = {
-      "param", "const", "neg",  "not",  "to_f64", "add",   "sub",  "mul",
-      "div",   "rem",   "eq",   "ne",   "lt",     "gt",    "le",   "ge",
-      "br",    "jump",  "join", "goto", "back",   "slot",  "load", "store",
-      "print", "sqrt",  "abs",  "min",  "max",    "clock", "call", "ret"};
+      "param", "const", "neg",   "not",  "to_f64",    "add",   "sub",   "mul",  "div",
+      "rem",   "eq",    "ne",    "lt",   "gt",        "le",    "ge",    "br",   "jump",
+      "join",  "goto",  "back",  "slot", "load",      "store", "print", "sqrt", "abs",
+      "min",   "max",   "clock", "call", "call_void", "ret"};
   static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
   size_t block = 0;

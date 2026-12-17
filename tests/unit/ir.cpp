@@ -159,7 +159,7 @@ TEST(IRBuiltins, RejectInvalidSignatures) {
   invalid(fn, "operands");
 }
 TEST(IR, UnsupportedSourceForms) {
-  for (const auto *source : {"fn f() {}", "fn f(a: [f64; 2]) -> f64 {return a[0];}",
+  for (const auto *source : {"fn f(a: [f64; 2]) -> f64 {return a[0];}",
                              "fn f() -> i64 {let mut x:[f64;2];return 0;}"}) {
     Diagnostics d;
     auto p = parse(lex(std::string(source) + " fn main()->i64{return 0;}", d), d);
@@ -457,6 +457,42 @@ TEST(IRCalls, RejectDuplicateSymbols) {
   EXPECT_FALSE(ir::verify(graphs, d));
   ASSERT_EQ(d.errors.size(), 1U);
   EXPECT_NE(d.errors.front().message.find("duplicate IR function"), std::string::npos);
+}
+TEST(IRProcedures, VoidCallAndReturnHaveNoValue) {
+  Diagnostics d;
+  auto p = parse(lex("fn noop(){} fn main()->i64{noop();return 0;}", d), d);
+  analyze(p, d);
+  auto graphs = ir::lower(p, d);
+  ASSERT_TRUE(graphs);
+  const auto &noop = graphs->front();
+  EXPECT_EQ(noop.result, Void);
+  ASSERT_EQ(noop.code.size(), 1U);
+  EXPECT_EQ(noop.code.front().op, Op::Return);
+  EXPECT_TRUE(noop.code.front().operands.empty());
+  auto &main = graphs->back();
+  ASSERT_EQ(main.code.front().op, Op::CallVoid);
+  EXPECT_EQ(main.code.front().type, Void);
+  auto original = main;
+  main.code.front().type = I64;
+  invalid(main, "operands");
+  main = original;
+  main.code.back().operands = {0};
+  invalid(main, "earlier definition");
+  main = original;
+  main.code.front().op = Op::Call;
+  main.code.front().type = I64;
+  ASSERT_TRUE(ir::verify(main, d));
+  EXPECT_FALSE(ir::verify(*graphs, d));
+  ASSERT_EQ(d.errors.size(), 1U);
+  EXPECT_NE(d.errors.front().message.find("signature mismatch"), std::string::npos);
+}
+TEST(IRProcedures, RejectValueOnVoidReturn) {
+  ir::Function fn{
+      "show", Void, {}, {{Op::Param, I64, {}, {}, {}}, {Op::Return, Void, {}, {}, {}}}};
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(fn, d));
+  fn.code.back().operands = {0};
+  invalid(fn, "return operands");
 }
 TEST(IRCalls, PreserveGraphAndVerifyAfterPasses) {
   auto source = "fn main()->i64{let mut x=0;x=f();x=1;return x;}"

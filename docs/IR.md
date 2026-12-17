@@ -59,7 +59,7 @@ The [second version of choose](../tests/lit/ir/returns.ax) computes the same Boo
 - The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Values are named by instruction index. Terminators, `store` and `print` occupy indices without defining values. A `slot` defines storage and can only be read or written through a load or store.
 - Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Values have scalar type `i64`, `f64` or `bool`. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
 - Numeric negation preserves its operand type. Boolean negation takes and returns a Boolean. The sole conversion takes an integer to a double. Binary arithmetic requires both inputs and the result to share a numeric type. Remainder is integer-only. Division and remainder remain explicit operations because they may trap. A return takes a value of the declared result type and defines no value.
-- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, `while` and `for` loops, scalar `print` statements, calls to functions with scalar parameters and scalar results, and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays and void procedures require further work. Math built-ins and the clock are typed scalar instructions.
+- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, `while` and `for` loops, scalar `print` statements, calls to functions with scalar parameters and scalar results, procedures with scalar parameters, and scalar or void returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays require further work. Void procedures, math built-ins and the clock have verified graph instructions.
 - Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto`, `back` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Only `back` can target an earlier block. Its target must be a dominating loop header distinct from the entry and cannot start with a join.
 
 ## Following a mutable binding
@@ -234,3 +234,24 @@ Both native lowering paths use the same LLVM math instructions and
 runtime clock call. The passes keep a clock read even if its result is
 unused, and liveness tracks the runtime read as a potentially trapping call. The [native tests](../tests/ir_builtins.py) also cover NaN,
 signed zero, the signed integer minimum and trapping arguments.
+
+## Procedures and discarded values
+
+```sh
+./axiom graph tests/lit/ir/procedures.ax --ir-cprop --ir-dse
+./axiom run tests/lit/ir/procedures.ax --via-ir --ir-cprop --ir-dse
+```
+
+The [example](../tests/lit/ir/procedures.ax) shows a procedure that can
+return early, a recursive countdown, and two procedures returning
+other void expressions, including a print. The output is 1, 2, 3, 2,
+1 and 9 on separate lines. Edit the countdown argument from 3 to 2:
+the three disappears and the rest of the caller runs as before.
+
+A `call_void` has no result ID. The verifier rejects using it as an
+operand. An explicit or implicit void return has no operand; a scalar
+return still requires exactly one value. Discarding a value, for example
+in the expression statement `1 / 0;`, must not discard a potential
+trap or a call's effects. The [native tests](../tests/ir_procedures.py)
+check both kinds of return and these effects. Array parameters and
+local arrays are still outside the experimental graph.

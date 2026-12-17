@@ -223,3 +223,20 @@ also inspects the graph and O0 LLVM output to confirm that both unused
 clock reads remain. The raw clock readings are not archived as timing
 data. The minimal workflow edits the magnitude example and checks the
 predicted result.
+
+## Comparing scalar procedures
+
+With the same release and accepted reference builds:
+
+```sh
+python3 tests/ir_procedures.py build/release/axc tests/lit/ir/procedures.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/procedures.jsonl"
+diff -u metrics/verification/procedure-paths.jsonl "$scratch/procedures.jsonl"
+```
+
+The [archive](../metrics/verification/procedure-paths.jsonl) includes implicit
+returns, explicit returns on both arms, a loop that returns from its enclosing
+procedure, a recursive countdown and a division in an unused expression.
+The call, math and procedure tests share a native comparison runner that
+uses a fresh output path for every link. Their saved expected answers and
+input hashes remain distinct.

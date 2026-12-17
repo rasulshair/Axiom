@@ -86,6 +86,19 @@ TEST(Liveness, ClockReadSurvivesDeadStore) {
   ASSERT_TRUE(ir::eliminateDeadStores(fn, d));
   EXPECT_EQ(ir::liveness(fn, d)->calls, (ir::Ids{2}));
 }
+TEST(Liveness, VoidCallsRemainPotentiallyTrapping) {
+  Diagnostics d;
+  auto p = parse(lex("fn show(){print(7);} fn main()->i64{show();return 0;}", d), d);
+  analyze(p, d);
+  auto fn = ir::lower(p.back(), d);
+  ASSERT_TRUE(fn);
+  auto facts = ir::liveness(*fn, d);
+  ASSERT_TRUE(facts);
+  EXPECT_EQ(facts->calls, (ir::Ids{0}));
+  EXPECT_EQ(facts->mayTrap, facts->calls);
+  ASSERT_TRUE(ir::eliminateDeadStores(*fn, d));
+  EXPECT_EQ(fn->code.front().op, ir::Op::CallVoid);
+}
 TEST(Liveness, RejectUnsupportedWithoutPartialOutput) {
   Diagnostics d;
   auto p =

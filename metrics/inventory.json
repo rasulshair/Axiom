@@ -1,27 +1,27 @@
 {
   "tokei": {
     "bench": 490,
-    "include": 206,
+    "include": 207,
     "runtime": 35,
-    "scripts": 1015,
+    "scripts": 1026,
     "src/ast": 36,
     "src/backend": 211,
     "src/diag": 21,
     "src/driver": 182,
-    "src/ir": 882,
-    "src/irgen": 548,
+    "src/ir": 893,
+    "src/irgen": 554,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 2389
+    "tests": 2469
   },
   "axiom_lines": {
-    "tests": 466,
+    "tests": 488,
     "bench": 120,
     "examples": 94
   },
-  "source": 2885,
+  "source": 2903,
   "ast": [
     "Block",
     "Let",
@@ -72,7 +72,7 @@
     "expected a forward block target",
     "expected a number",
     "expected a scalar",
-    "expected a scalar return",
+    "expected a scalar or void return",
     "expected a value",
     "expected an array",
     "expected array extent",
@@ -86,7 +86,7 @@
     "expected type",
     "experimental IR does not support this expression",
     "experimental IR does not support this statement",
-    "experimental IR requires a scalar return type",
+    "experimental IR requires a scalar or void return type",
     "experimental IR requires scalar parameters",
     "expression or block too deeply nested",
     "expression too long",

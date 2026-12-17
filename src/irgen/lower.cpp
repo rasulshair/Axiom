@@ -482,15 +482,21 @@ class Lowering {
           values[i] = scalarBuiltin(inst.op, inst.type, args);
           break;
         }
-        case Op::Call: {
+        case Op::Call:
+        case Op::CallVoid: {
           llvm::SmallVector<Value *, 4> args;
           for (auto arg : inst.operands)
             args.push_back(values[arg]);
-          values[i] = b.CreateCall(mod.getFunction("ax." + inst.literal), args);
+          auto *call = b.CreateCall(mod.getFunction("ax." + inst.literal), args);
+          if (inst.op == Op::Call)
+            values[i] = call;
           break;
         }
         case Op::Return:
-          b.CreateRet(operand());
+          if (inst.operands.empty())
+            b.CreateRetVoid();
+          else
+            b.CreateRet(operand());
           break;
         default:
           values[i] = scalar(inst, values);
