@@ -172,5 +172,27 @@ class CallEvidence(unittest.TestCase):
             metrics.validate_call_paths(self.rows)
 
 
+class ScalingEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT / 'metrics/verification/constant-scale.json').read_text())
+        self.case = self.record['cases']['1000']
+
+    def test_missing_scale_input(self):
+        del self.record['cases']['100']
+        with self.assertRaisesRegex(ValueError, 'scaling input inventory'):
+            metrics.constant_scale_table(self.record)
+
+    def test_missing_scale_sample(self):
+        self.case['modes']['baseline']['samples'].pop()
+        with self.assertRaisesRegex(ValueError, 'invalid scaling samples'):
+            metrics.constant_scale_table(self.record)
+
+    def test_inconsistent_optimized_graph(self):
+        for row in self.case['modes']['candidate']['samples']:
+            row['dump_sha256'] = 'f' * 64
+        with self.assertRaisesRegex(ValueError, 'changed optimized scaling graph'):
+            metrics.constant_scale_table(self.record)
+
+
 if __name__ == '__main__':
     unittest.main()

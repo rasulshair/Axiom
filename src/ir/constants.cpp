@@ -1,5 +1,7 @@
 #include "axiom/constants.hpp"
+#include <algorithm>
 #include <map>
+#include <set>
 
 namespace ax::ir {
 namespace {
@@ -53,11 +55,64 @@ void step(const Function &fn, Facts &facts, size_t i) {
 size_t end(const Function &fn, size_t block) {
   return block + 1 < fn.starts.size() ? fn.starts[block + 1] : fn.code.size();
 }
+// Keep facts only for definitions that can have a known value and may be
+// read along some successor path before they are overwritten. A load itself
+// defines a snapshot distinct from its slot, so ordinary value liveness must
+// accompany slot liveness here. Constants are always directly available.
+bool trackable(const Instruction &inst) {
+  return inst.op == Op::Slot || inst.op == Op::Load || inst.op == Op::Not ||
+         (inst.op == Op::Negate && inst.type == F64);
+}
+using Live = std::set<size_t>;
+std::vector<Live> neededAtEntry(const Function &fn) {
+  const size_t count = fn.starts.size();
+  std::vector<Live> in(count);
+  std::vector<std::vector<size_t>> predecessors(count);
+  std::vector<size_t> work;
+  std::vector<bool> queued(count, true);
+  for (size_t block = 0; block < count; ++block) {
+    work.push_back(block);
+    for (size_t target : fn.code[end(fn, block) - 1].targets)
+      predecessors[target].push_back(block);
+  }
+  while (!work.empty()) {
+    const auto block = work.back();
+    work.pop_back();
+    queued[block] = false;
+    Live live;
+    for (auto target : fn.code[end(fn, block) - 1].targets)
+      live.insert(in[target].begin(), in[target].end());
+    for (size_t i = end(fn, block); i > fn.starts[block];) {
+      const auto &inst = fn.code[--i];
+      live.erase(i);
+      const bool store = inst.op == Op::Store;
+      if (store)
+        live.erase(inst.operands[0]);
+      for (size_t pos = store ? 1 : 0; pos < inst.operands.size(); ++pos) {
+        const auto id = inst.operands[pos];
+        if (trackable(fn.code[id]))
+          live.insert(id);
+      }
+    }
+    if (in[block] == live)
+      continue;
+    in[block] = std::move(live);
+    for (auto pred : predecessors[block])
+      if (!queued[pred]) {
+        queued[pred] = true;
+        work.push_back(pred);
+      }
+  }
+  return in;
+}
 // A previously unvisited predecessor contributes no constraint. Once visited,
 // merging another path can only remove information: agreement is mandatory.
-bool intersect(std::optional<Facts> &entry, const Facts &out) {
+bool intersect(std::optional<Facts> &entry, const Facts &out, const Live &needed) {
   if (!entry) {
-    entry = out;
+    entry.emplace();
+    for (auto id : needed)
+      if (auto it = out.find(id); it != out.end())
+        entry->insert(*it);
     return true;
   }
   bool changed = false;
@@ -74,10 +129,11 @@ bool intersect(std::optional<Facts> &entry, const Facts &out) {
 }
 } // namespace
 
-bool propagateConstants(Function &fn, Diagnostics &d) {
+bool propagateConstants(Function &fn, Diagnostics &d, ConstantStats *stats) {
   if (!verify(fn, d))
     return false;
   const auto count = fn.starts.size();
+  const auto needed = neededAtEntry(fn);
   std::vector<std::optional<Facts>> in(count);
   in[0] = Facts{};
   std::vector<size_t> work{0};
@@ -94,7 +150,7 @@ bool propagateConstants(Function &fn, Diagnostics &d) {
     // Follow both branch arms and every back edge. Never assume a loop
     // executes, or that a value from its first iteration remains unchanged.
     for (auto target : fn.code[tail - 1].targets)
-      if (intersect(in[target], facts) && !queued[target]) {
+      if (intersect(in[target], facts, needed[target]) && !queued[target]) {
         queued[target] = true;
         work.push_back(target);
       }
@@ -119,6 +175,13 @@ bool propagateConstants(Function &fn, Diagnostics &d) {
   }
   if (!verify(next, d))
     return false;
+  if (stats) {
+    *stats = {};
+    for (const auto &facts : in) {
+      stats->totalEntryFacts += facts->size();
+      stats->maxEntryFacts = std::max(stats->maxEntryFacts, facts->size());
+    }
+  }
   fn = std::move(next);
   return true;
 }

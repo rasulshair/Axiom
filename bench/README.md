@@ -71,3 +71,29 @@ The [raw records](../metrics/verification/constant-phases.json) and the
 [results table](../metrics/RESULTS.md#scalar-constant-propagation) report the
 measured comparison. A reduction at O0 can disappear after LLVM promotes
 scalar storage at O2. Check that distinction before claiming any benefit.
+
+## Constant analysis scaling
+
+The [generator](../scripts/compare_constant_scale.py) creates four sizes
+of a function with sequential branches, repeated loads and one mutable
+slot. Both branch arms write the same constant. The number of possible
+future reads per block is small even when the function is large.
+
+Build the recorded pre-change and candidate sources with the release
+preset. Run:
+
+```sh
+python3 scripts/compare_constant_scale.py /path/to/baseline/axc build/release/axc \
+  --cpu 0 > /tmp/constant-scale.json
+```
+
+Use a CPU allowed by the current affinity. Each size and setting gets one
+warmup and five measured child processes in rotated order. The Linux
+`wait4` result gives peak RSS in KiB. Wall time includes launch, parsing,
+verification, analysis, textual graph output and process exit. Every
+optimized graph must have the same SHA-256 with both implementations,
+and raw candidate graphs provide a comparison without the pass. Keep
+the [recorded samples](../metrics/verification/constant-scale.json),
+CPU, compiler digests and source revision. Compare distributions rather
+than expecting identical timings on another machine. This experiment
+does not measure numerical kernel runtime or add runtime benchmark cases.

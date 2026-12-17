@@ -159,3 +159,37 @@ def validate_call_paths(rows):
                 (row['status'], row['stdout'], row['stderr']) == answer, f'wrong call outcome for {key}')
     require(seen == keys, f'missing call observations for {len(keys - seen)} of {len(keys)} combinations')
     return len(expected)
+
+
+def constant_scale_table(record):
+    from compare_constant_scale import SIZES, SAMPLES, MODES, source
+    require(set(record['cases']) == {str(n) for n in SIZES}, 'unexpected scaling input inventory')
+    fields = ['|Branches|Baseline cprop ms|Candidate cprop ms|No cprop ms|'
+              'Baseline cprop KiB|Candidate cprop KiB|No cprop KiB|',
+              '|---:|---:|---:|---:|---:|---:|---:|']
+    require(set(record['binaries']) == {'baseline', 'candidate'} and
+            all(len(v) == 64 and set(v) <= set('0123456789abcdef') for v in record['binaries'].values()),
+            'invalid scaling compiler digests')
+    for n in SIZES:
+        case = record['cases'][str(n)]
+        require(case['source_sha256'] == hashlib.sha256(source(n).encode()).hexdigest(),
+                'changed scaling input')
+        modes = case['modes']
+        require(set(modes) == set(MODES), 'missing scaling modes')
+        digests = {}
+        times, memory = [], []
+        for mode in MODES:
+            samples = modes[mode]['samples']
+            require(len(samples) == SAMPLES and all(
+                type(s['wall_ns']) is int and s['wall_ns'] > 0 and
+                type(s['max_rss_kib']) is int and s['max_rss_kib'] > 0 and
+                len(s['dump_sha256']) == 64 and set(s['dump_sha256']) <= set('0123456789abcdef')
+                for s in samples), 'invalid scaling samples')
+            digests[mode] = {s['dump_sha256'] for s in samples}
+            require(len(digests[mode]) == 1, 'inconsistent scaling graph')
+            times.append(f"{statistics.median(s['wall_ns'] for s in samples)/1e6:.2f}")
+            memory.append(f"{int(statistics.median(s['max_rss_kib'] for s in samples)):,}")
+        require(digests['baseline'] == digests['candidate'] != digests['raw'],
+                'changed optimized scaling graph')
+        fields.append('|' + '|'.join([str(n), *times, *memory]) + '|')
+    return fields

@@ -62,4 +62,32 @@ TEST(Constants, PreserveTextDistinctionAtJoins) {
   // value that one incoming edge lacks.
   EXPECT_EQ(fn.code[fn.code.size() - 4].op, ir::Op::Load);
 }
+TEST(Constants, KeepOnlyValuesNeededAcrossEdges) {
+  std::string source = "fn f(flag:bool)->i64 {let mut x=1;";
+  for (unsigned i = 0; i < 1000; ++i)
+    source += "print(x); if flag {x=1;} else {x=1;}";
+  auto fn = graph(source + "return x;} fn main()->i64{return 0;}");
+  Diagnostics d;
+  ir::ConstantStats stats;
+  ASSERT_TRUE(ir::propagateConstants(fn, d, &stats));
+  EXPECT_LE(stats.maxEntryFacts, 1U);
+  EXPECT_LE(stats.totalEntryFacts, fn.starts.size());
+  for (auto &inst : fn.code)
+    EXPECT_NE(inst.op, ir::Op::Load);
+}
+TEST(Constants, KeepSnapshotAcrossBackEdge) {
+  auto fn = graph("fn main()->i64{let mut x=7;let snapshot=x;x=9;"
+                  "for i in 0..3 {print(snapshot);let mut y=snapshot;print(y);}"
+                  "let mut z=snapshot;return z;}");
+  Diagnostics d;
+  ir::ConstantStats stats;
+  ASSERT_TRUE(ir::propagateConstants(fn, d, &stats));
+  EXPECT_EQ(fn.code[fn.code.back().operands.front()].op, ir::Op::Constant);
+  EXPECT_EQ(fn.code[fn.code.back().operands.front()].literal, "7");
+  for (auto &inst : fn.code)
+    if (inst.op == ir::Op::Print) {
+      EXPECT_EQ(fn.code[inst.operands.front()].op, ir::Op::Constant);
+      EXPECT_EQ(fn.code[inst.operands.front()].literal, "7");
+    }
+}
 } // namespace

@@ -127,3 +127,28 @@ invocation gets its own slots. The [native comparison](../tests/ir_calls.py)
 checks the exact observable trace against the accepted compiler. The
 graph interpreter remains limited to single-function integer and Boolean
 programs; it does not test recursion.
+
+
+## Retaining live constant facts
+
+A constant fact may describe a slot or an earlier load snapshot. Keeping
+every snapshot in every later block makes a sequence of small branches
+retain increasingly many map entries even after each snapshot's last use.
+The [scaling test](../tests/unit/constants.cpp) reproduces this shape with
+1,000 branches and checks the number of facts retained at block entries.
+
+The forward must-agree analysis now first computes a backward may-read
+fixed point over trackable scalar definitions and slots. A definition or
+store kills the prior entry fact. Each operand can make its definition
+live, except a store destination. Literal constants need no stored fact.
+Back edges propagate future reads to their predecessors. At the first
+visit to a block the forward analysis copies only facts needed on entry;
+later visits must still agree with those facts.
+
+The [snapshot regression](../tests/unit/constants.cpp) retains a value
+defined outside a loop and used during and after it, even when its original
+slot is overwritten. This avoids a last-use-by-instruction-index heuristic
+that would incorrectly discard facts needed on a back edge. The extra
+backward analysis has its own cost; the [scaling evidence](../metrics/RESULTS.md#constant-analysis-scaling)
+measures the tradeoff on a deliberately small-live-set program family,
+not an arbitrary program. Worst-case large live sets still cost memory.
