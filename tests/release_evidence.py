@@ -194,5 +194,20 @@ class ScalingEvidence(unittest.TestCase):
             metrics.constant_scale_table(self.record)
 
 
+class BuiltinEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in
+                     (ROOT / 'metrics/verification/builtin-paths.jsonl').read_text().splitlines()]
+
+    def test_missing_builtin_observation(self):
+        with self.assertRaisesRegex(ValueError, 'missing builtin observations'):
+            metrics.validate_builtin_paths(self.rows[:-1])
+
+    def test_wrong_builtin_result(self):
+        self.rows[0]['stdout'] = '3\n'
+        with self.assertRaisesRegex(ValueError, 'wrong builtin outcome'):
+            metrics.validate_builtin_paths(self.rows)
+
+
 if __name__ == '__main__':
     unittest.main()

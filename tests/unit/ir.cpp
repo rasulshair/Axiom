@@ -123,10 +123,44 @@ TEST(IR, ComparisonOperands) {
   compare.operands.clear();
   invalid(fn, "operands");
 }
+TEST(IRBuiltins, RejectInvalidSignatures) {
+  auto fn = product();
+  auto &op = fn.code[2];
+  op.op = Op::Sqrt;
+  invalid(fn, "operands");
+  op.type = F64;
+  op.operands = {0};
+  invalid(fn, "operands");
+  fn.code[0].type = F64;
+  fn.result = F64;
+  Diagnostics d;
+  EXPECT_TRUE(ir::verify(fn, d));
+  op.op = Op::Clock;
+  invalid(fn, "operands");
+  op.operands.clear();
+  EXPECT_TRUE(ir::verify(fn, d));
+  op.type = I64;
+  fn.result = I64;
+  invalid(fn, "operands");
+
+  fn = product();
+  fn.code[2].op = Op::Abs;
+  invalid(fn, "operands");
+  fn.code[2].operands = {0};
+  EXPECT_TRUE(ir::verify(fn, d));
+  fn.code[2].type = Bool;
+  invalid(fn, "operands");
+
+  fn = product();
+  fn.code[2].op = Op::Min;
+  EXPECT_TRUE(ir::verify(fn, d));
+  fn.code[2].op = Op::Max;
+  fn.code[0].type = F64;
+  invalid(fn, "operands");
+}
 TEST(IR, UnsupportedSourceForms) {
   for (const auto *source : {"fn f() {}", "fn f(a: [f64; 2]) -> f64 {return a[0];}",
-                             "fn f() -> i64 {let mut x:[f64;2];return 0;}",
-                             "fn f() -> i64 {let x=abs(-1);return x;}"}) {
+                             "fn f() -> i64 {let mut x:[f64;2];return 0;}"}) {
     Diagnostics d;
     auto p = parse(lex(std::string(source) + " fn main()->i64{return 0;}", d), d);
     analyze(p, d);
@@ -233,8 +267,9 @@ TEST(IR, PlainContinuation) {
   invalid(fn, "unreachable");
 }
 TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
-  for (const auto *arm : {"if sqrt(4.0) == 2.0 { return 0; }", "if true { clock(); }",
-                          "if false {return 1;} else {abs(-2);}"}) {
+  for (const auto *arm :
+       {"if true {let a:[f64;2];return 0;}", "if true {let a:[f64;1];print(a[0]);}",
+        "if false {return 1;} else {let a:[f64;2];}"}) {
     Diagnostics d;
     std::string src = std::string("fn probe()->bool {return true;} fn main()->i64 {") +
                       arm + "return 0;}";

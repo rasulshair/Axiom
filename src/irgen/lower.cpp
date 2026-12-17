@@ -102,32 +102,40 @@ class Lowering {
     return runtime(ty->isDoubleTy() ? "ax_print_f64" : "ax_print_i64", b.getVoidTy(),
                    {value});
   }
+  // Both lowering paths use exactly the same LLVM math and clock semantics.
+  Value *scalarBuiltin(ir::Op op, Type result, llvm::ArrayRef<Value *> args) {
+    using ir::Op;
+    switch (op) {
+    case Op::Clock:
+      return runtime("ax_clock", b.getDoubleTy(), {});
+    case Op::Sqrt:
+      return b.CreateUnaryIntrinsic(llvm::Intrinsic::sqrt, args[0]);
+    case Op::Abs:
+      if (result == F64)
+        return b.CreateUnaryIntrinsic(llvm::Intrinsic::fabs, args[0]);
+      return b.CreateSelect(b.CreateICmpSLT(args[0], b.getInt64(0)), b.CreateNeg(args[0]),
+                            args[0]);
+    case Op::Min:
+    case Op::Max:
+      if (result == F64)
+        return b.CreateBinaryIntrinsic(op == Op::Min ? llvm::Intrinsic::minnum
+                                                     : llvm::Intrinsic::maxnum,
+                                       args[0], args[1]);
+      return b.CreateBinaryIntrinsic(
+          op == Op::Min ? llvm::Intrinsic::smin : llvm::Intrinsic::smax, args[0], args[1]);
+    default:
+      llvm_unreachable("expected scalar builtin");
+    }
+  }
   Value *call(const Node &n) {
     llvm::SmallVector<Value *, 4> args;
     for (const auto &arg : n.kids)
       args.push_back(expr(*arg));
-    const auto &s = n.text;
-    if (s == "clock")
-      return runtime("ax_clock", b.getDoubleTy(), {});
-    if (s == "print")
+    if (n.text == "print")
       return printValue(args[0]);
-    if (s == "sqrt")
-      return b.CreateUnaryIntrinsic(llvm::Intrinsic::sqrt, args[0]);
-    if (s == "abs") {
-      if (n.type == F64)
-        return b.CreateUnaryIntrinsic(llvm::Intrinsic::fabs, args[0]);
-      return b.CreateSelect(b.CreateICmpSLT(args[0], b.getInt64(0)), b.CreateNeg(args[0]),
-                            args[0]);
-    }
-    if (s == "min" || s == "max") {
-      if (n.type == F64)
-        return b.CreateBinaryIntrinsic(s == "min" ? llvm::Intrinsic::minnum
-                                                  : llvm::Intrinsic::maxnum,
-                                       args[0], args[1]);
-      return b.CreateBinaryIntrinsic(
-          s == "min" ? llvm::Intrinsic::smin : llvm::Intrinsic::smax, args[0], args[1]);
-    }
-    return b.CreateCall(mod.getFunction("ax." + s), args);
+    if (auto op = ir::builtin(n.text))
+      return scalarBuiltin(*op, n.type, args);
+    return b.CreateCall(mod.getFunction("ax." + n.text), args);
   }
   Value *shortCircuit(const Node &n, Value *lhs) {
     bool isOr = n.text == "||";
@@ -463,6 +471,17 @@ class Lowering {
         case Op::Print:
           printValue(operand());
           break;
+        case Op::Sqrt:
+        case Op::Abs:
+        case Op::Min:
+        case Op::Max:
+        case Op::Clock: {
+          llvm::SmallVector<Value *, 4> args;
+          for (auto arg : inst.operands)
+            args.push_back(values[arg]);
+          values[i] = scalarBuiltin(inst.op, inst.type, args);
+          break;
+        }
         case Op::Call: {
           llvm::SmallVector<Value *, 4> args;
           for (auto arg : inst.operands)

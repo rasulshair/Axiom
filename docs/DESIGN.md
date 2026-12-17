@@ -152,3 +152,19 @@ that would incorrectly discard facts needed on a back edge. The extra
 backward analysis has its own cost; the [scaling evidence](../metrics/RESULTS.md#constant-analysis-scaling)
 measures the tradeoff on a deliberately small-live-set program family,
 not an arbitrary program. Worst-case large live sets still cost memory.
+
+## Scalar math and clock instructions
+
+Math built-ins are represented as typed operations, not as unchecked
+function names. The local verifier can reject a wrong arity or type without
+looking up another function. The direct path and graph backend use the same
+LLVM lowering helper, preserving the existing behavior of floating-point
+intrinsics and wrapping integer absolute value. No new algebraic rewrites
+are enabled, and constant propagation does not evaluate these operations.
+The clock is a distinct zero-argument f64 instruction. It remains in the
+graph and the liveness effect list even if a store using its result dies,
+and is marked as potentially trapping because the runtime exits on a
+failed clock query.
+The [native tests](../tests/ir_builtins.py) compare exact values and traps
+except for actual timestamps, which are checked only for monotonic order.
+The bounded graph execution oracle still excludes built-ins.

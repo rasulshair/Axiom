@@ -80,9 +80,9 @@ std::optional<Liveness> liveness(const Function &fn, Diagnostics &d) {
     const auto &inst = fn.code[i];
     if (inst.op == Op::Print)
       result.prints.insert(i);
-    if (inst.op == Op::Call) {
+    if (inst.op == Op::Call || inst.op == Op::Clock) {
       result.calls.insert(i);
-      result.mayTrap.insert(i);
+      result.mayTrap.insert(i); // The clock runtime can fail and exit.
     }
     if ((inst.op == Op::Div || inst.op == Op::Rem) && inst.type == I64)
       result.mayTrap.insert(i);

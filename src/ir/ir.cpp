@@ -36,6 +36,11 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
   case Op::Param:
   case Op::Constant:
     return args.empty();
+  case Op::Clock:
+    return inst.type == F64 && args.empty();
+  case Op::Sqrt:
+    return inst.type == F64 && has(F64);
+  case Op::Abs:
   case Op::Negate:
     return inst.type.numeric() && has(inst.type);
   case Op::Not:
@@ -47,6 +52,8 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
   case Op::Mul:
   case Op::Div:
   case Op::Rem:
+  case Op::Min:
+  case Op::Max:
     return args.size() == 2 && inst.type.numeric() &&
            (inst.op != Op::Rem || inst.type == I64) && fn.code[args[0]].type == inst.type &&
            fn.code[args[1]].type == inst.type;
@@ -165,6 +172,20 @@ struct Flow {
   }
 };
 } // namespace
+std::optional<Op> builtin(std::string_view name) {
+  if (name == "sqrt")
+    return Op::Sqrt;
+  if (name == "abs")
+    return Op::Abs;
+  if (name == "min")
+    return Op::Min;
+  if (name == "max")
+    return Op::Max;
+  if (name == "clock")
+    return Op::Clock;
+  return {};
+}
+
 bool verify(const Function &fn, Diagnostics &d) {
   auto error = [&](Loc loc, const char *message) {
     d.error(loc, message);
@@ -329,18 +350,9 @@ struct Builder {
       return emit(Op::Constant, n.type, n.loc, {}, n.text);
     if (n.tag == Tag::Binary && (n.text == "&&" || n.text == "||"))
       return logical(n);
-    if (n.tag == Tag::Call && scalar(n.type) && n.text != "sqrt" && n.text != "abs" &&
-        n.text != "min" && n.text != "max" && n.text != "clock") {
-      std::vector<size_t> args;
-      for (const auto &child : n.kids) {
-        auto id = expression(*child);
-        if (!id)
-          return {};
-        args.push_back(*id);
-      }
-      return emit(Op::Call, n.type, n.loc, std::move(args), n.text);
-    }
     auto op = operation(n);
+    if (n.tag == Tag::Call && scalar(n.type))
+      op = builtin(n.text).value_or(Op::Call);
     if (!op) {
       d.error(n.loc, "experimental IR does not support this expression");
       return {};
@@ -352,7 +364,8 @@ struct Builder {
         return {};
       operands.push_back(*id);
     }
-    return emit(*op, n.type, n.loc, std::move(operands));
+    return emit(*op, n.type, n.loc, std::move(operands),
+                *op == Op::Call ? n.text : std::string{});
   }
   enum class Exit : uint8_t { Continue, Return, Error };
 
@@ -502,9 +515,10 @@ struct Builder {
 };
 void print(std::ostream &out, const Function &fn) {
   constexpr const char *names[] = {
-      "param", "const", "neg",  "not",  "to_f64", "add",   "sub",   "mul",  "div",
-      "rem",   "eq",    "ne",   "lt",   "gt",     "le",    "ge",    "br",   "jump",
-      "join",  "goto",  "back", "slot", "load",   "store", "print", "call", "ret"};
+      "param", "const", "neg",  "not",  "to_f64", "add",   "sub",  "mul",
+      "div",   "rem",   "eq",   "ne",   "lt",     "gt",    "le",   "ge",
+      "br",    "jump",  "join", "goto", "back",   "slot",  "load", "store",
+      "print", "sqrt",  "abs",  "min",  "max",    "clock", "call", "ret"};
   static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
   size_t block = 0;

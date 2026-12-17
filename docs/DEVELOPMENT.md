@@ -205,3 +205,21 @@ whose results are discarded, floating-point returns and short circuits.
 Report replay reconstructs the expected answers and checks that no route
 is missing. The [quick-start check](../tests/quickstart.sh) also edits a
 call argument in a clean minimal build.
+
+## Comparing math built-ins
+
+Use the same accepted compiler and release build as in the native scalar
+comparison.
+
+```sh
+python3 tests/ir_builtins.py build/release/axc tests/lit/ir/numerics.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/builtins.jsonl"
+diff -u metrics/verification/builtin-paths.jsonl "$scratch/builtins.jsonl"
+```
+
+The expected values include integer minimum absolute value, NaN comparison,
+floating-point min/max and a trap in a discarded assignment. The script
+also inspects the graph and O0 LLVM output to confirm that both unused
+clock reads remain. The raw clock readings are not archived as timing
+data. The minimal workflow edits the magnitude example and checks the
+predicted result.

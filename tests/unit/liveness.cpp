@@ -75,6 +75,17 @@ TEST(Liveness, CallsConservativelyMayTrap) {
   ASSERT_TRUE(ir::verify(*graphs, d));
   EXPECT_EQ(ir::liveness(fn, d)->calls, (ir::Ids{2}));
 }
+TEST(Liveness, ClockReadSurvivesDeadStore) {
+  auto fn = graph("let mut x=0.0; x=clock(); x=1.0; return 0;");
+  Diagnostics d;
+  auto facts = ir::liveness(fn, d);
+  ASSERT_TRUE(facts);
+  EXPECT_EQ(facts->calls, (ir::Ids{2}));
+  EXPECT_EQ(facts->mayTrap, facts->calls);
+  EXPECT_EQ(facts->deadStores.size(), 2U);
+  ASSERT_TRUE(ir::eliminateDeadStores(fn, d));
+  EXPECT_EQ(ir::liveness(fn, d)->calls, (ir::Ids{2}));
+}
 TEST(Liveness, RejectUnsupportedWithoutPartialOutput) {
   Diagnostics d;
   auto p =

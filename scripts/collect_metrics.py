@@ -19,7 +19,8 @@ from run_bench import validated_rows
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'tests'))
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
-                            constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table)
+                            constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
+                            validate_builtin_paths)
 
 METRICS = Path('metrics')
 
@@ -174,6 +175,9 @@ def report():
              (METRICS / 'verification/call-paths.jsonl').read_text().splitlines()]
     call_programs = validate_call_paths(calls)
     scale_table = constant_scale_table(read('verification/constant-scale.json'))
+    builtins = [json.loads(line) for line in
+                (METRICS / 'verification/builtin-paths.jsonl').read_text().splitlines()]
+    builtin_programs = validate_builtin_paths(builtins)
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -328,6 +332,12 @@ def report():
               'Times and peak resident set sizes are medians of five child processes pinned to one core; '
               'one warmup per setting is excluded. These are compiler measurements, not numerical '
               'runtime comparisons. Shared-host conditions limit generalization.', '', *scale_table]
+    lines += ['', '## Scalar math built-ins', '',
+              f'The [built-in comparison](verification/builtin-paths.jsonl) records {len(builtins)} outcomes '
+              f'for {builtin_programs} distinct input hashes, two levels and six routes. '
+              'It checks scalar math, NaN handling, signed zero, trapping arguments and clock reads '
+              'that must remain after dead-store elimination. Clock values are not compared or timed; '
+              'the numerical example checks monotonic order. These are correctness results.']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

@@ -28,6 +28,11 @@ enum class Op : uint8_t {
   Load,
   Store,
   Print,
+  Sqrt,
+  Abs,
+  Min,
+  Max,
+  Clock,
   Call,
   Return
 };
@@ -52,6 +57,9 @@ struct Function {
 };
 
 using Graphs = std::vector<Function>;
+
+/// Identify scalar math built-ins and the runtime clock; print is a separate effect.
+std::optional<Op> builtin(std::string_view name);
 
 /// Verify structured control flow, dominance, local definitions and operand types.
 /// Call targets and signatures require whole-program verification below.
