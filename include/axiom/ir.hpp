@@ -53,7 +53,9 @@ struct Function {
 /// Verify structured control flow, dominance, definitions and operand types before use.
 bool verify(const Function &fn, Diagnostics &d);
 /// Lower a type-checked scalar function, returning only a verified graph.
-std::optional<Function> lower(const ax::Function &source, Diagnostics &d, bool dse = false);
+std::optional<Function> lower(const ax::Function &source, Diagnostics &d, bool dse = false,
+                              bool cprop = false);
 /// Print an analyzed program only if all functions lower and verify successfully.
-void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse = false);
+void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse = false,
+          bool cprop = false);
 } // namespace ax::ir

@@ -69,3 +69,36 @@ Only slot contents are tracked. SSA temporaries, possible integer traps and obse
 The [dead store pass](../src/ir/liveness.cpp) rebuilds a verified function while omitting only stores classified as dead after convergence. The argument computation retains its position relative to prints and traps. The pass never removes an initializer, load or arithmetic instruction. Keeping unused pure arithmetic for later passes limits the reduction but makes the safety argument local.
 
 The replacement graph uses compact instruction indices. Each old index maps to the current length of the replacement before the instruction is processed. Operands refer only to earlier definitions, so they already have a mapping. A removed first instruction maps the block entry to the first survivor. Terminators always survive, block numbers stay fixed and branch targets require no adjustment. The original graph is replaced only after verification succeeds. The [tests](../tests/unit/liveness.cpp) cover a removed block head, idempotence, a loop-carried write and an invalid graph.
+
+## Constants across scalar blocks
+
+The [constant pass](../src/ir/constants.cpp) uses forward data flow on a verified
+graph. A fact records the literal text of a scalar value or a slot's current
+contents. The entry starts with no facts. An unvisited block has no incoming
+constraints yet. A first predecessor initializes its facts; subsequent paths
+retain a fact only when the literal text agrees. The worklist follows both
+branch arms and loop back edges until the incoming maps stop changing. Each
+entry can lose facts after its first visit, so the finite worklist converges.
+
+A declaration initializes its slot on every visit. A write replaces the old
+fact or removes it when the source is unknown. A load can establish a separate
+immutable snapshot fact, which survives a later write to the slot. Finite
+floating-point negation and Boolean not can carry facts without changing graph
+instructions. Values such as positive and negative zero remain distinct.
+Different spellings of the same number may conservatively lose a fact. No
+arithmetic evaluation or branch pruning is performed by this pass.
+
+Only after convergence are known loads replaced with constants at the same
+instruction IDs and source coordinates. The original graph is retained if
+verification fails. Divisions, remainders, prints and terminators are unchanged.
+When enabled together, constant propagation precedes dead store elimination:
+removing reads can make earlier writes unnecessary. Both transformations verify
+their result. No change is made to the default direct lowering path.
+
+An alternative is sparse conditional constant propagation over SSA values and
+executable edges. It could reason about known conditions and simplify more
+loops but would first need a general treatment of mutable slots and merges.
+The current conservative analysis requires agreement even on a branch whose
+condition might later be folded. It trades precision and some memory for
+simple semantics and a separately testable pass. Large graphs can carry many
+facts, so compile cost is a remaining measurement objective.

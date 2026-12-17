@@ -31,6 +31,8 @@ struct Driver {
         dump = a;
       else if (a == "--ir-dse")
         opts.irDSE = true;
+      else if (a == "--ir-cprop")
+        opts.irCProp = true;
       else if (a == "--via-ir")
         opts.viaIR = true;
       else if (a == "--emit-llvm")
@@ -67,6 +69,9 @@ struct Driver {
     if (opts.irDSE && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
       throw std::invalid_argument(
           "--ir-dse requires --dump-ir or native compilation with --via-ir");
+    if (opts.irCProp && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
+      throw std::invalid_argument(
+          "--ir-cprop requires --dump-ir or native compilation with --via-ir");
     // Checks and dumps stop before code generation and never open an output.
     if (check || !dump.empty())
       return true;
@@ -127,7 +132,7 @@ struct Driver {
       return d.failed() ? error() : 0;
     }
     if (dump == "--dump-ir") {
-      ax::ir::dump(std::cout, p, d, opts.irDSE);
+      ax::ir::dump(std::cout, p, d, opts.irDSE, opts.irCProp);
       return d.failed() ? error() : 0;
     }
     if (dump == "--dump-typed") {
@@ -165,7 +170,7 @@ int main(int argc, char **argv) {
                    "[--remarks] [--no-inline]\n"
                    "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
                    "  --dump-ir | --dump-liveness | --via-ir (experimental scalar IR)\n  "
-                   "--ir-dse with --via-ir or --dump-ir\n  "
+                   "--ir-dse | --ir-cprop with --via-ir or --dump-ir\n  "
                    "--dump-opt | "
                    "--[no-]fold | "
                    "--[no-]dce\n  --emit-llvm | --emit-asm | "

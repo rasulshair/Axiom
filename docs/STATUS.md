@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 16, 2026, Pacific time · v1.0 reference compiler verified · opt-in scalar IR compilation**
+**December 17, 2026, Pacific time · v1.0 reference compiler verified · opt-in scalar IR compilation**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -191,6 +191,12 @@ All 52 test groups passed in each [local configuration](../metrics/verification/
 
 The [six archived campaigns](../metrics/RESULTS.md) total 18,836,770 executions toward 500 million. Seed replays are excluded. The 245 release checks include repeated modes and do not establish 1,000 distinct tests. There are 12 of 50 comparable benchmark cases. The [accepted compiler](ACCEPTANCE.md) remains the reference. The experimental route still excludes arrays and general calls. [PR #6](https://github.com/rasulshair/Axiom/pull/6) awaits merge clearance.
 
+## Cross-block constant propagation
+
+The optional [constant pass](OPTIMIZATIONS.md) replaces scalar loads only when all incoming paths agree on their literal. Conflicting loop assignments and signed-zero differences remain unknown. The pass leaves arithmetic and potential traps intact. The [native tests](../tests/ir_constants.py) compare 192 observations from 16 distinct source hashes, two optimization levels and six routes, including the accepted compiler. The [load reductions and phase measurements](../metrics/RESULTS.md#scalar-constant-propagation) compare four fixtures; LLVM O2 instruction counts do not improve. No runtime speedup is claimed.
+
+All 58 test groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. The release inventory counts 252 checks, including repeated modes. [Coverage](../metrics/coverage.txt) measured 96.77% of lines and 94.30% of branches. Formatting, [static analysis](../metrics/analysis.json), ASan and UBSan passed with local leak detection disabled. The clean Debian 13 minimal build passed the [quick start](../metrics/verification/constant-quickstart.log), including an edited constant-branch example and relocated installation. The existing 112 native observations and all 48 direct-path binary digests matched their archives. No independent user feedback was available. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open. The experimental path still excludes arrays and general calls, and the extended test, fuzz and performance goals remain open.
+
 ## Next objective
 
-Add opt-in cross-block constant propagation for scalar slots. Test conflicting values at joins and loop reassignments first, then compare outputs and traps with the reference compiler.
+Independently execute bounded generated scalar graphs before and after both passes. Compare print traces, division traps, returns and bounded loop execution.

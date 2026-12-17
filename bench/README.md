@@ -55,3 +55,19 @@ The [generated table](../metrics/RESULTS.md#experimental-scalar-graphs) compares
 One pinned core ran one warmup per setting followed by six pairs, alternating which option ran first. Divide the median of `irgen_ns` by 1,000 for microseconds. That phase includes target initialization, lowering and initial LLVM verification. It does not isolate the time spent inside the pass. The raw records also include LLVM phase and full invocation times. The initial three-input run reproduced the instruction counts before adding the mutable-locals control. Only the four-input run is tabulated.
 
 At O2 the paired LLVM module hashes matched in all four cases. The median IR generation time increased in three cases on this shared host. These small samples show no reason to enable the pass by default. This experiment measures compiler behavior. It adds no runtime benchmark cases.
+
+## Cross-block constant comparison
+
+Run `python3 scripts/compare_constants.py` with the release compiler built.
+The script holds the source and compiler fixed, records the compiler and source
+hashes, pins a core and rotates the four combinations of scalar passes after
+warming each one. AST folding and DCE are disabled in the measured native
+compilations, and both LLVM O0 and O2 are captured. Compare the load count
+and store count in the Axiom graph, the LLVM instruction count and the
+recorded IR-generation timings. These are compile-time and structural
+measurements. They do not add numerical runtime benchmark cases.
+
+The [raw records](../metrics/verification/constant-phases.json) and the
+[results table](../metrics/RESULTS.md#scalar-constant-propagation) report the
+measured comparison. A reduction at O0 can disappear after LLVM promotes
+scalar storage at O2. Check that distinction before claiming any benefit.

@@ -46,6 +46,18 @@ grep -Fq 'call void @ax_print_f64' "$work/mean.ll"
 ./axiom asm "$mean" --via-ir >"$work/mean.s"
 grep -Fq 'ax_print_f64' "$work/mean.s"
 echo "Running mean, typed graph and experimental code generation passed"
+scale=tests/lit/ir/constant_slots.ax
+./axiom graph "$scale" --ir-cprop >"$work/scale.ir"
+grep -Fq '= const 2.0 @12:' "$work/scale.ir"
+./axiom run "$scale" --via-ir --ir-cprop --ir-dse -O0 >"$work/scale.out"
+printf '0\n2\n4\n' | diff -u - "$work/scale.out"
+sed -e 's/let choose = true;/let choose = false;/' \
+    -e '/} else {/{n;s/scale = 2.0/scale = 3.0/;}' "$scale" >"$work/edited scale.ax"
+./axiom graph "$work/edited scale.ax" --ir-cprop >"$work/edited scale.ir"
+grep -Fq 'f64 = load ' "$work/edited scale.ir"
+./axiom run "$work/edited scale.ax" --via-ir --ir-cprop --ir-dse -O0 >"$work/edited scale.out"
+printf '0\n3\n6\n' | diff -u - "$work/edited scale.out"
+echo "Constant scale and conflicting branch passed"
 cmake --install build/quickstart --prefix "$work/stage"
 mv "$work/stage" "$work/local install"
 (

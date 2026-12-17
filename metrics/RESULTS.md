@@ -36,12 +36,12 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 52 CTest entries. The release configuration ran 245 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 58 CTest entries. The release configuration ran 252 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|41|
-|lit|34|
+|unit|46|
+|lit|35|
 |negative|86|
 |differential|60|
 |examples|18|
@@ -51,8 +51,9 @@ The [recorded configurations](verification/matrix.json) each passed 52 CTest ent
 |install_local|1|
 |trials|1|
 |campaigns|1|
+|ir_constants|1|
 
-Coverage of src/ reached 96.75% of lines and 94.40% of branches. Clang-tidy reported 0 actionable project diagnostics across 12 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.77% of lines and 94.30% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -75,25 +76,25 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 
 ## Code inventory
 
-2,555 C++ code lines across src/ and include/. Tests have 1581 lines recognized by tokei and 408 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 69 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+2,681 C++ code lines across src/ and include/. Tests have 1784 lines recognized by tokei and 421 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 69 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|490|
-|include|185|
+|include|192|
 |runtime|35|
-|scripts|723|
+|scripts|857|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
-|src/driver|177|
-|src/ir|603|
+|src/driver|182|
+|src/ir|717|
 |src/irgen|523|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|1581|
+|tests|1784|
 
 ## Compilation
 
@@ -150,3 +151,28 @@ Each column compares dead store elimination off → on. Times are medians across
 |[liveness](../tests/lit/ir/liveness.ax)|40 → 39|44 → 43|2 → 2|281.1 → 301.5|
 |[loops](../tests/lit/ir/loops.ax)|104 → 103|112 → 111|8 → 8|282.9 → 300.0|
 |[state](../tests/lit/ir/state.ax)|48 → 48|48 → 48|6 → 6|294.3 → 336.0|
+
+## Scalar constant propagation
+
+The [native comparison](verification/constant-paths.jsonl) records 192 outcomes for 16 distinct input hashes, two levels and six routes. The routes use the accepted reference, direct lowering, or the scalar graph with each pass combination. Every output and trap must match the independently specified answer. These counts are separate from the earlier scalar comparisons; repeated routes do not count as distinct tests.
+
+The [phase samples](verification/constant-phases.json) isolate scalar passes with AST folding and DCE disabled. O0 and O2 use identical initial graphs. Times are medians of six measured invocations. The table describes compiler work and LLVM instruction counts; it does not establish native runtime speedups.
+
+|Input|Pass|Graph loads|Graph stores|LLVM O0 instructions|LLVM O2 instructions|O2 IR generation (µs)|
+|---|---|---:|---:|---:|---:|---:|
+|[constant_slots](../tests/lit/ir/constant_slots.ax)|off|2|3|24|4|225.8|
+|[constant_slots](../tests/lit/ir/constant_slots.ax)|cprop|1|3|23|4|273.8|
+|[constant_slots](../tests/lit/ir/constant_slots.ax)|dse|2|3|24|4|280.7|
+|[constant_slots](../tests/lit/ir/constant_slots.ax)|both|1|1|21|4|246.4|
+|[dead_store](../tests/lit/ir/dead_store.ax)|off|3|6|32|4|215.1|
+|[dead_store](../tests/lit/ir/dead_store.ax)|cprop|1|6|30|4|264.9|
+|[dead_store](../tests/lit/ir/dead_store.ax)|dse|3|3|29|4|269.3|
+|[dead_store](../tests/lit/ir/dead_store.ax)|both|1|1|25|4|309.7|
+|[loops](../tests/lit/ir/loops.ax)|off|13|8|112|8|279.0|
+|[loops](../tests/lit/ir/loops.ax)|cprop|12|8|111|8|347.0|
+|[loops](../tests/lit/ir/loops.ax)|dse|13|7|111|8|316.1|
+|[loops](../tests/lit/ir/loops.ax)|both|12|7|110|8|356.7|
+|[state](../tests/lit/ir/state.ax)|off|13|5|48|6|288.8|
+|[state](../tests/lit/ir/state.ax)|cprop|8|5|43|6|286.9|
+|[state](../tests/lit/ir/state.ax)|dse|13|5|48|6|264.0|
+|[state](../tests/lit/ir/state.ax)|both|8|5|43|6|294.0|

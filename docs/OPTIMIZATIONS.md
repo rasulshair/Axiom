@@ -4,6 +4,7 @@
 |---|---|---|
 |Integer and Boolean folding|Handwritten in [opt.cpp](../src/opt/opt.cpp)|Compare --dump-opt with --fold and --no-fold.|
 |Dead-code elimination|Handwritten in [opt.cpp](../src/opt/opt.cpp)|Compare --dce with --no-dce on unused bindings, returns and constant branches.|
+|Scalar constant propagation|Handwritten in [constants.cpp](../src/ir/constants.cpp)|Compare `--dump-ir` with and without `--ir-cprop`. Use `--via-ir` for native code. See the [experiment](../bench/README.md#cross-block-constant-comparison).|
 |Scalar dead store elimination|Handwritten in [liveness.cpp](../src/ir/liveness.cpp)|Compare `--dump-ir` with and without `--ir-dse`. Native use requires `--via-ir`. See the [experiment](../bench/README.md#scalar-dead-store-comparison).|
 |Array alias reasoning|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|Inspect parameter attributes with --emit-llvm and the [alias test](../tests/lit/irgen/noalias.ax).|
 |Bounds checks|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|Compare the checked IR with --unchecked at O2 or O3.|

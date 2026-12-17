@@ -4,11 +4,12 @@ set -euo pipefail
 
 usage() {
     cat <<'HELP'
-Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir]
-       ./axiom <check|graph|live> file.ax
+Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [--ir-dse]
+       ./axiom graph file.ax [--ir-cprop] [--ir-dse]
+       ./axiom <check|live> file.ax
   run    Compile and run a trusted local program with bounds checks
   check  Check syntax, types and array shapes without running the program
-  graph  Print the experimental typed scalar graph before optimization
+  graph  Print the experimental typed scalar graph (optional scalar passes)
   live   Show scalar slot liveness and potential traps by instruction index
   ir     Print LLVM IR
   asm    Print x86-64 assembly
@@ -28,11 +29,12 @@ case "${1:-}" in
     run|check|graph|live|ir|asm) mode=$1 ;;
     *) usage >&2; exit 2 ;;
 esac
-[[ $# -ge 2 && $# -le 4 ]] || { usage >&2; exit 2; }
+[[ $# -ge 2 && $# -le 6 ]] || { usage >&2; exit 2; }
 source_file=$2
 shift 2
 level=
 route=()
+passes=()
 for arg in "$@"; do
     case "$arg" in
         -O[0-3])
@@ -45,9 +47,17 @@ for arg in "$@"; do
             [[ ${#route[@]} -eq 0 ]] || fail "duplicate --via-ir"
             route=(--via-ir)
             ;;
-        *) fail "expected -O0, -O1, -O2, -O3 or --via-ir" ;;
+        --ir-cprop|--ir-dse)
+            [[ $mode != check && $mode != live ]] || fail "$arg requires graph, run, ir or asm"
+            [[ " ${passes[*]} " != *" $arg "* ]] || fail "duplicate $arg"
+            passes+=("$arg")
+            ;;
+        *) fail "expected an optimization level, --via-ir, --ir-cprop or --ir-dse" ;;
     esac
 done
+if [[ ${#passes[@]} -ne 0 && $mode != graph && ${#route[@]} -eq 0 ]]; then
+    fail "scalar passes require --via-ir or graph"
+fi
 level=${level:--O2}
 [[ -f $source_file && -r $source_file ]] || fail "cannot read $source_file"
 [[ $source_file == /* ]] || source_file="$PWD/$source_file"
@@ -78,14 +88,14 @@ fi
 
 case "$mode" in
     check) exec "$compiler" "$source_file" --check ;;
-    graph) exec "$compiler" "$source_file" --dump-ir ;;
+    graph) exec "$compiler" "$source_file" --dump-ir "${passes[@]}" ;;
     live) exec "$compiler" "$source_file" --dump-liveness ;;
-    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" --emit-llvm ;;
-    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" --emit-asm ;;
+    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" --emit-llvm ;;
+    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" --emit-asm ;;
     run)
         work=$(mktemp -d "${TMPDIR:-/tmp}/axiom.XXXXXXXX")
         trap 'rm -rf -- "$work"' EXIT
-        "$compiler" "$source_file" "$level" "${route[@]}" -o "$work/program"
+        "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" -o "$work/program"
         "$work/program"
         ;;
 esac

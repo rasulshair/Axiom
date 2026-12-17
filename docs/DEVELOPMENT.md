@@ -131,3 +131,27 @@ The compiler computes live slots backwards. The independent check starts at a bl
 After elimination, every surviving operation must retain its type, source position, literal and branch targets. The checker computes each expected operand by subtracting the number of earlier removed writes. The revised graph must also pass the ordinary verifier. This tests structural correctness, with the [native comparisons](#comparing-native-scalar-paths) checking observable behavior separately.
 
 The [unit suite](../tests/unit/liveness.cpp) runs fixed examples without libFuzzer. To check sensitivity in a disposable copy, change the worklist condition in [liveness.cpp](../src/ir/liveness.cpp) from `!queued[pred]` to `pred < block && !queued[pred]`. Rebuild the release unit target and run `build/release/unit --gtest_filter=Liveness.CompareForwardPathsWithBackwardFacts`. Omitting loop predecessors caused the checker to abort in this experiment. The unmodified test passed. The deliberately faulty variant is excluded from compiler defect and fuzz counts.
+
+## Cross-block constant propagation
+
+The [constant tests](../tests/ir_constants.py) check the exact graph locations
+and number of load replacements, then compile the same programs on five
+current routes at O0 and O3. To capture a native comparison against the
+accepted reference in a separate checkout, run:
+
+```sh
+python3 tests/ir_constants.py build/release/axc \
+  --reference /path/to/accepted/build/release/axc > /tmp/constant-paths.jsonl
+python3 scripts/compare_constants.py > /tmp/constant-phases.json
+```
+
+The reference is the [accepted source revision](ACCEPTANCE.md).
+The recorded outcomes include the source hash, flags, route, exit status,
+stdout and stderr. The report checks that every outcome matches the
+independent expected answer. The compiler measurements pin a core, warm each
+setting and rotate the order of six measured rounds per input and level.
+They disable AST folding and DCE. LLVM's O0 and O2 output is measured
+separately with neither scalar pass, constant propagation, dead store
+elimination and both. The graphs are checked independently of native output.
+The [analysis rationale](DESIGN.md#constants-across-scalar-blocks) documents
+limitations of the conservative fact representation.

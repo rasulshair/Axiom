@@ -72,3 +72,69 @@ def scalar_pass_table(record):
         cells = '|'.join(f'{a} → {b}' for a, b in zip(*fields))
         lines.append(f'|[{Path(source).stem}](../{source})|{cells}|')
     return lines
+
+
+def validate_constant_paths(rows):
+    from ir_constants import cases as constant_cases, ROUTES, source_text
+    expected = {}
+    for name, body, answer, _ in constant_cases():
+        digest = hashlib.sha256(source_text(body).encode()).hexdigest()
+        require(digest not in expected, f'duplicate constant input {name}')
+        expected[digest] = (name, answer)
+    keys = {(digest, level, route) for digest in expected for level in ('-O0', '-O3')
+            for route in ('reference', *(route for route, _ in ROUTES))}
+    seen = set()
+    for row in rows:
+        key = row['sha256'], row['level'], row['route']
+        require(key in keys and key not in seen, f'unexpected or duplicate constant observation {key}')
+        seen.add(key)
+        name, answer = expected[key[0]]
+        require(name == row['source'], f'wrong constant source for {key}')
+        require(type(row['status']) is int and
+                (row['status'], row['stdout'], row['stderr']) == answer, f'wrong constant outcome for {key}')
+    require(seen == keys, f'missing constant observations: {len(keys - seen)}')
+    return len(expected)
+
+
+def constant_pass_table(record):
+    from compare_constants import INPUTS as CONSTANT_INPUTS, MODES
+    sources = [f'tests/lit/ir/{name}.ax' for name in CONSTANT_INPUTS]
+    require(set(record['inputs']) == set(sources), 'unexpected constant pass measurement inventory')
+    lines = ['|Input|Pass|Graph loads|Graph stores|LLVM O0 instructions|LLVM O2 instructions|O2 IR generation (µs)|',
+             '|---|---|---:|---:|---:|---:|---:|']
+    for source in sources:
+        entry = record['inputs'][source]
+        require(hashlib.sha256(Path(source).read_bytes()).hexdigest() == entry['sha256'],
+                f'changed constant source for {source}')
+        modes = entry['modes']
+        require(set(modes) == {'-O0', '-O2'}, f'wrong constant levels for {source}')
+        graph_hashes, llvm_hashes = {}, {}
+        for pair in modes.values():
+            require(set(pair) == set(MODES), f'missing constant pass setting for {source}')
+            for setting, item in pair.items():
+                graph = item['graph']
+                require(graph == modes['-O0'][setting]['graph'], f'inconsistent constant graph for {source}')
+                counts = (graph['instructions'], graph['loads'], graph['stores'])
+                require(0 <= counts[1] + counts[2] <= counts[0]
+                        and min(counts[1:]) >= 0, f'invalid constant graph counts for {source}')
+                require(graph_hashes.setdefault(graph['sha256'], counts) == counts,
+                        f'inconsistent graph hash counts for {source}')
+                counts = (item['llvm_instructions'], item['llvm_loads'], item['llvm_stores'])
+                require(0 <= counts[1] + counts[2] <= counts[0] and min(counts[1:]) >= 0,
+                        f'invalid constant LLVM counts for {source}')
+                require(llvm_hashes.setdefault(item['llvm_sha256'], counts) == counts,
+                        f'inconsistent constant LLVM counts for {source}')
+                samples = item['samples']
+                require(len(samples) == 6 and all(0 < s['irgen_ns'] < s['wall_ns']
+                        and 0 < s['llvm_ns'] < s['wall_ns'] for s in samples),
+                        f'invalid constant phase timing for {source}')
+        raw, opt = modes['-O0'], modes['-O2']
+        before, after = raw['off']['graph'], raw['cprop']['graph']
+        require(before['instructions'] == after['instructions'] and before['stores'] == after['stores']
+                and after['loads'] <= before['loads'], f'constant propagation changed graph shape for {source}')
+        for setting in MODES:
+            graph = raw[setting]['graph']
+            median = statistics.median(s['irgen_ns'] for s in opt[setting]['samples']) / 1000
+            lines.append(f'|[{Path(source).stem}](../{source})|{setting}|{graph["loads"]}|{graph["stores"]}|'
+                         f'{raw[setting]["llvm_instructions"]}|{opt[setting]["llvm_instructions"]}|{median:.1f}|')
+    return lines

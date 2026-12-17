@@ -1,0 +1,1481 @@
+{
+  "utc": "2026-12-17T10:16:20.209071+00:00",
+  "version": "axc 0.1.0 (LLVM 18.1.8)",
+  "compiler_sha256": "db8ff5a32d3ac5197750d180771d7e8da7bd9ef3bbd3bed298622b5f6f938807",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "core": 0,
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "inputs": {
+    "tests/lit/ir/constant_slots.ax": {
+      "sha256": "110203bcaf67386d210f07f69117ea59294a0288f9fa49d1ba7ebfe6befc4c78",
+      "modes": {
+        "-O0": {
+          "off": {
+            "graph": {
+              "instructions": 27,
+              "loads": 2,
+              "stores": 3,
+              "sha256": "372a2c37cb7624789a28f8c0fd5e03083d60c5f596ab9abd943476c63bb5a614"
+            },
+            "llvm_instructions": 24,
+            "llvm_loads": 2,
+            "llvm_stores": 5,
+            "llvm_sha256": "e46678d79f7e9a0938677d6cab5c52670a4625c821d6d2fd0809931f639cb630",
+            "samples": [
+              {
+                "wall_ns": 10031902,
+                "irgen_ns": 248716,
+                "llvm_ns": 9444
+              },
+              {
+                "wall_ns": 8876498,
+                "irgen_ns": 216950,
+                "llvm_ns": 8312
+              },
+              {
+                "wall_ns": 9355074,
+                "irgen_ns": 284410,
+                "llvm_ns": 9313
+              },
+              {
+                "wall_ns": 9667745,
+                "irgen_ns": 294975,
+                "llvm_ns": 9484
+              },
+              {
+                "wall_ns": 8954574,
+                "irgen_ns": 229027,
+                "llvm_ns": 9364
+              },
+              {
+                "wall_ns": 9295636,
+                "irgen_ns": 217270,
+                "llvm_ns": 29133
+              }
+            ]
+          },
+          "cprop": {
+            "graph": {
+              "instructions": 27,
+              "loads": 1,
+              "stores": 3,
+              "sha256": "3e4101559973154e0a9a5e830580cbde7d4818ce2b5811a32daf7fc180a2ae37"
+            },
+            "llvm_instructions": 23,
+            "llvm_loads": 1,
+            "llvm_stores": 5,
+            "llvm_sha256": "893bd17f73602595a6344381833b52b4c109d67be885530cc748787fe05323f9",
+            "samples": [
+              {
+                "wall_ns": 10872572,
+                "irgen_ns": 339561,
+                "llvm_ns": 10455
+              },
+              {
+                "wall_ns": 9812338,
+                "irgen_ns": 244170,
+                "llvm_ns": 8653
+              },
+              {
+                "wall_ns": 9523173,
+                "irgen_ns": 297319,
+                "llvm_ns": 9253
+              },
+              {
+                "wall_ns": 9170071,
+                "irgen_ns": 232282,
+                "llvm_ns": 8753
+              },
+              {
+                "wall_ns": 11838166,
+                "irgen_ns": 405869,
+                "llvm_ns": 10696
+              },
+              {
+                "wall_ns": 8260420,
+                "irgen_ns": 216199,
+                "llvm_ns": 8563
+              }
+            ]
+          },
+          "dse": {
+            "graph": {
+              "instructions": 27,
+              "loads": 2,
+              "stores": 3,
+              "sha256": "372a2c37cb7624789a28f8c0fd5e03083d60c5f596ab9abd943476c63bb5a614"
+            },
+            "llvm_instructions": 24,
+            "llvm_loads": 2,
+            "llvm_stores": 5,
+            "llvm_sha256": "e46678d79f7e9a0938677d6cab5c52670a4625c821d6d2fd0809931f639cb630",
+            "samples": [
+              {
+                "wall_ns": 13497702,
+                "irgen_ns": 518865,
+                "llvm_ns": 12849
+              },
+              {
+                "wall_ns": 8753008,
+                "irgen_ns": 235517,
+                "llvm_ns": 8953
+              },
+              {
+                "wall_ns": 10096076,
+                "irgen_ns": 367121,
+                "llvm_ns": 10876
+              },
+              {
+                "wall_ns": 9346241,
+                "irgen_ns": 334864,
+                "llvm_ns": 9684
+              },
+              {
+                "wall_ns": 11134358,
+                "irgen_ns": 285481,
+                "llvm_ns": 37565
+              },
+              {
+                "wall_ns": 9125586,
+                "irgen_ns": 225553,
+                "llvm_ns": 8553
+              }
+            ]
+          },
+          "both": {
+            "graph": {
+              "instructions": 25,
+              "loads": 1,
+              "stores": 1,
+              "sha256": "2eb2984689aeb5d009856d1b75bf1f80565710fd9bd814a8483c6b99e1fae5d2"
+            },
+            "llvm_instructions": 21,
+            "llvm_loads": 1,
+            "llvm_stores": 3,
+            "llvm_sha256": "6b6383a5a4c3fdb312372c7b796b4bc3db041a68c66e70763cfc3b159fa7cc89",
+            "samples": [
+              {
+                "wall_ns": 9935180,
+                "irgen_ns": 287113,
+                "llvm_ns": 9404
+              },
+              {
+                "wall_ns": 9229710,
+                "irgen_ns": 237750,
+                "llvm_ns": 8883
+              },
+              {
+                "wall_ns": 9527338,
+                "irgen_ns": 258782,
+                "llvm_ns": 8793
+              },
+              {
+                "wall_ns": 11205734,
+                "irgen_ns": 298671,
+                "llvm_ns": 9293
+              },
+              {
+                "wall_ns": 10419133,
+                "irgen_ns": 270268,
+                "llvm_ns": 9214
+              },
+              {
+                "wall_ns": 8378255,
+                "irgen_ns": 296337,
+                "llvm_ns": 9564
+              }
+            ]
+          }
+        },
+        "-O2": {
+          "off": {
+            "graph": {
+              "instructions": 27,
+              "loads": 2,
+              "stores": 3,
+              "sha256": "372a2c37cb7624789a28f8c0fd5e03083d60c5f596ab9abd943476c63bb5a614"
+            },
+            "llvm_instructions": 4,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "96370e00534bcb3e97ade73ee902cf59df15fd1149203fc0a3c9a119ed43c0ae",
+            "samples": [
+              {
+                "wall_ns": 10960592,
+                "irgen_ns": 227315,
+                "llvm_ns": 1475696
+              },
+              {
+                "wall_ns": 11450373,
+                "irgen_ns": 224281,
+                "llvm_ns": 1426063
+              },
+              {
+                "wall_ns": 12385649,
+                "irgen_ns": 284700,
+                "llvm_ns": 1564707
+              },
+              {
+                "wall_ns": 11772566,
+                "irgen_ns": 223450,
+                "llvm_ns": 1551768
+              },
+              {
+                "wall_ns": 11629766,
+                "irgen_ns": 228187,
+                "llvm_ns": 1572328
+              },
+              {
+                "wall_ns": 11386346,
+                "irgen_ns": 211472,
+                "llvm_ns": 1716691
+              }
+            ]
+          },
+          "cprop": {
+            "graph": {
+              "instructions": 27,
+              "loads": 1,
+              "stores": 3,
+              "sha256": "3e4101559973154e0a9a5e830580cbde7d4818ce2b5811a32daf7fc180a2ae37"
+            },
+            "llvm_instructions": 4,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "96370e00534bcb3e97ade73ee902cf59df15fd1149203fc0a3c9a119ed43c0ae",
+            "samples": [
+              {
+                "wall_ns": 14386733,
+                "irgen_ns": 361594,
+                "llvm_ns": 1841515
+              },
+              {
+                "wall_ns": 11920347,
+                "irgen_ns": 251110,
+                "llvm_ns": 1741338
+              },
+              {
+                "wall_ns": 12524353,
+                "irgen_ns": 236318,
+                "llvm_ns": 1902305
+              },
+              {
+                "wall_ns": 12314003,
+                "irgen_ns": 296417,
+                "llvm_ns": 1837799
+              },
+              {
+                "wall_ns": 13334503,
+                "irgen_ns": 481109,
+                "llvm_ns": 2033368
+              },
+              {
+                "wall_ns": 10236431,
+                "irgen_ns": 227245,
+                "llvm_ns": 1500212
+              }
+            ]
+          },
+          "dse": {
+            "graph": {
+              "instructions": 27,
+              "loads": 2,
+              "stores": 3,
+              "sha256": "372a2c37cb7624789a28f8c0fd5e03083d60c5f596ab9abd943476c63bb5a614"
+            },
+            "llvm_instructions": 4,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "96370e00534bcb3e97ade73ee902cf59df15fd1149203fc0a3c9a119ed43c0ae",
+            "samples": [
+              {
+                "wall_ns": 12846242,
+                "irgen_ns": 371248,
+                "llvm_ns": 1750301
+              },
+              {
+                "wall_ns": 11426659,
+                "irgen_ns": 229148,
+                "llvm_ns": 1387335
+              },
+              {
+                "wall_ns": 11694941,
+                "irgen_ns": 223569,
+                "llvm_ns": 1545969
+              },
+              {
+                "wall_ns": 12156130,
+                "irgen_ns": 255066,
+                "llvm_ns": 1504217
+              },
+              {
+                "wall_ns": 11503650,
+                "irgen_ns": 328985,
+                "llvm_ns": 1570105
+              },
+              {
+                "wall_ns": 10458097,
+                "irgen_ns": 306412,
+                "llvm_ns": 1519179
+              }
+            ]
+          },
+          "both": {
+            "graph": {
+              "instructions": 25,
+              "loads": 1,
+              "stores": 1,
+              "sha256": "2eb2984689aeb5d009856d1b75bf1f80565710fd9bd814a8483c6b99e1fae5d2"
+            },
+            "llvm_instructions": 4,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "96370e00534bcb3e97ade73ee902cf59df15fd1149203fc0a3c9a119ed43c0ae",
+            "samples": [
+              {
+                "wall_ns": 12086091,
+                "irgen_ns": 270199,
+                "llvm_ns": 1678295
+              },
+              {
+                "wall_ns": 12189082,
+                "irgen_ns": 243118,
+                "llvm_ns": 1598878
+              },
+              {
+                "wall_ns": 12199959,
+                "irgen_ns": 271470,
+                "llvm_ns": 1556535
+              },
+              {
+                "wall_ns": 11452474,
+                "irgen_ns": 249598,
+                "llvm_ns": 1495535
+              },
+              {
+                "wall_ns": 10169292,
+                "irgen_ns": 239102,
+                "llvm_ns": 1502015
+              },
+              {
+                "wall_ns": 10355808,
+                "irgen_ns": 231050,
+                "llvm_ns": 1556335
+              }
+            ]
+          }
+        }
+      }
+    },
+    "tests/lit/ir/dead_store.ax": {
+      "sha256": "3c81b31a7bb40afac4375f9a9174b7ba26b6f7d5b23857135f966fc3bdc5b5d0",
+      "modes": {
+        "-O0": {
+          "off": {
+            "graph": {
+              "instructions": 32,
+              "loads": 3,
+              "stores": 6,
+              "sha256": "f1a4c16dd6a1147f6a1857118591eb0c98805cde3efb4c5fce9a7ea5555722ae"
+            },
+            "llvm_instructions": 32,
+            "llvm_loads": 3,
+            "llvm_stores": 7,
+            "llvm_sha256": "587fef8ff493ed8df8aa61af7d3efe66277377116a9dba684e5275021a642b38",
+            "samples": [
+              {
+                "wall_ns": 14312769,
+                "irgen_ns": 227776,
+                "llvm_ns": 9994
+              },
+              {
+                "wall_ns": 9653602,
+                "irgen_ns": 289707,
+                "llvm_ns": 9935
+              },
+              {
+                "wall_ns": 9243707,
+                "irgen_ns": 228306,
+                "llvm_ns": 10736
+              },
+              {
+                "wall_ns": 9635927,
+                "irgen_ns": 332380,
+                "llvm_ns": 11707
+              },
+              {
+                "wall_ns": 8804470,
+                "irgen_ns": 279793,
+                "llvm_ns": 10966
+              },
+              {
+                "wall_ns": 8892229,
+                "irgen_ns": 206054,
+                "llvm_ns": 9614
+              }
+            ]
+          },
+          "cprop": {
+            "graph": {
+              "instructions": 32,
+              "loads": 1,
+              "stores": 6,
+              "sha256": "87104109399eabe6a90ba78f84b0abf803fd5f9e8d8f68007ec9a1239b3dacf9"
+            },
+            "llvm_instructions": 30,
+            "llvm_loads": 1,
+            "llvm_stores": 7,
+            "llvm_sha256": "0394c4818d02d9fa462af43b7f2426f246073962615e86649ff538c89fc08853",
+            "samples": [
+              {
+                "wall_ns": 9002392,
+                "irgen_ns": 284249,
+                "llvm_ns": 10406
+              },
+              {
+                "wall_ns": 10943324,
+                "irgen_ns": 296678,
+                "llvm_ns": 10385
+              },
+              {
+                "wall_ns": 9662094,
+                "irgen_ns": 244630,
+                "llvm_ns": 9755
+              },
+              {
+                "wall_ns": 9576538,
+                "irgen_ns": 232833,
+                "llvm_ns": 9674
+              },
+              {
+                "wall_ns": 8687186,
+                "irgen_ns": 221136,
+                "llvm_ns": 9293
+              },
+              {
+                "wall_ns": 8033754,
+                "irgen_ns": 209018,
+                "llvm_ns": 9604
+              }
+            ]
+          },
+          "dse": {
+            "graph": {
+              "instructions": 29,
+              "loads": 3,
+              "stores": 3,
+              "sha256": "47e8895a056313ee8e920b1528711354e6e2c3fc0cb417c9dbeabde29888788c"
+            },
+            "llvm_instructions": 29,
+            "llvm_loads": 3,
+            "llvm_stores": 4,
+            "llvm_sha256": "f9e876ac660b5493903ff8f09f316fcf4919102b86deaf3d149f3769b13708cc",
+            "samples": [
+              {
+                "wall_ns": 9287812,
+                "irgen_ns": 322906,
+                "llvm_ns": 11126
+              },
+              {
+                "wall_ns": 28557331,
+                "irgen_ns": 297278,
+                "llvm_ns": 10566
+              },
+              {
+                "wall_ns": 12775794,
+                "irgen_ns": 301304,
+                "llvm_ns": 10586
+              },
+              {
+                "wall_ns": 8909605,
+                "irgen_ns": 219894,
+                "llvm_ns": 9494
+              },
+              {
+                "wall_ns": 8754166,
+                "irgen_ns": 222147,
+                "llvm_ns": 9995
+              },
+              {
+                "wall_ns": 9123661,
+                "irgen_ns": 215197,
+                "llvm_ns": 9595
+              }
+            ]
+          },
+          "both": {
+            "graph": {
+              "instructions": 27,
+              "loads": 1,
+              "stores": 1,
+              "sha256": "0b364cb404d5afc1656cb7187df8674522f95ba8d179c763e0460dd98114d060"
+            },
+            "llvm_instructions": 25,
+            "llvm_loads": 1,
+            "llvm_stores": 2,
+            "llvm_sha256": "d4b96612670b3002681136dc15224c60a39affa3fbe95df6db867b0e7fd7d33c",
+            "samples": [
+              {
+                "wall_ns": 9350355,
+                "irgen_ns": 277539,
+                "llvm_ns": 9994
+              },
+              {
+                "wall_ns": 10193868,
+                "irgen_ns": 290429,
+                "llvm_ns": 9534
+              },
+              {
+                "wall_ns": 12358379,
+                "irgen_ns": 366861,
+                "llvm_ns": 11326
+              },
+              {
+                "wall_ns": 9012007,
+                "irgen_ns": 222368,
+                "llvm_ns": 9023
+              },
+              {
+                "wall_ns": 9282225,
+                "irgen_ns": 233164,
+                "llvm_ns": 9063
+              },
+              {
+                "wall_ns": 8721637,
+                "irgen_ns": 439157,
+                "llvm_ns": 10195
+              }
+            ]
+          }
+        },
+        "-O2": {
+          "off": {
+            "graph": {
+              "instructions": 32,
+              "loads": 3,
+              "stores": 6,
+              "sha256": "f1a4c16dd6a1147f6a1857118591eb0c98805cde3efb4c5fce9a7ea5555722ae"
+            },
+            "llvm_instructions": 4,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "bcb6f505563ea419c555f484d9fe687fcffed46ea103e920da68c64a2b920dcf",
+            "samples": [
+              {
+                "wall_ns": 10313334,
+                "irgen_ns": 222037,
+                "llvm_ns": 1054695
+              },
+              {
+                "wall_ns": 11443160,
+                "irgen_ns": 218192,
+                "llvm_ns": 1008397
+              },
+              {
+                "wall_ns": 11049249,
+                "irgen_ns": 245652,
+                "llvm_ns": 1026884
+              },
+              {
+                "wall_ns": 11169306,
+                "irgen_ns": 209559,
+                "llvm_ns": 1010650
+              },
+              {
+                "wall_ns": 11459344,
+                "irgen_ns": 212002,
+                "llvm_ns": 1133752
+              },
+              {
+                "wall_ns": 11660160,
+                "irgen_ns": 203640,
+                "llvm_ns": 1003600
+              }
+            ]
+          },
+          "cprop": {
+            "graph": {
+              "instructions": 32,
+              "loads": 1,
+              "stores": 6,
+              "sha256": "87104109399eabe6a90ba78f84b0abf803fd5f9e8d8f68007ec9a1239b3dacf9"
+            },
+            "llvm_instructions": 4,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "bcb6f505563ea419c555f484d9fe687fcffed46ea103e920da68c64a2b920dcf",
+            "samples": [
+              {
+                "wall_ns": 12359130,
+                "irgen_ns": 345890,
+                "llvm_ns": 1608391
+              },
+              {
+                "wall_ns": 9937641,
+                "irgen_ns": 230560,
+                "llvm_ns": 1074795
+              },
+              {
+                "wall_ns": 9715733,
+                "irgen_ns": 285892,
+                "llvm_ns": 1007305
+              },
+              {
+                "wall_ns": 12333203,
+                "irgen_ns": 256768,
+                "llvm_ns": 1184316
+              },
+              {
+                "wall_ns": 10971204,
+                "irgen_ns": 254175,
+                "llvm_ns": 1073513
+              },
+              {
+                "wall_ns": 9829581,
+                "irgen_ns": 273073,
+                "llvm_ns": 1018291
+              }
+            ]
+          },
+          "dse": {
+            "graph": {
+              "instructions": 29,
+              "loads": 3,
+              "stores": 3,
+              "sha256": "47e8895a056313ee8e920b1528711354e6e2c3fc0cb417c9dbeabde29888788c"
+            },
+            "llvm_instructions": 4,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "bcb6f505563ea419c555f484d9fe687fcffed46ea103e920da68c64a2b920dcf",
+            "samples": [
+              {
+                "wall_ns": 10203463,
+                "irgen_ns": 357437,
+                "llvm_ns": 1080042
+              },
+              {
+                "wall_ns": 10387544,
+                "irgen_ns": 305260,
+                "llvm_ns": 1068545
+              },
+              {
+                "wall_ns": 11148987,
+                "irgen_ns": 241856,
+                "llvm_ns": 1081174
+              },
+              {
+                "wall_ns": 13107854,
+                "irgen_ns": 296768,
+                "llvm_ns": 1485570
+              },
+              {
+                "wall_ns": 10979005,
+                "irgen_ns": 232082,
+                "llvm_ns": 1154762
+              },
+              {
+                "wall_ns": 10240817,
+                "irgen_ns": 223610,
+                "llvm_ns": 1131658
+              }
+            ]
+          },
+          "both": {
+            "graph": {
+              "instructions": 27,
+              "loads": 1,
+              "stores": 1,
+              "sha256": "0b364cb404d5afc1656cb7187df8674522f95ba8d179c763e0460dd98114d060"
+            },
+            "llvm_instructions": 4,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "bcb6f505563ea419c555f484d9fe687fcffed46ea103e920da68c64a2b920dcf",
+            "samples": [
+              {
+                "wall_ns": 11313539,
+                "irgen_ns": 315956,
+                "llvm_ns": 1228601
+              },
+              {
+                "wall_ns": 10341936,
+                "irgen_ns": 351518,
+                "llvm_ns": 1019863
+              },
+              {
+                "wall_ns": 10369617,
+                "irgen_ns": 303538,
+                "llvm_ns": 1166650
+              },
+              {
+                "wall_ns": 12738360,
+                "irgen_ns": 421882,
+                "llvm_ns": 1248130
+              },
+              {
+                "wall_ns": 12076484,
+                "irgen_ns": 241115,
+                "llvm_ns": 1138739
+              },
+              {
+                "wall_ns": 9705679,
+                "irgen_ns": 225723,
+                "llvm_ns": 1029908
+              }
+            ]
+          }
+        }
+      }
+    },
+    "tests/lit/ir/loops.ax": {
+      "sha256": "08828905b1838d66c6b86e5992f906814ee7d35a21026219b35f806f6baafdfc",
+      "modes": {
+        "-O0": {
+          "off": {
+            "graph": {
+              "instructions": 104,
+              "loads": 13,
+              "stores": 8,
+              "sha256": "3d723e8fe390e3b902fc8dfb6be5b030eaf08a6bbac6fed06f6620d40deb5f24"
+            },
+            "llvm_instructions": 112,
+            "llvm_loads": 13,
+            "llvm_stores": 16,
+            "llvm_sha256": "c453809f95a546a4f943e469c02ac852e35697f3cfeeff6d5e9e63e1b93f8e5b",
+            "samples": [
+              {
+                "wall_ns": 8648430,
+                "irgen_ns": 248767,
+                "llvm_ns": 52728
+              },
+              {
+                "wall_ns": 9388290,
+                "irgen_ns": 324438,
+                "llvm_ns": 19639
+              },
+              {
+                "wall_ns": 9568235,
+                "irgen_ns": 288866,
+                "llvm_ns": 19068
+              },
+              {
+                "wall_ns": 9426917,
+                "irgen_ns": 294323,
+                "llvm_ns": 19279
+              },
+              {
+                "wall_ns": 9150410,
+                "irgen_ns": 254746,
+                "llvm_ns": 18937
+              },
+              {
+                "wall_ns": 10515432,
+                "irgen_ns": 278701,
+                "llvm_ns": 19218
+              }
+            ]
+          },
+          "cprop": {
+            "graph": {
+              "instructions": 104,
+              "loads": 12,
+              "stores": 8,
+              "sha256": "af18b54861743ff7f8a825dd932143e4db380e4dad4d3fe916645950f95b8657"
+            },
+            "llvm_instructions": 111,
+            "llvm_loads": 12,
+            "llvm_stores": 16,
+            "llvm_sha256": "ac16cab3f756d71b8eaa3330ff990f82592f33b47123326cdc5b685722a02f78",
+            "samples": [
+              {
+                "wall_ns": 10860011,
+                "irgen_ns": 406639,
+                "llvm_ns": 19759
+              },
+              {
+                "wall_ns": 8394516,
+                "irgen_ns": 350096,
+                "llvm_ns": 19118
+              },
+              {
+                "wall_ns": 10267947,
+                "irgen_ns": 335694,
+                "llvm_ns": 18828
+              },
+              {
+                "wall_ns": 9024596,
+                "irgen_ns": 332290,
+                "llvm_ns": 19349
+              },
+              {
+                "wall_ns": 9699490,
+                "irgen_ns": 364478,
+                "llvm_ns": 26669
+              },
+              {
+                "wall_ns": 9370234,
+                "irgen_ns": 344638,
+                "llvm_ns": 19138
+              }
+            ]
+          },
+          "dse": {
+            "graph": {
+              "instructions": 103,
+              "loads": 13,
+              "stores": 7,
+              "sha256": "4ddac121babaaf1a5d597edb8a18a7d9a8a09f6d76b750cc4a2a3a4e20b333b3"
+            },
+            "llvm_instructions": 111,
+            "llvm_loads": 13,
+            "llvm_stores": 15,
+            "llvm_sha256": "213f792a71777497397993ecbbff0a79d07d0073bfdfd5f2cd75ac335c5055d9",
+            "samples": [
+              {
+                "wall_ns": 8856926,
+                "irgen_ns": 405007,
+                "llvm_ns": 20060
+              },
+              {
+                "wall_ns": 8345593,
+                "irgen_ns": 276898,
+                "llvm_ns": 18317
+              },
+              {
+                "wall_ns": 8929764,
+                "irgen_ns": 287033,
+                "llvm_ns": 18407
+              },
+              {
+                "wall_ns": 10012872,
+                "irgen_ns": 310258,
+                "llvm_ns": 28001
+              },
+              {
+                "wall_ns": 9629626,
+                "irgen_ns": 313973,
+                "llvm_ns": 19769
+              },
+              {
+                "wall_ns": 8889786,
+                "irgen_ns": 356005,
+                "llvm_ns": 20290
+              }
+            ]
+          },
+          "both": {
+            "graph": {
+              "instructions": 103,
+              "loads": 12,
+              "stores": 7,
+              "sha256": "0cf63e086d15ff2a8a77c66dc15340f0ed1f215d807aa99950f32657f88126eb"
+            },
+            "llvm_instructions": 110,
+            "llvm_loads": 12,
+            "llvm_stores": 15,
+            "llvm_sha256": "f7dd7ce76232fdb81e2e92ee34b2361ea703571043645f52fd5dede81e85180e",
+            "samples": [
+              {
+                "wall_ns": 8920461,
+                "irgen_ns": 380411,
+                "llvm_ns": 18898
+              },
+              {
+                "wall_ns": 8911339,
+                "irgen_ns": 424045,
+                "llvm_ns": 19238
+              },
+              {
+                "wall_ns": 9778898,
+                "irgen_ns": 373160,
+                "llvm_ns": 18327
+              },
+              {
+                "wall_ns": 9119424,
+                "irgen_ns": 335785,
+                "llvm_ns": 19128
+              },
+              {
+                "wall_ns": 8473673,
+                "irgen_ns": 333582,
+                "llvm_ns": 18377
+              },
+              {
+                "wall_ns": 9745608,
+                "irgen_ns": 357026,
+                "llvm_ns": 18227
+              }
+            ]
+          }
+        },
+        "-O2": {
+          "off": {
+            "graph": {
+              "instructions": 104,
+              "loads": 13,
+              "stores": 8,
+              "sha256": "3d723e8fe390e3b902fc8dfb6be5b030eaf08a6bbac6fed06f6620d40deb5f24"
+            },
+            "llvm_instructions": 8,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "80728f7701c5e6a6d2f3d1bd29b61f6658042e4c40de0a99a16f20ed89a0f90f",
+            "samples": [
+              {
+                "wall_ns": 14800989,
+                "irgen_ns": 327412,
+                "llvm_ns": 3162853
+              },
+              {
+                "wall_ns": 13725183,
+                "irgen_ns": 268245,
+                "llvm_ns": 3122233
+              },
+              {
+                "wall_ns": 11856019,
+                "irgen_ns": 265020,
+                "llvm_ns": 2987295
+              },
+              {
+                "wall_ns": 13073113,
+                "irgen_ns": 265802,
+                "llvm_ns": 3015425
+              },
+              {
+                "wall_ns": 11873485,
+                "irgen_ns": 289698,
+                "llvm_ns": 3087241
+              },
+              {
+                "wall_ns": 14118083,
+                "irgen_ns": 305080,
+                "llvm_ns": 3244914
+              }
+            ]
+          },
+          "cprop": {
+            "graph": {
+              "instructions": 104,
+              "loads": 12,
+              "stores": 8,
+              "sha256": "af18b54861743ff7f8a825dd932143e4db380e4dad4d3fe916645950f95b8657"
+            },
+            "llvm_instructions": 8,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "80728f7701c5e6a6d2f3d1bd29b61f6658042e4c40de0a99a16f20ed89a0f90f",
+            "samples": [
+              {
+                "wall_ns": 14427180,
+                "irgen_ns": 436093,
+                "llvm_ns": 3442846
+              },
+              {
+                "wall_ns": 13256955,
+                "irgen_ns": 352810,
+                "llvm_ns": 3040693
+              },
+              {
+                "wall_ns": 12492656,
+                "irgen_ns": 341233,
+                "llvm_ns": 3214980
+              },
+              {
+                "wall_ns": 13065653,
+                "irgen_ns": 320122,
+                "llvm_ns": 3005551
+              },
+              {
+                "wall_ns": 13029258,
+                "irgen_ns": 320342,
+                "llvm_ns": 2993273
+              },
+              {
+                "wall_ns": 15264653,
+                "irgen_ns": 354392,
+                "llvm_ns": 3623832
+              }
+            ]
+          },
+          "dse": {
+            "graph": {
+              "instructions": 103,
+              "loads": 13,
+              "stores": 7,
+              "sha256": "4ddac121babaaf1a5d597edb8a18a7d9a8a09f6d76b750cc4a2a3a4e20b333b3"
+            },
+            "llvm_instructions": 8,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "80728f7701c5e6a6d2f3d1bd29b61f6658042e4c40de0a99a16f20ed89a0f90f",
+            "samples": [
+              {
+                "wall_ns": 14294773,
+                "irgen_ns": 330928,
+                "llvm_ns": 3594358
+              },
+              {
+                "wall_ns": 15087183,
+                "irgen_ns": 408463,
+                "llvm_ns": 3319483
+              },
+              {
+                "wall_ns": 13431442,
+                "irgen_ns": 347603,
+                "llvm_ns": 3070076
+              },
+              {
+                "wall_ns": 12274765,
+                "irgen_ns": 293343,
+                "llvm_ns": 3040271
+              },
+              {
+                "wall_ns": 13024431,
+                "irgen_ns": 294204,
+                "llvm_ns": 3015846
+              },
+              {
+                "wall_ns": 12121320,
+                "irgen_ns": 301224,
+                "llvm_ns": 3020082
+              }
+            ]
+          },
+          "both": {
+            "graph": {
+              "instructions": 103,
+              "loads": 12,
+              "stores": 7,
+              "sha256": "0cf63e086d15ff2a8a77c66dc15340f0ed1f215d807aa99950f32657f88126eb"
+            },
+            "llvm_instructions": 8,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "80728f7701c5e6a6d2f3d1bd29b61f6658042e4c40de0a99a16f20ed89a0f90f",
+            "samples": [
+              {
+                "wall_ns": 14585223,
+                "irgen_ns": 365959,
+                "llvm_ns": 3711913
+              },
+              {
+                "wall_ns": 14174257,
+                "irgen_ns": 373561,
+                "llvm_ns": 3173118
+              },
+              {
+                "wall_ns": 12086088,
+                "irgen_ns": 345570,
+                "llvm_ns": 2981865
+              },
+              {
+                "wall_ns": 13491721,
+                "irgen_ns": 433138,
+                "llvm_ns": 3053772
+              },
+              {
+                "wall_ns": 11752746,
+                "irgen_ns": 347452,
+                "llvm_ns": 2976468
+              },
+              {
+                "wall_ns": 12427411,
+                "irgen_ns": 343005,
+                "llvm_ns": 2979763
+              }
+            ]
+          }
+        }
+      }
+    },
+    "tests/lit/ir/state.ax": {
+      "sha256": "779eab7115c07e03831f334f80c12b2a6a42e3258548f7d85fe185a01e165c4c",
+      "modes": {
+        "-O0": {
+          "off": {
+            "graph": {
+              "instructions": 48,
+              "loads": 13,
+              "stores": 5,
+              "sha256": "31f07feb1ee776ba57241b9f8c7f1085a72aed040ee33794e7ce1f24cb924b9e"
+            },
+            "llvm_instructions": 48,
+            "llvm_loads": 13,
+            "llvm_stores": 10,
+            "llvm_sha256": "a891cbe6a3a24dc1d6ae0b0ddaf66240f0a1e04e0badfee51091c58df98eb9bb",
+            "samples": [
+              {
+                "wall_ns": 8801837,
+                "irgen_ns": 229669,
+                "llvm_ns": 11206
+              },
+              {
+                "wall_ns": 8870807,
+                "irgen_ns": 225293,
+                "llvm_ns": 11076
+              },
+              {
+                "wall_ns": 8122825,
+                "irgen_ns": 222988,
+                "llvm_ns": 10966
+              },
+              {
+                "wall_ns": 8350711,
+                "irgen_ns": 301294,
+                "llvm_ns": 12548
+              },
+              {
+                "wall_ns": 8558067,
+                "irgen_ns": 318249,
+                "llvm_ns": 12959
+              },
+              {
+                "wall_ns": 9636727,
+                "irgen_ns": 381012,
+                "llvm_ns": 13410
+              }
+            ]
+          },
+          "cprop": {
+            "graph": {
+              "instructions": 48,
+              "loads": 8,
+              "stores": 5,
+              "sha256": "8cc0c062c0c548a0e24a27fa5b78bd1c1312d4837367de00091e4e58a30df69f"
+            },
+            "llvm_instructions": 43,
+            "llvm_loads": 8,
+            "llvm_stores": 10,
+            "llvm_sha256": "978c29bb64b18d1d60e25af2916a0aa32c789bdfd06778c73cefee6ff84e557a",
+            "samples": [
+              {
+                "wall_ns": 9714832,
+                "irgen_ns": 330568,
+                "llvm_ns": 11436
+              },
+              {
+                "wall_ns": 10853601,
+                "irgen_ns": 904183,
+                "llvm_ns": 17466
+              },
+              {
+                "wall_ns": 8272035,
+                "irgen_ns": 243058,
+                "llvm_ns": 10145
+              },
+              {
+                "wall_ns": 8906530,
+                "irgen_ns": 321995,
+                "llvm_ns": 11266
+              },
+              {
+                "wall_ns": 8739024,
+                "irgen_ns": 242638,
+                "llvm_ns": 10335
+              },
+              {
+                "wall_ns": 8537887,
+                "irgen_ns": 310457,
+                "llvm_ns": 11868
+              }
+            ]
+          },
+          "dse": {
+            "graph": {
+              "instructions": 48,
+              "loads": 13,
+              "stores": 5,
+              "sha256": "31f07feb1ee776ba57241b9f8c7f1085a72aed040ee33794e7ce1f24cb924b9e"
+            },
+            "llvm_instructions": 48,
+            "llvm_loads": 13,
+            "llvm_stores": 10,
+            "llvm_sha256": "a891cbe6a3a24dc1d6ae0b0ddaf66240f0a1e04e0badfee51091c58df98eb9bb",
+            "samples": [
+              {
+                "wall_ns": 8971497,
+                "irgen_ns": 254104,
+                "llvm_ns": 11147
+              },
+              {
+                "wall_ns": 8861544,
+                "irgen_ns": 239373,
+                "llvm_ns": 11717
+              },
+              {
+                "wall_ns": 8915645,
+                "irgen_ns": 313372,
+                "llvm_ns": 12608
+              },
+              {
+                "wall_ns": 9431576,
+                "irgen_ns": 365258,
+                "llvm_ns": 12549
+              },
+              {
+                "wall_ns": 9151302,
+                "irgen_ns": 237229,
+                "llvm_ns": 11057
+              },
+              {
+                "wall_ns": 8575893,
+                "irgen_ns": 269698,
+                "llvm_ns": 11997
+              }
+            ]
+          },
+          "both": {
+            "graph": {
+              "instructions": 48,
+              "loads": 8,
+              "stores": 5,
+              "sha256": "8cc0c062c0c548a0e24a27fa5b78bd1c1312d4837367de00091e4e58a30df69f"
+            },
+            "llvm_instructions": 43,
+            "llvm_loads": 8,
+            "llvm_stores": 10,
+            "llvm_sha256": "978c29bb64b18d1d60e25af2916a0aa32c789bdfd06778c73cefee6ff84e557a",
+            "samples": [
+              {
+                "wall_ns": 8899940,
+                "irgen_ns": 261926,
+                "llvm_ns": 10336
+              },
+              {
+                "wall_ns": 8336099,
+                "irgen_ns": 256659,
+                "llvm_ns": 74440
+              },
+              {
+                "wall_ns": 8986558,
+                "irgen_ns": 262617,
+                "llvm_ns": 10395
+              },
+              {
+                "wall_ns": 9598530,
+                "irgen_ns": 307774,
+                "llvm_ns": 11046
+              },
+              {
+                "wall_ns": 9091312,
+                "irgen_ns": 271950,
+                "llvm_ns": 10696
+              },
+              {
+                "wall_ns": 8828144,
+                "irgen_ns": 250960,
+                "llvm_ns": 10405
+              }
+            ]
+          }
+        },
+        "-O2": {
+          "off": {
+            "graph": {
+              "instructions": 48,
+              "loads": 13,
+              "stores": 5,
+              "sha256": "31f07feb1ee776ba57241b9f8c7f1085a72aed040ee33794e7ce1f24cb924b9e"
+            },
+            "llvm_instructions": 6,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "1ae912be97604314b88cfdb579129a10c0235a40705658d7eb94191573e5f1c9",
+            "samples": [
+              {
+                "wall_ns": 11885181,
+                "irgen_ns": 297969,
+                "llvm_ns": 1311233
+              },
+              {
+                "wall_ns": 10459840,
+                "irgen_ns": 241646,
+                "llvm_ns": 1052892
+              },
+              {
+                "wall_ns": 12569481,
+                "irgen_ns": 302896,
+                "llvm_ns": 1212237
+              },
+              {
+                "wall_ns": 11980481,
+                "irgen_ns": 279702,
+                "llvm_ns": 1191757
+              },
+              {
+                "wall_ns": 10674768,
+                "irgen_ns": 229809,
+                "llvm_ns": 1099962
+              },
+              {
+                "wall_ns": 10337621,
+                "irgen_ns": 312761,
+                "llvm_ns": 1068996
+              }
+            ]
+          },
+          "cprop": {
+            "graph": {
+              "instructions": 48,
+              "loads": 8,
+              "stores": 5,
+              "sha256": "8cc0c062c0c548a0e24a27fa5b78bd1c1312d4837367de00091e4e58a30df69f"
+            },
+            "llvm_instructions": 6,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "1ae912be97604314b88cfdb579129a10c0235a40705658d7eb94191573e5f1c9",
+            "samples": [
+              {
+                "wall_ns": 11018625,
+                "irgen_ns": 309877,
+                "llvm_ns": 1181412
+              },
+              {
+                "wall_ns": 10315108,
+                "irgen_ns": 313162,
+                "llvm_ns": 1263282
+              },
+              {
+                "wall_ns": 12493958,
+                "irgen_ns": 348083,
+                "llvm_ns": 1411541
+              },
+              {
+                "wall_ns": 11863540,
+                "irgen_ns": 258721,
+                "llvm_ns": 1015327
+              },
+              {
+                "wall_ns": 11216315,
+                "irgen_ns": 263940,
+                "llvm_ns": 1231094
+              },
+              {
+                "wall_ns": 10949231,
+                "irgen_ns": 250460,
+                "llvm_ns": 997230
+              }
+            ]
+          },
+          "dse": {
+            "graph": {
+              "instructions": 48,
+              "loads": 13,
+              "stores": 5,
+              "sha256": "31f07feb1ee776ba57241b9f8c7f1085a72aed040ee33794e7ce1f24cb924b9e"
+            },
+            "llvm_instructions": 6,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "1ae912be97604314b88cfdb579129a10c0235a40705658d7eb94191573e5f1c9",
+            "samples": [
+              {
+                "wall_ns": 12315506,
+                "irgen_ns": 273794,
+                "llvm_ns": 1106441
+              },
+              {
+                "wall_ns": 11922215,
+                "irgen_ns": 262828,
+                "llvm_ns": 1162634
+              },
+              {
+                "wall_ns": 11101137,
+                "irgen_ns": 265191,
+                "llvm_ns": 1169004
+              },
+              {
+                "wall_ns": 11442299,
+                "irgen_ns": 309306,
+                "llvm_ns": 1187401
+              },
+              {
+                "wall_ns": 11504040,
+                "irgen_ns": 243299,
+                "llvm_ns": 1265495
+              },
+              {
+                "wall_ns": 11163246,
+                "irgen_ns": 245131,
+                "llvm_ns": 1052422
+              }
+            ]
+          },
+          "both": {
+            "graph": {
+              "instructions": 48,
+              "loads": 8,
+              "stores": 5,
+              "sha256": "8cc0c062c0c548a0e24a27fa5b78bd1c1312d4837367de00091e4e58a30df69f"
+            },
+            "llvm_instructions": 6,
+            "llvm_loads": 0,
+            "llvm_stores": 0,
+            "llvm_sha256": "1ae912be97604314b88cfdb579129a10c0235a40705658d7eb94191573e5f1c9",
+            "samples": [
+              {
+                "wall_ns": 11800006,
+                "irgen_ns": 293032,
+                "llvm_ns": 1293557
+              },
+              {
+                "wall_ns": 11388800,
+                "irgen_ns": 294535,
+                "llvm_ns": 1024861
+              },
+              {
+                "wall_ns": 11067807,
+                "irgen_ns": 351338,
+                "llvm_ns": 1119440
+              },
+              {
+                "wall_ns": 10114963,
+                "irgen_ns": 380521,
+                "llvm_ns": 1010880
+              },
+              {
+                "wall_ns": 9526063,
+                "irgen_ns": 270309,
+                "llvm_ns": 962869
+              },
+              {
+                "wall_ns": 10233096,
+                "irgen_ns": 293512,
+                "llvm_ns": 1015127
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "base_revision": "c52cea481b402a67f5e024e470af697506cb628a",
+  "source_sha256": {
+    "CMakeLists.txt": "b7acdf21cc4db88c9d1ce85f831e0474811f449951748cc8a32b9a50130d6193",
+    "include/axiom/ast.hpp": "53f37bb5ae74c51f2f9b18160d4437aa7491ddc8747867410bf098d965f64d3e",
+    "include/axiom/backend.hpp": "a65cf74816b9380cd623afe376324ce4e4a9b5e6fb8e6f60596ec16462777ead",
+    "include/axiom/constants.hpp": "61fd33dc4a99f28c34aa1feadd3c33f78dc6e6e6edc9ba3b71ce248e6dc0b7d3",
+    "include/axiom/ir.hpp": "2c8205ce90d64db3fb666aaf00ae353c2761c2a13d8409e33723995ddf48d2d5",
+    "include/axiom/lexer.hpp": "ac80d97489349bb28e680b990bbb1f8cb28104990fe6bf02df5d1123cfb58ba0",
+    "include/axiom/liveness.hpp": "b4d379757010e03902f64975d9110e0cde9a25f3da0470149c4da9b7548b6387",
+    "include/axiom/opt.hpp": "8a8523a14c8b48572463485a3ba444a7ba89a3e911950336676a8be93f929963",
+    "include/axiom/sema.hpp": "5110ccfdcccd1071feaf982606255a42e59f2a2705c5c224e4b7420788ad4b94",
+    "scripts/compare_constants.py": "2586774ba9f5161b6fea872011ef572326ee57777d0d737ff51d34915b3f7a3a",
+    "scripts/compare_dse.py": "dfbada842fa405565758651c8b86dc0e45aa2071499292f81240d571ff4daaa5",
+    "src/ast/ast.cpp": "a6310053474b3e509856e6bc2188b9e57c063dde684d556e5fcc90e64d8e1eb8",
+    "src/backend/backend.cpp": "c33a1a9e6ac8eb3d20f5eb07943f1dd7ccdef6b0cd92ff6dfb2f4c745f6d6e28",
+    "src/backend/pipeline.cpp": "0064c9fa21dc1045cbd0bd2be13dceb39f11dedc8cfcf14dffa9fbf0dcbe6a60",
+    "src/diag/diagnostics.cpp": "09daf9c3ff987053e9baebe2e79fcb379416f59fd31fe3a82b307c12896a8ec7",
+    "src/driver/main.cpp": "407c1c9b505d36638a6bda7ed39e9b467afa416923f057da6ecb02d11230e3c6",
+    "src/ir/constants.cpp": "32b733bc36f1ec92b2266c2801cebe74abacc61dc5b86d7b9bf752b7e3b1af8a",
+    "src/ir/ir.cpp": "670e62ae6764c1a586df10808e3837e22e22181df5f3eadf73a1b03499309ee9",
+    "src/ir/liveness.cpp": "b0a90b89685e828c93117a206011c3615c006ba1458f7013325ae1558e24d135",
+    "src/irgen/lower.cpp": "6eef074a7d1dcc2245b88c00d21e7d673057b14db31c4f1e4baa70655d08cbb9",
+    "src/lexer/lexer.cpp": "0ebf83b6542b1288e484feac1e9c287eb2806e711da743e5267b7976c8a88844",
+    "src/opt/opt.cpp": "ed9f8741c1c734858fb9f7cb04a3e38a7795185ec696dc4b472cc74f1a1d70d2",
+    "src/parser/parser.cpp": "262b06c25203289ad2eab62c4dbf63cc68b5d191cb596809e07986d5ead086d2",
+    "src/sema/sema.cpp": "8d91a961cb44b84269b4f8d83da00ea49255bf4f14945f43ff3c5d3bdafce533"
+  }
+}

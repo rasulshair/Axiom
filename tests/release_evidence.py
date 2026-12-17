@@ -115,5 +115,42 @@ class ScalarEvidence(unittest.TestCase):
 
 
 
+class ConstantEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in
+                     (ROOT / 'metrics/verification/constant-paths.jsonl').read_text().splitlines()]
+        self.phases = json.loads((ROOT / 'metrics/verification/constant-phases.json').read_text())
+        self.case = self.phases['inputs']['tests/lit/ir/constant_slots.ax']['modes']
+
+    def test_missing_constant_observation(self):
+        with self.assertRaisesRegex(ValueError, 'missing constant observations'):
+            metrics.validate_constant_paths(self.rows[:-1])
+
+    def test_duplicate_constant_observation(self):
+        self.rows[-1] = self.rows[0]
+        with self.assertRaisesRegex(ValueError, 'duplicate constant observation'):
+            metrics.validate_constant_paths(self.rows)
+
+    def test_wrong_constant_result(self):
+        self.rows[0]['stdout'] = 'unverified\n'
+        with self.assertRaisesRegex(ValueError, 'wrong constant outcome'):
+            metrics.validate_constant_paths(self.rows)
+
+    def test_missing_pass_setting(self):
+        del self.case['-O2']['both']
+        with self.assertRaisesRegex(ValueError, 'missing constant pass setting'):
+            metrics.constant_pass_table(self.phases)
+
+    def test_changed_constant_graph(self):
+        self.case['-O2']['cprop']['graph']['loads'] += 1
+        with self.assertRaisesRegex(ValueError, 'inconsistent constant graph'):
+            metrics.constant_pass_table(self.phases)
+
+    def test_invalid_phase_time(self):
+        self.case['-O2']['cprop']['samples'][0]['irgen_ns'] = 0
+        with self.assertRaisesRegex(ValueError, 'invalid constant phase timing'):
+            metrics.constant_pass_table(self.phases)
+
+
 if __name__ == '__main__':
     unittest.main()

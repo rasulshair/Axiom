@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · December 17, 2026
+
+- Add opt-in scalar constant propagation across branches and loops, with independent native and graph comparisons.
+
 ## Unreleased · December 16, 2026
 
 - Check [generated control flow](DEVELOPMENT.md#generated-control-flow) with a forward search independent of the liveness worklist.

@@ -10,8 +10,9 @@ def run(*args, status=0, **options):
 assert 'Usage' in run('--help').stderr
 run('--invalid',status=1)
 for flags in ([], ['--via-ir', '--check'], ['--dump-liveness']):
-    failure = run(src, '--ir-dse', *flags, status=1)
-    assert '--ir-dse requires' in failure.stderr and not failure.stdout
+    for option in ('--ir-dse', '--ir-cprop'):
+        failure = run(src, option, *flags, status=1)
+        assert option + ' requires' in failure.stderr and not failure.stdout
 run('--check',src)
 run('does-not-exist.ax',status=1)
 run(src,'-o',src,status=1)
@@ -56,6 +57,16 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     assert launch('run', mean, '--via-ir').stdout == expected
     assert launch('run', mean, '-O3', '--via-ir').stdout == expected
     assert 'print %' in launch('graph', mean).stdout
+    constant = work / 'constant.ax'
+    constant.write_text('fn main()->i64 {let mut x=3; print(x); return 0;}')
+    assert ' = load ' in launch('graph', constant).stdout
+    assert ' = load ' not in launch('graph', constant, '--ir-cprop').stdout
+    assert launch('run', constant, '--ir-dse', '--via-ir', '-O0', '--ir-cprop').stdout == '3\n'
+    launch('run', constant, '--ir-cprop', status=2)
+    launch('graph', constant, '--ir-cprop', '--ir-cprop', status=2)
+    launch('check', constant, '--ir-dse', status=2)
+    launch('live', constant, '--ir-cprop', status=2)
+    constant.unlink()
     flow = root / 'tests/lit/ir/liveness.ax'
     assert 'dead stores={%12}' in launch('live', flow).stdout
     launch('live', flow, '--via-ir', status=2)

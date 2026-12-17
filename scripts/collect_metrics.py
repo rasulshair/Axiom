@@ -18,7 +18,8 @@ sys.path.insert(0, str(ROOT / 'bench'))
 from run_bench import validated_rows
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'tests'))
-from graph_evidence import scalar_pass_table, validate_scalar_paths
+from graph_evidence import (scalar_pass_table, validate_scalar_paths,
+                            constant_pass_table, validate_constant_paths)
 
 METRICS = Path('metrics')
 
@@ -125,7 +126,7 @@ def change(before, after):
 
 
 CHECK_GROUPS = ('unit', 'lit', 'negative', 'differential', 'examples', 'driver',
-                'inventory', 'version', 'install_local', 'trials', 'campaigns')
+                'inventory', 'version', 'install_local', 'trials', 'campaigns', 'ir_constants')
 
 
 def validate_builds(matrix, quality):
@@ -165,6 +166,10 @@ def report():
                     (METRICS / 'verification/scalar-paths.jsonl').read_text().splitlines()]
     programs = validate_scalar_paths(observations)
     scalar_table = scalar_pass_table(read('verification/dead-stores.json'))
+    constants = [json.loads(line) for line in
+                 (METRICS / 'verification/constant-paths.jsonl').read_text().splitlines()]
+    constant_programs = validate_constant_paths(constants)
+    constant_table = constant_pass_table(read('verification/constant-phases.json'))
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -227,7 +232,7 @@ def report():
               f"The release configuration ran {release['checks']} checks. Example and differential checks include multiple flag combinations and do not count distinct programs.",
               '', '|Group|Checks|', '|---|---:|']
     for group in CHECK_GROUPS:
-        if group in ('inventory', 'install_local', 'trials', 'campaigns') and group not in release:  # Older matrices.
+        if group in ('inventory', 'install_local', 'trials', 'campaigns', 'ir_constants') and group not in release:  # Older matrices.
             continue
         lines.append(f'|{group}|{release[group]}|')
     lines += ['', f"Coverage of src/ reached {line:.2f}% of lines and {branch:.2f}% of branches. "
@@ -294,6 +299,16 @@ def report():
               'The compiler measurements add no runtime benchmark cases. '
               '[Phase samples](verification/dead-stores.json) · '
               '[Method](../bench/README.md#scalar-dead-store-comparison)', '', *scalar_table]
+    lines += ['', '## Scalar constant propagation', '',
+              f'The [native comparison](verification/constant-paths.jsonl) records {len(constants)} outcomes '
+              f'for {constant_programs} distinct input hashes, two levels and six routes. '
+              'The routes use the accepted reference, direct lowering, or the scalar graph with each pass combination. '
+              'Every output and trap must match the independently specified answer. '
+              'These counts are separate from the earlier scalar comparisons; repeated routes do not count as distinct tests.', '',
+              'The [phase samples](verification/constant-phases.json) isolate scalar passes with AST folding and DCE disabled. '
+              'O0 and O2 use identical initial graphs. Times are medians of six measured invocations. '
+              'The table describes compiler work and LLVM instruction counts; it does not establish native runtime speedups.', '',
+              *constant_table]
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

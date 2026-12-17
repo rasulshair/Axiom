@@ -163,3 +163,29 @@ work=$(mktemp -d)
 The two branches assign 10 and 11. Neither value is read. A final assignment would store the result of `1 / 0`, but evaluating the expression traps. The pass removes all three writes. Both builds still print 8 and 13, report an invalid integer division at line 13, column 11 and exit with status 2. Output on stdout and stderr can appear in a different order when redirected. No path prints 99.
 
 Use `--ir-dse` with `--via-ir` for code generation or with `--dump-ir` to inspect the rewritten graph. It cannot change direct lowering. The [measurement procedure](../bench/README.md#scalar-dead-store-comparison) isolates this pass from the existing AST optimizations.
+
+## Comparing constant loads
+
+The [scalar scale example](../tests/lit/ir/constant_slots.ax) computes three
+scaled readings. Both branches assign the same scale, and the loop changes
+the index without changing the scale.
+
+```sh
+src=tests/lit/ir/constant_slots.ax
+./axiom graph "$src"
+./axiom graph "$src" --ir-cprop
+./axiom run "$src" --via-ir --ir-cprop --ir-dse -O0
+```
+
+The output is 0, 2, 4. In the graph, the read of the scale becomes a literal
+while the loop index still needs a load. In a copy, change the else-arm scale
+to 3.0. The read must remain because the two incoming paths no longer agree.
+Set `choose` to false and the output becomes 0, 3, 6. The pass does not assume
+a loop runs or choose a branch on the basis of its condition.
+
+`--ir-cprop` works only with `--dump-ir` or `--via-ir`. The launcher supports
+it with `graph`, or with `--via-ir` for `run`, `ir` and `asm`. Combining it
+with `--ir-dse` first replaces proven loads and then removes dead writes.
+Both passes stay off by default. The [design record](DESIGN.md#constants-across-scalar-blocks)
+explains the convergence rule; the [native test](../tests/ir_constants.py)
+checks signed zero, zero-trip loops, snapshots and exact trap diagnostics.

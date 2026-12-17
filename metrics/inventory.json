@@ -1,27 +1,27 @@
 {
   "tokei": {
     "bench": 490,
-    "include": 185,
+    "include": 192,
     "runtime": 35,
-    "scripts": 723,
+    "scripts": 857,
     "src/ast": 36,
     "src/backend": 211,
     "src/diag": 21,
-    "src/driver": 177,
-    "src/ir": 603,
+    "src/driver": 182,
+    "src/ir": 717,
     "src/irgen": 523,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 1581
+    "tests": 1784
   },
   "axiom_lines": {
-    "tests": 408,
+    "tests": 421,
     "bench": 120,
     "examples": 94
   },
-  "source": 2555,
+  "source": 2681,
   "ast": [
     "Block",
     "Let",
