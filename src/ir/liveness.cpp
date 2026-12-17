@@ -84,7 +84,8 @@ std::optional<Liveness> liveness(const Function &fn, Diagnostics &d) {
       result.calls.insert(i);
       result.mayTrap.insert(i); // The clock runtime can fail and exit.
     }
-    if ((inst.op == Op::Div || inst.op == Op::Rem) && inst.type == I64)
+    if (inst.op == Op::CheckIndex || inst.op == Op::ArrayLocal ||
+        ((inst.op == Op::Div || inst.op == Op::Rem) && inst.type == I64))
       result.mayTrap.insert(i);
   }
   return result;

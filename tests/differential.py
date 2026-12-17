@@ -8,6 +8,17 @@ import tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 axc,ref=sys.argv[1:3]
 flags=[['-O0'], ['-O1'], ['-O2','--no-fold'], ['-O3','--no-dce'], ['-O3','--unchecked','-march=native']]
+if sys.argv[3:] == ['--graph']:
+    flags = [
+        ['-O0', '--via-ir'],
+        ['-O0', '--via-ir', '--ir-cprop'],
+        ['-O0', '--via-ir', '--ir-dse'],
+        ['-O3', '--via-ir', '--ir-cprop', '--ir-dse'],
+        ['-O3', '--via-ir', '--ir-cprop', '--ir-dse', '--unchecked', '-march=native'],
+    ]
+elif sys.argv[3:]:
+    raise SystemExit('unexpected option')
+
 def run(args):
     return subprocess.check_output(args,text=True,timeout=30).splitlines()
 def compare(name,actual,expected):

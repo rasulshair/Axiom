@@ -102,7 +102,7 @@ TEST(Liveness, VoidCallsRemainPotentiallyTrapping) {
 TEST(Liveness, RejectUnsupportedWithoutPartialOutput) {
   Diagnostics d;
   auto p =
-      parse(lex("fn f()->i64{return 1;} fn main()->i64{let a:[f64;2];return 0;}", d), d);
+      parse(lex("fn f()->i64{return 1;} fn main()->i64{let a:[f64;2];a;return 0;}", d), d);
   analyze(p, d);
   ASSERT_FALSE(d.failed());
   std::ostringstream buf;

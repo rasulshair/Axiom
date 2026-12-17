@@ -113,12 +113,11 @@ checks the result type. Duplicate names, an absent or invalid main entry
 and mismatched signatures are errors. Forward and recursive references use the same lookup rather than
 depending on definition order.
 
-Scalar parameters and scalar or void returns are supported. A call may print,
+Scalar and fixed-array parameters and scalar or void returns are supported. A call may print,
 trap or recurse without returning. The [liveness analysis](../src/ir/liveness.cpp)
 classifies it conservatively as potentially trapping. Passes preserve every
 call, including one whose result feeds a dead store, and the program is
-verified again after each enabled pass. Caller storage is private scalar
-storage; calls cannot mutate it through a reference. No interprocedural
+verified again after each enabled pass. Caller scalar storage is private; calls can mutate an array only through a writable borrowed reference. No interprocedural
 constant propagation is attempted.
 
 The LLVM declarations already exist before definitions begin, so the graph
@@ -185,3 +184,40 @@ guessing that it is pure. The [tests](../tests/ir_procedures.py) exercise
 a discarded integer division by zero and compare observable effects with
 the direct compiler. No language semantics or default backend behavior
 change.
+
+## Fixed-array references and lifetimes
+
+Shape-bearing references are not scalar slots. The builder emits
+`array_local` for an owning declaration and `param` for a borrowed
+array. Both carry shape and writable capability. The whole-program
+verifier checks exact shapes and requires writable actual arguments for
+writable formals. Arrays cannot escape as return values or be stored
+through scalar slots. A local is zero-initialized on each declaration,
+using entry-block stack storage up to 64 KiB and the existing allocation
+runtime above that threshold.
+
+Bounds checks are individual instructions, not part of a combined
+load/store. In a matrix access, evaluation and checking of the first
+index precede evaluation of the second. Assignment checks its destination
+before evaluating the right-hand side. The verifier requires the checked
+values to come from the right reference and dimension. Both backends share
+the same comparison, source diagnostic and address calculation. The
+explicit unchecked mode has the same optimization-level restriction as
+the direct backend.
+
+The builder emits `array_end` in reverse declaration order at normal scope
+exit, and after evaluating a returned expression but before its return.
+The local verifier checks equality of live owning reference sets at
+every forward join and loop back edge. It rejects use after end, repeated
+initialization without end and ownership left at a normal return. A
+borrowed parameter never participates in ownership. A runtime trap exits
+the process, as on the direct path.
+
+The graph backend does not attach array no-alias attributes or forced
+vectorization hints at this stage. That is deliberately more conservative
+than the approved direct path. A future memory analysis must account for
+aliasing through forwarded parameters, and any bounds-elimination pass must
+preserve failure order. The handwritten scalar passes do not remove
+array accesses or bounds checks. The [native fixture](../tests/ir_arrays.py)
+and verifier mutation tests cover shape, permission, aliasing, order,
+zeroing and ownership.

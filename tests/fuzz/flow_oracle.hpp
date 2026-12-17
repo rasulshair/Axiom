@@ -109,6 +109,7 @@ inline void checkFlow(std::span<const uint8_t> bytes) {
     if (before.op != after.op || before.type != after.type ||
         before.loc.line != after.loc.line || before.loc.column != after.loc.column ||
         before.literal != after.literal || before.targets != after.targets ||
+        before.writable != after.writable || before.dimension != after.dimension ||
         before.operands.size() != after.operands.size())
       std::abort();
     for (size_t j = 0; j < before.operands.size(); ++j) {

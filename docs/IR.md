@@ -1,4 +1,4 @@
-# Reading Axiom scalar IR
+# Reading Axiom typed IR
 
 After the [quick start](../README.md#quick-start), compare the checked syntax tree with the experimental instructions and the LLVM IR emitted by the default backend.
 
@@ -56,10 +56,10 @@ The [second version of choose](../tests/lit/ir/returns.ax) computes the same Boo
 
 ## Contract
 
-- The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Values are named by instruction index. Terminators, `store` and `print` occupy indices without defining values. A `slot` defines storage and can only be read or written through a load or store.
-- Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Values have scalar type `i64`, `f64` or `bool`. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
+- The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Values are named by instruction index. Terminators, stores, `array_end`, `print` and `call_void` occupy indices without defining values. A `slot` defines storage and can only be read or written through a load or store.
+- Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Scalar values have type `i64`, `f64` or `bool`; array references carry their fixed shape and mutability. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
 - Numeric negation preserves its operand type. Boolean negation takes and returns a Boolean. The sole conversion takes an integer to a double. Binary arithmetic requires both inputs and the result to share a numeric type. Remainder is integer-only. Division and remainder remain explicit operations because they may trap. A return takes a value of the declared result type and defines no value.
-- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, `while` and `for` loops, scalar `print` statements, calls to functions with scalar parameters and scalar results, procedures with scalar parameters, and scalar or void returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays require further work. Void procedures, math built-ins and the clock have verified graph instructions.
+- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, `while` and `for` loops, scalar `print` statements, calls and procedures with scalar and fixed-array parameters, scalar or void returns, and zero-initialized local arrays with checked element access. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. An array-valued expression statement is not represented; it is diagnosed rather than silently falling back. Math built-ins and the clock have their own instructions.
 - Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto`, `back` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Only `back` can target an earlier block. Its target must be a dominating loop header distinct from the entry and cannot start with a join.
 
 ## Following a mutable binding
@@ -253,5 +253,31 @@ operand. An explicit or implicit void return has no operand; a scalar
 return still requires exactly one value. Discarding a value, for example
 in the expression statement `1 / 0;`, must not discard a potential
 trap or a call's effects. The [native tests](../tests/ir_procedures.py)
-check both kinds of return and these effects. Array parameters and
-local arrays are still outside the experimental graph.
+check both kinds of return and these effects. Array parameters are borrowed references; local arrays have explicit ownership instructions.
+
+## Inspecting a numerical array kernel
+
+```sh
+./axiom run examples/fit.ax --via-ir --ir-cprop --ir-dse
+./axiom graph examples/fit.ax --ir-cprop --ir-dse
+./axiom ir examples/fit.ax --via-ir -O0
+./axiom run tests/lit/ir/array_kernel.ax --via-ir --ir-cprop --ir-dse
+```
+
+The [line fit](../examples/fit.ax) produces slope 2, intercept 1 and prediction
+11. In a copy, change the prediction coordinate from 5.0 to 6.0; the final
+value becomes 13. The [array kernel](../tests/lit/ir/array_kernel.ax) also
+calculates a dot product, transposes a small matrix and exercises local
+heap storage during loops and early returns.
+
+An `array_local` defines an owned array reference. Read-only and writable
+references are distinct capabilities, shown by the `mut` marker. A
+`check_index dim=0` checks the row (or vector index); `dim=1` checks a
+matrix column. Each check defines the checked index. `array_load` and
+`array_store` require checked indices for that exact array and dimension.
+Checking each index before evaluating the next preserves the first failure
+and suppresses subsequent effects. `array_end` ends a local lifetime and
+releases heap storage when necessary. Parameters borrow storage and
+cannot be ended by the callee. See the [design record](DESIGN.md#fixed-array-references-and-lifetimes).
+The passes optimize scalar slots only; neither assumes that two array
+arguments are disjoint. The graph remains opt-in.

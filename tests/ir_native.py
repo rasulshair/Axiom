@@ -76,7 +76,7 @@ def check(compiler, fixture, work, reference=None):
     marker.write_bytes(b'keep')
     unsupported = fixture.with_name('array.ax')
     code, out, err = observe(compiler, '--via-ir', unsupported, '-o', marker)
-    if (code != 1 or out or ':4:9: error: experimental IR does not support this statement' not in err
+    if (code != 1 or out or ':5:5: error: experimental IR does not support this statement' not in err
             or marker.read_bytes() != b'keep'):
         raise AssertionError((code, out, err))
 

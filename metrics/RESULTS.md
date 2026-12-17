@@ -36,14 +36,15 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 76 CTest entries. The release configuration ran 273 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 81 CTest entries. The release configuration ran 338 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|64|
-|lit|38|
+|unit|68|
+|lit|39|
 |negative|86|
 |differential|60|
+|graph_differential|60|
 |examples|18|
 |driver|1|
 |inventory|1|
@@ -53,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 76 CTest ent
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.52% of lines and 94.30% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.37% of lines and 93.77% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -78,25 +79,25 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 
 ## Code inventory
 
-2,903 C++ code lines across src/ and include/. Tests have 2469 lines recognized by tokei and 488 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 75 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,089 C++ code lines across src/ and include/. Tests have 2709 lines recognized by tokei and 529 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|490|
-|include|207|
+|include|214|
 |runtime|35|
-|scripts|1026|
+|scripts|1040|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
 |src/driver|182|
-|src/ir|893|
-|src/irgen|554|
+|src/ir|1037|
+|src/irgen|589|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|2469|
+|tests|2709|
 
 ## Compilation
 
@@ -201,3 +202,7 @@ The [built-in comparison](verification/builtin-paths.jsonl) records 48 outcomes 
 ## Scalar procedures
 
 The [procedure comparison](verification/procedure-paths.jsonl) records 60 outcomes for 5 distinct inputs, two levels and six routes. It checks implicit and explicit void returns, recursion, return expressions with effects, discarded trapping expressions and empty procedures. These are correctness results.
+
+## Fixed-array graph comparison
+
+The [array comparison](verification/array-paths.jsonl) records 96 outcomes for 8 distinct inputs, two levels and six routes. It covers numerical kernels, allocation lifetimes, aliases and ordered bounds traps. The separate positive unchecked checks are excluded from the recorded count. These are correctness results, not timings.

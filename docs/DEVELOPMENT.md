@@ -240,3 +240,32 @@ procedure, a recursive countdown and a division in an unused expression.
 The call, math and procedure tests share a native comparison runner that
 uses a fresh output path for every link. Their saved expected answers and
 input hashes remain distinct.
+
+## Comparing array kernels
+
+Use the accepted reference executable built as in the native scalar
+comparison. The array fixture includes a dot product, non-square
+transpose, per-iteration zeroing, heap scopes and early return. The script
+also runs the line fit, aliasing and forwarding cases, and index traps
+with observable index and right-hand-side expressions.
+
+```sh
+python3 tests/ir_arrays.py build/release/axc tests/lit/ir/array_kernel.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/arrays.jsonl"
+diff -u metrics/verification/array-paths.jsonl "$scratch/arrays.jsonl"
+```
+
+The checked comparison records one row per source hash, mode and route.
+The positive cases are also exercised with no inlining and explicit
+unchecked O3 compilation, with both passes enabled versus the direct
+backend. Those additional runs are not part of the archived count.
+These are correctness checks, not numerical performance measurements.
+
+The fixture additionally emits native object files and relinks them with the actual
+C runtime and [GNU link wrappers](../tests/array_lifetime.c). These verify
+four heap allocations, peak nesting two, reverse-order deallocation and
+zero live allocations at successful exit in both O0 and O3. This is a
+targeted ownership check, not a general leak detector. The independent
+C++ differential test also runs all examples and the six benchmark
+families through five graph configurations, including checked and explicit
+unchecked modes. The usual direct comparison remains unchanged.

@@ -138,6 +138,11 @@ inline Execution execute(const ir::Function &fn, size_t fuel = 128) {
       case Op::Min:
       case Op::Max:
       case Op::Clock:
+      case Op::ArrayLocal:
+      case Op::ArrayEnd:
+      case Op::CheckIndex:
+      case Op::ArrayLoad:
+      case Op::ArrayStore:
       case Op::ToF64:
         std::abort();
       }

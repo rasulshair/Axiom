@@ -206,3 +206,8 @@ def constant_scale_table(record):
 def validate_procedure_paths(rows):
     from ir_procedures import cases, ROUTES
     return validate_program_paths(rows, cases(Path('tests/lit/ir/procedures.ax')), ROUTES, 'procedure')
+
+def validate_array_paths(rows):
+    from ir_arrays import cases
+    from scalar_compare import ROUTES
+    return validate_program_paths(rows, cases(Path('tests/lit/ir/array_kernel.ax')), ROUTES, 'array')

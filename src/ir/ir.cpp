@@ -5,11 +5,39 @@
 #include <charconv>
 #include <cmath>
 #include <optional>
+#include <set>
 #include <unordered_map>
 
 namespace ax::ir {
 namespace {
 bool scalar(Type t) { return t == I64 || t == F64 || t == Bool; }
+bool array(Type t) {
+  return t.base == Base::Array && t.rows &&
+         t.rows <= uint64_t(INT64_MAX) / sizeof(double) / std::max<uint64_t>(1, t.cols);
+}
+bool arrayDef(Op op) { return op == Op::Param || op == Op::ArrayLocal; }
+bool arrayUse(Op op) {
+  return op == Op::ArrayEnd || op == Op::CheckIndex || op == Op::ArrayLoad ||
+         op == Op::ArrayStore;
+}
+bool accessMatches(const Function &fn, const Instruction &inst) {
+  const auto &args = inst.operands;
+  const bool store = inst.op == Op::ArrayStore;
+  if (args.empty() || !array(fn.code[args[0]].type))
+    return false;
+  const auto &ref = fn.code[args[0]];
+  size_t rank = ref.type.cols ? 2 : 1;
+  if (args.size() != 1 + rank + size_t(store))
+    return false;
+  for (size_t dim = 0; dim < rank; ++dim) {
+    const auto &checked = fn.code[args[dim + 1]];
+    if (checked.op != Op::CheckIndex || checked.operands[0] != args[0] ||
+        checked.dimension != dim)
+      return false;
+  }
+  return store ? inst.type == Void && ref.writable && fn.code[args.back()].type == F64
+               : inst.type == F64;
+}
 bool constant(const Instruction &inst) {
   if (inst.type == Bool)
     return inst.literal == "true" || inst.literal == "false";
@@ -33,11 +61,23 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
   case Op::Call:
   case Op::CallVoid:
     return (inst.op != Op::CallVoid || inst.type == Void) &&
-           std::all_of(args.begin(), args.end(),
-                       [&](size_t id) { return scalar(fn.code[id].type); });
+           std::all_of(args.begin(), args.end(), [&](size_t id) {
+             return scalar(fn.code[id].type) || array(fn.code[id].type);
+           });
   case Op::Param:
   case Op::Constant:
     return args.empty();
+  case Op::ArrayLocal:
+    return array(inst.type) && args.empty();
+  case Op::ArrayEnd:
+    return inst.type == Void && args.size() == 1 && fn.code[args[0]].op == Op::ArrayLocal;
+  case Op::CheckIndex:
+    return inst.type == I64 && args.size() == 2 && array(fn.code[args[0]].type) &&
+           fn.code[args[1]].type == I64 &&
+           (inst.dimension == 0 || (inst.dimension == 1 && fn.code[args[0]].type.cols));
+  case Op::ArrayLoad:
+  case Op::ArrayStore:
+    return accessMatches(fn, inst);
   case Op::Clock:
     return inst.type == F64 && args.empty();
   case Op::Sqrt:
@@ -97,7 +137,8 @@ bool terminator(Op op) {
          op == Op::Return;
 }
 bool definesResult(Op op) {
-  return !terminator(op) && op != Op::Print && op != Op::Store && op != Op::CallVoid;
+  return !terminator(op) && op != Op::Print && op != Op::Store && op != Op::CallVoid &&
+         op != Op::ArrayEnd && op != Op::ArrayStore;
 }
 // Removing explicit back edges gives a forward graph. A back edge to a
 // dominating header cannot introduce a path that bypasses its definitions.
@@ -205,8 +246,11 @@ bool verify(const Function &fn, Diagnostics &d) {
     const auto &inst = fn.code[i];
     if (inst.loc.line == 0 || inst.loc.column == 0)
       return error(fn.loc, "invalid IR source location");
-    if (definesResult(inst.op) && !scalar(inst.type))
-      return error(inst.loc, "expected scalar result type");
+    const bool ref = arrayDef(inst.op) && array(inst.type);
+    if (definesResult(inst.op) && !scalar(inst.type) && !ref)
+      return error(inst.loc, "expected scalar result or array reference");
+    if ((inst.writable && !ref) || (inst.dimension && inst.op != Op::CheckIndex))
+      return error(inst.loc, "invalid array metadata");
     if (inst.op == Op::Param && i && fn.code[i - 1].op != Op::Param)
       return error(inst.loc, "parameter follows a computation");
     if (inst.op == Op::Call || inst.op == Op::CallVoid) {
@@ -221,12 +265,51 @@ bool verify(const Function &fn, Diagnostics &d) {
       bool slot = pos == 0 && (inst.op == Op::Load || inst.op == Op::Store);
       if (slot != (fn.code[id].op == Op::Slot))
         return error(inst.loc, "invalid slot operand");
+      const bool acceptsRef =
+          inst.op == Op::Call || inst.op == Op::CallVoid || (pos == 0 && arrayUse(inst.op));
+      if (array(fn.code[id].type) && !acceptsRef)
+        return error(inst.loc, "invalid array operand");
       if (!flow.dominates(id, i))
         return error(inst.loc, "definition must dominate its use");
     }
     if (!operandsMatch(fn, inst))
       return error(inst.loc, inst.op == Op::Return ? "invalid return operands"
                                                    : "invalid instruction operands");
+  }
+  // Each incoming edge must agree on exactly which owned arrays are live.
+  // Forward order establishes entry facts before a block; a back edge then
+  // checks the already established header state. Borrowed parameters remain live.
+  if (std::none_of(fn.code.begin(), fn.code.end(),
+                   [](const auto &inst) { return inst.op == Op::ArrayLocal; }))
+    return true;
+  using Owned = std::set<size_t>;
+  std::vector<std::optional<Owned>> incoming(fn.starts.size());
+  incoming[0] = Owned{};
+  for (size_t block = 0; block < fn.starts.size(); ++block) {
+    const auto &entry = incoming[block];
+    if (!entry)
+      return error(fn.code[fn.starts[block]].loc, "missing incoming array lifetime");
+    auto live = *entry;
+    auto end = block + 1 < fn.starts.size() ? fn.starts[block + 1] : fn.code.size();
+    for (size_t i = fn.starts[block]; i < end; ++i) {
+      const auto &inst = fn.code[i];
+      for (auto arg : inst.operands)
+        if (fn.code[arg].op == Op::ArrayLocal && !live.contains(arg))
+          return error(inst.loc, "array used outside its lifetime");
+      if (inst.op == Op::ArrayLocal && !live.insert(i).second)
+        return error(inst.loc, "array initialized twice without ending its lifetime");
+      if (inst.op == Op::ArrayEnd)
+        live.erase(inst.operands[0]);
+      if (inst.op == Op::Return && !live.empty())
+        return error(inst.loc, "owned array remains live at return");
+      for (auto target : inst.targets) {
+        auto &entryFact = incoming[target];
+        if (entryFact && *entryFact != live)
+          return error(inst.loc, "array lifetime differs across incoming edges");
+        if (!entryFact)
+          entryFact = live;
+      }
+    }
   }
   return true;
 }
@@ -265,11 +348,17 @@ bool verify(const Graphs &program, Diagnostics &d) {
         d.error(inst.loc, "IR call signature mismatch");
         return false;
       }
-      for (size_t i = 0; i < params; ++i)
-        if (fn.code[inst.operands[i]].type != callee.code[i].type) {
+      for (size_t i = 0; i < params; ++i) {
+        const auto &arg = fn.code[inst.operands[i]];
+        if (arg.type != callee.code[i].type) {
           d.error(inst.loc, "IR call argument type mismatch");
           return false;
         }
+        if (callee.code[i].writable && !arg.writable) {
+          d.error(inst.loc, "IR call argument requires writable array");
+          return false;
+        }
+      }
     }
   return true;
 }
@@ -311,6 +400,7 @@ struct Builder {
   Function fn;
   Diagnostics &d;
   std::unordered_map<unsigned, size_t> values;
+  std::vector<size_t> active{};
 
   size_t emit(Op op, Type type, Loc loc, std::vector<size_t> args = {},
               std::string literal = {}) {
@@ -342,7 +432,31 @@ struct Builder {
     fn.code[skipped].targets = {join};
     return emit(Op::Join, Bool, n.loc);
   }
+  std::optional<std::vector<size_t>> indices(const Node &n) {
+    auto ref = values.at(n.id);
+    std::vector<size_t> args{ref};
+    for (unsigned dim = 0; dim < n.kids.size(); ++dim) {
+      auto idx = expression(n.at(dim));
+      if (!idx)
+        return {};
+      // Check each dimension before evaluating the next expression.
+      auto checked = emit(Op::CheckIndex, I64, n.at(dim).loc, {ref, *idx});
+      fn.code[checked].dimension = dim;
+      args.push_back(checked);
+    }
+    return args;
+  }
+  void cleanup(size_t mark, Loc loc) {
+    for (size_t j = active.size(); j > mark; --j)
+      emit(Op::ArrayEnd, Void, loc, {active[j - 1]});
+  }
   std::optional<size_t> expression(const Node &n) {
+    if (n.tag == Tag::Index) {
+      auto args = indices(n);
+      if (!args)
+        return {};
+      return emit(Op::ArrayLoad, F64, n.loc, std::move(*args));
+    }
     if (n.tag == Tag::Name) {
       if (auto it = values.find(n.id); it != values.end()) {
         auto id = it->second;
@@ -462,22 +576,45 @@ struct Builder {
   }
   Exit statement(const Node &n) {
     if (n.tag == Tag::Block) {
+      const auto mark = active.size();
+      auto exit = Exit::Continue;
       for (const auto &child : n.kids) {
-        auto exit = statement(*child);
+        exit = statement(*child);
         if (exit != Exit::Continue)
-          return exit;
+          break;
       }
-      return Exit::Continue;
+      if (exit == Exit::Continue)
+        cleanup(mark, n.loc);
+      active.resize(mark);
+      return exit;
     }
     if (n.tag == Tag::If)
       return conditional(n);
     if (n.tag == Tag::For || n.tag == Tag::While)
       return loop(n);
+    if (n.tag == Tag::Let && array(n.type)) {
+      const auto id = emit(Op::ArrayLocal, n.type, n.loc);
+      fn.code[id].writable = n.mut;
+      values[n.id] = id;
+      active.push_back(id);
+      return Exit::Continue;
+    }
     if (n.tag == Tag::Let && scalar(n.type)) {
       auto id = expression(n.at(0));
       if (!id)
         return Exit::Error;
       values[n.id] = n.mut ? emit(Op::Slot, n.type, n.loc, {*id}) : *id;
+      return Exit::Continue;
+    }
+    if (n.tag == Tag::Assign && n.at(0).tag == Tag::Index) {
+      auto args = indices(n.at(0));
+      if (!args)
+        return Exit::Error;
+      auto rhs = expression(n.at(1));
+      if (!rhs)
+        return Exit::Error;
+      args->push_back(*rhs);
+      emit(Op::ArrayStore, Void, n.loc, std::move(*args));
       return Exit::Continue;
     }
     if (n.tag == Tag::Assign && n.at(0).tag == Tag::Name) {
@@ -498,6 +635,7 @@ struct Builder {
         if (fn.result != Void)
           operands.push_back(*id);
       }
+      cleanup(0, n.loc);
       emit(Op::Return, Void, n.loc, std::move(operands));
       return Exit::Return;
     }
@@ -510,11 +648,13 @@ struct Builder {
       return false;
     }
     for (const auto &param : source.params) {
-      if (!scalar(param.type)) {
-        d.error(param.loc, "experimental IR requires scalar parameters");
+      if (!scalar(param.type) && !array(param.type)) {
+        d.error(param.loc, "experimental IR requires scalar or array parameters");
         return false;
       }
-      values[param.id] = emit(Op::Param, param.type, param.loc);
+      const auto id = emit(Op::Param, param.type, param.loc);
+      fn.code[id].writable = param.mut;
+      values[param.id] = id;
     }
     auto exit = statement(*source.body);
     if (exit == Exit::Error)
@@ -526,10 +666,13 @@ struct Builder {
 };
 void print(std::ostream &out, const Function &fn) {
   constexpr const char *names[] = {
-      "param", "const", "neg",   "not",  "to_f64",    "add",   "sub",   "mul",  "div",
-      "rem",   "eq",    "ne",    "lt",   "gt",        "le",    "ge",    "br",   "jump",
-      "join",  "goto",  "back",  "slot", "load",      "store", "print", "sqrt", "abs",
-      "min",   "max",   "clock", "call", "call_void", "ret"};
+      "param",       "const",     "neg",         "not",       "to_f64",      "add",
+      "sub",         "mul",       "div",         "rem",       "eq",          "ne",
+      "lt",          "gt",        "le",          "ge",        "br",          "jump",
+      "join",        "goto",      "back",        "slot",      "load",        "store",
+      "print",       "sqrt",      "abs",         "min",       "max",         "clock",
+      "call",        "call_void", "array_local", "array_end", "check_index", "array_load",
+      "array_store", "ret"};
   static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
   size_t block = 0;
@@ -543,6 +686,10 @@ void print(std::ostream &out, const Function &fn) {
     if (definesResult(inst.op))
       out << '%' << i << ": " << inst.type.str() << " = ";
     out << names[static_cast<size_t>(inst.op)];
+    if (inst.writable)
+      out << " mut";
+    if (inst.op == Op::CheckIndex)
+      out << " dim=" << inst.dimension;
     if (!inst.literal.empty())
       out << ' ' << inst.literal;
     for (size_t j = 0; j < inst.operands.size(); ++j)

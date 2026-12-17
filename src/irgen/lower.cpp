@@ -74,26 +74,28 @@ class Lowering {
     b.CreateUnreachable();
     b.SetInsertPoint(ok);
   }
+  Value *checkedIndex(Value *idx, uint64_t extent, Loc loc) {
+    auto *limit = b.getInt64(extent);
+    // Unsigned comparison catches negative indices as well.
+    if (!(opts.unchecked && opts.level >= 2))
+      guard(b.CreateICmpUGE(idx, limit), "ax_bounds",
+            {b.getInt64(loc.line), b.getInt64(loc.column), idx, limit});
+    return idx;
+  }
+  Value *arrayAddress(Value *ptr, Type shape, Value *row, Value *col = nullptr) {
+    auto *offset = row;
+    if (shape.cols)
+      offset = b.CreateAdd(b.CreateMul(row, b.getInt64(shape.cols)), col);
+    return b.CreateInBoundsGEP(b.getDoubleTy(), ptr, offset);
+  }
   Value *address(const Node &n) {
     auto slot = slots.at(n.id);
     if (n.tag == Tag::Name)
       return slot.ptr;
-    auto index = [&](const Node &sub, uint64_t extent) {
-      auto *idx = expr(sub);
-      auto *limit = b.getInt64(extent);
-      // Unsigned comparison catches negative indices as well.
-      if (!(opts.unchecked && opts.level >= 2)) {
-        guard(b.CreateICmpUGE(idx, limit), "ax_bounds",
-              {b.getInt64(sub.loc.line), b.getInt64(sub.loc.column), idx, limit});
-      }
-      return idx;
-    };
-    Value *offset = index(n.at(0), slot.type.rows);
-    if (slot.type.cols) {
-      auto *col = index(n.at(1), slot.type.cols);
-      offset = b.CreateAdd(b.CreateMul(offset, b.getInt64(slot.type.cols)), col);
-    }
-    return b.CreateInBoundsGEP(b.getDoubleTy(), slot.ptr, offset);
+    auto *row = checkedIndex(expr(n.at(0)), slot.type.rows, n.at(0).loc);
+    auto *col =
+        slot.type.cols ? checkedIndex(expr(n.at(1)), slot.type.cols, n.at(1).loc) : nullptr;
+    return arrayAddress(slot.ptr, slot.type, row, col);
   }
   Value *printValue(Value *value) {
     auto *ty = value->getType();
@@ -468,6 +470,39 @@ class Lowering {
         case Op::Store:
           b.CreateStore(values[inst.operands[1]], operand());
           break;
+        case Op::ArrayLocal: {
+          auto count = inst.type.count();
+          auto bytes = count * sizeof(double);
+          if (bytes > 64ULL * 1024) {
+            values[i] = runtime("ax_alloc", b.getPtrTy(), {b.getInt64(count)});
+          } else {
+            Builder entry(&fn->getEntryBlock(), fn->getEntryBlock().begin());
+            values[i] = entry.CreateAlloca(b.getDoubleTy(), b.getInt64(count));
+            b.CreateMemSet(values[i], b.getInt8(0), bytes, llvm::MaybeAlign(8));
+          }
+          break;
+        }
+        case Op::ArrayEnd:
+          if (graph.code[inst.operands[0]].type.count() * sizeof(double) > 64ULL * 1024)
+            runtime("ax_free", b.getVoidTy(), {operand()});
+          break;
+        case Op::CheckIndex: {
+          auto shape = graph.code[inst.operands[0]].type;
+          values[i] = checkedIndex(values[inst.operands[1]],
+                                   inst.dimension ? shape.cols : shape.rows, inst.loc);
+          break;
+        }
+        case Op::ArrayLoad:
+        case Op::ArrayStore: {
+          auto shape = graph.code[inst.operands[0]].type;
+          auto *address = arrayAddress(operand(), shape, values[inst.operands[1]],
+                                       shape.cols ? values[inst.operands[2]] : nullptr);
+          if (inst.op == Op::ArrayLoad)
+            values[i] = b.CreateLoad(b.getDoubleTy(), address);
+          else
+            b.CreateStore(values[inst.operands.back()], address);
+          break;
+        }
         case Op::Print:
           printValue(operand());
           break;

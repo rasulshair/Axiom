@@ -159,8 +159,8 @@ TEST(IRBuiltins, RejectInvalidSignatures) {
   invalid(fn, "operands");
 }
 TEST(IR, UnsupportedSourceForms) {
-  for (const auto *source : {"fn f(a: [f64; 2]) -> f64 {return a[0];}",
-                             "fn f() -> i64 {let mut x:[f64;2];return 0;}"}) {
+  for (const auto *source : {"fn f(a: [f64; 2]) -> f64 {a;return a[0];}",
+                             "fn f() -> i64 {let mut x:[f64;2];x;return 0;}"}) {
     Diagnostics d;
     auto p = parse(lex(std::string(source) + " fn main()->i64{return 0;}", d), d);
     analyze(p, d);
@@ -268,8 +268,8 @@ TEST(IR, PlainContinuation) {
 }
 TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
   for (const auto *arm :
-       {"if true {let a:[f64;2];return 0;}", "if true {let a:[f64;1];print(a[0]);}",
-        "if false {return 1;} else {let a:[f64;2];}"}) {
+       {"if true {let a:[f64;2];a;return 0;}", "if true {let a:[f64;1];a;print(a[0]);}",
+        "if false {return 1;} else {let a:[f64;2];a;}"}) {
     Diagnostics d;
     std::string src = std::string("fn probe()->bool {return true;} fn main()->i64 {") +
                       arm + "return 0;}";
@@ -510,6 +510,117 @@ TEST(IRCalls, PreserveGraphAndVerifyAfterPasses) {
   }
   EXPECT_EQ(calls, 1U);
   EXPECT_EQ(stores, 0U);
+}
+TEST(IRArrays, VerifyCheckedShapeAndMutability) {
+  const Type matrix{Base::Array, 2, 3};
+  ir::Function fn{"read",
+                  F64,
+                  {},
+                  {{Op::Param, matrix, {}, {}, {}, {}, true},
+                   {Op::Constant, I64, {}, {}, "1"},
+                   {Op::CheckIndex, I64, {}, {0, 1}, {}},
+                   {Op::CheckIndex, I64, {}, {0, 1}, {}, {}, false, 1},
+                   {Op::Constant, F64, {}, {}, "7.0"},
+                   {Op::ArrayStore, Void, {}, {0, 2, 3, 4}, {}},
+                   {Op::ArrayLoad, F64, {}, {0, 2, 3}, {}},
+                   {Op::Return, Void, {}, {6}, {}}}};
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(fn, d));
+  auto bad = fn;
+  bad.code[5].operands[1] = 1;
+  invalid(bad, "operands");
+  bad = fn;
+  bad.code[5].operands[1] = 3;
+  invalid(bad, "operands");
+  bad = fn;
+  bad.code[0].writable = false;
+  invalid(bad, "operands");
+  bad = fn;
+  bad.code[0].type.rows = UINT64_MAX;
+  invalid(bad, "array reference");
+  bad = fn;
+  bad.code[3].dimension = 2;
+  invalid(bad, "operands");
+  bad = fn;
+  bad.code[4].writable = true;
+  invalid(bad, "metadata");
+}
+TEST(IRArrays, RejectInconsistentOwnership) {
+  const Type vector{Base::Array, 8193, 0};
+  ir::Function fn{"main",
+                  I64,
+                  {},
+                  {{Op::ArrayLocal, vector, {}, {}, {}, {}, true},
+                   {Op::Constant, I64, {}, {}, "0"},
+                   {Op::CheckIndex, I64, {}, {0, 1}, {}},
+                   {Op::ArrayLoad, F64, {}, {0, 2}, {}},
+                   {Op::ArrayEnd, Void, {}, {0}, {}},
+                   {Op::Return, Void, {}, {1}, {}}}};
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(fn, d));
+  auto bad = fn;
+  bad.code.erase(bad.code.begin() + 4);
+  invalid(bad, "remains live");
+  bad = fn;
+  bad.code[0].op = Op::Param;
+  invalid(bad, "operands");
+  bad = fn;
+  bad.code[3] = {Op::ArrayEnd, Void, {}, {0}, {}};
+  invalid(bad, "outside its lifetime");
+  bad = fn;
+  bad.code[2] = {Op::ArrayEnd, Void, {}, {0}, {}};
+  bad.code[3] = {Op::CheckIndex, I64, {}, {0, 1}, {}};
+  invalid(bad, "outside its lifetime");
+}
+TEST(IRArrays, RejectMismatchedJoinAndBackEdge) {
+  const Type arr{Base::Array, 1, 0};
+  ir::Function fn{"p",
+                  Void,
+                  {},
+                  {{Op::ArrayLocal, arr, {}, {}, {}},
+                   {Op::Param, Bool, {}, {}, {}},
+                   {Op::Branch, Void, {}, {1}, {}, {1, 2}},
+                   {Op::ArrayEnd, Void, {}, {0}, {}},
+                   {Op::Goto, Void, {}, {}, {}, {2}},
+                   {Op::Return, Void, {}, {}, {}}},
+                  {0, 3, 5}};
+  // Replace the invalid late parameter with a constant.
+  fn.code[1] = {Op::Constant, Bool, {}, {}, "true"};
+  invalid(fn, "lifetime differs");
+  fn = {"p",
+        Void,
+        {},
+        {{Op::ArrayLocal, arr, {}, {}, {}},
+         {Op::Goto, Void, {}, {}, {}, {1}},
+         {Op::Constant, Bool, {}, {}, "true"},
+         {Op::Branch, Void, {}, {2}, {}, {2, 3}},
+         {Op::ArrayEnd, Void, {}, {0}, {}},
+         {Op::Back, Void, {}, {}, {}, {1}},
+         {Op::ArrayEnd, Void, {}, {0}, {}},
+         {Op::Return, Void, {}, {}, {}}},
+        {0, 2, 4, 6}};
+  invalid(fn, "lifetime differs");
+}
+TEST(IRArrays, VerifyReferenceArguments) {
+  Diagnostics d;
+  auto p = parse(lex("fn fill(a:mut [f64;2]){a[0]=1.0;} "
+                     "fn main()->i64{let mut x:[f64;2];fill(x);return 0;}",
+                     d),
+                 d);
+  analyze(p, d);
+  auto graphs = ir::lower(p, d);
+  ASSERT_TRUE(graphs);
+  auto &main = graphs->back();
+  main.code.front().writable = false;
+  EXPECT_FALSE(ir::verify(*graphs, d));
+  ASSERT_EQ(d.errors.size(), 1U);
+  EXPECT_NE(d.errors[0].message.find("writable array"), std::string::npos);
+  d.errors.clear();
+  main.code.front().writable = true;
+  main.code.front().type.rows = 3;
+  EXPECT_FALSE(ir::verify(*graphs, d));
+  ASSERT_EQ(d.errors.size(), 1U);
+  EXPECT_NE(d.errors[0].message.find("argument type"), std::string::npos);
 }
 TEST(IR, GeneratedLogicInputs) {
   // Seeds exercise both skipped traps, a nested negation and an incomplete prefix.

@@ -2,6 +2,9 @@
 
 ## Unreleased · December 17, 2026
 
+- Experimental graph support for fixed-shape array references, ordered bounds checks and verified local ownership.
+
+
 - Support [scalar procedures and discarded expressions](IR.md#procedures-and-discarded-values) without dropping returns, traps or effects.
 - Support [scalar math built-ins and the clock](IR.md#working-with-scalar-math) using the same LLVM operations as direct lowering.
 - Limit retained constant facts to values that may be used across block boundaries; verify preservation of loop snapshots.

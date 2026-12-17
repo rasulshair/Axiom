@@ -11,16 +11,16 @@
 [6/13] Processing file src/ir/constants.cpp.
 4028 warnings generated.
 [7/13] Processing file src/ir/ir.cpp.
-4441 warnings generated.
+4470 warnings generated.
 [8/13] Processing file src/ir/liveness.cpp.
-4864 warnings generated.
+4893 warnings generated.
 [9/13] Processing file src/irgen/lower.cpp.
-5632 warnings generated.
+5661 warnings generated.
 [10/13] Processing file src/lexer/lexer.cpp.
-5866 warnings generated.
+5895 warnings generated.
 [11/13] Processing file src/opt/opt.cpp.
-6214 warnings generated.
+6243 warnings generated.
 [12/13] Processing file src/parser/parser.cpp.
-6528 warnings generated.
+6557 warnings generated.
 [13/13] Processing file src/sema/sema.cpp.
-6901 warnings generated.
+6930 warnings generated.

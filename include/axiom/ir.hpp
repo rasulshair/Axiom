@@ -35,11 +35,16 @@ enum class Op : uint8_t {
   Clock,
   Call,
   CallVoid,
+  ArrayLocal,
+  ArrayEnd,
+  CheckIndex,
+  ArrayLoad,
+  ArrayStore,
   Return
 };
 
-// A value or scalar storage slot is identified by the zero-based position of its defining
-// instruction.
+// A value, array reference or scalar storage slot is identified by the zero-based position
+// of its defining instruction.
 struct Instruction {
   Op op;
   Type type;
@@ -47,6 +52,8 @@ struct Instruction {
   std::vector<size_t> operands;
   std::string literal; // Constant spelling, or callee name for Call or CallVoid.
   std::vector<size_t> targets{};
+  bool writable = false;  // Array reference capability.
+  unsigned dimension = 0; // CheckIndex: row versus column.
 };
 struct Function {
   std::string name;

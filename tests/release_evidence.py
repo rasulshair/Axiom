@@ -224,5 +224,25 @@ class ProcedureEvidence(unittest.TestCase):
             metrics.validate_procedure_paths(self.rows)
 
 
+class ArrayEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in
+                     (ROOT / 'metrics/verification/array-paths.jsonl').read_text().splitlines()]
+
+    def test_missing_array_observation(self):
+        with self.assertRaisesRegex(ValueError, 'missing array observations'):
+            metrics.validate_array_paths(self.rows[:-1])
+
+    def test_wrong_array_result(self):
+        self.rows[0]['stdout'] = 'not the expected trace\n'
+        with self.assertRaisesRegex(ValueError, 'wrong array outcome'):
+            metrics.validate_array_paths(self.rows)
+
+    def test_duplicate_array_observation(self):
+        self.rows[-1] = self.rows[0]
+        with self.assertRaisesRegex(ValueError, 'duplicate array observation'):
+            metrics.validate_array_paths(self.rows)
+
+
 if __name__ == '__main__':
     unittest.main()
