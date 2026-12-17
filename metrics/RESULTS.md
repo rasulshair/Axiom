@@ -79,14 +79,14 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,089 C++ code lines across src/ and include/. Tests have 2709 lines recognized by tokei and 529 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,089 C++ code lines across src/ and include/. Tests have 2734 lines recognized by tokei and 529 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|490|
+|bench|598|
 |include|214|
 |runtime|35|
-|scripts|1040|
+|scripts|1133|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
@@ -97,7 +97,7 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|2709|
+|tests|2734|
 
 ## Compilation
 
@@ -206,3 +206,22 @@ The [procedure comparison](verification/procedure-paths.jsonl) records 60 outcom
 ## Fixed-array graph comparison
 
 The [array comparison](verification/array-paths.jsonl) records 96 outcomes for 8 distinct inputs, two levels and six routes. It covers numerical kernels, allocation lifetimes, aliases and ordered bounds traps. The separate positive unchecked checks are excluded from the recorded count. These are correctness results, not timings.
+
+## Numerical runtime on the experimental graph
+
+The [paired raw observations](verification/graph-runtime.jsonl.gz) use [6e5126c](https://github.com/rasulshair/Axiom/commit/6e5126c616adaa7ad6ab090ed7248bd0aa9848a5) and 7 measured rounds after one warmup per mode. The flags and input, compiler and binary digests are in the archive. The independent C++ checksum matched every native run. Ratios above 1 indicate a slower graph run. Checked and explicit unchecked results are kept separate. See the [protocol](../bench/README.md#experimental-graph-runtime-comparison). This shared-host experiment revisits the existing twelve benchmark cases and does not enlarge the case count. No pass is enabled by default.
+
+|Kernel|Extent|C++ ms|Direct checked ms|Graph checked / direct|Both passes checked / direct|Direct unchecked ms|Graph unchecked / direct|Both passes unchecked / direct|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|matmul|128|0.3188|0.1582|2.497×|2.285×|0.1584|1.928×|2.058×|
+|matmul|256|2.4336|1.4037|1.994×|1.719×|1.4737|1.643×|1.626×|
+|matmul|512|19.2770|15.5352|1.285×|1.294×|17.0616|1.225×|1.170×|
+|matmul|1,024|167.6927|167.8346|0.930×|0.957×|157.6667|0.990×|0.978×|
+|dot|1,000,000|1.1334|0.8478|1.018×|1.005×|0.8574|1.007×|0.994×|
+|dot|10,000,000|11.8348|9.3247|1.011×|1.010×|9.0867|1.030×|0.997×|
+|saxpy|1,000,000|0.4725|0.4473|1.102×|1.127×|0.5422|0.850×|0.835×|
+|saxpy|10,000,000|8.3150|8.4451|0.998×|0.968×|8.1668|1.062×|1.081×|
+|sum|10,000,000|8.9631|8.7219|1.013×|1.016×|8.7479|1.002×|1.038×|
+|max|10,000,000|11.3706|11.4730|1.013×|0.996×|11.3856|1.023×|1.021×|
+|stencil|512|1.0052|0.9623|0.934×|0.992×|0.8913|0.999×|0.987×|
+|stencil|1,024|6.2162|6.5904|0.858×|0.904×|6.0140|1.057×|1.000×|

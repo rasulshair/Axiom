@@ -1,9 +1,9 @@
 {
   "tokei": {
-    "bench": 490,
+    "bench": 598,
     "include": 214,
     "runtime": 35,
-    "scripts": 1040,
+    "scripts": 1133,
     "src/ast": 36,
     "src/backend": 211,
     "src/diag": 21,
@@ -14,7 +14,7 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 2709
+    "tests": 2734
   },
   "axiom_lines": {
     "tests": 529,

@@ -97,3 +97,38 @@ the [recorded samples](../metrics/verification/constant-scale.json),
 CPU, compiler digests and source revision. Compare distributions rather
 than expecting identical timings on another machine. This experiment
 does not measure numerical kernel runtime or add runtime benchmark cases.
+
+## Experimental graph runtime comparison
+
+The array graph first supports all existing numerical examples and benchmark
+kernels at [6e5126c](https://github.com/rasulshair/Axiom/commit/6e5126c616adaa7ad6ab090ed7248bd0aa9848a5).
+Build that revision in a separate checkout. The current measurement driver
+can be copied into its `bench/` directory, then run from the exact checkout
+with the matching release binary and runtime:
+
+```sh
+python3 bench/compare_graph_runtime.py --core 0 > /tmp/graph-runtime.jsonl
+```
+
+Use an allowed logical CPU. The experiment uses the same twelve extents as the
+initial suite and the same C++ algorithm. It runs O3 native direct and graph
+lowering, the graph with both scalar passes, and each graph/direct setting
+with bounds checked or explicitly unchecked. It warms each of seven modes
+once, then rotates the seven modes across seven measured rounds on one pinned
+core. Every sample records the native checksum, internal kernel time,
+external process wall time, input digest, binary digest, order and flags.
+The report rejects incomplete rounds, mismatching inputs, changed checksums
+or binaries, and invalid timing. The [compressed archive](../metrics/verification/graph-runtime.jsonl.gz)
+contains 84 warmups and 588 measured processes. The [generated table](../metrics/RESULTS.md#numerical-runtime-on-the-experimental-graph)
+uses medians. The run took place on a shared AMD EPYC VM while independent
+fuzz work was active; it is an observation, not an idle-hardware guarantee.
+
+The initial graph has no array no-alias attributes or forced vectorization
+hints, unlike direct lowering. Checked matrix multiplication at extent 128
+was about 2.5 times slower in the raw graph path than direct lowering; the
+unchecked ratio at that extent was about 1.9. The remaining data includes
+both slower and faster observations, and the large matrix case is close to
+parity. These measurements motivate examining alias information and emitted
+assembly rather than enabling the graph path automatically. They do not
+establish why the difference occurs. Repeated modes and samples do not add
+benchmark cases.

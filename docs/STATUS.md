@@ -241,6 +241,25 @@ The [96 archived outcomes](../metrics/verification/array-paths.jsonl) compare ei
 
 All 81 groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. The release inventory counts 338 checks including repeated settings. [Line coverage](../metrics/coverage.txt) measured 96.37% and branch coverage 93.77%. Local ASan and UBSan passed with leak detection disabled. Formatting, static analysis, restricted CPU regression and the separate verification-record tests passed. The [clean Debian quick start](../metrics/verification/array-quickstart.log) used `./axiom run examples/fit.ax --via-ir --ir-cprop --ir-dse` to produce slope 2, intercept 1 and prediction 11; changing the prediction coordinate to 6 produced 13. No independent feedback. The graph does not assume non-aliasing array arguments or force loop vectorization, and still rejects a discarded array-valued expression. No runtime improvement has been established for this path. Extended targets remain open; [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
 
+## First numerical graph runtime comparison
+
+The array graph passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50042268912) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50042281552) jobs. The [paired raw observations](../metrics/verification/graph-runtime.jsonl.gz)
+compare the array graph revision [6e5126c](https://github.com/rasulshair/Axiom/commit/6e5126c616adaa7ad6ab090ed7248bd0aa9848a5)
+with the direct backend and independently compiled C++ on the existing
+twelve workload shapes. All 588 measured processes and 84 warmups returned
+matching checksums. The [table](../metrics/RESULTS.md#numerical-runtime-on-the-experimental-graph)
+keeps bounds checked and explicitly unchecked modes separate, with and
+without both scalar passes. The checked 128-by-128 matmul raw graph median
+was 2.497 times the direct backend; the unchecked ratio was 1.928. Other
+cases include both directions of difference. This shared-host comparison
+does not establish a causal speedup, and the experimental path remains
+opt-in. The [measurement protocol](../bench/README.md#experimental-graph-runtime-comparison)
+records the paired rotation, full timing observations, host and provenance.
+No new benchmark cases are counted. All 81 groups passed again in the five local configurations, including the sanitizer build. Compiler source and coverage evidence are unchanged. The report validation checks completeness, executable/output identity and valid timings.
+
 ## Next objective
 
-Independently model generated array scopes and effects, compare all scalar pass settings on them, and measure the graph backend against the direct path on the existing numerical workloads.
+Complete graph handling of discarded local or borrowed array references,
+then test the conservative closed-program no-alias proof and compare
+the graph's emitted code and numerical results before drawing performance
+conclusions.

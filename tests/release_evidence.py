@@ -1,4 +1,5 @@
 """Check release reporting against damaged copies of the saved build evidence."""
+import gzip
 import json
 from pathlib import Path
 import shutil
@@ -242,6 +243,37 @@ class ArrayEvidence(unittest.TestCase):
         self.rows[-1] = self.rows[0]
         with self.assertRaisesRegex(ValueError, 'duplicate array observation'):
             metrics.validate_array_paths(self.rows)
+
+
+class GraphRuntimeEvidence(unittest.TestCase):
+    def setUp(self):
+        raw = gzip.decompress((ROOT / 'metrics/verification/graph-runtime.jsonl.gz').read_bytes())
+        self.rows = [json.loads(line) for line in raw.splitlines()]
+
+    def test_complete_graph_runtime(self):
+        _, table = metrics.graph_runtime_table(self.rows)
+        self.assertEqual(len(table), 14)
+
+    def test_missing_graph_runtime_sample(self):
+        with self.assertRaisesRegex(ValueError, 'missing graph runtime samples'):
+            metrics.graph_runtime_table(self.rows[:-1])
+
+    def test_changed_executable(self):
+        self.rows[-1]['binary_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'changed graph runtime executable'):
+            metrics.graph_runtime_table(self.rows)
+
+    def test_wrong_graph_checksum(self):
+        for row in self.rows[1:]:
+            if row['kernel'] == 'matmul' and row['n'] == 128 and row['mode'] == 'graph_checked':
+                row['checksum'] *= 2
+        with self.assertRaisesRegex(ValueError, r'checksum differs from C\+\+'):
+            metrics.graph_runtime_table(self.rows)
+
+    def test_wrong_graph_runtime_timing(self):
+        self.rows[-1]['kernel_seconds'] = -1.0
+        with self.assertRaisesRegex(ValueError, 'invalid graph runtime timing'):
+            metrics.graph_runtime_table(self.rows)
 
 
 if __name__ == '__main__':

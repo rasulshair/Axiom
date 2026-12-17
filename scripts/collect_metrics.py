@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / 'bench'))
 from run_bench import validated_rows
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'tests'))
+from graph_runtime_evidence import graph_runtime_table
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
                             validate_builtin_paths, validate_procedure_paths, validate_array_paths)
@@ -184,6 +185,9 @@ def report():
     arrays = [json.loads(line) for line in
               (METRICS / 'verification/array-paths.jsonl').read_text().splitlines()]
     array_programs = validate_array_paths(arrays)
+    graph_runtime = [json.loads(line) for line in
+                     gzip.decompress((METRICS / 'verification/graph-runtime.jsonl.gz').read_bytes()).splitlines()]
+    graph_runtime_header, graph_runtime_rows = graph_runtime_table(graph_runtime)
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -355,6 +359,18 @@ def report():
               'kernels, allocation lifetimes, aliases and ordered bounds traps. '
               'The separate positive unchecked checks are excluded from the recorded count. '
               'These are correctness results, not timings.']
+    measured = graph_runtime_header['revision']
+    lines += ['', '## Numerical runtime on the experimental graph', '',
+              f'The [paired raw observations](verification/graph-runtime.jsonl.gz) use '
+              f'[{measured[:7]}](https://github.com/rasulshair/Axiom/commit/{measured}) '
+              f'and {graph_runtime_header["samples"]} measured rounds after one warmup per mode. '
+              'The flags and input, compiler and binary digests are in the archive. '
+              'The independent C++ checksum matched every native run. '
+              'Ratios above 1 indicate a slower graph run. Checked and explicit unchecked results '
+              'are kept separate. See the [protocol](../bench/README.md#experimental-graph-runtime-comparison). '
+              'This shared-host experiment revisits the existing twelve benchmark cases and '
+              'does not enlarge the case count. No pass is enabled by default.', '',
+              *graph_runtime_rows]
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'
