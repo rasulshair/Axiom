@@ -36,12 +36,12 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 83 CTest entries. The release configuration ran 341 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 83 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
 |unit|70|
-|lit|40|
+|lit|41|
 |negative|86|
 |differential|60|
 |graph_differential|60|
@@ -83,14 +83,14 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,117 C++ code lines across src/ and include/. Tests have 3041 lines recognized by tokei and 565 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,117 C++ code lines across src/ and include/. Tests have 3185 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|688|
 |include|214|
 |runtime|35|
-|scripts|1347|
+|scripts|1411|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
@@ -101,7 +101,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|3041|
+|tests|3185|
 
 ## Compilation
 
@@ -267,3 +267,7 @@ The [recorded LLVM IR, remarks and assembly](verification/alias-codegen.json.gz)
 |saxpy 1,000,000|unchecked|0 → 2|2 → 0|8 → 8|80 → 80|
 |stencil 512|checked|0 → 2|2 → 0|8 → 8|96 → 96|
 |stencil 512|unchecked|0 → 2|2 → 0|8 → 8|96 → 96|
+
+## SIMD boundaries and ordered reductions
+
+The [native results and hot kernel evidence](verification/simd-paths.jsonl.gz) contain 80 outcomes from 10 distinct source extents and eight routes, including the [accepted reference compiler](https://github.com/rasulshair/Axiom/commit/d0daefdde1502682b19a494c4e697a227745a6b8). The independent model compares every printed element, rather than only a checksum. It checks short and partial-vector loops, odd matrix row strides, a partially updated row, overlapping and disjoint arrays with loop-carried dependencies, and cancellation-sensitive sums. The 65-column graph inspection verifies four-lane AVX2 LLVM remarks, 8-byte-aligned vector loads/stores, packed YMM instructions, conservative overlapping-reference attributes and a non-reassociated scalar sum. This is a code-generation and correctness test; no new runtime benchmark case or speedup is counted.

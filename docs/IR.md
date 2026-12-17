@@ -283,3 +283,30 @@ The passes optimize scalar slots only. During LLVM lowering, a separate
 [closed-program alias proof](DESIGN.md#closed-program-array-alias-proof)
 can mark disjoint array parameters. Uncertain calls remain unannotated.
 The graph remains opt-in.
+
+## Vector tails and alias dependencies
+
+The [SIMD fixture](../tests/lit/ir/simd_tails.ax) multiplies a rectangular
+matrix, scales full and partial rows, then shifts separate and overlapping
+arrays and computes an ordered sum. Its row width is 17, so adjacent rows
+have a stride of 136 bytes, not a multiple of 32-byte AVX2 vector alignment.
+
+```sh
+./axiom run tests/lit/ir/simd_tails.ax --via-ir --ir-cprop --ir-dse -O3
+./axiom ir tests/lit/ir/simd_tails.ax --via-ir --ir-cprop --ir-dse -O3
+build/quickstart/axc tests/lit/ir/simd_tails.ax --via-ir --ir-cprop --ir-dse -O3 --unchecked -mavx2 --no-inline --emit-llvm
+python3 tests/ir_simd.py build/release/axc tests/lit/ir/simd_tails.ax
+```
+
+The wrapper intentionally uses checked native execution and accepts only a
+small set of inspection options. The direct compiler command explicitly
+requests AVX2 and unchecked IR for inspection. After building the release
+preset, the last command checks ten widths from one through 65 against an independent
+element-wise model. For an exact comparison with the accepted compiler, add
+`--reference /path/to/reference/axc --evidence` to archive the observations.
+The 65-column inspection requires LLVM to emit four-lane AVX2
+operations for the disjoint scaling function, including unaligned vector
+loads/stores and packed assembly, while the potentially overlapping shift
+receives no noalias promise. Its successive reads depend on the previous
+write when called with the same array. The sum retains its operation order.
+These are correctness and code-generation checks, not timing measurements.

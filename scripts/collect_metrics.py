@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 from graph_runtime_evidence import graph_runtime_table
 from alias_evidence import alias_runtime_table, alias_codegen_table
 from array_evidence import validate_array_replay
+from simd_evidence import simd_results
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
                             validate_builtin_paths, validate_procedure_paths, validate_array_paths,
@@ -208,6 +209,9 @@ def report():
     alias_header, alias_rows = alias_runtime_table(alias_runtime)
     alias_codegen = json.loads(gzip.decompress((METRICS / 'verification/alias-codegen.json.gz').read_bytes()))
     codegen_rows = alias_codegen_table(alias_codegen, alias_header)
+    simd_rows = [json.loads(line) for line in
+                 gzip.decompress((METRICS / 'verification/simd-paths.jsonl.gz').read_bytes()).splitlines()]
+    simd_programs, simd_observations = simd_results(simd_rows)
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -421,6 +425,17 @@ def report():
               'The counts describe static instructions, not executed operations. LLVM selects the vector width; '
               'the compiler adds no forced vectorization hints on this path. A dash means no successful hot-loop '
               'vectorization remark. The ordered dot-product reduction remains scalar.', '', *codegen_rows]
+    lines += ['', '## SIMD boundaries and ordered reductions', '',
+              f'The [native results and hot kernel evidence](verification/simd-paths.jsonl.gz) contain '
+              f'{simd_observations} outcomes from {simd_programs} distinct source extents and eight routes, including '
+              'the [accepted reference compiler](https://github.com/rasulshair/Axiom/commit/d0daefdde1502682b19a494c4e697a227745a6b8). '
+              'The independent model compares every printed element, rather than only a checksum. '
+              'It checks short and partial-vector loops, odd matrix row strides, a partially updated row, '
+              'overlapping and disjoint arrays with loop-carried dependencies, and cancellation-sensitive sums. '
+              'The 65-column graph inspection verifies four-lane AVX2 LLVM remarks, 8-byte-aligned vector '
+              'loads/stores, packed YMM instructions, conservative overlapping-reference attributes and '
+              'a non-reassociated scalar sum. This is a code-generation and correctness test; '
+              'no new runtime benchmark case or speedup is counted.']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

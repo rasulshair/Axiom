@@ -101,6 +101,16 @@ echo "Discarded local and borrowed array references passed"
 ./axiom run tests/lit/ir/array_alias.ax --via-ir --ir-cprop --ir-dse >"$work/alias.out"
 printf '6\n5\n6\n5\n12\n19\n' | diff -u - "$work/alias.out"
 echo "Disjoint and forwarded array reference examples passed"
+./axiom --help >"$work/help"
+grep -Fq 'experimental graph compilation' "$work/help"
+./axiom run tests/lit/ir/simd_tails.ax --via-ir --ir-cprop --ir-dse -O3 >"$work/simd.out"
+test "$(wc -l < "$work/simd.out")" -eq 137
+head -n 3 "$work/simd.out" | diff -u <(printf '%s\n' 14 9 4) -
+./axiom ir tests/lit/ir/simd_tails.ax --via-ir --ir-cprop --ir-dse -O3 >"$work/simd.ll"
+grep -Fq '@ax.scale' "$work/simd.ll"
+build/quickstart/axc tests/lit/ir/simd_tails.ax --via-ir --ir-cprop --ir-dse -O3 --unchecked -mavx2 --no-inline --emit-llvm >"$work/simd-avx2.ll"
+grep -Fq 'load <4 x double>' "$work/simd-avx2.ll"
+echo "Checked row-tail example and explicit AVX2 inspection passed"
 cmake --install build/quickstart --prefix "$work/stage"
 mv "$work/stage" "$work/local install"
 (

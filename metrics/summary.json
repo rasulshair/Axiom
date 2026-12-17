@@ -1,6 +1,6 @@
 {
   "source": 3117,
-  "checks": 341,
+  "checks": 342,
   "line_coverage": 96.33526850507982,
   "branch_coverage": 93.70982552800736,
   "fuzz_executions": 19524577,

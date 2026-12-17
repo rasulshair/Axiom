@@ -9,13 +9,13 @@ Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [-
        ./axiom <check|live> file.ax
   run    Compile and run a trusted local program with bounds checks
   check  Check syntax, types and array shapes without running the program
-  graph  Print the experimental typed scalar graph (optional scalar passes)
+  graph  Print the experimental typed graph (optional scalar passes)
   live   Show scalar slot liveness and potential traps by instruction index
   ir     Print LLVM IR
   asm    Print x86-64 assembly
 
 The default optimization level is -O2. Try ./axiom run examples/fit.ax
-Use --via-ir for experimental scalar compilation, e.g. ./axiom run examples/mean.ax --via-ir
+Use --via-ir for experimental graph compilation, e.g. ./axiom run examples/mean.ax --via-ir
 HELP
 }
 

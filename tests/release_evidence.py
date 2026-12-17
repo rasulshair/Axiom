@@ -347,5 +347,33 @@ class ArrayReplayEvidence(unittest.TestCase):
             metrics.validate_array_replay(self.campaign, self.record, self.archive, self.log)
 
 
+class SimdEvidence(unittest.TestCase):
+    def setUp(self):
+        raw = gzip.decompress((ROOT / 'metrics/verification/simd-paths.jsonl.gz').read_bytes())
+        self.rows = [json.loads(line) for line in raw.splitlines()]
+
+    def test_complete_simd_observations(self):
+        self.assertEqual(metrics.simd_results(self.rows), (10, 80))
+
+    def test_missing_simd_native(self):
+        with self.assertRaisesRegex(ValueError, 'missing or reordered SIMD'):
+            metrics.simd_results(self.rows[:1] + self.rows[2:])
+
+    def test_wrong_simd_output(self):
+        self.rows[1]['stdout'] = '0\n'
+        with self.assertRaisesRegex(ValueError, 'wrong SIMD output'):
+            metrics.simd_results(self.rows)
+
+    def test_changed_simd_source(self):
+        self.rows[1]['source_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'invalid SIMD evidence source'):
+            metrics.simd_results(self.rows)
+
+    def test_missing_simd_assembly(self):
+        self.rows[-1]['assembly'] = 'ret'
+        with self.assertRaisesRegex(ValueError, 'missing preserved SIMD assembly'):
+            metrics.simd_results(self.rows)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -340,8 +340,47 @@ revision. The benchmark count is still 12 of 50. No independent usage feedback.
 The opt-in backend is not the default and the main revision remains the
 accepted v1.0 reference.
 
-## Next objective
+## SIMD boundary correctness
 
-Verify short and nonmultiple vector lengths, non-vector-aligned row strides,
-loop-carried alias dependencies and ordered floating-point reductions in the
-graph and accepted native paths.
+The independent array model at [5e6eeaf](https://github.com/rasulshair/Axiom/commit/5e6eeafa802c1c9c83d1ce68b1529388eaec2995)
+passed all four [push CI](https://github.com/rasulshair/Axiom/actions/runs/50047223086)
+jobs. All four [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50047228395)
+jobs also succeeded.
+
+The [rectangular matrix and alias fixture](../tests/lit/ir/simd_tails.ax)
+checks ten widths from 1 to 65, including lengths shorter than a vector,
+exact widths and nonmultiples. Every element of the product and subsequent
+full/partial scaled rows is checked against an [independent model](../tests/ir_simd.py);
+odd row strides are not assumed to be vector-aligned. The shift case deliberately
+reads an earlier store when both arguments alias. The cancellation-sensitive
+sum checks ordered addition. The [80 archived native outcomes](../metrics/verification/simd-paths.jsonl.gz)
+cover eight routes including the accepted reference. All matched the model.
+The separate 65-column hot-kernel inspection preserves the LLVM IR, remarks
+and AVX2 assembly: four-lane operations, 8-byte-aligned vector loads/stores,
+packed YMM arithmetic, conservative alias attributes and an ordered scalar
+reduction. This does not establish a speedup or add performance cases.
+
+All 83 test groups passed in the five [local configurations](../metrics/verification/matrix.json)
+and coverage build; 342 inventoried checks include repeated modes. Coverage
+remained 96.34% lines and 93.71% branches, and local ASan/UBSan passed with
+leak detection disabled. The compiler executable hash is unchanged from the
+alias revision. Formatting, static analysis, and 55 evidence checks passed.
+The [clean quick start](../metrics/verification/simd-quickstart.log) now
+exercises the width-17 example with checked graph execution and explicit AVX2
+inspection via the documented direct compiler command. The wrapper help
+describes typed graph compilation, not just scalar compilation; its
+checked-only execution policy remains unchanged. The [inspection guide](IR.md#vector-tails-and-alias-dependencies)
+gives runnable commands. No independent usage feedback.
+
+## Remaining gates and next objective
+
+The accepted v1.0 compiler remains the reference; the experimental graph is
+opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
+The extended targets remain open: 1,000 distinct meaningful tests have not
+been established, nine distinct campaigns total 19,524,577 of 500 million
+executions, and the benchmark inventory has 12 of 50 comparable cases.
+The paired alias timing results include regressions at the largest matrix
+extent. Next, compare a tiled matrix kernel against the existing untiled
+kernel using identical data, arithmetic order and checked/unchecked settings,
+including nonmultiple tile sizes, independent output checks and raw timing
+distributions. Keep any new optimization opt-in and retain adverse measurements.
