@@ -624,7 +624,8 @@ struct Builder {
       emit(Op::Store, Void, n.loc, {values.at(n.at(0).id), *rhs});
       return Exit::Continue;
     }
-    if (n.tag == Tag::Eval && (scalar(n.at(0).type) || n.at(0).type == Void))
+    if (n.tag == Tag::Eval &&
+        (scalar(n.at(0).type) || array(n.at(0).type) || n.at(0).type == Void))
       return expression(n.at(0)) ? Exit::Continue : Exit::Error;
     if (n.tag == Tag::Return) {
       std::vector<size_t> operands;

@@ -70,13 +70,13 @@ def check(compiler, fixture, work, reference=None):
                                           level=level, route=route, status=result[0],
                                           stdout=result[1], stderr=result[2])))
 
-    # No silent fallback and no partial writes when the second function fails.
+    # No partial writes when a source program fails semantic analysis.
     # Never truncate a recently executed file to create the marker (ETXTBSY).
     marker = work / 'existing-output'
     marker.write_bytes(b'keep')
-    unsupported = fixture.with_name('array.ax')
+    unsupported = fixture.resolve().parents[2] / 'errors/type52.ax'
     code, out, err = observe(compiler, '--via-ir', unsupported, '-o', marker)
-    if (code != 1 or out or ':5:5: error: experimental IR does not support this statement' not in err
+    if (code != 1 or out or ': error: cannot assign an entire array' not in err
             or marker.read_bytes() != b'keep'):
         raise AssertionError((code, out, err))
 

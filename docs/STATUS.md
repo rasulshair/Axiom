@@ -257,9 +257,12 @@ opt-in. The [measurement protocol](../bench/README.md#experimental-graph-runtime
 records the paired rotation, full timing observations, host and provenance.
 No new benchmark cases are counted. All 81 groups passed again in the five local configurations, including the sanitizer build. Compiler source and coverage evidence are unchanged. The report validation checks completeness, executable/output identity and valid timings.
 
+## Source contract on the graph path
+
+The paired runtime report at [ceeec13](https://github.com/rasulshair/Axiom/commit/ceeec13c5c56bbb681f5685ddbb5eaca628c5574) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50043318686) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50043328252) jobs. [BUG-005](BUGS.md) tracked a valid source form rejected by the graph builder: an expression statement that merely names an array. The direct compiler already accepted it. The graph now discards a borrowed or local reference without loading an element or extending its lifetime. The [fixture](../tests/lit/ir/array.ax) prints 8 on both paths at O0/O3. An injected unsupported internal expression still rejects the entire graph/liveness dump rather than emitting a valid-looking prefix.
+
+The [syntax and type suite](../tests/errors.py) now compares the two driver routes for each of the existing 86 invalid source fixtures and verifies preservation of a pre-existing output. These are additional routes for existing tests, not additional unique tests. All 81 groups passed in the five [local configurations](../metrics/verification/matrix.json) and coverage build (338 inventoried checks including repeated modes). [Coverage](../metrics/coverage.txt) measured 96.34% lines and 93.64% branches; local ASan and UBSan passed with leak detection disabled. Formatting, static analysis, restricted CPU regression and all 580 archived native observations and 48 direct-path binary digests reproduced. The [clean quick start](../metrics/verification/contract-quickstart.log) passed the discarded-array fixture, line fit and relocated installation. No independent feedback. The graph remains opt-in.
+
 ## Next objective
 
-Complete graph handling of discarded local or borrowed array references,
-then test the conservative closed-program no-alias proof and compare
-the graph's emitted code and numerical results before drawing performance
-conclusions.
+Verify closed-program array alias information and the paired native timings, including cases where two borrowed references may overlap.

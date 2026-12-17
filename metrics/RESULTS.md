@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 81 CTest ent
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.37% of lines and 93.77% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.34% of lines and 93.64% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -75,11 +75,11 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 19,271,471 executions in approximately 1.747 CPU-hours. Source inputs accounted for 17,835,156 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, and [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
-The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) and 4 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) and 5 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 ## Code inventory
 
-3,089 C++ code lines across src/ and include/. Tests have 2734 lines recognized by tokei and 529 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,090 C++ code lines across src/ and include/. Tests have 2757 lines recognized by tokei and 534 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -91,13 +91,13 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 |src/backend|211|
 |src/diag|21|
 |src/driver|182|
-|src/ir|1037|
+|src/ir|1038|
 |src/irgen|589|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|2734|
+|tests|2757|
 
 ## Compilation
 

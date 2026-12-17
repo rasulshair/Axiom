@@ -1,11 +1,26 @@
-fn identity(a: bool) -> bool { return !(!a); }
+fn read(a: [f64; 2]) -> f64 {
+    a;
+    return a[1];
+}
 fn main() -> i64 {
     if false { let t = 1; } else { if false { return 1; } }
-    let a: [f64; 2];
+    let mut a: [f64; 2];
     a;
+    a[1] = 8.0;
+    print(read(a));
     return 0;
 }
-// RUN: %axc --dump-ir %s > %t.out 2> %t.err; test $? -eq 1
-// RUN: test ! -s %t.out && %check %s < %t.err
-// RUN: %axc -O3 %s -o %t && %t
-// CHECK: :5:5: error: experimental IR does not support this statement
+// RUN: %axc --dump-ir %s | %check %s --check-prefix=GRAPH
+// RUN: %axc -O3 %s -o %t && %t | %check %s
+// RUN: %axc --via-ir --ir-cprop --ir-dse -O0 %s -o %t && %t | %check %s
+// RUN: %axc --via-ir --ir-cprop --ir-dse -O3 %s -o %t && %t | %check %s
+// GRAPH: fn read -> f64
+// GRAPH-NEXT: {{.*}}param
+// GRAPH-NEXT: {{.*}}const 1
+// GRAPH-NEXT: {{.*}}check_index
+// GRAPH-NEXT: {{.*}}array_load
+// GRAPH-NEXT: {{.*}}ret
+// GRAPH: array_local
+// GRAPH: array_store
+// GRAPH: array_end
+// CHECK: 8

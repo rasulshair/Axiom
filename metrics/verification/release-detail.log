@@ -147,11 +147,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (19 ms)
-[----------] 1 test from Constants (19 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (16 ms)
+[----------] 1 test from Constants (16 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (20 ms total)
+[==========] 1 test from 1 test suite ran. (16 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -441,19 +441,6 @@ Note: Google Test filter = IR.ComparisonOperands
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
-Note: Google Test filter = IR.UnsupportedSourceForms
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from IR
-[ RUN      ] IR.UnsupportedSourceForms
-[       OK ] IR.UnsupportedSourceForms (0 ms)
-[----------] 1 test from IR (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-
-Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = IR.BranchTargets
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -623,6 +610,71 @@ Note: Google Test filter = IRBuiltins.RejectInvalidSignatures
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.DiscardReferenceWithoutLoad
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.DiscardReferenceWithoutLoad
+[       OK ] IRArrays.DiscardReferenceWithoutLoad (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.VerifyCheckedShapeAndMutability
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.VerifyCheckedShapeAndMutability
+[       OK ] IRArrays.VerifyCheckedShapeAndMutability (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.RejectInconsistentOwnership
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.RejectInconsistentOwnership
+[       OK ] IRArrays.RejectInconsistentOwnership (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.RejectMismatchedJoinAndBackEdge
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.RejectMismatchedJoinAndBackEdge
+[       OK ] IRArrays.RejectMismatchedJoinAndBackEdge (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.VerifyReferenceArguments
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.VerifyReferenceArguments
+[       OK ] IRArrays.VerifyReferenceArguments (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = IRCalls.VerifyCalleeAndSignature
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -695,58 +747,6 @@ Note: Google Test filter = IRProcedures.RejectValueOnVoidReturn
 [ RUN      ] IRProcedures.RejectValueOnVoidReturn
 [       OK ] IRProcedures.RejectValueOnVoidReturn (0 ms)
 [----------] 1 test from IRProcedures (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-
-Running main() from ./googletest/src/gtest_main.cc
-Note: Google Test filter = IRArrays.VerifyCheckedShapeAndMutability
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from IRArrays
-[ RUN      ] IRArrays.VerifyCheckedShapeAndMutability
-[       OK ] IRArrays.VerifyCheckedShapeAndMutability (0 ms)
-[----------] 1 test from IRArrays (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-
-Running main() from ./googletest/src/gtest_main.cc
-Note: Google Test filter = IRArrays.RejectInconsistentOwnership
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from IRArrays
-[ RUN      ] IRArrays.RejectInconsistentOwnership
-[       OK ] IRArrays.RejectInconsistentOwnership (0 ms)
-[----------] 1 test from IRArrays (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-
-Running main() from ./googletest/src/gtest_main.cc
-Note: Google Test filter = IRArrays.RejectMismatchedJoinAndBackEdge
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from IRArrays
-[ RUN      ] IRArrays.RejectMismatchedJoinAndBackEdge
-[       OK ] IRArrays.RejectMismatchedJoinAndBackEdge (0 ms)
-[----------] 1 test from IRArrays (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-
-Running main() from ./googletest/src/gtest_main.cc
-Note: Google Test filter = IRArrays.VerifyReferenceArguments
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from IRArrays
-[ RUN      ] IRArrays.VerifyReferenceArguments
-[       OK ] IRArrays.VerifyReferenceArguments (0 ms)
-[----------] 1 test from IRArrays (0 ms total)
 
 [----------] Global test environment tear-down
 [==========] 1 test from 1 test suite ran. (0 ms total)
@@ -974,7 +974,7 @@ type9.ax PASS
 -- Testing: 39 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96
 
-Testing Time: 11.98s
+Testing Time: 11.20s
 
 Total Discovered Tests: 39
   Passed: 39 (100.00%)
@@ -1132,13 +1132,13 @@ Constant propagation graph and native comparisons PASS
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 3.295s
+Ran 12 tests in 3.046s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.114s
+Ran 14 tests in 0.202s
 
 OK
 

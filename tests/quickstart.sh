@@ -95,6 +95,9 @@ sed 's/predict(samples, 5.0)/predict(samples, 6.0)/' examples/fit.ax >"$work/edi
 ./axiom run "$work/edited graph fit.ax" --via-ir --ir-cprop --ir-dse >"$work/edited graph fit.out"
 printf '2\n1\n13\n' | diff -u - "$work/edited graph fit.out"
 echo "Array graph line fit and edited prediction passed"
+./axiom run tests/lit/ir/array.ax --via-ir --ir-cprop --ir-dse >"$work/discarded array.out"
+printf '8\n' | diff -u - "$work/discarded array.out"
+echo "Discarded local and borrowed array references passed"
 cmake --install build/quickstart --prefix "$work/stage"
 mv "$work/stage" "$work/local install"
 (

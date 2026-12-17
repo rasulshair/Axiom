@@ -269,3 +269,9 @@ targeted ownership check, not a general leak detector. The independent
 C++ differential test also runs all examples and the six benchmark
 families through five graph configurations, including checked and explicit
 unchecked modes. The usual direct comparison remains unchanged.
+
+The source diagnostic suite also invokes the graph driver on every invalid
+syntax and type fixture, checks identical diagnostics and ensures an existing
+output file remains unchanged. These are additional route checks on the same
+negative inputs, not additional distinct tests. Discarding a valid local or
+borrowed array reference does not load an element or extend ownership.

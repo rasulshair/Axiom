@@ -105,6 +105,7 @@ TEST(Liveness, RejectUnsupportedWithoutPartialOutput) {
       parse(lex("fn f()->i64{return 1;} fn main()->i64{let a:[f64;2];a;return 0;}", d), d);
   analyze(p, d);
   ASSERT_FALSE(d.failed());
+  p.back().body->at(1).at(0).tag = Tag::Block; // Unsupported internal expression.
   std::ostringstream buf;
   ir::dumpLiveness(buf, p, d);
   EXPECT_TRUE(d.failed());

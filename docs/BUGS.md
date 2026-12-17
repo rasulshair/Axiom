@@ -41,3 +41,14 @@ The grammar admits leading zeros in decimal integers. The checker ignores them o
 - Regression test: tests/driver.py
 
 The regression uses temporary files. It checks both existing outputs, all four emission modes and a symbolic link to the source. It also checks that a source named `a.out` can be inspected without writing to it.
+
+### BUG-005 — Experimental graph rejected discarded array references
+- Found by: test
+- Phase: irgen
+- Severity: rejects-valid
+- Minimal repro: `fn main()->i64 { let a:[f64;2]; a; return 0; }` with `--via-ir`
+- Root cause: The experimental statement builder accepted discarded scalar and void expressions only, even though the language admits a discarded array reference. The direct path already accepted it.
+- Fix: Treat the existing typed array-reference expression as an effect-free discard without loading an element or extending its lifetime. See `fix(ir): accept discarded array references and match source diagnostics`.
+- Regression test: tests/lit/ir/array.ax
+
+The graph remains experimental; this defect did not affect the accepted direct compiler. The test checks borrowed and locally owned references, verifies the first access occurs only at the actual element read, and compares native output. The invalid-source suite separately checks matching diagnostics and preserves an existing output file.

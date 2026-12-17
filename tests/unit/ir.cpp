@@ -158,7 +158,7 @@ TEST(IRBuiltins, RejectInvalidSignatures) {
   fn.code[0].type = F64;
   invalid(fn, "operands");
 }
-TEST(IR, UnsupportedSourceForms) {
+TEST(IRArrays, DiscardReferenceWithoutLoad) {
   for (const auto *source : {"fn f(a: [f64; 2]) -> f64 {a;return a[0];}",
                              "fn f() -> i64 {let mut x:[f64;2];x;return 0;}"}) {
     Diagnostics d;
@@ -167,8 +167,8 @@ TEST(IR, UnsupportedSourceForms) {
     ASSERT_FALSE(d.failed()) << source;
     std::ostringstream out;
     ir::dump(out, p, d);
-    EXPECT_TRUE(d.failed()) << source;
-    EXPECT_TRUE(out.str().empty());
+    EXPECT_FALSE(d.failed()) << source;
+    EXPECT_FALSE(out.str().empty());
   }
 }
 ir::Function branch() {
@@ -276,6 +276,19 @@ TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
     auto p = parse(lex(src, d), d);
     analyze(p, d);
     ASSERT_FALSE(d.failed());
+    // The source is valid. Inject an unsupported internal expression after
+    // semantic analysis to exercise the builder's all-or-nothing diagnostic.
+    auto invalidate = [&](auto &&self, Node &n) -> bool {
+      if (n.tag == Tag::Eval && n.at(0).type.base == Base::Array) {
+        n.at(0).tag = Tag::Block;
+        return true;
+      }
+      for (auto &child : n.kids)
+        if (self(self, *child))
+          return true;
+      return false;
+    };
+    ASSERT_TRUE(invalidate(invalidate, *p.back().body));
     std::ostringstream out;
     ir::dump(out, p, d);
     EXPECT_TRUE(d.failed());
