@@ -36,12 +36,12 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 64 CTest entries. The release configuration ran 258 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 69 CTest entries. The release configuration ran 264 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|52|
-|lit|35|
+|unit|57|
+|lit|36|
 |negative|86|
 |differential|60|
 |examples|18|
@@ -53,7 +53,7 @@ The [recorded configurations](verification/matrix.json) each passed 64 CTest ent
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.86% of lines and 94.42% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.54% of lines and 93.57% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -77,25 +77,25 @@ The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) a
 
 ## Code inventory
 
-2,681 C++ code lines across src/ and include/. Tests have 2035 lines recognized by tokei and 421 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 69 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+2,786 C++ code lines across src/ and include/. Tests have 2222 lines recognized by tokei and 452 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 75 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|490|
-|include|192|
+|include|197|
 |runtime|35|
-|scripts|861|
+|scripts|888|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
 |src/driver|182|
-|src/ir|717|
-|src/irgen|523|
+|src/ir|810|
+|src/irgen|530|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|2035|
+|tests|2222|
 
 ## Compilation
 
@@ -177,3 +177,7 @@ The [phase samples](verification/constant-phases.json) isolate scalar passes wit
 |[state](../tests/lit/ir/state.ax)|cprop|8|5|43|6|286.9|
 |[state](../tests/lit/ir/state.ax)|dse|13|5|48|6|264.0|
 |[state](../tests/lit/ir/state.ax)|both|8|5|43|6|294.0|
+
+## Scalar calls
+
+The [call comparison](verification/call-paths.jsonl) records 72 outcomes for 6 distinct source hashes, two optimization levels and six routes. It checks forward and recursive calls, evaluation order, preserved effects, signed zero, NaN comparisons and trap locations. These are correctness results, not performance cases.

@@ -19,7 +19,7 @@ from run_bench import validated_rows
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'tests'))
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
-                            constant_pass_table, validate_constant_paths)
+                            constant_pass_table, validate_constant_paths, validate_call_paths)
 
 METRICS = Path('metrics')
 
@@ -170,6 +170,9 @@ def report():
                  (METRICS / 'verification/constant-paths.jsonl').read_text().splitlines()]
     constant_programs = validate_constant_paths(constants)
     constant_table = constant_pass_table(read('verification/constant-phases.json'))
+    calls = [json.loads(line) for line in
+             (METRICS / 'verification/call-paths.jsonl').read_text().splitlines()]
+    call_programs = validate_call_paths(calls)
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -312,6 +315,11 @@ def report():
               'O0 and O2 use identical initial graphs. Times are medians of six measured invocations. '
               'The table describes compiler work and LLVM instruction counts; it does not establish native runtime speedups.', '',
               *constant_table]
+    lines += ['', '## Scalar calls', '',
+              f'The [call comparison](verification/call-paths.jsonl) records {len(calls)} outcomes '
+              f'for {call_programs} distinct source hashes, two optimization levels and six routes. '
+              'It checks forward and recursive calls, evaluation order, preserved effects, signed zero, '
+              'NaN comparisons and trap locations. These are correctness results, not performance cases.']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

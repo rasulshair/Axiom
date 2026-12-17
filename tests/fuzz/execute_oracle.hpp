@@ -131,6 +131,7 @@ inline Execution execute(const ir::Function &fn, size_t fuel = 128) {
         result.value = signedValue(arg(0));
         return result;
       case Op::Param:
+      case Op::Call:
       case Op::ToF64:
         std::abort();
       }

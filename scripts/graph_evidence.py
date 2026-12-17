@@ -138,3 +138,24 @@ def constant_pass_table(record):
             lines.append(f'|[{Path(source).stem}](../{source})|{setting}|{graph["loads"]}|{graph["stores"]}|'
                          f'{raw[setting]["llvm_instructions"]}|{opt[setting]["llvm_instructions"]}|{median:.1f}|')
     return lines
+
+
+def validate_call_paths(rows):
+    from ir_calls import cases as call_cases, ROUTES
+    expected = {}
+    for name, source, answer in call_cases(Path('tests/lit/ir/calls.ax')):
+        digest = hashlib.sha256(source.encode()).hexdigest()
+        require(digest not in expected, f'duplicate call input {name}')
+        expected[digest] = (name, answer)
+    keys = {(digest, level, route) for digest in expected for level in ('-O0', '-O3')
+            for route in ('reference', *(route for route, _ in ROUTES))}
+    seen = set()
+    for row in rows:
+        key = row['sha256'], row['level'], row['route']
+        require(key in keys and key not in seen, f'unexpected or duplicate call observation {key}')
+        seen.add(key)
+        name, answer = expected[key[0]]
+        require(row['source'] == name and type(row['status']) is int and
+                (row['status'], row['stdout'], row['stderr']) == answer, f'wrong call outcome for {key}')
+    require(seen == keys, f'missing call observations for {len(keys - seen)} of {len(keys)} combinations')
+    return len(expected)

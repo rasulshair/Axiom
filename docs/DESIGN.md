@@ -102,3 +102,28 @@ The current conservative analysis requires agreement even on a branch whose
 condition might later be folded. It trades precision and some memory for
 simple semantics and a separately testable pass. Large graphs can carry many
 facts, so compile cost is a remaining measurement objective.
+
+## Scalar calls and program verification
+
+A function-local verifier cannot prove that a named target exists, so
+the experimental backend now builds and verifies all graphs before defining
+any LLVM function. The program-level check finds each named callee, compares
+its leading parameter instructions against the caller's arguments and
+checks the result type. Duplicate names, an absent or invalid main entry
+and mismatched signatures are errors. Forward and recursive references use the same lookup rather than
+depending on definition order.
+
+Only scalar parameters and scalar returns are supported. A call may print,
+trap or recurse without returning. The [liveness analysis](../src/ir/liveness.cpp)
+classifies it conservatively as potentially trapping. Passes preserve every
+call, including one whose result feeds a dead store, and the program is
+verified again after each enabled pass. Caller storage is private scalar
+storage; calls cannot mutate it through a reference. No interprocedural
+constant propagation is attempted.
+
+The LLVM declarations already exist before definitions begin, so the graph
+backend maps verified calls directly to those declarations. Each recursive
+invocation gets its own slots. The [native comparison](../tests/ir_calls.py)
+checks the exact observable trace against the accepted compiler. The
+graph interpreter remains limited to single-function integer and Boolean
+programs; it does not test recursion.

@@ -205,6 +205,14 @@ The [December 17 campaign](../metrics/fuzz-execute-20261217T102844Z.json) comple
 
 All 64 groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. Local ASan and UBSan passed with leak detection off. [Coverage](../metrics/coverage.txt) was 96.86% of lines and 94.42% of branches. Formatting, analysis and the restricted CPU regression passed. The compiler executable hash remained unchanged. The 258 release checks include repeated modes; 1,000 distinct tests and 50 benchmark cases remain open. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
 
+## Verified scalar calls
+
+The bounded graph tests at [c292fcf](https://github.com/rasulshair/Axiom/commit/c292fcf482afbf88e0044faa776c657530fdd174) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50034301909) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50034309582) checks. The experimental path now supports forward and recursive calls with scalar parameters and scalar results. The [whole-program verifier](DESIGN.md#scalar-calls-and-program-verification) checks the entry signature, duplicate names, call targets, argument count and types and return type. Calls remain potentially trapping effects even when their result feeds a dead store.
+
+The [native call comparison](../metrics/verification/call-paths.jsonl) recorded 72 observations for six distinct hashes, two levels and six routes including the accepted compiler. All expected returns, outputs and trap locations matched, including mutual recursion, argument traps and callee traps. The existing 192 constant and 112 scalar observations reproduced. All 48 direct-path executable hashes remain identical to the accepted baseline. The [clean Debian 13 quick start](../metrics/verification/call-quickstart.log) exercised the [example](IR.md#calling-another-scalar-function), edited an argument and relocated the local install. No independent feedback was available.
+
+The [five configurations](../metrics/verification/matrix.json) and coverage build passed all 69 groups, including 264 release checks across repeated settings. [Line coverage](../metrics/coverage.txt) was 96.54% and branch coverage 93.57%. ASan and UBSan passed with local leak detection disabled, and formatting, [analysis](../metrics/analysis.json) and the restricted CPU regression passed. The graph interpreter remains single-function integer and Boolean only. Arrays, procedures with void returns and math built-ins still use the direct backend. The 1,000 distinct test, 500 million fuzz and 50 benchmark goals remain open. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
 ## Next objective
 
-Support verified scalar function calls and recursive calls in the graph while preserving argument evaluation order and call effects.
+Bound the number of unneeded constant facts retained across sequential blocks. Preserve snapshots needed on loop back edges, compare memory and compiler time on identical graphs and rerun the native and generated checks.

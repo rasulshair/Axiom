@@ -80,6 +80,10 @@ std::optional<Liveness> liveness(const Function &fn, Diagnostics &d) {
     const auto &inst = fn.code[i];
     if (inst.op == Op::Print)
       result.prints.insert(i);
+    if (inst.op == Op::Call) {
+      result.calls.insert(i);
+      result.mayTrap.insert(i);
+    }
     if ((inst.op == Op::Div || inst.op == Op::Rem) && inst.type == I64)
       result.mayTrap.insert(i);
   }
@@ -115,15 +119,15 @@ bool eliminateDeadStores(Function &fn, Diagnostics &d) {
 
 void dumpLiveness(std::ostream &out, const Program &program, Diagnostics &d) {
   std::ostringstream text;
-  for (const auto &source : program) {
-    auto fn = lower(source, d);
-    if (!fn)
-      return;
-    auto facts = liveness(*fn, d);
+  auto functions = lower(program, d);
+  if (!functions)
+    return;
+  for (const auto &fn : *functions) {
+    auto facts = liveness(fn, d);
     if (!facts)
       return;
-    text << "fn " << fn->name << '\n';
-    for (size_t i = 0; i < fn->starts.size(); ++i) {
+    text << "fn " << fn.name << '\n';
+    for (size_t i = 0; i < fn.starts.size(); ++i) {
       text << "bb" << i << " in=";
       list(text, facts->in[i]);
       text << " out=";
@@ -137,6 +141,11 @@ void dumpLiveness(std::ostream &out, const Program &program, Diagnostics &d) {
     text << "\nprints=";
     list(text, facts->prints);
     text << '\n';
+    if (!facts->calls.empty()) {
+      text << "calls=";
+      list(text, facts->calls);
+      text << '\n';
+    }
   }
   out << text.str();
 }

@@ -28,6 +28,7 @@ enum class Op : uint8_t {
   Load,
   Store,
   Print,
+  Call,
   Return
 };
 
@@ -38,7 +39,7 @@ struct Instruction {
   Type type;
   Loc loc;
   std::vector<size_t> operands;
-  std::string literal;
+  std::string literal; // Constant spelling, or callee name for Call.
   std::vector<size_t> targets{};
 };
 struct Function {
@@ -50,11 +51,19 @@ struct Function {
   std::vector<size_t> starts{0};
 };
 
-/// Verify structured control flow, dominance, definitions and operand types before use.
+using Graphs = std::vector<Function>;
+
+/// Verify structured control flow, dominance, local definitions and operand types.
+/// Call targets and signatures require whole-program verification below.
 bool verify(const Function &fn, Diagnostics &d);
-/// Lower a type-checked scalar function, returning only a verified graph.
+/// Verify all functions and the signatures of their calls.
+bool verify(const Graphs &program, Diagnostics &d);
+/// Lower a type-checked scalar function, returning a locally verified graph.
 std::optional<Function> lower(const ax::Function &source, Diagnostics &d, bool dse = false,
                               bool cprop = false);
+/// Lower and verify all functions, including cross-function call signatures.
+std::optional<Graphs> lower(const ax::Program &source, Diagnostics &d, bool dse = false,
+                            bool cprop = false);
 /// Print an analyzed program only if all functions lower and verify successfully.
 void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse = false,
           bool cprop = false);

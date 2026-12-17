@@ -58,6 +58,23 @@ TEST(Liveness, TrapClassification) {
   ASSERT_TRUE(data);
   EXPECT_EQ(data->mayTrap, (ir::Ids{5, 8}));
 }
+TEST(Liveness, CallsConservativelyMayTrap) {
+  Diagnostics d;
+  const auto source = "fn f()->i64{print(1);return 0;}"
+                      "fn main()->i64{let mut x=0;x=f();x=2;return 0;}";
+  auto p = parse(lex(source, d), d);
+  analyze(p, d);
+  auto graphs = ir::lower(p, d);
+  ASSERT_TRUE(graphs);
+  auto &fn = graphs->back();
+  auto facts = ir::liveness(fn, d);
+  ASSERT_TRUE(facts);
+  EXPECT_EQ(facts->calls, (ir::Ids{2}));
+  EXPECT_EQ(facts->mayTrap, facts->calls);
+  ASSERT_TRUE(ir::eliminateDeadStores(fn, d));
+  ASSERT_TRUE(ir::verify(*graphs, d));
+  EXPECT_EQ(ir::liveness(fn, d)->calls, (ir::Ids{2}));
+}
 TEST(Liveness, RejectUnsupportedWithoutPartialOutput) {
   Diagnostics d;
   auto p =

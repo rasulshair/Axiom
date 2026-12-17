@@ -1,6 +1,7 @@
 #include "axiom/ir.hpp"
 #include "axiom/constants.hpp"
 #include "axiom/liveness.hpp"
+#include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <optional>
@@ -29,6 +30,9 @@ bool operandsMatch(const Function &fn, const Instruction &inst) {
   const auto &args = inst.operands;
   auto has = [&](Type t) { return args.size() == 1 && fn.code[args[0]].type == t; };
   switch (inst.op) {
+  case Op::Call:
+    return std::all_of(args.begin(), args.end(),
+                       [&](size_t id) { return scalar(fn.code[id].type); });
   case Op::Param:
   case Op::Constant:
     return args.empty();
@@ -179,7 +183,10 @@ bool verify(const Function &fn, Diagnostics &d) {
       return error(inst.loc, "expected scalar result type");
     if (inst.op == Op::Param && i && fn.code[i - 1].op != Op::Param)
       return error(inst.loc, "parameter follows a computation");
-    if (inst.op == Op::Constant ? !constant(inst) : !inst.literal.empty())
+    if (inst.op == Op::Call) {
+      if (inst.literal.empty())
+        return error(inst.loc, "missing call target");
+    } else if (inst.op == Op::Constant ? !constant(inst) : !inst.literal.empty())
       return error(inst.loc, "invalid constant payload");
     for (size_t pos = 0; pos < inst.operands.size(); ++pos) {
       auto id = inst.operands[pos];
@@ -195,6 +202,49 @@ bool verify(const Function &fn, Diagnostics &d) {
       return error(inst.loc, inst.op == Op::Return ? "invalid return operands"
                                                    : "invalid instruction operands");
   }
+  return true;
+}
+
+bool verify(const Graphs &program, Diagnostics &d) {
+  std::unordered_map<std::string, const Function *> functions;
+  for (const auto &fn : program) {
+    if (!verify(fn, d))
+      return false;
+    if (!functions.emplace(fn.name, &fn).second) {
+      d.error(fn.loc, "duplicate IR function");
+      return false;
+    }
+  }
+  auto entry = functions.find("main");
+  if (entry == functions.end() || entry->second->result != I64 ||
+      entry->second->code.front().op == Op::Param) {
+    d.error(entry == functions.end() ? Loc{} : entry->second->loc,
+            "IR requires fn main() -> i64");
+    return false;
+  }
+  for (const auto &fn : program)
+    for (const auto &inst : fn.code) {
+      if (inst.op != Op::Call)
+        continue;
+      auto target = functions.find(inst.literal);
+      if (target == functions.end()) {
+        d.error(inst.loc, "unknown IR call target: " + inst.literal);
+        return false;
+      }
+      const auto &callee = *target->second;
+      size_t params = 0;
+      while (params < callee.code.size() && callee.code[params].op == Op::Param)
+        ++params;
+      if (inst.type != callee.result || inst.operands.size() != params) {
+        d.error(inst.loc, "IR call signature mismatch");
+        return false;
+      }
+      for (size_t i = 0; i < params; ++i)
+        if (fn.code[inst.operands[i]].type != callee.code[i].type) {
+          d.error(inst.loc, "IR call argument type mismatch");
+          return false;
+        }
+    }
   return true;
 }
 
@@ -279,6 +329,17 @@ struct Builder {
       return emit(Op::Constant, n.type, n.loc, {}, n.text);
     if (n.tag == Tag::Binary && (n.text == "&&" || n.text == "||"))
       return logical(n);
+    if (n.tag == Tag::Call && scalar(n.type) && n.text != "sqrt" && n.text != "abs" &&
+        n.text != "min" && n.text != "max" && n.text != "clock") {
+      std::vector<size_t> args;
+      for (const auto &child : n.kids) {
+        auto id = expression(*child);
+        if (!id)
+          return {};
+        args.push_back(*id);
+      }
+      return emit(Op::Call, n.type, n.loc, std::move(args), n.text);
+    }
     auto op = operation(n);
     if (!op) {
       d.error(n.loc, "experimental IR does not support this expression");
@@ -409,6 +470,9 @@ struct Builder {
       emit(Op::Print, Void, n.at(0).loc, {*id});
       return Exit::Continue;
     }
+    if (n.tag == Tag::Eval && n.at(0).tag == Tag::Call && scalar(n.at(0).type)) {
+      return expression(n.at(0)) ? Exit::Continue : Exit::Error;
+    }
     if (n.tag == Tag::Return) {
       auto id = expression(n.at(0));
       if (!id)
@@ -438,9 +502,9 @@ struct Builder {
 };
 void print(std::ostream &out, const Function &fn) {
   constexpr const char *names[] = {
-      "param", "const", "neg",  "not",  "to_f64", "add",   "sub",   "mul", "div",
-      "rem",   "eq",    "ne",   "lt",   "gt",     "le",    "ge",    "br",  "jump",
-      "join",  "goto",  "back", "slot", "load",   "store", "print", "ret"};
+      "param", "const", "neg",  "not",  "to_f64", "add",   "sub",   "mul",  "div",
+      "rem",   "eq",    "ne",   "lt",   "gt",     "le",    "ge",    "br",   "jump",
+      "join",  "goto",  "back", "slot", "load",   "store", "print", "call", "ret"};
   static_assert(std::size(names) == static_cast<size_t>(Op::Return) + 1);
   out << "fn " << fn.name << " -> " << fn.result.str() << '\n';
   size_t block = 0;
@@ -472,15 +536,37 @@ std::optional<Function> lower(const ax::Function &source, Diagnostics &d, bool d
     return {};
   return std::move(builder.fn);
 }
-void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse, bool cprop) {
-  std::vector<Function> functions;
-  for (const auto &source : program) {
-    auto fn = lower(source, d, dse, cprop);
-    if (!fn)
-      return;
-    functions.push_back(std::move(*fn));
+std::optional<Graphs> lower(const ax::Program &source, Diagnostics &d, bool dse,
+                            bool cprop) {
+  Graphs functions;
+  for (const auto &function : source) {
+    auto graph = lower(function, d);
+    if (!graph)
+      return {};
+    functions.push_back(std::move(*graph));
   }
-  for (const auto &fn : functions)
-    print(out, fn);
+  if (!verify(functions, d))
+    return {};
+  if (cprop) {
+    for (auto &fn : functions)
+      if (!propagateConstants(fn, d))
+        return {};
+    if (!verify(functions, d))
+      return {};
+  }
+  if (dse) {
+    for (auto &fn : functions)
+      if (!eliminateDeadStores(fn, d))
+        return {};
+    if (!verify(functions, d))
+      return {};
+  }
+  return functions;
+}
+
+void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse, bool cprop) {
+  if (auto functions = lower(program, d, dse, cprop))
+    for (const auto &fn : *functions)
+      print(out, fn);
 }
 } // namespace ax::ir

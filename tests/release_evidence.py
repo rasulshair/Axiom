@@ -152,5 +152,25 @@ class ConstantEvidence(unittest.TestCase):
             metrics.constant_pass_table(self.phases)
 
 
+class CallEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in
+                     (ROOT / 'metrics/verification/call-paths.jsonl').read_text().splitlines()]
+
+    def test_missing_call_observation(self):
+        with self.assertRaisesRegex(ValueError, 'missing call observations'):
+            metrics.validate_call_paths(self.rows[:-1])
+
+    def test_duplicate_call_observation(self):
+        self.rows[-1] = self.rows[0]
+        with self.assertRaisesRegex(ValueError, 'duplicate call observation'):
+            metrics.validate_call_paths(self.rows)
+
+    def test_wrong_call_result(self):
+        self.rows[0]['stdout'] = 'not the expected trace\n'
+        with self.assertRaisesRegex(ValueError, 'wrong call outcome'):
+            metrics.validate_call_paths(self.rows)
+
+
 if __name__ == '__main__':
     unittest.main()

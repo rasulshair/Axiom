@@ -2,6 +2,7 @@
 
 ## Unreleased · December 17, 2026
 
+- Compile [scalar calls and recursion](IR.md#calling-another-scalar-function) in the opt-in graph with program-level signature verification.
 - Add opt-in scalar constant propagation across branches and loops, with independent native and graph comparisons.
 - Compare bounded generated integer and Boolean executions before and after both scalar passes; keep native verification separate.
 

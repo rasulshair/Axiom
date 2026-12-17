@@ -124,11 +124,9 @@ TEST(IR, ComparisonOperands) {
   invalid(fn, "operands");
 }
 TEST(IR, UnsupportedSourceForms) {
-  for (const auto *source :
-       {"fn f() {}", "fn f(a: [f64; 2]) -> f64 {return a[0];}",
-        "fn f() -> i64 {let mut x:[f64;2];return 0;}",
-        "fn f() -> i64 {let x=abs(-1);return x;}",
-        "fn f(a:bool) -> bool {return a || g();} fn g()->bool{return false;}"}) {
+  for (const auto *source : {"fn f() {}", "fn f(a: [f64; 2]) -> f64 {return a[0];}",
+                             "fn f() -> i64 {let mut x:[f64;2];return 0;}",
+                             "fn f() -> i64 {let x=abs(-1);return x;}"}) {
     Diagnostics d;
     auto p = parse(lex(std::string(source) + " fn main()->i64{return 0;}", d), d);
     analyze(p, d);
@@ -235,8 +233,8 @@ TEST(IR, PlainContinuation) {
   invalid(fn, "unreachable");
 }
 TEST(IR, UnsupportedArmDoesNotPrintAPrefix) {
-  for (const auto *arm : {"if probe() { return 0; }", "if true { probe(); }",
-                          "if false {return 1;} else {probe();}"}) {
+  for (const auto *arm : {"if sqrt(4.0) == 2.0 { return 0; }", "if true { clock(); }",
+                          "if false {return 1;} else {abs(-2);}"}) {
     Diagnostics d;
     std::string src = std::string("fn probe()->bool {return true;} fn main()->i64 {") +
                       arm + "return 0;}";
@@ -354,6 +352,94 @@ TEST(IR, VerifiedGraphAccess) {
 } // namespace
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size);
+ir::Graphs callGraphs() {
+  Diagnostics d;
+  auto p = parse(lex("fn main()->i64{let a=7;let b=true; return f(a,b);}"
+                     "fn f(x:i64,y:bool)->i64{if y{return x;}return 0;}",
+                     d),
+                 d);
+  analyze(p, d);
+  EXPECT_FALSE(d.failed());
+  return ir::lower(p, d).value();
+}
+TEST(IRCalls, VerifyCalleeAndSignature) {
+  auto graphs = callGraphs();
+  auto &call = graphs.front().code[2];
+  ASSERT_EQ(call.op, Op::Call);
+  Diagnostics d;
+  ASSERT_TRUE(ir::verify(graphs, d));
+  auto reject = [&](const std::string &message) {
+    Diagnostics error;
+    EXPECT_FALSE(ir::verify(graphs, error));
+    ASSERT_EQ(error.errors.size(), 1U);
+    EXPECT_NE(error.errors.front().message.find(message), std::string::npos);
+  };
+  const auto original = call;
+  call.literal = "not_defined";
+  EXPECT_TRUE(ir::verify(graphs.front(), d)); // Local checks do not have signatures.
+  reject("unknown IR call target");
+  call.literal.clear();
+  reject("missing call target");
+  call = original;
+  call.operands.pop_back();
+  reject("signature mismatch");
+  call = original;
+  std::swap(call.operands[0], call.operands[1]);
+  reject("argument type mismatch");
+  call = original;
+  // Preserve local validity while modifying the callee's signature.
+  auto &callee = graphs.back();
+  const auto originalCallee = callee;
+  callee.code.insert(callee.code.begin(), {Op::Param, I64, {}, {}, {}});
+  for (auto &inst : callee.code)
+    for (auto &operand : inst.operands)
+      ++operand;
+  for (size_t b = 1; b < callee.starts.size(); ++b)
+    ++callee.starts[b];
+  ASSERT_TRUE(ir::verify(callee, d));
+  reject("signature mismatch");
+  callee = originalCallee;
+  callee.result = Bool;
+  callee.starts = {0};
+  callee.code = {{Op::Param, I64, {}, {}, {}},
+                 {Op::Param, Bool, {}, {}, {}},
+                 {Op::Return, Void, {}, {1}, {}}};
+  ASSERT_TRUE(ir::verify(callee, d));
+  reject("signature mismatch");
+}
+TEST(IRCalls, RequireNativeEntrySignature) {
+  auto graphs = callGraphs();
+  graphs.front().name = "other";
+  Diagnostics d;
+  EXPECT_FALSE(ir::verify(graphs, d));
+  ASSERT_EQ(d.errors.size(), 1U);
+  EXPECT_NE(d.errors.front().message.find("main()"), std::string::npos);
+}
+TEST(IRCalls, RejectDuplicateSymbols) {
+  auto graphs = callGraphs();
+  graphs.push_back(graphs.back());
+  Diagnostics d;
+  EXPECT_FALSE(ir::verify(graphs, d));
+  ASSERT_EQ(d.errors.size(), 1U);
+  EXPECT_NE(d.errors.front().message.find("duplicate IR function"), std::string::npos);
+}
+TEST(IRCalls, PreserveGraphAndVerifyAfterPasses) {
+  auto source = "fn main()->i64{let mut x=0;x=f();x=1;return x;}"
+                "fn f()->i64{print(7);return 8;}";
+  Diagnostics d;
+  auto p = parse(lex(source, d), d);
+  analyze(p, d);
+  auto optimized = ir::lower(p, d, true, true);
+  ASSERT_TRUE(optimized);
+  ASSERT_TRUE(ir::verify(*optimized, d));
+  unsigned calls = 0, stores = 0;
+  for (auto &i : optimized->front().code) {
+    calls += i.op == Op::Call;
+    stores += i.op == Op::Store;
+  }
+  EXPECT_EQ(calls, 1U);
+  EXPECT_EQ(stores, 0U);
+}
 TEST(IR, GeneratedLogicInputs) {
   // Seeds exercise both skipped traps, a nested negation and an incomplete prefix.
   for (const std::vector<uint8_t> &bytes : std::vector<std::vector<uint8_t>>{

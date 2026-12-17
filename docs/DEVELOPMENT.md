@@ -186,3 +186,22 @@ Three binary seeds start a fresh corpus. Replay a saved generated input using
 do not test native code or floating-point behavior. A budget exhaustion
 compares only the bounded prefix, not eventual termination. Native behavior
 is independently checked by [the scalar path tests](../tests/ir_constants.py).
+
+
+## Comparing scalar calls
+
+Use the accepted compiler built as in [the scalar comparison](#comparing-native-scalar-paths).
+
+```sh
+python3 tests/ir_calls.py build/release/axc tests/lit/ir/calls.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/calls.jsonl"
+diff -u metrics/verification/call-paths.jsonl "$scratch/calls.jsonl"
+```
+
+The [archive](../metrics/verification/call-paths.jsonl) records exact
+stdout, stderr and exit status for every input, optimization level and
+route. The test includes mutual recursion, argument and callee traps, calls
+whose results are discarded, floating-point returns and short circuits.
+Report replay reconstructs the expected answers and checks that no route
+is missing. The [quick-start check](../tests/quickstart.sh) also edits a
+call argument in a clean minimal build.

@@ -59,7 +59,7 @@ The [second version of choose](../tests/lit/ir/returns.ax) computes the same Boo
 - The [builder](../src/ir/ir.cpp) reads the type-checked AST before folding and dead-code elimination. Changing the optimization level leaves the dump unchanged. A function starts a new sequence of value IDs. Values are named by instruction index. Terminators, `store` and `print` occupy indices without defining values. A `slot` defines storage and can only be read or written through a load or store.
 - Parameters come first. Constants carry their source spelling or the canonical spelling of the minimum signed integer. Values have scalar type `i64`, `f64` or `bool`. Each instruction has a one-based source line and column. The [verifier](../tests/unit/ir.cpp) checks references before indexing the instruction list.
 - Numeric negation preserves its operand type. Boolean negation takes and returns a Boolean. The sole conversion takes an integer to a double. Binary arithmetic requires both inputs and the result to share a numeric type. Remainder is integer-only. Division and remainder remain explicit operations because they may trap. A return takes a value of the declared result type and defines no value.
-- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, `while` and `for` loops, scalar `print` statements and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, other calls and procedures require further work.
+- Bodies support immutable and mutable scalar bindings, nested short-circuit expressions, conditionals, `while` and `for` loops, scalar `print` statements, calls to functions with scalar parameters and scalar results, and scalar returns. A return ends lowering on that path. An unsupported operation before it fails the entire dump with a source diagnostic. Arrays, mathematical built-ins, the clock and void procedures require further work.
 - Blocks are listed in forward order. Each ends with one `br`, `jump`, `goto`, `back` or `ret`. A conditional branch uses a Boolean and names distinct true and false targets. A jump passes a Boolean to a block beginning with `join`. A `goto` transfers control without an argument. Every block must be reachable, and every operand definition must dominate its use. Only `back` can target an earlier block. Its target must be a dominating loop header distinct from the entry and cannot start with a join.
 
 ## Following a mutable binding
@@ -189,3 +189,26 @@ with `--ir-dse` first replaces proven loads and then removes dead writes.
 Both passes stay off by default. The [design record](DESIGN.md#constants-across-scalar-blocks)
 explains the convergence rule; the [native test](../tests/ir_constants.py)
 checks signed zero, zero-trip loops, snapshots and exact trap diagnostics.
+
+## Calling another scalar function
+
+```sh
+./axiom graph tests/lit/ir/calls.ax --ir-cprop --ir-dse
+./axiom live tests/lit/ir/calls.ax
+./axiom run tests/lit/ir/calls.ax --via-ir --ir-cprop --ir-dse
+./axiom ir tests/lit/ir/calls.ax --via-ir -O0
+```
+
+The [example](../tests/lit/ir/calls.ax) prints 2 from an otherwise unused
+assignment, then 3 and 4 while evaluating two arguments in source order.
+The weighted function receives 4 and 5 and returns 7 as a double.
+The recursive factorial function returns 120. The two short circuits
+print false and true without entering the trapping function. The final
+call prints 8 even though its result is discarded.
+
+Edit `trace(3)` to `trace(5)`: the second line becomes 5 and the
+weighted result becomes 8. The other output lines stay unchanged.
+The graph names the callee and lists value IDs in argument order. The
+whole-program verifier checks arity, parameter and return types before
+LLVM lowering. The liveness report treats calls as potentially trapping
+and lists their indices separately from the direct prints.

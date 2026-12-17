@@ -1,0 +1,43 @@
+// Calls preserve argument evaluation order and each invocation's local slots.
+fn main() -> i64 {
+    let mut ignored = 0;
+    ignored = trace(2);
+    let f = weighted(trace(3), trace(4), true);
+    print(f);
+    print(factorial(5));
+    print(false && bad());
+    print(true || bad());
+    trace(8);
+    return 0;
+}
+fn trace(x: i64) -> i64 {
+    let mut y = x;
+    print(y);
+    y = y + 1;
+    return y;
+}
+fn weighted(x: i64, y: i64, choose: bool) -> f64 {
+    if choose { return (x as f64) * 0.5 + (y as f64); }
+    return -0.0;
+}
+fn factorial(n: i64) -> i64 {
+    if n <= 1 { return 1; }
+    let mut saved = n;
+    let r = factorial(n - 1);
+    return saved * r;
+}
+fn bad() -> bool {
+    print(99);
+    return 1 / 0 == 0;
+}
+// RUN: %axc %s --dump-ir | %check %s --check-prefix=GRAPH
+// RUN: %axc %s --via-ir --emit-llvm -O0 | %check %s --check-prefix=LLVM
+// RUN: python3 %S/../../ir_calls.py %axc %s
+// GRAPH: = call trace
+// GRAPH: = call weighted
+// GRAPH: = call factorial
+// GRAPH: = call bad
+// LLVM: call i64 @ax.trace
+// LLVM: call double @ax.weighted
+// LLVM: call i64 @ax.factorial
+// LLVM: call i1 @ax.bad

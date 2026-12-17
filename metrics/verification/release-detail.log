@@ -69,11 +69,11 @@ Note: Google Test filter = ExecuteGraph.CompareAllPasses
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteGraph
 [ RUN      ] ExecuteGraph.CompareAllPasses
-[       OK ] ExecuteGraph.CompareAllPasses (1 ms)
-[----------] 1 test from ExecuteGraph (1 ms total)
+[       OK ] ExecuteGraph.CompareAllPasses (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
+[==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -200,6 +200,19 @@ Note: Google Test filter = Liveness.TrapClassification
 [----------] 1 test from Liveness
 [ RUN      ] Liveness.TrapClassification
 [       OK ] Liveness.TrapClassification (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.CallsConservativelyMayTrap
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.CallsConservativelyMayTrap
+[       OK ] Liveness.CallsConservativelyMayTrap (0 ms)
 [----------] 1 test from Liveness (0 ms total)
 
 [----------] Global test environment tear-down
@@ -545,6 +558,58 @@ Note: Google Test filter = IR.GeneratedLogicInputs
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRCalls.VerifyCalleeAndSignature
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRCalls
+[ RUN      ] IRCalls.VerifyCalleeAndSignature
+[       OK ] IRCalls.VerifyCalleeAndSignature (0 ms)
+[----------] 1 test from IRCalls (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRCalls.RequireNativeEntrySignature
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRCalls
+[ RUN      ] IRCalls.RequireNativeEntrySignature
+[       OK ] IRCalls.RequireNativeEntrySignature (0 ms)
+[----------] 1 test from IRCalls (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRCalls.RejectDuplicateSymbols
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRCalls
+[ RUN      ] IRCalls.RejectDuplicateSymbols
+[       OK ] IRCalls.RejectDuplicateSymbols (0 ms)
+[----------] 1 test from IRCalls (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRCalls.PreserveGraphAndVerifyAfterPasses
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRCalls
+[ RUN      ] IRCalls.PreserveGraphAndVerifyAfterPasses
+[       OK ] IRCalls.PreserveGraphAndVerifyAfterPasses (0 ms)
+[----------] 1 test from IRCalls (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = Sema.ForwardCallAndShadow
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -763,13 +828,13 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 35 tests, 2 workers --
+-- Testing: 36 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 4.43s
+Testing Time: 4.97s
 
-Total Discovered Tests: 35
-  Passed: 35 (100.00%)
+Total Discovered Tests: 36
+  Passed: 36 (100.00%)
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -863,13 +928,13 @@ Constant propagation graph and native comparisons PASS
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 2.192s
+Ran 11 tests in 2.206s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.144s
+Ran 14 tests in 0.128s
 
 OK
 

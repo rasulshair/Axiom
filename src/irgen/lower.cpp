@@ -463,6 +463,13 @@ class Lowering {
         case Op::Print:
           printValue(operand());
           break;
+        case Op::Call: {
+          llvm::SmallVector<Value *, 4> args;
+          for (auto arg : inst.operands)
+            args.push_back(values[arg]);
+          values[i] = b.CreateCall(mod.getFunction("ax." + inst.literal), args);
+          break;
+        }
         case Op::Return:
           b.CreateRet(operand());
           break;
@@ -515,15 +522,15 @@ public:
       llvm::Function::Create(FunctionType::get(type(f.result), params, false),
                              llvm::Function::InternalLinkage, "ax." + f.name, mod);
     }
-    for (const auto &f : p) {
-      if (opts.viaIR) {
-        auto graph = ir::lower(f, d, opts.irDSE, opts.irCProp);
-        if (!graph)
-          return false;
-        defineGraph(*graph);
-      } else {
+    if (opts.viaIR) {
+      auto graphs = ir::lower(p, d, opts.irDSE, opts.irCProp);
+      if (!graphs)
+        return false;
+      for (const auto &graph : *graphs)
+        defineGraph(graph);
+    } else {
+      for (const auto &f : p)
         define(f);
-      }
     }
     // The native C entry point returns int. Calls inside Axiom still return i64.
     fn = llvm::Function::Create(FunctionType::get(b.getInt32Ty(), false),

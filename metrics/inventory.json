@@ -1,27 +1,27 @@
 {
   "tokei": {
     "bench": 490,
-    "include": 192,
+    "include": 197,
     "runtime": 35,
-    "scripts": 861,
+    "scripts": 888,
     "src/ast": 36,
     "src/backend": 211,
     "src/diag": 21,
     "src/driver": 182,
-    "src/ir": 717,
-    "src/irgen": 523,
+    "src/ir": 810,
+    "src/irgen": 530,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 2035
+    "tests": 2222
   },
   "axiom_lines": {
-    "tests": 421,
+    "tests": 452,
     "bench": 120,
     "examples": 94
   },
-  "source": 2681,
+  "source": 2786,
   "ast": [
     "Block",
     "Let",
@@ -50,6 +50,9 @@
     "End"
   ],
   "diagnostic_prefixes": [
+    "IR call argument type mismatch",
+    "IR call signature mismatch",
+    "IR requires fn main() -> i64",
     "array copies are not supported",
     "array extent must be positive",
     "array extent out of range",
@@ -61,6 +64,7 @@
     "cannot open output: ",
     "cannot write output",
     "definition must dominate its use",
+    "duplicate IR function",
     "duplicate binding '",
     "duplicate function '",
     "expected ",
@@ -100,6 +104,7 @@
     "join must start a non-entry block",
     "jump argument and join must agree",
     "loop header must dominate back edge",
+    "missing call target",
     "missing entry block",
     "missing entry point 'main'",
     "missing return in '",
@@ -114,6 +119,7 @@
     "target cannot emit output",
     "temporary object: ",
     "unexpected character",
+    "unknown IR call target: ",
     "unknown binding '",
     "unknown function '",
     "unreachable block",
