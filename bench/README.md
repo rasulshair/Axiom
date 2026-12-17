@@ -132,3 +132,23 @@ parity. These measurements motivate examining alias information and emitted
 assembly rather than enabling the graph path automatically. They do not
 establish why the difference occurs. Repeated modes and samples do not add
 benchmark cases.
+
+## Paired graph alias comparison
+
+Build the before compiler from e5a66d7 and the candidate with the graph alias
+proof, using the same release toolchain. Run from the candidate checkout:
+
+```sh
+python3 bench/compare_graph_alias.py /path/before/build/release/axc build/release/axc --before-source /path/before --core 0 > /tmp/alias-runtime.jsonl
+python3 scripts/compare_alias_codegen.py /path/before/build/release/axc build/release/axc > /tmp/alias-codegen.json
+```
+
+Choose an available CPU core. The paired protocol tests the same twelve shapes,
+with five rotated measured rounds and one warmup per mode. The five modes are
+independent C++, checked and unchecked graphs before/after the proof, with both
+scalar passes enabled. All outputs must match C++. The raw source inventories
+differ only in graph lowering. The code-generation inspection uses the same
+compiler digests but disables inlining to isolate the kernel, preserves exact
+kernel IR and assembly with hashes and full optimization remarks, and is not
+a timing run. Ratios are shared-host observations, not a universal speedup.
+The workload count remains twelve.

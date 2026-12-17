@@ -15,27 +15,19 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def graph_runtime_table(rows):
-    require(rows and rows[0].get('kind') == 'header', 'missing graph runtime header')
-    header = rows[0]
-    def sha(value):
-        return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) is not None
-    require(header['schema'] == 1 and header['flags'] == MODES and header['samples'] == SAMPLES
-            and sha(header['compiler_sha256'])
-            and re.fullmatch(r'[0-9a-f]{40}', header['revision'])
-            and header['cpp_source_sha256'] == hashlib.sha256(Path('bench/cpp/reference.cpp').read_bytes()).hexdigest(),
-            'wrong graph runtime provenance')
-    require(type(header['host']['core']) is int and header['host']['core'] >= 0
-            and header['host']['cpu'] and header['host']['flags'] and header['host']['os']
-            and header['compiler_version'] and header['cxx_version'], 'missing graph runtime host')
+def sha(value):
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) is not None
+
+
+def validate_samples(rows, modes, samples):
     expected = {}
-    modes = list(MODES)
+    order_modes = list(modes)
     for kernel, sizes in SIZES.items():
         for n in sizes:
             input_hash = hashlib.sha256(specialized_source(kernel, n).encode()).hexdigest()
-            for round_no in range(-1, SAMPLES):
+            for round_no in range(-1, samples):
                 rotation = max(round_no, 0)
-                for position, mode in enumerate(modes[rotation:] + modes[:rotation]):
+                for position, mode in enumerate(order_modes[rotation:] + order_modes[:rotation]):
                     expected[kernel, n, mode, round_no] = (input_hash, position)
     seen = {}
     binaries = {}
@@ -64,15 +56,32 @@ def graph_runtime_table(rows):
     require(seen.keys() == expected.keys(), 'missing graph runtime samples')
     require(list(seen) == list(expected), 'graph runtime samples out of recorded order')
     require(len({v for k, v in binaries.items() if k[2] == 'cpp'}) == 1, 'changed C++ executable')
+    for kernel, sizes in SIZES.items():
+        for n in sizes:
+            ref = checksum[kernel, n, 'cpp']
+            require(all(math.isclose(checksum[kernel, n, mode], ref, rel_tol=1e-9) for mode in modes),
+                    f'graph runtime checksum differs from C++: {kernel}, {n}')
+    return times
+
+
+def graph_runtime_table(rows):
+    require(rows and rows[0].get('kind') == 'header', 'missing graph runtime header')
+    header = rows[0]
+    require(header['schema'] == 1 and header['flags'] == MODES and header['samples'] == SAMPLES
+            and sha(header['compiler_sha256'])
+            and re.fullmatch(r'[0-9a-f]{40}', header['revision'])
+            and header['cpp_source_sha256'] == hashlib.sha256(Path('bench/cpp/reference.cpp').read_bytes()).hexdigest(),
+            'wrong graph runtime provenance')
+    require(type(header['host']['core']) is int and header['host']['core'] >= 0
+            and header['host']['cpu'] and header['host']['flags'] and header['host']['os']
+            and header['compiler_version'] and header['cxx_version'], 'missing graph runtime host')
+    times = validate_samples(rows, MODES, SAMPLES)
     lines = ['|Kernel|Extent|C++ ms|Direct checked ms|Graph checked / direct|Both passes checked / direct|'
              'Direct unchecked ms|Graph unchecked / direct|Both passes unchecked / direct|',
              '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
     for kernel, sizes in SIZES.items():
         for n in sizes:
-            ref = checksum[kernel, n, 'cpp']
-            require(all(math.isclose(checksum[kernel, n, mode], ref, rel_tol=1e-9) for mode in MODES),
-                    f'graph runtime checksum differs from C++: {kernel}, {n}')
-            ms = {mode: statistics.median(times[kernel, n, mode])*1000 for mode in modes}
+            ms = {mode: statistics.median(times[kernel, n, mode])*1000 for mode in MODES}
             lines.append(f'|{kernel}|{n:,}|{ms["cpp"]:.4f}|{ms["direct_checked"]:.4f}|'
                          f'{ms["graph_checked"]/ms["direct_checked"]:.3f}×|'
                          f'{ms["graph_both_checked"]/ms["direct_checked"]:.3f}×|'

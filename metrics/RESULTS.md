@@ -36,12 +36,12 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 81 CTest entries. The release configuration ran 338 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 81 CTest entries. The release configuration ran 339 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
 |unit|68|
-|lit|39|
+|lit|40|
 |negative|86|
 |differential|60|
 |graph_differential|60|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 81 CTest ent
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.34% of lines and 93.64% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.34% of lines and 93.71% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -79,25 +79,25 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,090 C++ code lines across src/ and include/. Tests have 2757 lines recognized by tokei and 534 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,117 C++ code lines across src/ and include/. Tests have 2815 lines recognized by tokei and 565 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|598|
+|bench|688|
 |include|214|
 |runtime|35|
-|scripts|1133|
+|scripts|1287|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
 |src/driver|182|
 |src/ir|1038|
-|src/irgen|589|
+|src/irgen|616|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|2757|
+|tests|2815|
 
 ## Compilation
 
@@ -225,3 +225,41 @@ The [paired raw observations](verification/graph-runtime.jsonl.gz) use [6e5126c]
 |max|10,000,000|11.3706|11.4730|1.013×|0.996×|11.3856|1.023×|1.021×|
 |stencil|512|1.0052|0.9623|0.934×|0.992×|0.8913|0.999×|0.987×|
 |stencil|1,024|6.2162|6.5904|0.858×|0.904×|6.0140|1.057×|1.000×|
+
+## Verified graph array alias information
+
+The [native observations](verification/alias-paths.jsonl) contain 24 outcomes from 2 input hashes, including repeated and recursively forwarded references. The graph emits LLVM noalias attributes only for closed-program callees whose statically present call sites prove disjoint array arguments. This is an Axiom analysis; LLVM performs the subsequent vectorization.
+
+## Paired alias proof runtime
+
+The [raw observations](verification/alias-runtime.jsonl.gz) compare compilers whose recorded source inventories differ only in graph lowering. The before compiler uses [e5a66d7](https://github.com/rasulshair/Axiom/commit/e5a66d711064d226115acddd9f4e60295384a439). All 300 measured processes and 60 warmups matched independent C++ checksums, revisiting the same twelve cases. Ratios above 1 are slower. Both beneficial and adverse changes are retained; these shared-host timings do not establish a universal speedup. [Method](../bench/README.md#paired-graph-alias-comparison).
+
+|Kernel|Extent|Checked before ms|Checked after / before|Unchecked before ms|Unchecked after / before|
+|---|---:|---:|---:|---:|---:|
+|matmul|128|0.3800|0.497×|0.3380|0.548×|
+|matmul|256|2.7343|0.549×|2.7119|0.528×|
+|matmul|512|26.9242|0.614×|25.5038|0.840×|
+|matmul|1,024|168.4466|1.073×|161.0527|1.165×|
+|dot|1,000,000|0.8885|0.962×|0.9108|0.951×|
+|dot|10,000,000|9.5512|1.000×|9.3214|1.021×|
+|saxpy|1,000,000|0.6868|0.985×|0.9741|0.533×|
+|saxpy|10,000,000|8.4300|1.106×|9.3269|0.985×|
+|sum|10,000,000|11.2266|0.899×|10.4161|1.017×|
+|max|10,000,000|12.0125|0.983×|11.9099|0.995×|
+|stencil|512|0.9529|1.068×|0.9369|1.005×|
+|stencil|1,024|9.7380|0.548×|4.8019|1.077×|
+
+## Hot kernel code generation
+
+The [recorded LLVM IR, remarks and assembly](verification/alias-codegen.json.gz) use the same compiler digests with inlining disabled for inspection, unlike the timed builds. The counts describe static instructions, not executed operations. LLVM selects the vector width; the compiler adds no forced vectorization hints on this path. A dash means no successful hot-loop vectorization remark. The ordered dot-product reduction remains scalar.
+
+|Kernel|Bounds|Noalias params before → after|Pointer-order comparisons before → after|LLVM hot-loop width before → after|Packed FP arithmetic instructions before → after|
+|---|---|---:|---:|---:|---:|
+|matmul 128|checked|0 → 3|2 → 0|8 → 8|32 → 128|
+|matmul 128|unchecked|0 → 3|2 → 0|8 → 8|32 → 128|
+|dot 1,000,000|checked|0 → 2|0 → 0|— → —|0 → 0|
+|dot 1,000,000|unchecked|0 → 2|0 → 0|— → —|0 → 0|
+|saxpy 1,000,000|checked|0 → 2|2 → 0|8 → 8|80 → 80|
+|saxpy 1,000,000|unchecked|0 → 2|2 → 0|8 → 8|80 → 80|
+|stencil 512|checked|0 → 2|2 → 0|8 → 8|96 → 96|
+|stencil 512|unchecked|0 → 2|2 → 0|8 → 8|96 → 96|

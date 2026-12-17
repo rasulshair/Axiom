@@ -19,9 +19,11 @@ from run_bench import validated_rows
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'tests'))
 from graph_runtime_evidence import graph_runtime_table
+from alias_evidence import alias_runtime_table, alias_codegen_table
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
-                            validate_builtin_paths, validate_procedure_paths, validate_array_paths)
+                            validate_builtin_paths, validate_procedure_paths, validate_array_paths,
+                            validate_alias_paths)
 
 METRICS = Path('metrics')
 
@@ -188,6 +190,14 @@ def report():
     graph_runtime = [json.loads(line) for line in
                      gzip.decompress((METRICS / 'verification/graph-runtime.jsonl.gz').read_bytes()).splitlines()]
     graph_runtime_header, graph_runtime_rows = graph_runtime_table(graph_runtime)
+    alias_paths = [json.loads(line) for line in
+                   (METRICS / 'verification/alias-paths.jsonl').read_text().splitlines()]
+    alias_programs = validate_alias_paths(alias_paths)
+    alias_runtime = [json.loads(line) for line in
+                     gzip.decompress((METRICS / 'verification/alias-runtime.jsonl.gz').read_bytes()).splitlines()]
+    alias_header, alias_rows = alias_runtime_table(alias_runtime)
+    alias_codegen = json.loads(gzip.decompress((METRICS / 'verification/alias-codegen.json.gz').read_bytes()))
+    codegen_rows = alias_codegen_table(alias_codegen, alias_header)
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -371,6 +381,25 @@ def report():
               'This shared-host experiment revisits the existing twelve benchmark cases and '
               'does not enlarge the case count. No pass is enabled by default.', '',
               *graph_runtime_rows]
+    lines += ['', '## Verified graph array alias information', '',
+              f'The [native observations](verification/alias-paths.jsonl) contain {len(alias_paths)} outcomes '
+              f'from {alias_programs} input hashes, including repeated and recursively forwarded references. '
+              'The graph emits LLVM noalias attributes only for closed-program callees whose statically present call sites '
+              'prove disjoint array arguments. This is an Axiom analysis; LLVM performs the subsequent vectorization.',
+              '', '## Paired alias proof runtime', '',
+              'The [raw observations](verification/alias-runtime.jsonl.gz) compare compilers whose recorded '
+              'source inventories differ only in graph lowering. The before compiler uses '
+              '[e5a66d7](https://github.com/rasulshair/Axiom/commit/e5a66d711064d226115acddd9f4e60295384a439). '
+              'All 300 measured processes and 60 warmups matched independent C++ checksums, revisiting the '
+              'same twelve cases. Ratios above 1 are slower. Both beneficial and adverse changes are retained; '
+              'these shared-host timings do not establish a universal speedup. '
+              '[Method](../bench/README.md#paired-graph-alias-comparison).', '', *alias_rows,
+              '', '## Hot kernel code generation', '',
+              'The [recorded LLVM IR, remarks and assembly](verification/alias-codegen.json.gz) '
+              'use the same compiler digests with inlining disabled for inspection, unlike the timed builds. '
+              'The counts describe static instructions, not executed operations. LLVM selects the vector width; '
+              'the compiler adds no forced vectorization hints on this path. A dash means no successful hot-loop '
+              'vectorization remark. The ordered dot-product reduction remains scalar.', '', *codegen_rows]
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

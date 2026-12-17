@@ -21,3 +21,12 @@ The alias proof is conservative. Repeated array IDs at one call or a pair of for
 LLVM makes the final vectorization decision. The compiler does not request reassociation of floating-point reductions. The [cancellation regression](../tests/lit/regress/bug001.ax) protects evaluation order. Some reductions remain scalar. The [results](../metrics/RESULTS.md) use a no-inline probe to identify the hot loop separately from setup and checksumming. Timed builds allow inlining.
 
 The benchmark prepares output pages before the kernel timer. That change makes the timing protocol consistent across languages. It does not change generated code for an existing input program.
+
+The experimental graph now applies its own verified-reference alias proof during
+lowering. It uses explicit local/borrowed ownership and conservative call-site
+reasoning, not LLVM alias analysis, to decide whether to attach parameter
+attributes. LLVM still decides whether to vectorize, including the vector
+width and any runtime overlap checks. The graph adds no forced-loop hints.
+The [paired timings](../metrics/RESULTS.md#paired-alias-proof-runtime) and
+[hot kernel evidence](../metrics/RESULTS.md#hot-kernel-code-generation)
+preserve both improvements and regressions. The accepted path remains unchanged.

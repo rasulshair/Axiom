@@ -276,5 +276,44 @@ class GraphRuntimeEvidence(unittest.TestCase):
             metrics.graph_runtime_table(self.rows)
 
 
+class AliasEvidence(unittest.TestCase):
+    def setUp(self):
+        raw = gzip.decompress((ROOT / 'metrics/verification/alias-runtime.jsonl.gz').read_bytes())
+        self.rows = [json.loads(line) for line in raw.splitlines()]
+        self.paths = [json.loads(line) for line in
+                      (ROOT / 'metrics/verification/alias-paths.jsonl').read_text().splitlines()]
+        self.codegen = json.loads(gzip.decompress(
+            (ROOT / 'metrics/verification/alias-codegen.json.gz').read_bytes()))
+
+    def test_complete_alias_records(self):
+        header, table = metrics.alias_runtime_table(self.rows)
+        self.assertEqual(len(table), 14)
+        self.assertEqual(len(metrics.alias_codegen_table(self.codegen, header)), 10)
+        self.assertEqual(metrics.validate_alias_paths(self.paths), 2)
+
+    def test_missing_alias_sample(self):
+        with self.assertRaisesRegex(ValueError, 'missing graph runtime samples'):
+            metrics.alias_runtime_table(self.rows[:-1])
+
+    def test_wrong_alias_source_map(self):
+        self.rows[0]['after_sources']['include/axiom/ir.hpp'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'wrong alias compiler provenance'):
+            metrics.alias_runtime_table(self.rows)
+
+    def test_wrong_alias_codegen_compiler(self):
+        self.codegen['compilers']['before'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'alias codegen compiler mismatch'):
+            metrics.alias_codegen_table(self.codegen, self.rows[0])
+
+    def test_changed_assembly(self):
+        self.codegen['cases'][0]['assembly_kernel'] += '\n'
+        with self.assertRaisesRegex(ValueError, 'changed preserved hot kernel'):
+            metrics.alias_codegen_table(self.codegen, self.rows[0])
+
+    def test_missing_alias_path(self):
+        with self.assertRaisesRegex(ValueError, 'missing alias observations'):
+            metrics.validate_alias_paths(self.paths[:-1])
+
+
 if __name__ == '__main__':
     unittest.main()

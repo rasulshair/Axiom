@@ -213,11 +213,21 @@ initialization without end and ownership left at a normal return. A
 borrowed parameter never participates in ownership. A runtime trap exits
 the process, as on the direct path.
 
-The graph backend does not attach array no-alias attributes or forced
-vectorization hints at this stage. That is deliberately more conservative
-than the approved direct path. A future memory analysis must account for
-aliasing through forwarded parameters, and any bounds-elimination pass must
-preserve failure order. The handwritten scalar passes do not remove
-array accesses or bounds checks. The [native fixture](../tests/ir_arrays.py)
-and verifier mutation tests cover shape, permission, aliasing, order,
-zeroing and ownership.
+The handwritten scalar passes do not remove array accesses or bounds checks.
+The [native fixtures](../tests/ir_arrays.py) and verifier mutation tests
+cover shape, permission, aliasing, order, zeroing and ownership.
+
+## Closed-program array alias proof
+
+The graph lowering examines each call to an internal function after whole-program
+verification. Two distinct owned arrays, or an owned array and a borrowed
+parameter, cannot overlap: allocations have independent live storage and the
+language has no slices, escaping addresses or array returns. Two forwarded
+parameters may overlap even if their value IDs differ. A repeated reference ID
+also may overlap. Either uncertain pattern at any call site disables array
+noalias attributes for that callee. Recursive forwarding is treated the same
+way. This deliberately sacrifices precision rather than assume provenance
+not guaranteed by the language. The proof never changes bounds-check order
+or requests forced vectorization. The [alias fixture](../tests/lit/ir/array_alias.ax)
+checks both emitted attributes and native behavior; the accepted direct
+backend is untouched. See [paired measurements](../metrics/RESULTS.md#paired-alias-proof-runtime).

@@ -15,12 +15,12 @@
 [8/13] Processing file src/ir/liveness.cpp.
 4893 warnings generated.
 [9/13] Processing file src/irgen/lower.cpp.
-5661 warnings generated.
+5669 warnings generated.
 [10/13] Processing file src/lexer/lexer.cpp.
-5895 warnings generated.
+5903 warnings generated.
 [11/13] Processing file src/opt/opt.cpp.
-6243 warnings generated.
+6251 warnings generated.
 [12/13] Processing file src/parser/parser.cpp.
-6557 warnings generated.
+6565 warnings generated.
 [13/13] Processing file src/sema/sema.cpp.
-6930 warnings generated.
+6938 warnings generated.

@@ -211,3 +211,7 @@ def validate_array_paths(rows):
     from ir_arrays import cases
     from scalar_compare import ROUTES
     return validate_program_paths(rows, cases(Path('tests/lit/ir/array_kernel.ax')), ROUTES, 'array')
+
+def validate_alias_paths(rows):
+    from ir_aliases import cases, ROUTES
+    return validate_program_paths(rows, cases(Path('tests/lit/ir/array_alias.ax')), ROUTES, 'alias')

@@ -279,5 +279,7 @@ Checking each index before evaluating the next preserves the first failure
 and suppresses subsequent effects. `array_end` ends a local lifetime and
 releases heap storage when necessary. Parameters borrow storage and
 cannot be ended by the callee. See the [design record](DESIGN.md#fixed-array-references-and-lifetimes).
-The passes optimize scalar slots only; neither assumes that two array
-arguments are disjoint. The graph remains opt-in.
+The passes optimize scalar slots only. During LLVM lowering, a separate
+[closed-program alias proof](DESIGN.md#closed-program-array-alias-proof)
+can mark disjoint array parameters. Uncertain calls remain unannotated.
+The graph remains opt-in.

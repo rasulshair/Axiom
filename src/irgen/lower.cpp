@@ -377,6 +377,31 @@ class Lowering {
     for (const auto &child : node.kids)
       inspect(*child, parameters);
   }
+  // The verified graph is a closed program. Locals own distinct storage;
+  // forwarded parameters may alias each other. No arrays can escape or be
+  // copied into another reference. Reject the proof for a callee if any
+  // call repeats a reference or forwards more than one array parameter.
+  static std::unordered_set<std::string> graphAliasedCallees(const ir::Graphs &graphs) {
+    using ir::Op;
+    std::unordered_set<std::string> aliases;
+    for (const auto &graph : graphs)
+      for (const auto &inst : graph.code) {
+        if (inst.op != Op::Call && inst.op != Op::CallVoid)
+          continue;
+        std::unordered_set<size_t> seen;
+        unsigned forwarded = 0;
+        for (auto id : inst.operands) {
+          const auto &ref = graph.code[id];
+          if (ref.type.base != Base::Array)
+            continue;
+          if (ref.op == Op::Param)
+            ++forwarded;
+          if (!seen.insert(id).second || forwarded > 1)
+            aliases.insert(inst.literal);
+        }
+      }
+    return aliases;
+  }
   // Unlike AST lowering, each operand already has a dominating definition.
   Value *scalar(const ir::Instruction &inst, const std::vector<Value *> &values) {
     using ir::Op;
@@ -417,7 +442,8 @@ class Lowering {
       llvm_unreachable("expected verified binary instruction");
     }
   }
-  void defineGraph(const ir::Function &graph) {
+  void defineGraph(const ir::Function &graph,
+                   const std::unordered_set<std::string> &aliases) {
     using ir::Op;
     fn = mod.getFunction("ax." + graph.name);
     if (opts.noInline)
@@ -435,9 +461,13 @@ class Lowering {
         const auto &inst = graph.code[i];
         auto operand = [&] { return values[inst.operands[0]]; };
         switch (inst.op) {
-        case Op::Param:
-          values[i] = fn->getArg(i);
+        case Op::Param: {
+          auto *arg = fn->getArg(i);
+          if (inst.type.base == Base::Array && !aliases.contains(graph.name))
+            arg->addAttr(llvm::Attribute::NoAlias);
+          values[i] = arg;
           break;
+        }
         case Op::Branch:
           b.CreateCondBr(operand(), blocks[inst.targets[0]], blocks[inst.targets[1]]);
           break;
@@ -586,8 +616,9 @@ public:
       auto graphs = ir::lower(p, d, opts.irDSE, opts.irCProp);
       if (!graphs)
         return false;
+      const auto aliases = graphAliasedCallees(*graphs);
       for (const auto &graph : *graphs)
-        defineGraph(graph);
+        defineGraph(graph, aliases);
     } else {
       for (const auto &f : p)
         define(f);

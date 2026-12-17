@@ -263,6 +263,45 @@ The paired runtime report at [ceeec13](https://github.com/rasulshair/Axiom/commi
 
 The [syntax and type suite](../tests/errors.py) now compares the two driver routes for each of the existing 86 invalid source fixtures and verifies preservation of a pre-existing output. These are additional routes for existing tests, not additional unique tests. All 81 groups passed in the five [local configurations](../metrics/verification/matrix.json) and coverage build (338 inventoried checks including repeated modes). [Coverage](../metrics/coverage.txt) measured 96.34% lines and 93.64% branches; local ASan and UBSan passed with leak detection disabled. Formatting, static analysis, restricted CPU regression and all 580 archived native observations and 48 direct-path binary digests reproduced. The [clean quick start](../metrics/verification/contract-quickstart.log) passed the discarded-array fixture, line fit and relocated installation. No independent feedback. The graph remains opt-in.
 
+## Closed-program array alias proof
+
+The contract fix at [e5a66d7](https://github.com/rasulshair/Axiom/commit/e5a66d711064d226115acddd9f4e60295384a439)
+passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50044420625) and
+[PR](https://github.com/rasulshair/Axiom/actions/runs/50044432991) jobs.
+The opt-in graph now derives conservative LLVM noalias attributes from the
+verified whole-program array reference model. A repeated argument or multiple
+forwarded array parameters suppress the promise for the callee; local arrays
+own independent storage. The [regression](../tests/lit/ir/array_alias.ax)
+checks attributes and native results with disjoint, overlapping and recursive
+calls. All 24 new [native observations](../metrics/verification/alias-paths.jsonl)
+and 580 archived observations matched; all 48 default-path executable hashes
+remained identical to the accepted baseline. The restricted CPU check now
+also runs a graph-compiled matrix multiplication without AVX-512F.
+
+The [paired runtime records](../metrics/verification/alias-runtime.jsonl.gz)
+contain 300 measured runs and 60 warmups on the existing twelve workload
+shapes. Every run matched the independent C++ checksum. The measured compiler
+source maps differ only in lowering. At matrix extent 128 the checked
+after/before median ratio was 0.497, and unchecked 0.548. At extent 1024,
+the ratios were 1.073 and 1.165 (slower). The [kernel IR and assembly records](../metrics/verification/alias-codegen.json.gz)
+show two pointer-order comparisons disappearing in the selected matmul, SAXPY
+and stencil kernels; LLVM's eight-lane vectorization width remained unchanged
+on this host. These static code-generation observations use no-inline builds,
+not the timed executables, and do not prove a universal performance gain.
+Ordered dot-product reduction remained scalar. Both positive and adverse
+results appear in the [generated report](../metrics/RESULTS.md#paired-alias-proof-runtime).
+No additional benchmark cases are counted.
+
+All 81 CTest groups passed in the five [local configurations](../metrics/verification/matrix.json)
+and coverage build; 339 inventoried checks include repeated flags. Coverage
+was 96.34% of lines and 93.71% of branches. Local ASan and UBSan passed with
+leak detection disabled, as did formatting, static analysis, 45 evidence
+checks and the [clean quick start](../metrics/verification/alias-quickstart.log).
+No independent usage feedback. The direct backend remains unchanged;
+experimental passes and the graph are opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6)
+remains open pending merge clearance.
+
 ## Next objective
 
-Verify closed-program array alias information and the paired native timings, including cases where two borrowed references may overlap.
+Integrate and reproduce the independently modeled generated-array campaign,
+including replay of its saved corpus on the current graph path.

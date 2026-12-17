@@ -1,0 +1,47 @@
+fn disjoint(a: [f64; 2], b: mut [f64; 2]) {
+    b[0] = a[0] + 1.0;
+    b[1] = a[0];
+}
+fn maybe(a: [f64; 2], b: mut [f64; 2]) {
+    b[0] = a[0] + 7.0;
+    b[1] = a[0];
+}
+fn forward(a: [f64; 2], b: mut [f64; 2]) {
+    maybe(a, b);
+}
+fn local(a: [f64; 2]) {
+    let mut b: [f64; 2];
+    disjoint(a, b);
+    print(b[0]);
+    print(b[1]);
+}
+fn main() -> i64 {
+    let mut x: [f64; 2];
+    let mut y: [f64; 2];
+    x[0] = 5.0;
+    disjoint(x, y);
+    print(y[0]);
+    print(y[1]);
+    local(x);
+    maybe(x, x);
+    print(x[1]);
+    forward(x, x);
+    print(x[1]);
+    return 0;
+}
+// RUN: python3 %S/../../ir_aliases.py %axc %s
+// RUN: %axc --via-ir --emit-llvm -O0 --no-inline %s | %check %s --check-prefix=LLVM
+// RUN: %axc --via-ir --ir-cprop --ir-dse -O0 %s -o %t && %t | %check %s
+// RUN: %axc --via-ir --ir-cprop --ir-dse -O3 --no-inline %s -o %t && %t | %check %s
+// RUN: %axc --via-ir --ir-cprop --ir-dse -O3 --unchecked %s -o %t && %t | %check %s
+// RUN: %axc -O3 --no-inline %s -o %t && %t | %check %s
+// LLVM: define internal void @ax.disjoint(ptr noalias %0, ptr noalias %1)
+// LLVM: define internal void @ax.maybe(ptr %0, ptr %1)
+// LLVM: define internal void @ax.forward(ptr %0, ptr %1)
+// LLVM: define internal void @ax.local(ptr noalias %0)
+// CHECK: 6
+// CHECK-NEXT: 5
+// CHECK-NEXT: 6
+// CHECK-NEXT: 5
+// CHECK-NEXT: 12
+// CHECK-NEXT: 19
