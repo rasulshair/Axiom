@@ -6,9 +6,7 @@
 #include <string>
 
 namespace ax::test {
-// Small, well-typed programs. Only the graph is analyzed, never executed.
-inline std::string flowProgram(std::span<const uint8_t> bytes) {
-  std::string src = "fn main()->i64 {let mut x=1; let mut y=2;";
+inline const char *flowStatement(uint8_t code) {
   constexpr const char *statements[] = {"x=0;",
                                         "y=x;",
                                         "x=y+1;",
@@ -25,8 +23,14 @@ inline std::string flowProgram(std::span<const uint8_t> bytes) {
                                         "while y>0 {y=y-1; if x==0 {return y;} x=y;}",
                                         "if x<0 {x=1;} else {x=2;}",
                                         "x=1/0;"};
+  return statements[code % std::size(statements)];
+}
+
+// Small, well-typed programs. The flow target analyzes the graph without executing it.
+inline std::string flowProgram(std::span<const uint8_t> bytes) {
+  std::string src = "fn main()->i64 {let mut x=1; let mut y=2;";
   for (auto value : bytes)
-    src += statements[value % std::size(statements)];
+    src += flowStatement(value);
   return src + "return 0;}";
 }
 

@@ -197,6 +197,14 @@ The optional [constant pass](OPTIMIZATIONS.md) replaces scalar loads only when a
 
 All 58 test groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. The release inventory counts 252 checks, including repeated modes. [Coverage](../metrics/coverage.txt) measured 96.77% of lines and 94.30% of branches. Formatting, [static analysis](../metrics/analysis.json), ASan and UBSan passed with local leak detection disabled. The clean Debian 13 minimal build passed the [quick start](../metrics/verification/constant-quickstart.log), including an edited constant-branch example and relocated installation. The existing 112 native observations and all 48 direct-path binary digests matched their archives. No independent user feedback was available. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open. The experimental path still excludes arrays and general calls, and the extended test, fuzz and performance goals remain open.
 
+## Independent graph execution
+
+The constant pass at [f4c68cf](https://github.com/rasulshair/Axiom/commit/f4c68cf0b9b7153fadc8494899251a1afc7a26e3) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50031249996) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50031259660) jobs. The [execution oracle](../tests/fuzz/execute_oracle.hpp) independently interprets no-parameter integer and Boolean graphs. Compare block paths, printed values, return values, signed-integer traps and exhaustion of a fixed block budget with both passes off, individually on and combined. [Six fixed tests](../tests/unit/execute.cpp) cover the interpreter and the comparison, including a deliberately changed literal in a valid graph.
+
+The [December 17 campaign](../metrics/fuzz-execute-20261217T102844Z.json) completed 228,124 executions with no sanitizer error or crash artifact. The [compressed log](../metrics/fuzz-execute-20261217T102844Z.log.gz) records the same final count. The seven archived campaigns total 19,064,894 executions. The bounded interpreter does not run LLVM, native code or floating-point programs. The separate native comparisons remain required.
+
+All 64 groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. Local ASan and UBSan passed with leak detection off. [Coverage](../metrics/coverage.txt) was 96.86% of lines and 94.42% of branches. Formatting, analysis and the restricted CPU regression passed. The compiler executable hash remained unchanged. The 258 release checks include repeated modes; 1,000 distinct tests and 50 benchmark cases remain open. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
 ## Next objective
 
-Independently execute bounded generated scalar graphs before and after both passes. Compare print traces, division traps, returns and bounded loop execution.
+Support verified scalar function calls and recursive calls in the graph while preserving argument evaluation order and call effects.

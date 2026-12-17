@@ -3,6 +3,7 @@
 ## Unreleased · December 17, 2026
 
 - Add opt-in scalar constant propagation across branches and loops, with independent native and graph comparisons.
+- Compare bounded generated integer and Boolean executions before and after both scalar passes; keep native verification separate.
 
 ## Unreleased · December 16, 2026
 

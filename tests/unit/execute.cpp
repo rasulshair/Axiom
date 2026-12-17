@@ -1,0 +1,65 @@
+#include "../fuzz/execute_oracle.hpp"
+#include <gtest/gtest.h>
+using namespace ax;
+namespace {
+using namespace ax::test;
+TEST(ExecuteGraph, WrappingAndSignedRemainder) {
+  auto result = execute(graphFor(
+      "fn main()->i64{let x=9223372036854775807; print(x+1); print(-7%3); return -7/3;}"));
+  EXPECT_EQ(result.output, (std::vector<std::string>{"-9223372036854775808", "-1"}));
+  EXPECT_EQ(result.stop, Stop::Returned);
+  EXPECT_EQ(result.value, -2);
+}
+TEST(ExecuteGraph, TrapsAfterPriorOutput) {
+  auto result = execute(graphFor("fn main()->i64{print(2); return 1/0;}"));
+  EXPECT_EQ(result.output, (std::vector<std::string>{"2"}));
+  EXPECT_EQ(result.stop, Stop::Trap);
+  EXPECT_EQ(result.line, 1U);
+  auto overflow = execute(graphFor("fn main()->i64{return -9223372036854775808/-1;}"));
+  EXPECT_EQ(overflow.stop, Stop::Trap);
+  auto rem = execute(graphFor("fn main()->i64{return -9223372036854775808%-1;}"));
+  EXPECT_EQ(rem.stop, Stop::Trap);
+}
+TEST(ExecuteGraph, ShortCircuitAndEarlyReturn) {
+  const auto source = "fn main()->i64{let mut x=0; while x<8 {x=x+1; "
+                      "if x==2 || 1/(x-2)>0 {print(x==2); return x;}} return 0;}";
+  auto result = execute(graphFor(source));
+  EXPECT_EQ(result.output, (std::vector<std::string>{"true"}));
+  EXPECT_EQ(result.stop, Stop::Returned);
+  EXPECT_EQ(result.value, 2);
+  checkExecution(source);
+}
+TEST(ExecuteGraph, LoopBudgetAndChangingState) {
+  const auto source =
+      "fn main()->i64{let mut x=0; while true {print(x); x=x+1;} return 0;}";
+  auto result = execute(graphFor(source), 6);
+  EXPECT_EQ(result.output, (std::vector<std::string>{"0", "1"}));
+  EXPECT_EQ(result.stop, Stop::Budget);
+  checkExecution(source);
+}
+TEST(ExecuteGraph, DetectSemanticDifferenceInValidGraphs) {
+  auto fn = graphFor("fn main()->i64{let mut x=0; x=3; print(x); return x;}");
+  auto expected = execute(fn);
+  Diagnostics d;
+  ASSERT_TRUE(ir::propagateConstants(fn, d));
+  ASSERT_EQ(expected, execute(fn));
+  for (auto &inst : fn.code) {
+    if (inst.op == ir::Op::Constant && inst.literal == "3") {
+      inst.literal = "4";
+    }
+  }
+  ASSERT_TRUE(ir::verify(fn, d));
+  EXPECT_NE(expected, execute(fn));
+}
+TEST(ExecuteGraph, CompareAllPasses) {
+  for (const std::vector<uint8_t> &data :
+       std::vector<std::vector<uint8_t>>{{},
+                                         {8, 6, 3},
+                                         {11, 5, 10, 1},
+                                         {12, 13, 9, 14, 15},
+                                         {16, 17, 18, 19, 20, 21, 22, 23},
+                                         {24, 25, 26, 27, 28, 29, 30, 31},
+                                         {31, 5, 12, 0, 11}})
+    checkGeneratedExecution(data);
+}
+} // namespace

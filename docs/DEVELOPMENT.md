@@ -155,3 +155,34 @@ separately with neither scalar pass, constant propagation, dead store
 elimination and both. The graphs are checked independently of native output.
 The [analysis rationale](DESIGN.md#constants-across-scalar-blocks) documents
 limitations of the conservative fact representation.
+
+## Bounded graph execution
+
+The [execution oracle](../tests/fuzz/execute_oracle.hpp) interprets verified
+integer and Boolean graphs without LLVM or native execution. It records the
+visited block sequence, exact printed values, return value, trap location or
+exhaustion of a 128-block budget. Both operands of a checked division are
+evaluated before detecting zero and signed overflow. Unsigned arithmetic
+preserves i64 wrapping. The bound counts block entries, so removing a store
+does not change the comparison limit.
+
+The [fixed cases](../tests/unit/execute.cpp) check the interpreter separately
+against wrapping, signed remainder, division traps, early returns, short circuits
+and a bounded infinite loop. A deliberately altered literal in an otherwise
+valid graph must give a different execution. The generated comparison constructs
+a well-typed program from up to 16 bytes selecting 32 statements. It compares
+the unmodified graph with constant propagation, dead store elimination and
+both in compiler order. Every candidate must pass the verifier.
+
+```sh
+cmake --preset fuzz
+cmake --build --preset fuzz --target fuzz_execute
+scripts/fuzz.sh execute 600
+python3 tests/campaigns.py
+```
+
+Three binary seeds start a fresh corpus. Replay a saved generated input using
+`build/fuzz/fuzz_execute path/to/input`. These are graph executions; they
+do not test native code or floating-point behavior. A budget exhaustion
+compares only the bounded prefix, not eventual termination. Native behavior
+is independently checked by [the scalar path tests](../tests/ir_constants.py).

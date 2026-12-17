@@ -82,7 +82,7 @@ def fuzz_campaigns(folder=METRICS):
     samples = {}
     digests = set()
     required = ('lexer', 'parser', 'frontend')
-    generated = {'logic': 128, 'flow': 16}
+    generated = {'logic': 128, 'flow': 16, 'execute': 16}
     original = [folder / f'fuzz-{target}.json' for target in required]
     additional = sorted(set(folder.glob('fuzz-*.json')) - set(original))
     for path in original + additional:
@@ -178,7 +178,8 @@ def report():
     executions = sum(t['executions'] for t in fuzz.values())
     logic = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'logic')
     flow = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'flow')
-    source_inputs = executions - logic - flow
+    execute = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'execute')
+    source_inputs = executions - logic - flow - execute
     crashes = {f for t in fuzz.values() for f in t['crash_artifacts']}
     ratios = [item['ratio'] for item in rows]
     passed = sum(r <= 1.3 for r in ratios)
@@ -193,6 +194,7 @@ def report():
     write('summary.json', dict(source=inv['source'], checks=release['checks'], line_coverage=line,
           branch_coverage=branch, fuzz_executions=executions, fuzz_cpu_hours=cpu, crash_files=len(crashes),
           source_fuzz_executions=source_inputs, logic_fuzz_executions=logic, flow_fuzz_executions=flow,
+          execute_fuzz_executions=execute,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
           within_target=passed, cases=len(rows), median_ratio=median))
     lines = ['# Axiom verification results', '',
@@ -250,8 +252,9 @@ def report():
                      f"{f['executions']:,}|{f['corpus_files']}|{f['returncode']}|")
     lines += ['', f"{executions:,} executions in approximately {cpu:.3f} CPU-hours. "
               f"Source inputs accounted for {source_inputs:,} executions, "
-              f"[generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for {logic:,} and "
-              f"[generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for {flow:,}. "
+              f"[generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for {logic:,}, "
+              f"[generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for {flow:,}, and "
+              f"[bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for {execute:,}. "
               "Execution counts include repeated inputs. "
               f"Unique crash artifacts recorded across the campaigns numbered {len(crashes)}. "
               'Each archived log covers the compiler at that milestone. '
