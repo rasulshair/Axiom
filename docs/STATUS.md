@@ -445,6 +445,36 @@ disabled. Formatting and [static analysis](../metrics/analysis.json) passed.
 The compiler and runtime sources are unchanged from the verified baseline.
 No new fuzz executions or multi-language baseline cases are counted.
 
+## Bounded worker-team prototype
+
+The [row/k-block change](https://github.com/rasulshair/Axiom/commit/cd9d2cf81febf6980b4c2f271545f60ae7f61482)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50280590978)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50280599064) CI jobs.
+
+The [standalone runtime](../runtime/axiom_parallel.c) introduces reusable,
+synchronous worker teams with a caller-inclusive cap of 32, exact contiguous
+range partitioning and rollback to serial execution on initialization
+failure. A reentry regression initially failed on the prototype; the fix
+rejects nonempty overlapping dispatch before executing any callback. The
+[tests](../tests/parallel_runtime.c) exercise concurrent independent teams,
+partial setup failures, zero and uneven ranges, SIZE_MAX endpoints and
+reuse/teardown; they also reject nested and externally overlapping dispatch.
+The exact integrated source passed the [independent ASan/UBSan, GCC release,
+TSan and coverage checks](../metrics/verification/parallel-runtime.json).
+The local ASan run disabled leak detection. Coverage for the runtime source
+alone was 98.51% lines and 96.43% branches; the compiler remains measured
+separately. The opt-in target built from a fresh test-disabled configuration,
+and the default minimal configuration omitted it. All 48 direct native
+binary digests still matched the accepted compiler. No Axiom code is
+parallelized and no user-facing compiler option or new semantics is enabled.
+All 86 test groups passed in each of the five [local configurations](../metrics/verification/matrix.json)
+and in the coverage build, with compiler coverage unchanged at 96.34% lines
+and 93.71% branches. Formatting and compiler static analysis passed; runtime
+static analysis had no user-code diagnostics. The 342-check release inventory
+is unchanged and includes repeated modes.
+The [design](DESIGN.md#bounded-worker-team-prototype) records the callback
+and lifetime restrictions. No independent usage feedback.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -454,8 +484,8 @@ been established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 12 of 50 comparable cases.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
-validated compiler profitability policy. Next, design the bounded opt-in
-runtime with explicit worker limits and a deterministic serial fallback;
-start with tests for worker-limit validation and repeated setup/teardown
-before connecting numerical kernels to it. Keep the accepted compiler and
+validated compiler profitability policy. Next, measure the separate worker team’s setup, first dispatch, reused
+dispatch and teardown on independent numerical work, verifying every output.
+Do not connect numerical kernels to it until the legality and profitability
+prerequisites are established. Keep the accepted compiler and
 serial behavior unchanged; no new language or memory semantics are implied.

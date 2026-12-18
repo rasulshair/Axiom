@@ -5,7 +5,7 @@ mkdir -p metrics
 scripts/tidy.sh
 format=clang-format
 if command -v clang-format-18 >/dev/null; then format=clang-format-18; fi
-"$format" --dry-run --Werror include/axiom/*.hpp src/*/*.cpp runtime/*.c tests/{unit,fuzz}/*.cpp tests/fuzz/*.hpp bench/cpp/*
+"$format" --dry-run --Werror include/axiom/*.hpp src/*/*.cpp runtime/*.c runtime/axiom_parallel.h tests/parallel_runtime.c tests/{unit,fuzz}/*.cpp tests/fuzz/*.hpp bench/cpp/*
 python3 - <<'PY'
 from pathlib import Path
 import json,re

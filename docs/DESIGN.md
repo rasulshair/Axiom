@@ -272,3 +272,45 @@ shape but does not isolate all costs of LLVM loop transformations, bounds
 checks and cache behavior. The approach remains an explicit source
 alternative, not a new optimization pass. No reassociation or new alias
 assumption is introduced.
+
+## Bounded worker-team prototype
+
+The independent C11 library exposes an opaque synchronous team. The caller
+chooses a total worker count from 1 through 32 (including itself). This is
+an internal implementation cap, not part of the language. A request for one
+worker uses a null handle and runs the entire range serially. If allocation
+or pthread setup fails, every initialized resource and started worker is
+released before returning the same serial handle. Invalid counts fail
+without executing any work. No global pool or automatic worker selection
+is introduced.
+
+A successful multi-worker dispatch publishes the callback, context and range
+under a mutex, increments a generation, and wakes the workers. Each active
+worker receives a nonempty contiguous interval using quotient and remainder
+partitioning; endpoints remain representable even for a range of SIZE_MAX.
+The caller handles interval zero and waits for the other workers to finish
+before returning. The shared callback context is borrowed only until that
+return. The generation predicate also handles spurious condition wakeups.
+Persistent workers amortize setup without requiring an independent scheduler.
+
+The owner must ensure the team's lifetime outlasts all API calls and
+callbacks. Nonempty overlapping or recursive dispatch on a live multithreaded
+team returns false before executing any nested callback; an empty range is
+a no-op even during dispatch. The null serial handle has no state, so the
+caller must uphold the same exclusive-dispatch and non-reentrancy contract.
+Destroying an active team is an invariant failure, not recoverable fallback.
+After setup, unexpected synchronization errors abort rather than rerun
+possibly partially completed work. A callback must complete normally and
+must not destroy its team.
+
+The compiler remains unchanged. This API alone does not prove callback
+independence: before lowering any Axiom kernel to it, we must establish
+nonoverlapping writes, no cross-iteration dependencies, no aliasing that
+invalidates the proof, and no observable trap or side-effect reordering.
+Floating-point reductions must preserve the existing language contract;
+the initial candidate is independent elementwise work, not a reassociated
+reduction. The alternative of creating threads per operation was rejected
+as the default prototype because it obscures setup amortization. Both
+startup and steady-state overhead still need measurement before any
+profitability policy. The runtime remains separate from the accepted
+serial compiler and opt-in for a minimal build.

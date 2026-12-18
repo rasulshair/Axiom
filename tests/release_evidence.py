@@ -457,6 +457,50 @@ class RowBlocksEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'invalid row-block timing'):
             metrics.row_blocks_tables(self.rows)
 
+class ParallelEvidence(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+        for p in (ROOT / 'metrics/verification').glob('parallel-*'):
+            shutil.copyfile(p, self.folder / p.name)
+        self.record = json.loads((self.folder / 'parallel-runtime.json').read_text())
+
+    def validate(self):
+        return metrics.validate_parallel(self.record, self.folder)
+
+    def test_complete_runtime_record(self):
+        result = self.validate()
+        self.assertGreater(result['lines']['count'], 0)
+        self.assertGreater(result['branches']['covered'], 0)
+
+    def test_missing_race_check(self):
+        del self.record['modes']['tsan']
+        with self.assertRaisesRegex(ValueError, 'missing bounded-runtime verification mode'):
+            self.validate()
+
+    def test_failed_race_check(self):
+        self.record['modes']['tsan']['returncode'] = 1
+        with self.assertRaisesRegex(ValueError, 'wrong or failed bounded-runtime configuration'):
+            self.validate()
+
+    def test_changed_source_provenance(self):
+        self.record['source_hashes']['runtime/axiom_parallel.c'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'wrong bounded-runtime source provenance'):
+            self.validate()
+
+    def test_changed_log(self):
+        p = self.folder / 'parallel-tsan.log'
+        p.write_bytes(p.read_bytes()+b'WARNING: ThreadSanitizer: data race\n')
+        with self.assertRaisesRegex(ValueError, 'wrong bounded-runtime raw outcome'):
+            self.validate()
+
+    def test_changed_coverage(self):
+        p = self.folder / 'parallel-coverage.json'
+        p.write_bytes(p.read_bytes()+b'\n')
+        with self.assertRaisesRegex(ValueError, 'changed bounded-runtime coverage evidence'):
+            self.validate()
+
 
 if __name__ == '__main__':
     unittest.main()

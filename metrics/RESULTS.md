@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 85 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 86 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -83,14 +83,14 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,117 C++ code lines across src/ and include/. Tests have 3376 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,117 C++ code lines across src/ and include/. Tests have 3641 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|1031|
 |include|214|
-|runtime|35|
-|scripts|1692|
+|runtime|200|
+|scripts|1821|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
@@ -101,7 +101,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|3376|
+|tests|3641|
 
 ## Compilation
 
@@ -344,3 +344,14 @@ The same records retain full LLVM remarks, emitted arithmetic mnemonic traces an
 |515|64|graph-unchecked|untiled|8|128|6|no|
 |515|64|graph-unchecked|three-axis|8|1152|162|yes|
 |515|64|graph-unchecked|row-k|8|1408|66|no|
+
+## Bounded runtime prototype
+
+The separate C11 worker-team library is not linked into the compiler or emitted programs. The [standalone verification record](verification/parallel-runtime.json) pins the source and test hashes, build flags and outcomes of Clang ASan/UBSan, GCC release, Clang TSan and instrumented coverage runs. The [runtime tests](../tests/parallel_runtime.c) cover exact range partitioning, overlapping and reentrant dispatch, repeated reuse, independent teams, overflow-sized ranges and injected setup failures. The worker count includes the caller. Unsuccessful setup rolls back and selects serial execution before any callback executes.
+
+|Runtime-only coverage|Covered|Total|Percent|
+|---|---:|---:|---:|
+|lines|132|134|98.51%|
+|branches|54|56|96.43%|
+
+Coverage is measured only for the standalone runtime translation unit and is not combined with compiler coverage. ASan leak detection was disabled locally; TSan did not report a race in the exercised workloads. This is not proof of a parallelizing compiler, general thread safety or improved numerical performance. [Design and constraints](../docs/DESIGN.md#bounded-worker-team-prototype).

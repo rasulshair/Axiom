@@ -23,6 +23,7 @@ from alias_evidence import alias_runtime_table, alias_codegen_table
 from array_evidence import validate_array_replay
 from simd_evidence import simd_results
 from tiling_evidence import read_tiling_rows, tiling_table, validate_tiling_correctness
+from parallel_evidence import validate_parallel
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -223,6 +224,7 @@ def report():
     row_observations = validate_row_blocks_correctness(
         read('verification/row-blocks-correctness.json'),
         (METRICS / 'verification/row-blocks-correctness.log').read_bytes(), row_header)
+    parallel = validate_parallel(read('verification/parallel-runtime.json'), METRICS / 'verification')
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -476,6 +478,22 @@ def report():
               'kernel has no packed add/multiply instructions, while full-width j has eight-lane remarks and packed '
               'arithmetic. This observation does not independently establish cache misses or a general profitability '
               'model. [Method](../bench/README.md#keeping-the-full-width-inner-loop).', '', *row_codegen]
+    lines += ['', '## Bounded runtime prototype', '',
+              'The separate C11 worker-team library is not linked into the compiler or emitted programs. '
+              'The [standalone verification record](verification/parallel-runtime.json) pins the source and '
+              'test hashes, build flags and outcomes of Clang ASan/UBSan, GCC release, Clang TSan and '
+              'instrumented coverage runs. The [runtime tests](../tests/parallel_runtime.c) cover exact '
+              'range partitioning, overlapping and reentrant dispatch, repeated reuse, independent teams, '
+              'overflow-sized ranges and injected setup failures. The worker count includes the caller. '
+              'Unsuccessful setup rolls back and selects serial execution before any callback executes.',
+              '', '|Runtime-only coverage|Covered|Total|Percent|', '|---|---:|---:|---:|',
+              *[f"|{kind}|{parallel[kind]['covered']}|{parallel[kind]['count']}|{parallel[kind]['percent']:.2f}%|"
+                for kind in ('lines', 'branches')],
+              '', 'Coverage is measured only for the standalone runtime translation unit and is not '
+              'combined with compiler coverage. ASan leak detection was disabled locally; TSan did not '
+              'report a race in the exercised workloads. This is not proof of a parallelizing compiler, '
+              'general thread safety or improved numerical performance. '
+              '[Design and constraints](../docs/DESIGN.md#bounded-worker-team-prototype).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

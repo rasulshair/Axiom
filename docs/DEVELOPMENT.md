@@ -342,3 +342,34 @@ To reproduce full code generation, run the [benchmark](../bench/README.md#keepin
 with the exact compiler, flags and host. The complete hot-kernel IR and
 assembly are identified by SHA-256 in the public record; the report derives
 counts from the retained mnemonic traces, not estimates.
+
+## Standalone bounded runtime
+
+On the supported Linux toolchain, ordinary test builds exercise the separate
+C11 team library. Neither the compiler nor an emitted Axiom program links
+it. To exercise only the runtime test in an existing build:
+
+```sh
+ctest --test-dir build/release -R '^parallel_runtime$' --output-on-failure
+```
+
+To build the prototype without any test dependencies:
+
+```sh
+cmake -S . -B build/parallel-only -G Ninja -DBUILD_TESTING=OFF -DAX_PARALLEL_RUNTIME=ON
+cmake --build build/parallel-only --target axiom_parallel_rt
+```
+
+The local [standalone verifier](../scripts/verify_parallel.py) uses Clang 18,
+GCC 13, LLVM coverage tools and GNU linker wrapping. It checks normal execution,
+ASan/UBSan (leak detection off), TSan and runtime-only source coverage;
+failed verification never promotes a partial set of raw records.
+
+```sh
+python3 scripts/verify_parallel.py
+python3 tests/release_evidence.py ParallelEvidence
+```
+
+See [the design contract](DESIGN.md#bounded-worker-team-prototype). The library
+is an experimental C API, not a new Axiom language feature or a public API
+stability promise. The compiler's checked default execution has not changed.
