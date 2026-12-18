@@ -2,6 +2,8 @@
 
 ## Unreleased · December 18, 2026
 
+- Compare [generated independent and dependent kernels](DEVELOPMENT.md#generated-native-parallel-differential) across five native modes, including exact signed zeros and checked index diagnostics.
+
 - Add the [local compiler playground](PLAYGROUND.md): editable examples, actual typed IR and control-flow edges, source-mapped instructions and errors, scalar-pass inspection, and LLVM IR/assembly. Native execution stays outside the viewer.
 
 - Add explicit [native parallel lowering](IR.md#running-independent-kernels-with-an-explicit-worker-count) for narrowly proven independent loops, with bounded reusable teams, serial fallback, instrumented callback checks and measured requested-worker comparisons.

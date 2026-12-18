@@ -469,3 +469,30 @@ Choose unused output paths. The recorder saves the actual browser log,
 source/test hashes and compiler binary digest only after the real workflow
 passes. Replay checks the raw log and exact source identity. Browser testing
 is separate from C++ coverage. See [trust boundary and usage](PLAYGROUND.md).
+
+## Generated native parallel differential
+
+The [deterministic generator](../tests/parallel_generated.py) produces
+56 distinct numerical source programs covering independent two-output
+and overwrite kernels, small/nonmultiple extents, the heap boundary,
+same-array and forwarded aliases, shifted reads, dynamic (including
+zero) bounds, ordered reductions and checked index failure. It compares
+complete native output to an independent integer-arithmetic oracle
+that explicitly preserves unary-negated zero. For trapped programs it
+derives the expected source column, diagnostic and exit code directly,
+rather than assuming that agreement with the baseline is sufficient.
+It also checks whether the kernel was actually outlined in the emitted
+O0 graph-route module against each expected legality class.
+
+```sh
+ctest --test-dir build/release -R '^parallel_generated$' --output-on-failure
+python3 tests/parallel_generated.py build/release/axc \
+  --record /tmp/axiom-parallel-generated.jsonl --raw-dir /tmp/axiom-parallel-generated
+```
+
+Use unused raw and record paths. Each recorded mode stores actual
+stdout/stderr digests and exit code; the optional raw directory retains
+the exact sources, outlined LLVM and full outputs. Replay regenerates
+the source and independent expected outputs/diagnostics and rejects
+missing or changed observations. Repeated modes are not counted as
+new generated programs, timed benchmark cases or fuzz executions.

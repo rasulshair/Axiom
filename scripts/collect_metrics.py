@@ -28,6 +28,7 @@ from dispatch_evidence import dispatch_table, validate_dispatch_race
 from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
+from parallel_generated_evidence import validate_parallel_generated
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -241,6 +242,8 @@ def report():
     race_cases, race_elements = validate_codegen_race(METRICS / 'verification/compiled-parallel-race')
     playground = read('verification/playground-browser.json')
     validate_playground(playground,(METRICS/'verification/playground-browser.log').read_bytes())
+    generated_native = validate_parallel_generated(
+        [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -578,6 +581,20 @@ def report():
               'execution requests. This is a local technical workflow test, not independent adoption, '
               'a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. '
               '[Reproduce](../docs/PLAYGROUND.md).']
+    lines += ['', '## Generated native parallel differential checks', '',
+              f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
+              f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '
+              'O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent '
+              f'expectation: {generated_native[2]} outlined kernels and '
+              f'{generated_native[0]-generated_native[2]} rejected kernels. All full output bytes, '
+              'including negative zero, matched the independently constructed arithmetic oracle. '
+              f'The {generated_native[3]} trapping cases also matched exact source location, diagnostic and exit code '
+              'for every mode. The programs cover multiple outputs, repeated stores, nonmultiple lengths, '
+              'heap-sized arrays, repeated and forwarded aliases, shifted access, dynamic bounds and ordered '
+              'reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler '
+              'hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr '
+              'digests. Repeated modes do not count as distinct programs; these are not timed cases or '
+              'additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

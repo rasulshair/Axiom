@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 106 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 107 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 106 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.45% of lines and 92.73% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.45% of lines and 92.77% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -83,7 +83,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,504 C++ code lines across src/ and include/. Tests have 4426 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,504 C++ code lines across src/ and include/. Tests have 4591 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -91,7 +91,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |include|231|
 |playground|539|
 |runtime|200|
-|scripts|2232|
+|scripts|2289|
 |src/ast|36|
 |src/backend|221|
 |src/diag|21|
@@ -102,7 +102,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|4426|
+|tests|4591|
 
 ## Compilation
 
@@ -379,7 +379,7 @@ The [typed-graph analysis](../src/ir/parallel.cpp) identifies narrow canonical c
 |Analysis source coverage|Covered|Total|Percent|
 |---|---:|---:|---:|
 |lines|202|211|95.73%|
-|branches|187|226|82.74%|
+|branches|188|226|83.19%|
 
 Coverage is included in the compiler-wide scope, not the separate runtime figure. The inspector does not select workers or imply that a candidate is fast. [Design](../docs/DESIGN.md#read-only-independent-loop-legality-analysis).
 
@@ -404,3 +404,7 @@ A separate [race verification](verification/compiled-parallel-race) marked all e
 ## Local compiler inspection workflow
 
 The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. [Reproduce](../docs/PLAYGROUND.md).
+
+## Generated native parallel differential checks
+
+The [deterministic generator](../tests/parallel_generated.py) executed 56 distinct source programs in 5 native modes (direct O3, serial graph, requested-four-worker O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent expectation: 20 outlined kernels and 36 rejected kernels. All full output bytes, including negative zero, matched the independently constructed arithmetic oracle. The 6 trapping cases also matched exact source location, diagnostic and exit code for every mode. The programs cover multiple outputs, repeated stores, nonmultiple lengths, heap-sized arrays, repeated and forwarded aliases, shifted access, dynamic bounds and ordered reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr digests. Repeated modes do not count as distinct programs; these are not timed cases or additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).

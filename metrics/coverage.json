@@ -311,9 +311,9 @@
           "summary": {
             "branches": {
               "count": 226,
-              "covered": 187,
-              "notcovered": 39,
-              "percent": 82.7433628318584
+              "covered": 188,
+              "notcovered": 38,
+              "percent": 83.1858407079646
             },
             "functions": {
               "count": 11,
@@ -538,9 +538,9 @@
       "totals": {
         "branches": {
           "count": 2488,
-          "covered": 2307,
-          "notcovered": 181,
-          "percent": 92.72508038585208
+          "covered": 2308,
+          "notcovered": 180,
+          "percent": 92.7652733118971
         },
         "functions": {
           "count": 172,

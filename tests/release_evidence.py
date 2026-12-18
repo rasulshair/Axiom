@@ -681,5 +681,43 @@ class PlaygroundEvidence(unittest.TestCase):
             metrics.validate_playground(self.record,self.raw)
 
 
+class GeneratedParallelEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in
+                     (ROOT/'metrics/verification/parallel-generated.jsonl').read_text().splitlines()]
+
+    def test_complete(self):
+        self.assertEqual(metrics.validate_parallel_generated(self.rows),(56,5,20,6))
+
+    def test_missing_program(self):
+        with self.assertRaisesRegex(ValueError,'incomplete generated parallel observations'):
+            metrics.validate_parallel_generated(self.rows[:-1])
+
+    def test_wrong_source(self):
+        self.rows[-1]['source_sha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'wrong generated parallel program identity'):
+            metrics.validate_parallel_generated(self.rows)
+
+    def test_wrong_outlining(self):
+        self.rows[-1]['outlined']=True
+        with self.assertRaisesRegex(ValueError,'wrong generated parallel legality or diagnostic'):
+            metrics.validate_parallel_generated(self.rows)
+
+    def test_missing_mode(self):
+        self.rows[-1]['modes'].pop()
+        with self.assertRaisesRegex(ValueError,'wrong generated parallel mode inventory'):
+            metrics.validate_parallel_generated(self.rows)
+
+    def test_wrong_exit_code(self):
+        self.rows[-1]['modes'][0]['returncode']=0
+        with self.assertRaisesRegex(ValueError,'wrong generated parallel native outcome'):
+            metrics.validate_parallel_generated(self.rows)
+
+    def test_changed_output(self):
+        self.rows[1]['modes'][0]['stdout_sha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'wrong generated parallel native outcome'):
+            metrics.validate_parallel_generated(self.rows)
+
+
 if __name__ == '__main__':
     unittest.main()

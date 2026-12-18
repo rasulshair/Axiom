@@ -621,6 +621,36 @@ coverage build. The sanitizer configuration passed with local leak
 detection disabled; compiler coverage remains 96.45% lines and 92.73%
 branches, not viewer coverage. Formatting/static analysis passed.
 
+The playground commit `7ce0e9c` passed all four jobs in both
+[push CI](https://github.com/rasulshair/Axiom/actions/runs/50292265718)
+and [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50292271920)
+at that exact revision.
+
+## Generated native differential evidence (December 18 Pacific)
+
+The [generated suite](../tests/parallel_generated.py) checks 56 distinct
+source programs in five native modes against independent expected
+stdout, stderr and exit status, including exact signed zero (the initial
+integer oracle required correction for unary-negated zero). Twenty
+programs are outlined and 36 must remain serial; six exercise precise
+checked-trap diagnostics. Other cases span multiple outputs, overwrites,
+nonmultiple lengths, heap allocation at 8193 elements, forwarded/same
+aliases, shifted reads, dynamic zero bounds and ordered reductions.
+The [raw structured record](../metrics/verification/parallel-generated.jsonl)
+pins source and emitted IR hashes and all 280 mode outcomes.
+The [validator](../scripts/parallel_generated_evidence.py) rejects
+incomplete or inconsistent evidence. These are distinct generated
+programs, not new fuzz campaigns; the release inventory includes
+repeated modes and is not a distinct-test total.
+
+All 107 CTest groups passed in each of five
+[configurations](../metrics/verification/matrix.json) and the
+[coverage build](../metrics/coverage-tests.log); ASan/UBSan passed with
+local leak detection disabled. Compiler source coverage is
+96.45% lines and 92.77% branches. Formatting/static analysis passed;
+all 48 accepted direct-path executable digests matched the reference.
+No compiler C++ source was changed for this checkpoint.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -632,10 +662,8 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: extend independent native
-differential evidence for signed zeros, nonmultiple lengths, multiple
-outputs, forwarded aliases, dynamic bounds and checked traps. Then
-record the release-readiness evaluation, technical paper and verified
-reproduction instructions. The viewer remains local, not a deployed
+Keep all experimental paths opt-in. Next: record the provisional
+technical paper and release-readiness evaluation with verified
+reproduction instructions and explicit measurement limitations. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.
