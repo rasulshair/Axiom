@@ -23,6 +23,7 @@ from alias_evidence import alias_runtime_table, alias_codegen_table
 from array_evidence import validate_array_replay
 from simd_evidence import simd_results
 from tiling_evidence import read_tiling_rows, tiling_table, validate_tiling_correctness
+from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
                             validate_builtin_paths, validate_procedure_paths, validate_array_paths,
@@ -218,6 +219,10 @@ def report():
     tiling_observations = validate_tiling_correctness(
         read('verification/tiling-correctness.json'),
         (METRICS / 'verification/tiling-correctness.log').read_bytes(), tiling_header)
+    row_header, row_timing, row_codegen = row_blocks_tables(read_row_blocks(METRICS / 'verification/row-blocks-runtime'))
+    row_observations = validate_row_blocks_correctness(
+        read('verification/row-blocks-correctness.json'),
+        (METRICS / 'verification/row-blocks-correctness.log').read_bytes(), row_header)
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -455,6 +460,22 @@ def report():
               'outside that timer. Ratios above 1 are slower. These are source transformations, not Axiom compiler '
               'optimizations or a new timed C++ baseline. The original twelve-case baseline inventory is unchanged. '
               '[Method and replay](../bench/README.md#explicit-matrix-tiling).', '', *tiling_results]
+    lines += ['', '## Full-width inner loop experiment', '',
+              'The [follow-up records](verification/row-blocks-runtime) repeat the same compiler, data and graph flags '
+              'while comparing untiled, three-axis and i/k-blocked kernels. The latter keeps the full-width inner j loop. '
+              f'All {row_observations} [small native comparisons](verification/row-blocks-correctness.log) '
+              'matched both independent arithmetic models, including the accepted reference. The timing experiment '
+              'records six rotated measured samples and one warmup per mode. Every matrix output matched exactly. '
+              'All ratios compare medians with the untiled mode on the same route. The smaller row/k ratios are not '
+              'universal speedup claims; the adverse case remains. The baseline case count is unchanged.', '', *row_timing,
+              '', '### Hot-kernel code generation', '',
+              'The same records retain full LLVM remarks, emitted arithmetic mnemonic traces and full hot-function '
+              'hashes. Widths describe successful LLVM loop-vectorization remarks; a dash means no successful remark. '
+              'The instruction counts are static, not dynamic. FP reorder means LLVM reported a failed attempt to '
+              'prove safe floating-point reordering; it is not a change to language semantics. At 128/32, the three-axis '
+              'kernel has no packed add/multiply instructions, while full-width j has eight-lane remarks and packed '
+              'arithmetic. This observation does not independently establish cache misses or a general profitability '
+              'model. [Method](../bench/README.md#keeping-the-full-width-inner-loop).', '', *row_codegen]
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

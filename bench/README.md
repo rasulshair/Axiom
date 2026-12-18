@@ -207,3 +207,44 @@ extents for the paired Axiom comparison, with two tile sizes at extent 128.
 Changing tile size or route does not create a new workload. The original
 12-case multi-language benchmark inventory is unchanged. See the
 [design rationale](../docs/DESIGN.md#explicit-tiling-and-its-legality-boundary).
+
+## Keeping the full-width inner loop
+
+The [second experiment](row_blocks.py) compares untiled, three-axis tiling
+and i/k blocking with no j tiling. This isolates a change to the inner trip
+count without changing the increasing-k accumulation order. It uses the
+same generator, initialized data, compiler and graph flags. The [native
+regression](../tests/ir_row_blocks.py) covers the same five small shapes and
+two input patterns, including cancellation and partial k blocks. The C++
+reference agrees with the Python model and every route. The original
+compiler and default source remain unchanged.
+
+```sh
+python3 bench/row_blocks.py build/release/axc > /tmp/row-blocks-raw.jsonl
+```
+
+To inspect an editable 3-by-3 partial row/k tile instead of running timings:
+
+```sh
+PYTHONPATH=bench python3 -c 'from row_blocks import row_source; print(row_source(3,2,"ordinary","row-k"),end="")' > /tmp/row-k.ax
+./axiom run /tmp/row-k.ax -O3 --via-ir --ir-cprop --ir-dse
+./axiom asm /tmp/row-k.ax -O3 --via-ir
+```
+
+The expected nine matrix entries are the same as the previous example,
+following the duration line: `5 8 6 17 29 21 1 8 15`.
+
+The runner emits the complete hot-kernel IR, optimization remarks and
+assembly in the raw JSONL as well as the output-checked timings. The saved
+[plaintext records](../metrics/verification/row-blocks-runtime) preserve
+each timing sample, full remarks, the exact packed/scalar add and multiply
+mnemonic sequence and digests of the complete emitted hot functions. This
+projection is reproducible with `public_records` in the
+[validator](../scripts/row_blocks_evidence.py); a raw compiler function can
+be large. Static code counts do not represent dynamic instructions retired.
+The six modes (three variants × checked/unchecked) use one warmup and six
+rotated measurement rounds at each of three extents: 128, 259 and 515.
+The [results](../metrics/RESULTS.md#full-width-inner-loop-experiment) retain
+the full comparisons, including an adverse case. These are shared-host
+observations; the test neither establishes a cache-miss mechanism nor
+permits automatically tiling general borrowed arrays.

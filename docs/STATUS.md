@@ -412,6 +412,39 @@ passed, and all 48 direct-path binary digests reproduced against the accepted
 compiler. The report replay retains both timing distributions and the
 pre-existing fuzz and benchmark totals.
 
+## Full-width inner loop experiment
+
+The [explicit tiling change](https://github.com/rasulshair/Axiom/commit/6726aec33ff8a9ec724c0d9374b254ad401f6c8b)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50279289798)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50279296068) CI jobs. Keeping
+j full-width while blocking i and k is a separate source alternative. The
+[regression](../tests/ir_row_blocks.py) matched 70 native outcomes against
+both scalar models, including the accepted reference, small partial tiles,
+cancellation-sensitive additions and nonzero initial output. The new
+[recorded timings and raw mnemonic traces](../metrics/verification/row-blocks-runtime)
+compare the same three variants through checked and unchecked graph routes.
+All 108 measured processes and 18 warmups produced the expected entire
+matrix. At extent 128 with tile 32, the three-axis hot kernel had no packed
+add/multiply operations and LLVM reported unsuccessful vectorization. The
+row/k variant recovered eight-lane vectorization remarks and packed
+arithmetic in both routes. The [timing and codegen report](../metrics/RESULTS.md#full-width-inner-loop-experiment)
+retains all six paired comparisons: row/k medians were 0.732–1.014× untiled,
+with five faster and one slower in this experiment. No universal speedup or
+causal cache claim follows from these shared-host observations. The default
+compiler is unchanged, and tiling is not an automatic transformation.
+The [editable example](../bench/README.md#keeping-the-full-width-inner-loop)
+passed [native execution and assembly inspection](../metrics/verification/row-blocks-quickstart.log)
+with the fresh quick-start compiler. No independent user feedback was available.
+
+All 85 test groups passed in every [local configuration](../metrics/verification/matrix.json)
+and the coverage build. The pre-existing release inventory is 342 checks
+including repeated configurations; the added native comparison outcomes are
+reported separately. [Coverage](../metrics/coverage.txt) remained 96.34%
+lines and 93.71% branches. ASan and UBSan passed with local leak detection
+disabled. Formatting and [static analysis](../metrics/analysis.json) passed.
+The compiler and runtime sources are unchanged from the verified baseline.
+No new fuzz executions or multi-language baseline cases are counted.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -419,9 +452,10 @@ opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
 The extended targets remain open: 1,000 distinct meaningful tests have not
 been established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 12 of 50 comparable cases.
-The paired alias timing results include regressions at the largest matrix
-extent. Explicit tiling also showed regressions. Next, compare the hot kernel
-LLVM IR, vectorization remarks and assembly for representative tiled and
-untiled cases on the same compiler and flags. Determine whether a full-width
-inner j loop is a useful alternative without changing the arithmetic order.
-Keep any new optimization opt-in and retain adverse measurements.
+The paired alias and three-axis tiling comparisons include regressions. The
+full-width j variant is a useful source-level alternative but is not a
+validated compiler profitability policy. Next, design the bounded opt-in
+runtime with explicit worker limits and a deterministic serial fallback;
+start with tests for worker-limit validation and repeated setup/teardown
+before connecting numerical kernels to it. Keep the accepted compiler and
+serial behavior unchanged; no new language or memory semantics are implied.

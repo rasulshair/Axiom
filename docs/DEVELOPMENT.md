@@ -325,3 +325,20 @@ corrupted correctness logs. The timing report also independently derives the
 expected ordinary matrix digest from the input residue periods. This checks
 record consistency without rerunning the performance experiment; it is not
 a claim that replayed numbers were newly measured.
+
+### Row/k-block comparison
+
+```sh
+ctest --test-dir build/release -R '^ir_row_blocks$' --output-on-failure
+python3 tests/ir_row_blocks.py build/release/axc build/release/matmul_oracle
+```
+
+The [raw timing and mnemonic traces](../metrics/verification/row-blocks-runtime)
+are checked against the generator, independent exact ordinary-matrix digest,
+expected round positions, compiler and flags. The [correctness
+log](../metrics/verification/row-blocks-correctness.log) includes comparisons
+against the accepted reference and checks small partial tiles on both paths.
+To reproduce full code generation, run the [benchmark](../bench/README.md#keeping-the-full-width-inner-loop)
+with the exact compiler, flags and host. The complete hot-kernel IR and
+assembly are identified by SHA-256 in the public record; the report derives
+counts from the retained mnemonic traces, not estimates.

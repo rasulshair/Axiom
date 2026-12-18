@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 84 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 85 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -83,14 +83,14 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,117 C++ code lines across src/ and include/. Tests have 3306 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,117 C++ code lines across src/ and include/. Tests have 3376 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|906|
+|bench|1031|
 |include|214|
 |runtime|35|
-|scripts|1535|
+|scripts|1692|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
@@ -101,7 +101,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|3306|
+|tests|3376|
 
 ## Compilation
 
@@ -306,3 +306,41 @@ The [raw paired samples](verification/tiling-runtime) use the compiler at [ab7d4
 |515|64|direct-unchecked|15.6489; 14.2666–17.6903|17.4164; 16.1791–20.5343|1.113×|
 |515|64|graph-checked|16.0159; 13.9873–18.8982|30.0186; 27.8868–36.7962|1.874×|
 |515|64|graph-unchecked|16.7316; 14.2792–19.6791|17.3909; 16.6727–19.2975|1.039×|
+
+## Full-width inner loop experiment
+
+The [follow-up records](verification/row-blocks-runtime) repeat the same compiler, data and graph flags while comparing untiled, three-axis and i/k-blocked kernels. The latter keeps the full-width inner j loop. All 70 [small native comparisons](verification/row-blocks-correctness.log) matched both independent arithmetic models, including the accepted reference. The timing experiment records six rotated measured samples and one warmup per mode. Every matrix output matched exactly. All ratios compare medians with the untiled mode on the same route. The smaller row/k ratios are not universal speedup claims; the adverse case remains. The baseline case count is unchanged.
+
+|Extent|Tile|Route|Untiled ms|3-axis / untiled|Row/k / untiled|Row/k ms (min–max)|
+|---:|---:|---|---:|---:|---:|---:|
+|128|32|graph-checked|0.1661|2.845×|0.865×|0.1437 (0.1427–0.2125)|
+|128|32|graph-unchecked|0.1593|2.754×|0.907×|0.1445 (0.1430–0.4305)|
+|259|32|graph-checked|1.6262|3.957×|0.923×|1.5014 (1.3946–1.8416)|
+|259|32|graph-unchecked|1.5410|2.993×|1.014×|1.5624 (1.3861–3.1211)|
+|515|64|graph-checked|20.9195|1.503×|0.732×|15.3053 (14.4369–16.8399)|
+|515|64|graph-unchecked|16.4316|1.135×|0.972×|15.9703 (13.8209–18.0552)|
+
+### Hot-kernel code generation
+
+The same records retain full LLVM remarks, emitted arithmetic mnemonic traces and full hot-function hashes. Widths describe successful LLVM loop-vectorization remarks; a dash means no successful remark. The instruction counts are static, not dynamic. FP reorder means LLVM reported a failed attempt to prove safe floating-point reordering; it is not a change to language semantics. At 128/32, the three-axis kernel has no packed add/multiply instructions, while full-width j has eight-lane remarks and packed arithmetic. This observation does not independently establish cache misses or a general profitability model. [Method](../bench/README.md#keeping-the-full-width-inner-loop).
+
+|Extent|Tile|Route|Variant|LLVM vector widths|Packed add/mul|Scalar add/mul|FP reorder remark|
+|---:|---:|---|---|---:|---:|---:|---|
+|128|32|graph-checked|untiled|8|128|0|no|
+|128|32|graph-checked|three-axis|—|0|256|yes|
+|128|32|graph-checked|row-k|8|512|0|no|
+|128|32|graph-unchecked|untiled|8|128|0|no|
+|128|32|graph-unchecked|three-axis|—|0|256|yes|
+|128|32|graph-unchecked|row-k|8|512|0|no|
+|259|32|graph-checked|untiled|8|128|12|no|
+|259|32|graph-checked|three-axis|8|72|18|no|
+|259|32|graph-checked|row-k|8|1216|114|no|
+|259|32|graph-unchecked|untiled|8|128|12|no|
+|259|32|graph-unchecked|three-axis|—|0|2722|yes|
+|259|32|graph-unchecked|row-k|8|1216|114|no|
+|515|64|graph-checked|untiled|8|128|6|no|
+|515|64|graph-checked|three-axis|8|72|18|no|
+|515|64|graph-checked|row-k|8|1408|66|no|
+|515|64|graph-unchecked|untiled|8|128|6|no|
+|515|64|graph-unchecked|three-axis|8|1152|162|yes|
+|515|64|graph-unchecked|row-k|8|1408|66|no|

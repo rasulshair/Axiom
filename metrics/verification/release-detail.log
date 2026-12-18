@@ -173,11 +173,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (21 ms)
-[----------] 1 test from Constants (21 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (13 ms)
+[----------] 1 test from Constants (13 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (21 ms total)
+[==========] 1 test from 1 test suite ran. (13 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1000,7 +1000,7 @@ type9.ax PASS
 -- Testing: 41 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 11.50s
+Testing Time: 13.34s
 
 Total Discovered Tests: 41
   Passed: 41 (100.00%)
@@ -1277,17 +1277,78 @@ PASS tiling n=17 tile=5 pattern='cancellation' tiled=True route='graph-unchecked
 PASS tiling oracle rejects ordinary mutation
 PASS tiling oracle rejects cancellation mutation
 
+PASS row-k n=1 tile=4 pattern='ordinary' route='direct-o0' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='graph-o0' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='direct-checked' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='direct-unchecked' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='graph-checked' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='graph-unchecked' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='cancellation' route='direct-o0' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='graph-o0' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='direct-checked' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='direct-unchecked' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='graph-checked' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='graph-unchecked' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=3 tile=1 pattern='ordinary' route='direct-o0' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='graph-o0' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='direct-checked' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='direct-unchecked' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='graph-checked' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='graph-unchecked' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='cancellation' route='direct-o0' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='graph-o0' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='direct-checked' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='direct-unchecked' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='graph-checked' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='graph-unchecked' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=7 tile=3 pattern='ordinary' route='direct-o0' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='graph-o0' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='direct-checked' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='direct-unchecked' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='graph-checked' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='graph-unchecked' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='cancellation' route='direct-o0' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='graph-o0' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='direct-checked' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='direct-unchecked' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='graph-checked' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='graph-unchecked' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=8 tile=4 pattern='ordinary' route='direct-o0' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='graph-o0' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='direct-checked' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='direct-unchecked' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='graph-checked' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='graph-unchecked' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='cancellation' route='direct-o0' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='graph-o0' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='direct-checked' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='direct-unchecked' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='graph-checked' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='graph-unchecked' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=17 tile=5 pattern='ordinary' route='direct-o0' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='graph-o0' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='direct-checked' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='direct-unchecked' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='graph-checked' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='graph-unchecked' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='cancellation' route='direct-o0' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='graph-o0' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='direct-checked' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='direct-unchecked' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='graph-checked' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='graph-unchecked' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+
 Constant propagation graph and native comparisons PASS
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 3.143s
+Ran 13 tests in 2.870s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.120s
+Ran 14 tests in 0.131s
 
 OK
 

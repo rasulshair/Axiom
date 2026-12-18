@@ -421,5 +421,42 @@ class TilingEvidence(unittest.TestCase):
             metrics.tiling_table(self.rows)
 
 
+class RowBlocksEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = metrics.read_row_blocks(ROOT / 'metrics/verification/row-blocks-runtime')
+
+    def test_complete_row_blocks(self):
+        _, timing, code = metrics.row_blocks_tables(self.rows)
+        self.assertEqual((len(timing), len(code)), (8, 20))
+        folder = ROOT / 'metrics/verification'
+        self.assertEqual(metrics.validate_row_blocks_correctness(
+            json.loads((folder / 'row-blocks-correctness.json').read_text()),
+            (folder / 'row-blocks-correctness.log').read_bytes(), self.rows[0]), 70)
+
+    def test_missing_sample(self):
+        with self.assertRaisesRegex(ValueError, 'incomplete row-block records'):
+            metrics.row_blocks_tables(self.rows[:-1])
+
+    def test_changed_trace(self):
+        self.rows[2]['arithmetic_trace'] += ' vaddpd'
+        with self.assertRaisesRegex(ValueError, 'changed row-block arithmetic trace'):
+            metrics.row_blocks_tables(self.rows)
+
+    def test_changed_remark(self):
+        self.rows[2]['remarks'] += ' loop-vectorize ax.kernel Vectorized: width: 16'
+        with self.assertRaisesRegex(ValueError, 'changed row-block arithmetic trace'):
+            metrics.row_blocks_tables(self.rows)
+
+    def test_wrong_output(self):
+        self.rows[-1]['output_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'wrong row-block source, binary or output'):
+            metrics.row_blocks_tables(self.rows)
+
+    def test_impossible_time(self):
+        self.rows[-1]['kernel_seconds'] = -1
+        with self.assertRaisesRegex(ValueError, 'invalid row-block timing'):
+            metrics.row_blocks_tables(self.rows)
+
+
 if __name__ == '__main__':
     unittest.main()

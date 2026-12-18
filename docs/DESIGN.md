@@ -256,3 +256,19 @@ this transformation on automatically. A future experiment must isolate the
 hot-loop code generation and tile-control overhead before proposing a
 profitability model; the current timing data cannot attribute the regression
 to cache behavior alone.
+
+### Full-width inner loop alternative
+
+A second source experiment keeps j contiguous across the whole matrix row
+and blocks only i and k. Each element still sees increasing k in the same
+order, and the test continues to use disjoint arrays. The 128/32 three-axis
+source loses packed arithmetic in LLVM's emitted hot kernel; LLVM reports
+that it could not prove floating-point reordering safe. The row/k variant
+has successful eight-lane vectorization remarks and packed operations in
+both checked and unchecked graph modes. The additional 259 and 515 cases
+include partial tiles and retain the full codegen observations and timings.
+This evidence associates vectorization differences with the source loop
+shape but does not isolate all costs of LLVM loop transformations, bounds
+checks and cache behavior. The approach remains an explicit source
+alternative, not a new optimization pass. No reassociation or new alias
+assumption is introduced.
