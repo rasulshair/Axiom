@@ -25,6 +25,8 @@ from simd_evidence import simd_results
 from tiling_evidence import read_tiling_rows, tiling_table, validate_tiling_correctness
 from parallel_evidence import validate_parallel
 from dispatch_evidence import dispatch_table, validate_dispatch_race
+from compiled_parallel_evidence import compiled_parallel_table
+from codegen_race_evidence import validate_codegen_race
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -233,6 +235,9 @@ def report():
         [json.loads(line) for line in (METRICS / 'verification/parallel-dispatch.jsonl').read_text().splitlines()])
     validate_dispatch_race(read('verification/parallel-dispatch-tsan.json'),
                           (METRICS / 'verification/parallel-dispatch-tsan.log').read_bytes())
+    compiled_header, compiled_results = compiled_parallel_table(
+        [json.loads(line) for line in (METRICS / 'verification/compiled-parallel.jsonl').read_text().splitlines()])
+    race_cases, race_elements = validate_codegen_race(METRICS / 'verification/compiled-parallel-race')
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -487,7 +492,7 @@ def report():
               'arithmetic. This observation does not independently establish cache misses or a general profitability '
               'model. [Method](../bench/README.md#keeping-the-full-width-inner-loop).', '', *row_codegen]
     lines += ['', '## Bounded runtime prototype', '',
-              'The separate C11 worker-team library is not linked into the compiler or emitted programs. '
+              'The separate C11 worker-team library was initially tested without compiler integration. '
               'The [standalone verification record](verification/parallel-runtime.json) pins the source and '
               'test hashes, build flags and outcomes of Clang ASan/UBSan, GCC release, Clang TSan and '
               'instrumented coverage runs. The [runtime tests](../tests/parallel_runtime.c) cover exact '
@@ -514,7 +519,7 @@ def report():
               'each worker to start; the first dispatch may include that delay. Ratios compare the median '
               'reused dispatch with serial on the same extent, including synchronization. Small ranges '
               'regress sharply; the million-element case benefits from reuse on this host, with substantial '
-              'dispersion and no monotonic benefit from eight workers. No Axiom compiler kernel is parallelized '
+              'dispersion and no monotonic benefit from eight workers. No Axiom compiler kernel was parallelized in this standalone experiment '
               'and these are not additional multi-language benchmark cases. '
               'A separate [TSan smoke run](verification/parallel-dispatch-tsan.json) passed the nine small '
               'full-output cases and eight invalid arguments with no race diagnostics. '
@@ -534,6 +539,31 @@ def report():
               '', 'Coverage is included in the compiler-wide scope, not the separate runtime figure. '
               'The inspector does not select workers or imply that a candidate is fast. '
               '[Design](../docs/DESIGN.md#read-only-independent-loop-legality-analysis).']
+    lines += ['', '## Opt-in compiled independent kernels', '',
+              'The [native lowering](../src/irgen/lower.cpp) outlines only an exact verified candidate when '
+              'explicitly requested through the graph path. Worker count one retains the ordinary serial graph. '
+              'The caller owns a single synchronous team and passes it through internal calls; the default '
+              'compiler path is unchanged. In the [compiled kernel experiment](../bench/measure_compiled_parallel.py), '
+              'the source computes out[i]=a[i]+2*b[i] with the same optimization flags and inputs for every '
+              'requested worker count. Source timing excludes allocation, initialization, team setup, output '
+              'verification and teardown; first dispatch can include workers waking. Four rotated rounds, '
+              'each with one first and five reused calls, compare requested counts on the same pinned CPU mask. '
+              'Every call checks every output, the final full vector must match an independent periodic oracle, '
+              'and raw stdout hashes are replayed from those expected bytes plus actual saved timing lines. '
+              'The runtime can silently fall back to serial after setup failure; actual worker count was not '
+              'instrumented in this compiled experiment. Ratios are therefore for requested counts, not '
+              'a guarantee of concurrency. The observed small-range overhead and nonmonotonic large-range '
+              'results do not justify an automatic threshold or a general speedup.',
+              '[Raw records](verification/compiled-parallel.jsonl); '
+              '[method](../bench/README.md#compiled-parallel-kernels).', '',
+              *[row.replace('|Workers|', '|Requested workers|') for row in compiled_results],
+              '', f'A separate [race verification](verification/compiled-parallel-race) marked all emitted '
+              f'function definitions for Clang ThreadSanitizer, confirmed memory-access instrumentation within '
+              f'the outlined callback, then compiled and executed {race_cases} cases with {race_elements:,} '
+              'element outputs checked exactly. No sanitizer diagnostics were recorded. This verifies those '
+              'instrumented workloads, not general race freedom or a production-build sanitizer claim. '
+              'No additional comparable multi-language cases are counted. '
+              '[Design](../docs/DESIGN.md#explicit-native-parallel-lowering).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

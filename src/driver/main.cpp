@@ -4,6 +4,7 @@
 #include "axiom/opt.hpp"
 #include "axiom/parallel.hpp"
 #include "axiom/sema.hpp"
+#include <charconv>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -25,6 +26,15 @@ struct Driver {
         if (i + 1 == argc || argv[i + 1][0] == '\0')
           throw std::invalid_argument("expected a nonempty path after -o");
         opts.output = argv[++i];
+      } else if (a == "--parallel-workers") {
+        if (opts.parallelWorkers || i + 1 == argc)
+          throw std::invalid_argument("expected one worker count from 1 through 32");
+        std::string_view count = argv[++i];
+        auto [end, error] = std::from_chars(count.data(), count.data() + count.size(),
+                                            opts.parallelWorkers);
+        if (error != std::errc{} || end != count.data() + count.size() ||
+            !opts.parallelWorkers || opts.parallelWorkers > 32)
+          throw std::invalid_argument("expected worker count from 1 through 32");
       } else if (a.size() == 3 && a.starts_with("-O") && a[2] >= '0' && a[2] <= '3')
         opts.level = a[2] - '0';
       else if (a == "--dump-tokens" || a == "--dump-ast" || a == "--dump-typed" ||
@@ -74,6 +84,9 @@ struct Driver {
     if (opts.irCProp && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
       throw std::invalid_argument(
           "--ir-cprop requires --dump-ir or native compilation with --via-ir");
+    if (opts.parallelWorkers && (!opts.viaIR || check || !dump.empty()))
+      throw std::invalid_argument(
+          "--parallel-workers requires native compilation with --via-ir");
     // Checks and dumps stop before code generation and never open an output.
     if (check || !dump.empty())
       return true;
@@ -177,6 +190,7 @@ int main(int argc, char **argv) {
                    "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
                    "  --dump-ir | --dump-liveness | --dump-parallel | --via-ir "
                    "(experimental IR)\n  "
+                   "--parallel-workers N with --via-ir (experimental, 1..32)\n  "
                    "--ir-dse | --ir-cprop with --via-ir or --dump-ir\n  "
                    "--dump-opt | "
                    "--[no-]fold | "

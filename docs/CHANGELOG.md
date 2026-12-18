@@ -2,6 +2,8 @@
 
 ## Unreleased · December 18, 2026
 
+- Add explicit [native parallel lowering](IR.md#running-independent-kernels-with-an-explicit-worker-count) for narrowly proven independent loops, with bounded reusable teams, serial fallback, instrumented callback checks and measured requested-worker comparisons.
+
 - Inspect [independent loop candidates](IR.md#inspecting-independent-loops) and conservative serial rejection reasons without generating parallel code.
 
 - Measure [explicit matrix tiling and full-width inner loops](../metrics/RESULTS.md#explicit-matrix-tiling-experiment), preserving arithmetic order and adverse timings.

@@ -281,3 +281,31 @@ A speed benefit for a reused team does not establish one-shot benefit,
 automatic profitability or language-level legality. The numerical workload
 does not change the baseline benchmark inventory. See the
 [standalone runtime design](../docs/DESIGN.md#bounded-worker-team-prototype).
+
+## Compiled parallel kernels
+
+The [compiled benchmark](measure_compiled_parallel.py) generates a
+one-dimensional source function computing `out[i] = a[i]+2.0*b[i]`.
+It compiles all requested worker counts using the same graph, O3 and
+no-inline flags. It checks that the outlined call occurs only for the
+multi-worker path. Build the release compiler with its matching runtime,
+then run with new output and raw-output paths:
+
+```sh
+python3 bench/measure_compiled_parallel.py build/release/axc /tmp/compiled-parallel.jsonl /tmp/compiled-parallel-raw
+```
+
+The experiment uses 1,024 and 1,000,000 elements, up to eight pinned
+logical CPUs, four rotated process rounds, one first and five reused
+calls per process. Timing brackets only the kernel call in Axiom source;
+allocation, team setup, output reset and verification are excluded.
+All elements are checked after every timed call, and the final printed
+vector must match an independent periodic oracle. The collector saves
+each actual stdout and stores its hash plus the actual timing lines in
+the [public structured records](../metrics/verification/compiled-parallel.jsonl).
+The report validator reconstructs and hashes the expected output bytes,
+checks each raw time and verified checksum, and requires all observations.
+Actual thread count after possible serial fallback is not instrumented;
+table labels describe requested counts. First dispatch includes any
+remaining worker wakeup. No additional multi-language benchmark cases
+are counted. [Results](../metrics/RESULTS.md#opt-in-compiled-independent-kernels).

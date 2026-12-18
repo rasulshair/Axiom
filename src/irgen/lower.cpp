@@ -1,10 +1,13 @@
 #include "axiom/backend.hpp"
 #include "axiom/ir.hpp"
+#include "axiom/parallel.hpp"
+#include <algorithm>
 #include <charconv>
 #include <llvm/IR/IRBuilder.h>
 #include <llvm/IR/Intrinsics.h>
 #include <llvm/IR/Module.h>
 #include <llvm/IR/NoFolder.h>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 namespace ax {
@@ -27,6 +30,8 @@ class Lowering {
   Builder b;
   const Options &opts;
   llvm::Function *fn = nullptr;
+  bool hasParallel = false;
+  std::vector<ir::ParallelLoop> parallelPlans;
   std::unordered_map<unsigned, Slot> slots;
   // Each allocation is active until block exit or an earlier return.
   std::vector<Value *> active;
@@ -50,6 +55,12 @@ class Lowering {
       types.push_back(v->getType());
     auto callee = mod.getOrInsertFunction(name, FunctionType::get(result, types, false));
     return b.CreateCall(callee, args);
+  }
+  Value *runtimeBool(llvm::StringRef name, ArrayRef<Value *> args) {
+    auto *call = llvm::cast<llvm::CallInst>(runtime(name, b.getInt1Ty(), args));
+    call->getCalledFunction()->addRetAttr(llvm::Attribute::ZExt);
+    call->addRetAttr(llvm::Attribute::ZExt);
+    return call;
   }
   BasicBlock *block(const char *name) { return BasicBlock::Create(ctx, name, fn); }
   bool finished() const { return b.GetInsertBlock()->getTerminator() != nullptr; }
@@ -442,6 +453,93 @@ class Lowering {
       llvm_unreachable("expected verified binary instruction");
     }
   }
+  // Outline only an exact, verified proof candidate. The callback receives
+  // a half-open partition and a stack context whose owner waits synchronously.
+  llvm::Function *outline(const ir::Function &graph, const ir::ParallelLoop &plan,
+                          const std::vector<size_t> &refs, llvm::ArrayType *contextType) {
+    using ir::Op;
+    auto saved = b.saveIP();
+    auto *owner = fn;
+    fn = llvm::Function::Create(
+        FunctionType::get(b.getVoidTy(), {b.getInt64Ty(), b.getInt64Ty(), b.getPtrTy()},
+                          false),
+        llvm::Function::InternalLinkage,
+        "ax.parallel." + graph.name + "." + std::to_string(plan.header), mod);
+    auto *callback = fn;
+    auto *entry = block("entry"), *head = block("loop.cond"), *work = block("loop.body"),
+         *done = block("loop.end");
+    b.SetInsertPoint(entry);
+    std::vector<Value *> values(graph.code.size());
+    for (unsigned i = 0; i < refs.size(); ++i) {
+      auto *ptr =
+          b.CreateInBoundsGEP(contextType, fn->getArg(2), {b.getInt32(0), b.getInt32(i)});
+      values[refs[i]] = b.CreateLoad(b.getPtrTy(), ptr);
+    }
+    size_t h = graph.starts[plan.header], body = graph.starts[plan.header + 1],
+           exit = graph.starts[plan.header + 2];
+    for (size_t i = 0; i < h; ++i)
+      if (graph.code[i].op == Op::Constant)
+        values[i] = literal(graph.code[i].type, graph.code[i].literal);
+    b.CreateBr(head);
+    b.SetInsertPoint(head);
+    auto *index = b.CreatePHI(b.getInt64Ty(), 2);
+    index->addIncoming(callback->getArg(0), entry);
+    b.CreateCondBr(b.CreateICmpULT(index, callback->getArg(1)), work, done);
+    b.SetInsertPoint(work);
+    values[h] = index;
+    for (size_t i = body; i < exit - 4; ++i) {
+      const auto &inst = graph.code[i];
+      switch (inst.op) {
+      case Op::CheckIndex:
+        // The proof has established 0<=index<count<=extent for every check.
+        values[i] = index;
+        break;
+      case Op::ArrayLoad:
+      case Op::ArrayStore: {
+        auto ref = inst.operands[0];
+        auto *ptr =
+            arrayAddress(values[ref], graph.code[ref].type, values[inst.operands[1]]);
+        if (inst.op == Op::ArrayLoad)
+          values[i] = b.CreateLoad(b.getDoubleTy(), ptr);
+        else
+          b.CreateStore(values[inst.operands.back()], ptr);
+        break;
+      }
+      default:
+        values[i] = scalar(inst, values);
+        break;
+      }
+    }
+    auto *next = b.CreateAdd(index, b.getInt64(1));
+    index->addIncoming(next, b.GetInsertBlock());
+    b.CreateBr(head);
+    b.SetInsertPoint(done);
+    b.CreateRetVoid();
+    fn = owner;
+    b.restoreIP(saved);
+    return callback;
+  }
+
+  void dispatchParallel(const ir::Function &graph, const ir::ParallelLoop &plan,
+                        const std::vector<Value *> &values, Value *team) {
+    std::set<size_t> used(plan.reads.begin(), plan.reads.end());
+    used.insert(plan.writes.begin(), plan.writes.end());
+    std::vector<size_t> refs(used.begin(), used.end());
+    auto *contextType = llvm::ArrayType::get(b.getPtrTy(), refs.size());
+    Builder entry(&fn->getEntryBlock(), fn->getEntryBlock().begin());
+    auto *context = entry.CreateAlloca(contextType, nullptr, "parallel.context");
+    for (unsigned i = 0; i < refs.size(); ++i) {
+      auto *ptr = b.CreateInBoundsGEP(contextType, context, {b.getInt32(0), b.getInt32(i)});
+      b.CreateStore(values[refs[i]], ptr);
+    }
+    auto *callback = outline(graph, plan, refs, contextType);
+    auto *ok =
+        runtimeBool("ax_team_run", {team, b.getInt64(plan.count), callback, context});
+    // A generated nonempty synchronous call never reenters its team; an
+    // invariant failure must not retry partially completed work.
+    guard(b.CreateNot(ok), "abort", {});
+  }
+
   void defineGraph(const ir::Function &graph,
                    const std::unordered_set<std::string> &aliases) {
     using ir::Op;
@@ -452,10 +550,25 @@ class Lowering {
     for (size_t i = 0; i < graph.starts.size(); ++i)
       blocks.push_back(block("ir.bb"));
     std::vector<Value *> values(graph.code.size());
+    Value *team = hasParallel ? fn->getArg(fn->arg_size() - 1) : nullptr;
     // Back edges cannot carry values to a join. All join inputs precede it.
     std::vector<std::vector<std::pair<Value *, BasicBlock *>>> incoming(blocks.size());
     for (size_t id = 0; id < blocks.size(); ++id) {
       b.SetInsertPoint(blocks[id]);
+      if (hasParallel) {
+        auto plan = std::ranges::find_if(parallelPlans, [&](const auto &p) {
+          return p.function == graph.name && p.reason == ir::ParallelReason::Eligible &&
+                 (p.header == id || p.header + 1 == id);
+        });
+        if (plan != parallelPlans.end()) {
+          if (plan->header == id) {
+            dispatchParallel(graph, *plan, values, team);
+            b.CreateBr(blocks[id + 2]);
+          } else
+            b.CreateUnreachable();
+          continue;
+        }
+      }
       auto end = id + 1 < blocks.size() ? graph.starts[id + 1] : graph.code.size();
       for (size_t i = graph.starts[id]; i < end; ++i) {
         const auto &inst = graph.code[i];
@@ -552,6 +665,8 @@ class Lowering {
           llvm::SmallVector<Value *, 4> args;
           for (auto arg : inst.operands)
             args.push_back(values[arg]);
+          if (hasParallel)
+            args.push_back(team);
           auto *call = b.CreateCall(mod.getFunction("ax." + inst.literal), args);
           if (inst.op == Op::Call)
             values[i] = call;
@@ -601,6 +716,20 @@ public:
       : mod(m), ctx(m.getContext()), b(ctx), opts(o) {}
   /// Declare functions first so forward and recursive calls lower identically.
   bool run(const Program &p, Diagnostics &d) {
+    std::optional<ir::Graphs> graphs;
+    if (opts.viaIR) {
+      graphs = ir::lower(p, d, opts.irDSE, opts.irCProp);
+      if (!graphs)
+        return false;
+      if (opts.parallelWorkers > 1) {
+        parallelPlans = ir::parallelLoops(*graphs, d);
+        if (d.failed())
+          return false;
+        hasParallel = std::ranges::any_of(parallelPlans, [](const auto &p) {
+          return p.reason == ir::ParallelReason::Eligible;
+        });
+      }
+    }
     for (const auto &f : p) {
       std::unordered_set<unsigned> parameters;
       for (const auto &param : f.params)
@@ -609,13 +738,12 @@ public:
       llvm::SmallVector<llvm::Type *, 4> params;
       for (const auto &arg : f.params)
         params.push_back(type(arg.type));
+      if (hasParallel)
+        params.push_back(b.getPtrTy());
       llvm::Function::Create(FunctionType::get(type(f.result), params, false),
                              llvm::Function::InternalLinkage, "ax." + f.name, mod);
     }
-    if (opts.viaIR) {
-      auto graphs = ir::lower(p, d, opts.irDSE, opts.irCProp);
-      if (!graphs)
-        return false;
+    if (graphs) {
       const auto aliases = graphAliasedCallees(*graphs);
       for (const auto &graph : *graphs)
         defineGraph(graph, aliases);
@@ -627,7 +755,18 @@ public:
     fn = llvm::Function::Create(FunctionType::get(b.getInt32Ty(), false),
                                 llvm::Function::ExternalLinkage, "main", mod);
     b.SetInsertPoint(block("entry"));
-    b.CreateRet(b.CreateTrunc(b.CreateCall(mod.getFunction("ax.main")), b.getInt32Ty()));
+    llvm::SmallVector<Value *, 1> args;
+    if (hasParallel) {
+      auto *storage = b.CreateAlloca(b.getPtrTy(), nullptr, "team");
+      b.CreateStore(llvm::ConstantPointerNull::get(b.getPtrTy()), storage);
+      auto *ok = runtimeBool("ax_team_create", {b.getInt32(opts.parallelWorkers), storage});
+      guard(b.CreateNot(ok), "abort", {});
+      args.push_back(b.CreateLoad(b.getPtrTy(), storage));
+    }
+    auto *result = b.CreateCall(mod.getFunction("ax.main"), args);
+    if (hasParallel)
+      runtime("ax_team_destroy", b.getVoidTy(), args);
+    b.CreateRet(b.CreateTrunc(result, b.getInt32Ty()));
     return true;
   }
 };

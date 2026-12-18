@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 104 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 105 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 104 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.30% of lines and 92.66% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.45% of lines and 92.73% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -83,25 +83,25 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,347 C++ code lines across src/ and include/. Tests have 3962 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,504 C++ code lines across src/ and include/. Tests have 4175 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|1236|
-|include|230|
+|bench|1359|
+|include|231|
 |runtime|200|
-|scripts|1935|
+|scripts|2153|
 |src/ast|36|
-|src/backend|211|
+|src/backend|221|
 |src/diag|21|
-|src/driver|189|
+|src/driver|203|
 |src/ir|1245|
-|src/irgen|616|
+|src/irgen|748|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|3962|
+|tests|4175|
 
 ## Compilation
 
@@ -347,7 +347,7 @@ The same records retain full LLVM remarks, emitted arithmetic mnemonic traces an
 
 ## Bounded runtime prototype
 
-The separate C11 worker-team library is not linked into the compiler or emitted programs. The [standalone verification record](verification/parallel-runtime.json) pins the source and test hashes, build flags and outcomes of Clang ASan/UBSan, GCC release, Clang TSan and instrumented coverage runs. The [runtime tests](../tests/parallel_runtime.c) cover exact range partitioning, overlapping and reentrant dispatch, repeated reuse, independent teams, overflow-sized ranges and injected setup failures. The worker count includes the caller. Unsuccessful setup rolls back and selects serial execution before any callback executes.
+The separate C11 worker-team library was initially tested without compiler integration. The [standalone verification record](verification/parallel-runtime.json) pins the source and test hashes, build flags and outcomes of Clang ASan/UBSan, GCC release, Clang TSan and instrumented coverage runs. The [runtime tests](../tests/parallel_runtime.c) cover exact range partitioning, overlapping and reentrant dispatch, repeated reuse, independent teams, overflow-sized ranges and injected setup failures. The worker count includes the caller. Unsuccessful setup rolls back and selects serial execution before any callback executes.
 
 |Runtime-only coverage|Covered|Total|Percent|
 |---|---:|---:|---:|
@@ -358,7 +358,7 @@ Coverage is measured only for the standalone runtime translation unit and is not
 
 ### Creation and reused numerical dispatch
 
-A [standalone C benchmark](../bench/cpp/parallel_dispatch.c) uses the runtime at [f2ff019](https://github.com/rasulshair/Axiom/commit/f2ff0195441f87bfca547a0248dcbed2a61d14ed). Each callback writes one disjoint interval of a fixed input pair, computing a[i]+2*b[i] without reassociation or reduction. All outputs are checked outside each timer, and overwritten with a sentinel before the next dispatch. The pinned [raw records](verification/parallel-dispatch.jsonl) include creation, first dispatch, five reused dispatches and teardown in every process, plus host, flags, source and binary hashes. Four rotated process rounds were recorded with one, two, four and eight workers on the same eight-logical-CPU mask. Creation does not include waiting for each worker to start; the first dispatch may include that delay. Ratios compare the median reused dispatch with serial on the same extent, including synchronization. Small ranges regress sharply; the million-element case benefits from reuse on this host, with substantial dispersion and no monotonic benefit from eight workers. No Axiom compiler kernel is parallelized and these are not additional multi-language benchmark cases. A separate [TSan smoke run](verification/parallel-dispatch-tsan.json) passed the nine small full-output cases and eight invalid arguments with no race diagnostics. [Reproduce](../bench/README.md#bounded-runtime-dispatch).
+A [standalone C benchmark](../bench/cpp/parallel_dispatch.c) uses the runtime at [f2ff019](https://github.com/rasulshair/Axiom/commit/f2ff0195441f87bfca547a0248dcbed2a61d14ed). Each callback writes one disjoint interval of a fixed input pair, computing a[i]+2*b[i] without reassociation or reduction. All outputs are checked outside each timer, and overwritten with a sentinel before the next dispatch. The pinned [raw records](verification/parallel-dispatch.jsonl) include creation, first dispatch, five reused dispatches and teardown in every process, plus host, flags, source and binary hashes. Four rotated process rounds were recorded with one, two, four and eight workers on the same eight-logical-CPU mask. Creation does not include waiting for each worker to start; the first dispatch may include that delay. Ratios compare the median reused dispatch with serial on the same extent, including synchronization. Small ranges regress sharply; the million-element case benefits from reuse on this host, with substantial dispersion and no monotonic benefit from eight workers. No Axiom compiler kernel was parallelized in this standalone experiment and these are not additional multi-language benchmark cases. A separate [TSan smoke run](verification/parallel-dispatch-tsan.json) passed the nine small full-output cases and eight invalid arguments with no race diagnostics. [Reproduce](../bench/README.md#bounded-runtime-dispatch).
 
 |Extent|Workers|Create μs|First dispatch μs|Reused μs (min–max)|Reused / serial|Destroy μs|
 |---:|---:|---:|---:|---:|---:|---:|
@@ -381,3 +381,21 @@ The [typed-graph analysis](../src/ir/parallel.cpp) identifies narrow canonical c
 |branches|187|226|82.74%|
 
 Coverage is included in the compiler-wide scope, not the separate runtime figure. The inspector does not select workers or imply that a candidate is fast. [Design](../docs/DESIGN.md#read-only-independent-loop-legality-analysis).
+
+## Opt-in compiled independent kernels
+
+The [native lowering](../src/irgen/lower.cpp) outlines only an exact verified candidate when explicitly requested through the graph path. Worker count one retains the ordinary serial graph. The caller owns a single synchronous team and passes it through internal calls; the default compiler path is unchanged. In the [compiled kernel experiment](../bench/measure_compiled_parallel.py), the source computes out[i]=a[i]+2*b[i] with the same optimization flags and inputs for every requested worker count. Source timing excludes allocation, initialization, team setup, output verification and teardown; first dispatch can include workers waking. Four rotated rounds, each with one first and five reused calls, compare requested counts on the same pinned CPU mask. Every call checks every output, the final full vector must match an independent periodic oracle, and raw stdout hashes are replayed from those expected bytes plus actual saved timing lines. The runtime can silently fall back to serial after setup failure; actual worker count was not instrumented in this compiled experiment. Ratios are therefore for requested counts, not a guarantee of concurrency. The observed small-range overhead and nonmonotonic large-range results do not justify an automatic threshold or a general speedup.
+[Raw records](verification/compiled-parallel.jsonl); [method](../bench/README.md#compiled-parallel-kernels).
+
+|Extent|Requested workers|First dispatch μs|Reused μs (min–max)|Reused / serial|
+|---:|---:|---:|---:|---:|
+|1,024|1|0.346|0.225 (0.210–0.281)|1.000×|
+|1,024|2|48.401|18.362 (12.899–61.330)|81.428×|
+|1,024|4|56.868|36.179 (23.896–260.935)|160.437×|
+|1,024|8|66.828|63.644 (39.749–309.757)|282.235×|
+|1,000,000|1|852.803|713.578 (546.596–1264.365)|1.000×|
+|1,000,000|2|539.011|339.366 (289.978–482.672)|0.476×|
+|1,000,000|4|524.774|299.827 (189.820–1737.533)|0.420×|
+|1,000,000|8|761.478|342.435 (188.288–473.959)|0.480×|
+
+A separate [race verification](verification/compiled-parallel-race) marked all emitted function definitions for Clang ThreadSanitizer, confirmed memory-access instrumentation within the outlined callback, then compiled and executed 4 cases with 24,836 element outputs checked exactly. No sanitizer diagnostics were recorded. This verifies those instrumented workloads, not general race freedom or a production-build sanitizer claim. No additional comparable multi-language cases are counted. [Design](../docs/DESIGN.md#explicit-native-parallel-lowering).

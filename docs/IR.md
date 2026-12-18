@@ -345,5 +345,24 @@ observable work inside the body, the inspector leaves it serial. An
 inspection candidate is not an already-parallel program, nor a guarantee of
 speed. See the [design contract](DESIGN.md#read-only-independent-loop-legality-analysis)
 and [runtime experiment](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch).
-The native compiler continues to use its usual serial paths regardless of
-the inspection outcome.
+The default native compiler continues to use its usual serial paths.
+
+## Running independent kernels with an explicit worker count
+
+```sh
+./axiom run examples/parallel.ax -O3 --via-ir --parallel-workers=4
+./axiom ir examples/parallel.ax -O0 --via-ir --parallel-workers=4
+./axiom asm examples/parallel.ax -O3 --via-ir --parallel-workers=4
+```
+
+The first command prints `20` and `204`. The second shows the internal
+`ax.parallel.*` callbacks, `ax_team_create`, synchronous `ax_team_run` calls,
+and `ax_team_destroy`; the last allows inspecting native instructions.
+The scalar total remains ordered. The option accepts 1–32 requested
+workers including the caller; one is serial. The launcher builds the
+separate runtime on explicit multi-worker opt-in. Ineligible loops
+remain serial, and startup failure falls back to serial execution before
+any work begins. This narrow experimental path is not automatic
+parallelization, arbitrary-thread APIs, or a guarantee of speed.
+See the [design](DESIGN.md#explicit-native-parallel-lowering) and
+[measured comparison](../metrics/RESULTS.md#opt-in-compiled-independent-kernels).

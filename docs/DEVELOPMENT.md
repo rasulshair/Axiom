@@ -408,3 +408,39 @@ an existing output file. It rejects an invalid source without printing a
 partial plan. The separate [C++ example reference](../bench/cpp/parallel_example_reference.cpp)
 independently evaluates the example with a closed-form arithmetic progression.
 The historical timed benchmark reference remains byte-identical.
+
+## Opt-in compiled parallel verification
+
+Use the existing LLVM 18 build environment. The separate runtime is built
+automatically in test builds. The explicit install option places its
+archive alongside the matching compiler:
+
+```sh
+cmake -S . -B build/parallel -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTING=OFF -DAX_PARALLEL_RUNTIME=ON
+cmake --build build/parallel --target axc
+cmake --install build/parallel --prefix "$HOME/.local/axiom-parallel"
+"$HOME/.local/axiom-parallel/bin/axc" examples/parallel.ax --via-ir \
+  --parallel-workers 4 -O3 -o /tmp/axiom-parallel-example
+/tmp/axiom-parallel-example
+```
+
+The expected output is `20`, `204`. The installed compiler can be
+relocated with both matching archives. The ordinary minimal install still
+omits the parallel archive and gives an actionable error if requested
+native code actually needs it.
+
+```sh
+ctest --test-dir build/release -R '^parallel_codegen$' --output-on-failure
+python3 scripts/verify_compiled_parallel.py build/release/axc /tmp/axiom-codegen-race
+python3 bench/measure_compiled_parallel.py build/release/axc /tmp/axiom-native-parallel.jsonl /tmp/axiom-native-stdout
+```
+
+Use new output paths; the evidence tools refuse overwriting prior records.
+The race check explicitly marks the emitted IR for TSan and verifies
+instrumentation inside the callback before running exact output tests.
+This is separate from ordinary ASan/UBSan compiler testing. The benchmark
+pins available CPUs, compares requested worker counts with the same
+serial graph, and checks every element outside the timer. See the
+[protocol](../bench/README.md#compiled-parallel-kernels). No automatic
+profitability or new language semantics are enabled.

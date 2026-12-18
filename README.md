@@ -47,6 +47,16 @@ After the first build, a successful `check` prints nothing when the build is up 
 
 For a read-only look at why numerical loops are or are not candidates for parallel execution, run
 `./axiom parallel examples/parallel.ax`. It does not generate parallel code.
+To explicitly try the narrow experimental native path (default execution
+remains serial):
+
+```sh
+./axiom run examples/parallel.ax -O3 --via-ir --parallel-workers=4
+```
+
+Expect `20` and `204` on separate lines. The worker count includes the
+caller; uncertain loops remain serial. [Inspect the generated code](docs/IR.md#running-independent-kernels-with-an-explicit-worker-count).
+Small kernels may be slower.
 See the [editable example and graph trace](docs/IR.md#inspecting-independent-loops).
 
 If a build fails or a result looks wrong, [report a problem](https://github.com/rasulshair/Axiom/issues/new?template=problem.yml) with the smallest input that reproduces it. Use synthetic data in public reports.

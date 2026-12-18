@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 18, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph compilation**
+**December 18, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph and bounded native compilation**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -542,6 +542,53 @@ repeated modes; it is not a distinct-test total. ASan/UBSan passed with local
 leak detection off, and formatting/static analysis passed. See
 [coverage](../metrics/coverage.txt) and [design](DESIGN.md#read-only-independent-loop-legality-analysis).
 
+
+## Explicit native parallel lowering
+
+The [guarded proof](https://github.com/rasulshair/Axiom/commit/21cab86b4427a908230d9973e17d2f458671acc9)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50288089345)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50288097630) CI jobs.
+The graph compiler can now outline an exact post-pass verified independent
+loop with the explicit bounded worker flag. The single process-owned
+team passes through internal calls, waits synchronously, and destroys
+normally; one worker and all uncertain loops keep their serial behavior.
+The direct compiler does not link the separate archive. A startup
+failure selects serial execution before any callback, as demonstrated by
+an injected failure when linking a real generated object.
+The [native tests](../tests/parallel_codegen.py) compare complete outputs
+for four lengths, worker requests 1/2/4/8, O0/O3, scalar passes, recursive
+calls, ordered FP, aliasing and checked traps.
+
+A separate [instrumented native check](../metrics/verification/compiled-parallel-race)
+explicitly marks the emitted LLVM definitions for ThreadSanitizer,
+confirms load/store instrumentation within the outlined function and
+executes four cases checking 24,836 outputs. No race diagnostic was
+recorded; this does not prove all programs race-free. The
+[compiled comparison](../metrics/verification/compiled-parallel.jsonl)
+records 32 processes, 32 first and 160 reused kernel calls on eight
+pinned logical CPUs. Every call checks every output outside its timer.
+At 1,024 elements, 2/4/8 requested workers gave 81.428/160.437/282.235×
+the serial reuse median. At 1,000,000 elements, the ratios were
+0.476/0.420/0.480×. Four requested workers had a median of 299.827 μs
+versus 713.578 μs serial, with wide dispersion. Setup and teardown
+are outside the source-level timer, and actual workers after fallback
+were not instrumented. These are not automatic profitability estimates
+or new comparative multi-language cases.
+
+A [fresh test-disabled workflow](../metrics/verification/compiled-parallel-quickstart.log)
+in a path containing spaces confirmed the default archive is absent,
+the explicit option builds it, the example prints 20 and 204,
+edited input prints 22 and 238, LLVM and assembly show expected calls,
+and relocation of the optional install preserves results. Try
+`./axiom run examples/parallel.ax -O3 --via-ir --parallel-workers=4`.
+No independent user feedback. The [five configurations](../metrics/verification/matrix.json)
+and coverage build each passed 105 groups. Local ASan/UBSan passed (leak
+detection off); compiler coverage is 96.45% lines and 92.73% branches.
+[Formatting and static analysis](../metrics/analysis.json) passed.
+The 371-check release inventory includes repeated modes and does not
+include every new grouped test. No language semantics changed.
+See the [design](DESIGN.md#explicit-native-parallel-lowering).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -551,8 +598,11 @@ been established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 12 of 50 comparable cases.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
-validated compiler profitability policy. Next, outline one exact post-verification candidate into a synchronous
-callback, preserve the direct and serial graph paths, and expose it only via
-an explicit bounded worker option. Verify outputs across workers, setup
-fallback and real generated-code instrumentation before any scaling claim. Keep the accepted compiler and
-serial behavior unchanged; no new language or memory semantics are implied.
+validated compiler profitability policy. The explicit worker experiment
+likewise contains adverse cases, fallback and unmeasured actual worker counts.
+Keep all experimental paths opt-in. Next: implement a local-only inspection
+playground that maps real typed instructions and CFG edges to source,
+supports inspecting each scalar pass and emitted LLVM/assembly, and handles
+malformed input without executing native programs. Verify the trust boundary
+and a real editable workflow before advancing the release review. No external
+service or new language semantics.

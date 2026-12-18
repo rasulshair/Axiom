@@ -1,27 +1,27 @@
 {
   "tokei": {
-    "bench": 1236,
-    "include": 230,
+    "bench": 1359,
+    "include": 231,
     "runtime": 200,
-    "scripts": 1935,
+    "scripts": 2153,
     "src/ast": 36,
-    "src/backend": 211,
+    "src/backend": 221,
     "src/diag": 21,
-    "src/driver": 189,
+    "src/driver": 203,
     "src/ir": 1245,
-    "src/irgen": 616,
+    "src/irgen": 748,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 3962
+    "tests": 4175
   },
   "axiom_lines": {
     "tests": 623,
     "bench": 120,
     "examples": 119
   },
-  "source": 3347,
+  "source": 3504,
   "ast": [
     "Block",
     "Let",
@@ -113,6 +113,7 @@
     "missing call target",
     "missing entry block",
     "missing entry point 'main'",
+    "missing experimental parallel runtime next to axc; build with ",
     "missing incoming array lifetime",
     "missing return in '",
     "missing runtime next to axc",

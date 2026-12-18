@@ -1,0 +1,25 @@
+$ ./axiom run examples/parallel.ax
+20
+204
+Default test-disabled build contains no parallel archive: PASS
+$ ./axiom run examples/parallel.ax -O3 --via-ir --parallel-workers=4
+20
+204
+Opt-in build contains separate archive: PASS
+$ ./axiom ir examples/parallel.ax -O0 --via-ir --parallel-workers=4
+  %8 = call zeroext i1 @ax_team_run(ptr %3, i64 17, ptr @ax.parallel.scaled_sum.1, ptr %parallel.context)
+  %7 = call zeroext i1 @ax_team_run(ptr %0, i64 17, ptr @ax.parallel.main.1, ptr %parallel.context)
+  %0 = call zeroext i1 @ax_team_create(i32 4, ptr %team)
+  call void @ax_team_destroy(ptr %2)
+$ ./axiom asm examples/parallel.ax -O3 --via-ir --parallel-workers=4
+	callq	ax_team_create@PLT
+	callq	ax_team_run@PLT
+	callq	ax_team_run@PLT
+	callq	ax_team_destroy@PLT
+$ edit b[i] = 2.0 to b[i] = 3.0, then run
+22
+238
+$ cmake --install build/quickstart --prefix <local prefix>; relocate
+20
+204
+Relocated optional install: PASS

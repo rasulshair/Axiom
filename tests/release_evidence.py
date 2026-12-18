@@ -1,5 +1,6 @@
 """Check release reporting against damaged copies of the saved build evidence."""
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -557,6 +558,100 @@ class DispatchEvidence(unittest.TestCase):
         record['returncode'] = 1
         with self.assertRaisesRegex(ValueError, 'wrong or failed numerical dispatch race check'):
             metrics.validate_dispatch_race(record, raw)
+
+
+class CompiledParallelEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in
+                     (ROOT / 'metrics/verification/compiled-parallel.jsonl').read_text().splitlines()]
+
+    def test_complete(self):
+        header, table = metrics.compiled_parallel_table(self.rows)
+        self.assertEqual(len(table), 2 + len(header['extents']) * len(header['workers']))
+
+    def test_missing_sample(self):
+        with self.assertRaisesRegex(ValueError, 'missing or extra compiled parallel records'):
+            metrics.compiled_parallel_table(self.rows[:-1])
+
+    def test_reordered_sample(self):
+        self.rows[2], self.rows[3] = self.rows[3], self.rows[2]
+        with self.assertRaisesRegex(ValueError, 'wrong compiled parallel sample order'):
+            metrics.compiled_parallel_table(self.rows)
+
+    def test_changed_source(self):
+        self.rows[0]['source_hashes']['src/irgen/lower.cpp'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'wrong compiled parallel provenance'):
+            metrics.compiled_parallel_table(self.rows)
+
+    def test_wrong_output(self):
+        self.rows[-1]['output_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'wrong compiled parallel output or executable'):
+            metrics.compiled_parallel_table(self.rows)
+
+    def test_changed_raw_timing(self):
+        self.rows[-1]['raw_timing_lines'] += '0\n'
+        with self.assertRaisesRegex(ValueError, 'changed compiled parallel raw output'):
+            metrics.compiled_parallel_table(self.rows)
+
+    def test_wrong_checksum_even_with_matching_digest(self):
+        from measure_compiled_parallel import expected
+        row = self.rows[-1]
+        _, output = expected(row['n'])
+        lines = row['raw_timing_lines'].splitlines(keepends=True)
+        lines[-1] = '0\n'
+        row['raw_timing_lines'] = ''.join(lines)
+        row['raw_stdout_sha256'] = hashlib.sha256(row['raw_timing_lines'].encode() + output).hexdigest()
+        with self.assertRaisesRegex(ValueError, 'wrong compiled parallel verification'):
+            metrics.compiled_parallel_table(self.rows)
+
+    def test_impossible_time(self):
+        self.rows[-1]['wall_ns'] = 1
+        with self.assertRaisesRegex(ValueError, 'invalid compiled parallel timing'):
+            metrics.compiled_parallel_table(self.rows)
+
+
+class CompiledRaceEvidence(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name) / 'race'
+        shutil.copytree(ROOT / 'metrics/verification/compiled-parallel-race', self.folder)
+        self.case = self.folder / '257-2-o0.json'
+        self.record = json.loads(self.case.read_text())
+
+    def validate(self):
+        return metrics.validate_codegen_race(self.folder)
+
+    def replace(self):
+        self.case.write_text(json.dumps(self.record))
+
+    def test_complete(self):
+        self.assertEqual(self.validate(), (4, 257 + 3 * 8193))
+
+    def test_missing_case(self):
+        self.case.unlink()
+        with self.assertRaisesRegex(ValueError, 'wrong compiled race evidence inventory'):
+            self.validate()
+
+    def test_missing_instrumentation_even_with_matching_digest(self):
+        self.record['callback_ir'] = self.record['callback_ir'].replace('__tsan_read', '__absent_read')
+        self.record['callback_sha256'] = hashlib.sha256(self.record['callback_ir'].encode()).hexdigest()
+        self.replace()
+        with self.assertRaisesRegex(ValueError, 'callback memory access was not TSan-instrumented'):
+            self.validate()
+
+    def test_failed_race_run(self):
+        self.record['returncode'] = 1
+        self.replace()
+        with self.assertRaisesRegex(ValueError, 'failed compiled race run'):
+            self.validate()
+
+    def test_wrong_instrumented_output(self):
+        self.record['output'] += '0\n'
+        self.record['output_sha256'] = hashlib.sha256(self.record['output'].encode()).hexdigest()
+        self.replace()
+        with self.assertRaisesRegex(ValueError, 'wrong instrumented native output'):
+            self.validate()
 
 
 if __name__ == '__main__':

@@ -303,7 +303,7 @@ After setup, unexpected synchronization errors abort rather than rerun
 possibly partially completed work. A callback must complete normally and
 must not destroy its team.
 
-The compiler remains unchanged. This API alone does not prove callback
+The initial runtime experiment left the compiler unchanged. This API alone does not prove callback
 independence: before lowering any Axiom kernel to it, we must establish
 nonoverlapping writes, no cross-iteration dependencies, no aliasing that
 invalidates the proof, and no observable trap or side-effect reordering.
@@ -354,11 +354,53 @@ variable; dependencies and trap order matter.
 The read-only command reports a candidate count and referenced arrays
 or the first specific rejection class. A candidate is a sufficient result
 only within this narrow pattern; it does not select a team, emit a callback
-or guarantee speed. The runtime prototype is still not linked into any
-compiled program. Future lowering must preserve per-iteration operation
+or guarantee speed. The inspector itself never links the runtime. Native lowering must preserve per-iteration operation
 order, ownership, serial fallback and the accepted direct path, and use
 the exact verified graph (or recheck after transformations). All uncertain
 loops continue to compile normally. The [unit tests](../tests/unit/parallel.cpp)
 and [CLI workflow](../tests/parallel_proof.py) exercise positive and negative
 cases, malformed graph rejection, source locations and unchanged native
 outputs.
+
+## Explicit native parallel lowering
+
+[`--parallel-workers N`](../src/driver/main.cpp) accepts 1–32, requires
+`--via-ir`, and is separate from the read-only inspector. One selects the
+ordinary serial graph. With a larger request, the backend rechecks the
+exact graph after any selected scalar passes; it selects only the
+independent-loop candidates described above. No eligible loop means no
+team allocation or additional link dependency.
+
+The native entry point creates one opaque team (including the caller), and
+passes its handle as an internal extra parameter to every graph function,
+including recursive calls; no mutable global state is introduced. The
+[lowering](../src/irgen/lower.cpp) outlines each verified body as a private
+LLVM function accepting a half-open index interval and a pointer to a
+stack-owned context of the proven array references. The callback evaluates
+the same per-element arithmetic order. It may omit the checked-index
+diagnostic only because the exact proof guarantees every access is within
+the array's stated extent. The caller waits synchronously before any array
+or stack context can be released. The induction slot and header/body
+snapshots can be discarded only because the proof rejects escaping uses.
+Any other loop, including ordered reductions, remains serial.
+
+Successful setup can select the null serial handle after a partial setup
+failure; this executes the identical callback over the whole range. An
+unexpected dispatch failure aborts, not retries possibly completed work.
+The entry destroys the team on normal exit. The existing process-exit
+semantics of traps remain unchanged. Object files referencing the internal
+runtime require the matching parallel archive and pthread linkage; the
+native executable driver arranges this explicitly. The accepted direct
+path never links the separate library.
+
+Unlike creating a fresh team around every loop, a process-owned team
+amortizes startup and avoids passing thread ownership through recursive
+calls. The cost is a hidden parameter and early team creation even when a
+potentially eligible function is never called. The explicit option makes
+this cost visible and leaves ordinary programs unaffected. The
+[compiled benchmark](../metrics/RESULTS.md#opt-in-compiled-independent-kernels)
+shows that small kernels regress and large kernels may benefit on the
+measured host. No automatic threshold is selected. The native and
+[instrumented callback tests](../scripts/verify_compiled_parallel.py) test
+the actual lowering, not a general theorem of race freedom. No language
+or floating-point reduction semantics are changed.

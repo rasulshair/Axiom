@@ -4,7 +4,7 @@ set -euo pipefail
 
 usage() {
     cat <<'HELP'
-Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [--ir-dse]
+Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [--ir-dse] [--parallel-workers=N]
        ./axiom graph file.ax [--ir-cprop] [--ir-dse]
        ./axiom <check|live|parallel> file.ax
   run    Compile and run a trusted local program with bounds checks
@@ -17,6 +17,7 @@ Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [-
 
 The default optimization level is -O2. Try ./axiom run examples/fit.ax
 Use --via-ir for experimental graph compilation, e.g. ./axiom run examples/mean.ax --via-ir
+Opt in to bounded parallel execution: ./axiom run examples/parallel.ax --via-ir --parallel-workers=4
 HELP
 }
 
@@ -30,12 +31,14 @@ case "${1:-}" in
     run|check|graph|live|parallel|ir|asm) mode=$1 ;;
     *) usage >&2; exit 2 ;;
 esac
-[[ $# -ge 2 && $# -le 6 ]] || { usage >&2; exit 2; }
+[[ $# -ge 2 && $# -le 7 ]] || { usage >&2; exit 2; }
 source_file=$2
 shift 2
 level=
 route=()
 passes=()
+parallel=()
+workers=1
 for arg in "$@"; do
     case "$arg" in
         -O[0-3])
@@ -48,16 +51,26 @@ for arg in "$@"; do
             [[ ${#route[@]} -eq 0 ]] || fail "duplicate --via-ir"
             route=(--via-ir)
             ;;
+        --parallel-workers=*)
+            [[ $mode == run || $mode == ir || $mode == asm ]] || fail "--parallel-workers requires run, ir or asm"
+            [[ ${#parallel[@]} -eq 0 ]] || fail "duplicate --parallel-workers"
+            workers=${arg#*=}
+            [[ $workers =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || fail "worker count must be 1 through 32"
+            parallel=(--parallel-workers "$workers")
+            ;;
         --ir-cprop|--ir-dse)
             [[ $mode != check && $mode != live && $mode != parallel ]] || fail "$arg requires graph, run, ir or asm"
             [[ " ${passes[*]} " != *" $arg "* ]] || fail "duplicate $arg"
             passes+=("$arg")
             ;;
-        *) fail "expected an optimization level, --via-ir, --ir-cprop or --ir-dse" ;;
+        *) fail "expected an optimization level, --via-ir, --ir-cprop, --ir-dse or --parallel-workers=N" ;;
     esac
 done
 if [[ ${#passes[@]} -ne 0 && $mode != graph && ${#route[@]} -eq 0 ]]; then
     fail "scalar passes require --via-ir or graph"
+fi
+if [[ ${#parallel[@]} -ne 0 && ${#route[@]} -eq 0 ]]; then
+    fail "--parallel-workers requires --via-ir"
 fi
 level=${level:--O2}
 [[ -f $source_file && -r $source_file ]] || fail "cannot read $source_file"
@@ -78,9 +91,13 @@ else
         LLVM_DIR=$(llvm-config-18 --cmakedir)
     fi
     [[ -f "$LLVM_DIR/LLVMConfig.cmake" ]] || fail "missing LLVMConfig.cmake in $LLVM_DIR"
+    runtime=OFF
+    if [[ $workers -gt 1 ]]; then runtime=ON; fi
     if [[ ! -f "$build/build.ninja" ]]; then
         cmake -S "$root" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_TESTING=OFF -DAX_BENCH=OFF -DLLVM_DIR="$LLVM_DIR" >&2
+            -DBUILD_TESTING=OFF -DAX_BENCH=OFF -DAX_PARALLEL_RUNTIME="$runtime" -DLLVM_DIR="$LLVM_DIR" >&2
+    elif [[ $runtime == ON ]] && ! grep -qx "AX_PARALLEL_RUNTIME:BOOL=ON" "$build/CMakeCache.txt"; then
+        cmake -S "$root" -B "$build" -DAX_PARALLEL_RUNTIME=ON >&2
     fi
     cmake --build "$build" --target axc --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" -- --quiet |
         sed '/^ninja: no work to do\.$/d' >&2
@@ -92,12 +109,12 @@ case "$mode" in
     graph) exec "$compiler" "$source_file" --dump-ir "${passes[@]}" ;;
     live) exec "$compiler" "$source_file" --dump-liveness ;;
     parallel) exec "$compiler" "$source_file" --dump-parallel ;;
-    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" --emit-llvm ;;
-    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" --emit-asm ;;
+    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" --emit-llvm ;;
+    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" --emit-asm ;;
     run)
         work=$(mktemp -d "${TMPDIR:-/tmp}/axiom.XXXXXXXX")
         trap 'rm -rf -- "$work"' EXIT
-        "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" -o "$work/program"
+        "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" -o "$work/program"
         "$work/program"
         ;;
 esac

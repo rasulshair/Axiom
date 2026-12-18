@@ -1,0 +1,17 @@
+{
+  "kind": "case",
+  "n": 257,
+  "workers": 2,
+  "level": 0,
+  "source_sha256": "754c028c5209801b6ffcbb36f735a898b7d65f7abb1647b3232eb2e4325875d1",
+  "raw_ir_sha256": "755d3ac35008b921e31226e2a8fb0a89a63a8126004447e1a9ab7521438b5579",
+  "marked_ir_sha256": "0b6400117079ae9071eb2383fddaecd5c3a03e4633eee44f9c207e5c6282a0c9",
+  "instrumented_ir_sha256": "3ad1172b11234e76cd5cd57d7fcceb18d0a10d072d9b70631d2e178e5a0d5815",
+  "callback_ir": "define internal void @ax.parallel.k.1(i64 %0, i64 %1, ptr nocapture readonly %2) #0 {\nentry:\n  %3 = call ptr @llvm.returnaddress(i32 0)\n  call void @__tsan_func_entry(ptr %3)\n  call void @__tsan_read8(ptr %2)\n  %4 = load ptr, ptr %2, align 8\n  %5 = getelementptr inbounds [3 x ptr], ptr %2, i64 0, i64 1\n  call void @__tsan_read8(ptr %5)\n  %6 = load ptr, ptr %5, align 8\n  %7 = getelementptr inbounds [3 x ptr], ptr %2, i64 0, i64 2\n  call void @__tsan_read8(ptr %7)\n  %8 = load ptr, ptr %7, align 8\n  %9 = icmp ult i64 %0, %1\n  br i1 %9, label %loop.body, label %loop.end\n\nloop.body:                                        ; preds = %entry, %loop.body\n  %10 = phi i64 [ %18, %loop.body ], [ %0, %entry ]\n  %11 = getelementptr inbounds double, ptr %4, i64 %10\n  call void @__tsan_read8(ptr %11)\n  %12 = load double, ptr %11, align 8\n  %13 = getelementptr inbounds double, ptr %6, i64 %10\n  call void @__tsan_read8(ptr %13)\n  %14 = load double, ptr %13, align 8\n  %15 = fmul double %14, 2.000000e+00\n  %16 = fadd double %12, %15\n  %17 = getelementptr inbounds double, ptr %8, i64 %10\n  call void @__tsan_write8(ptr %17)\n  store double %16, ptr %17, align 8\n  %18 = add nuw i64 %10, 1\n  %exitcond.not = icmp eq i64 %18, %1\n  br i1 %exitcond.not, label %loop.end, label %loop.body\n\nloop.end:                                         ; preds = %loop.body, %entry\n  call void @__tsan_func_exit()\n  ret void\n}\n",
+  "callback_sha256": "e3b36f842dd9f5021feba53befb99a76362f55184f6d6aa3dbdbb8a258cc4675",
+  "binary_sha256": "9eba2851382fd863488e1d9f1fb4e5d7217994fb72d631940c1a772bc5e87f77",
+  "output_sha256": "b79737bcec1a3a8f776328d93ef63fdd6ee4a1b508cee9f4233453fac31880cb",
+  "output": "0\n3\n6\n9\n12\n5\n8\n4\n7\n10\n3\n6\n9\n12\n8\n1\n4\n7\n10\n13\n6\n2\n5\n8\n11\n4\n7\n10\n6\n9\n2\n5\n8\n11\n14\n0\n3\n6\n9\n12\n5\n8\n4\n7\n10\n3\n6\n9\n12\n8\n1\n4\n7\n10\n13\n6\n2\n5\n8\n11\n4\n7\n10\n6\n9\n2\n5\n8\n11\n14\n0\n3\n6\n9\n12\n5\n8\n4\n7\n10\n3\n6\n9\n12\n8\n1\n4\n7\n10\n13\n6\n2\n5\n8\n11\n4\n7\n10\n6\n9\n2\n5\n8\n11\n14\n0\n3\n6\n9\n12\n5\n8\n4\n7\n10\n3\n6\n9\n12\n8\n1\n4\n7\n10\n13\n6\n2\n5\n8\n11\n4\n7\n10\n6\n9\n2\n5\n8\n11\n14\n0\n3\n6\n9\n12\n5\n8\n4\n7\n10\n3\n6\n9\n12\n8\n1\n4\n7\n10\n13\n6\n2\n5\n8\n11\n4\n7\n10\n6\n9\n2\n5\n8\n11\n14\n0\n3\n6\n9\n12\n5\n8\n4\n7\n10\n3\n6\n9\n12\n8\n1\n4\n7\n10\n13\n6\n2\n5\n8\n11\n4\n7\n10\n6\n9\n2\n5\n8\n11\n14\n0\n3\n6\n9\n12\n5\n8\n4\n7\n10\n3\n6\n9\n12\n8\n1\n4\n7\n10\n13\n6\n2\n5\n8\n11\n4\n7\n10\n6\n9\n2\n5\n8\n11\n14\n0\n3\n6\n9\n12\n5\n8\n4\n7\n10\n3\n6\n",
+  "returncode": 0,
+  "stderr": ""
+}
