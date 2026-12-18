@@ -502,5 +502,62 @@ class ParallelEvidence(unittest.TestCase):
             self.validate()
 
 
+class DispatchEvidence(unittest.TestCase):
+    def setUp(self):
+        folder = ROOT / 'metrics/verification'
+        self.rows = [json.loads(line) for line in
+                     (folder / 'parallel-dispatch.jsonl').read_text().splitlines()]
+
+    def test_complete_dispatch(self):
+        header, table = metrics.dispatch_table(self.rows)
+        self.assertEqual(len(table), 2+len(header['extents'])*len(header['workers']))
+
+    def test_missing_sample(self):
+        with self.assertRaisesRegex(ValueError, 'missing or extra dispatch observations'):
+            metrics.dispatch_table(self.rows[:-1])
+
+    def test_reordered_round(self):
+        self.rows[1], self.rows[2] = self.rows[2], self.rows[1]
+        with self.assertRaisesRegex(ValueError, 'wrong dispatch observation order'):
+            metrics.dispatch_table(self.rows)
+
+    def test_changed_source(self):
+        self.rows[0]['source_hashes']['runtime/axiom_parallel.c'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'wrong dispatch provenance'):
+            metrics.dispatch_table(self.rows)
+
+    def test_setup_fallback(self):
+        row = next(r for r in self.rows[1:] if r['requested_workers'] > 1)
+        row['actual_workers'] = 1
+        with self.assertRaisesRegex(ValueError, 'wrong dispatch output or setup fallback'):
+            metrics.dispatch_table(self.rows)
+
+    def test_wrong_checksum_even_in_raw_output(self):
+        row = self.rows[-1]
+        row['checksum'] += 1
+        raw = row['raw_stdout'].splitlines()
+        raw[-1] = str(row['checksum'])
+        row['raw_stdout'] = '\n'.join(raw)+'\n'
+        with self.assertRaisesRegex(ValueError, 'wrong dispatch output or setup fallback'):
+            metrics.dispatch_table(self.rows)
+
+    def test_impossible_timer(self):
+        row = self.rows[-1]
+        row['wall_ns'] = 1
+        with self.assertRaisesRegex(ValueError, 'invalid dispatch timing'):
+            metrics.dispatch_table(self.rows)
+
+    def test_numerical_race_record(self):
+        folder = ROOT / 'metrics/verification'
+        record = json.loads((folder / 'parallel-dispatch-tsan.json').read_text())
+        raw = (folder / 'parallel-dispatch-tsan.log').read_bytes()
+        metrics.validate_dispatch_race(record, raw)
+        with self.assertRaisesRegex(ValueError, 'changed numerical dispatch race outcome'):
+            metrics.validate_dispatch_race(record, raw+b'WARNING: ThreadSanitizer: data race\n')
+        record['returncode'] = 1
+        with self.assertRaisesRegex(ValueError, 'wrong or failed numerical dispatch race check'):
+            metrics.validate_dispatch_race(record, raw)
+
+
 if __name__ == '__main__':
     unittest.main()

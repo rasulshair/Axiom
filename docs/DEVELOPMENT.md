@@ -373,3 +373,19 @@ python3 tests/release_evidence.py ParallelEvidence
 See [the design contract](DESIGN.md#bounded-worker-team-prototype). The library
 is an experimental C API, not a new Axiom language feature or a public API
 stability promise. The compiler's checked default execution has not changed.
+
+### Numerical dispatch smoke and measurement
+
+```sh
+ctest --test-dir build/release -R '^parallel_(runtime|dispatch)$' --output-on-failure
+python3 tests/release_evidence.py DispatchEvidence
+python3 bench/measure_parallel.py /tmp/parallel-dispatch.jsonl
+```
+
+The smoke test executes the actual callback with small scalar-reference
+cases and rejects invalid CLI arguments; it asserts values, not speed.
+The evidence validator rejects wrong protocol, reordered or missing records,
+changed source, fallback recorded as requested workers, incorrect checksum
+even when the raw output agrees, and impossible elapsed times. The
+[method](../bench/README.md#bounded-runtime-dispatch) describes timing and
+the limitations of this shared-host experiment.

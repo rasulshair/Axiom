@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · December 18, 2026
+
+- Measure [explicit matrix tiling and full-width inner loops](../metrics/RESULTS.md#explicit-matrix-tiling-experiment), preserving arithmetic order and adverse timings.
+- Add a separate [bounded synchronous worker team](DESIGN.md#bounded-worker-team-prototype) with serial fallback, race checks, and lifetime constraints.
+- Compare [creation, cold and reused numerical dispatch](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch) outside the compiler. Record all requested worker counts, including regressions.
+
 ## Unreleased · December 17, 2026
 
 - Experimental graph support for fixed-shape array references, ordered bounds checks and verified local ownership.

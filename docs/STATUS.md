@@ -475,6 +475,38 @@ is unchanged and includes repeated modes.
 The [design](DESIGN.md#bounded-worker-team-prototype) records the callback
 and lifetime restrictions. No independent usage feedback.
 
+## Runtime dispatch measurement
+
+The [bounded team change](https://github.com/rasulshair/Axiom/commit/f2ff0195441f87bfca547a0248dcbed2a61d14ed)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50283121122)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50283127983) CI jobs.
+The [standalone callback](../bench/cpp/parallel_dispatch.c) computes disjoint
+elementwise output, checks every value and resets the output before the next
+dispatch. A deliberately incorrect multiplier was rejected by the oracle.
+The [raw samples](../metrics/verification/parallel-dispatch.jsonl) record
+32 process starts, 32 first dispatches, 160 reused dispatch times and
+destruction for the two extents, four worker counts and four rotated rounds
+on eight pinned logical CPUs. Every result was verified and no setup fallback
+occurred in a timed process. At 1,024 elements, reused parallel medians were
+90.007–537.995× serial; at 1,000,000 elements, two, four and eight workers
+were 0.627×, 0.436× and 0.564× serial, respectively. Setup and teardown
+costs are separate, and dispersion is visible in the
+[report](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch).
+These results support investigation of large independent work with reused
+teams, not a general profitability threshold or Axiom-language speedup.
+The comparison does not add cases to the multi-language baseline.
+
+The [numerical smoke test](../tests/parallel_dispatch.py) exercises nine small
+full-output cases and eight invalid arguments; its assertions concern
+correctness rather than timing. The [reproduction command](../bench/README.md#bounded-runtime-dispatch)
+builds the standalone experiment and records a fresh set of results. No
+independent usage feedback. The exact small numerical smoke cases also passed
+[Clang ThreadSanitizer](../metrics/verification/parallel-dispatch-tsan.json).
+All 87 groups passed each of the five [local configurations](../metrics/verification/matrix.json)
+and the coverage build; local ASan/UBSan passed (leak detection off).
+Compiler coverage remains 96.34% lines and 93.71% branches, quality passed.
+No compiler loop is parallelized.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -484,8 +516,8 @@ been established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 12 of 50 comparable cases.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
-validated compiler profitability policy. Next, measure the separate worker team’s setup, first dispatch, reused
-dispatch and teardown on independent numerical work, verifying every output.
-Do not connect numerical kernels to it until the legality and profitability
-prerequisites are established. Keep the accepted compiler and
+validated compiler profitability policy. Next, implement a conservative, read-only typed-graph legality proof for
+constant-bounded one-dimensional loops. Reject uncertain aliases,
+cross-iteration dependencies and possibly trapping or observable effects.
+Do not emit parallel code until the proof and counterexamples pass. Keep the accepted compiler and
 serial behavior unchanged; no new language or memory semantics are implied.

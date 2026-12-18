@@ -24,6 +24,7 @@ from array_evidence import validate_array_replay
 from simd_evidence import simd_results
 from tiling_evidence import read_tiling_rows, tiling_table, validate_tiling_correctness
 from parallel_evidence import validate_parallel
+from dispatch_evidence import dispatch_table, validate_dispatch_race
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -225,6 +226,10 @@ def report():
         read('verification/row-blocks-correctness.json'),
         (METRICS / 'verification/row-blocks-correctness.log').read_bytes(), row_header)
     parallel = validate_parallel(read('verification/parallel-runtime.json'), METRICS / 'verification')
+    dispatch_header, dispatch_results = dispatch_table(
+        [json.loads(line) for line in (METRICS / 'verification/parallel-dispatch.jsonl').read_text().splitlines()])
+    validate_dispatch_race(read('verification/parallel-dispatch-tsan.json'),
+                          (METRICS / 'verification/parallel-dispatch-tsan.log').read_bytes())
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -494,6 +499,23 @@ def report():
               'report a race in the exercised workloads. This is not proof of a parallelizing compiler, '
               'general thread safety or improved numerical performance. '
               '[Design and constraints](../docs/DESIGN.md#bounded-worker-team-prototype).']
+    lines += ['', '### Creation and reused numerical dispatch', '',
+              'A [standalone C benchmark](../bench/cpp/parallel_dispatch.c) uses the runtime at '
+              f'[{dispatch_header["revision"][:7]}](https://github.com/rasulshair/Axiom/commit/{dispatch_header["revision"]}). '
+              'Each callback writes one disjoint interval of a fixed input pair, computing a[i]+2*b[i] '
+              'without reassociation or reduction. All outputs are checked outside each timer, and overwritten '
+              'with a sentinel before the next dispatch. The pinned [raw records](verification/parallel-dispatch.jsonl) '
+              'include creation, first dispatch, five reused dispatches and teardown in every process, plus host, '
+              'flags, source and binary hashes. Four rotated process rounds were recorded with one, two, four '
+              'and eight workers on the same eight-logical-CPU mask. Creation does not include waiting for '
+              'each worker to start; the first dispatch may include that delay. Ratios compare the median '
+              'reused dispatch with serial on the same extent, including synchronization. Small ranges '
+              'regress sharply; the million-element case benefits from reuse on this host, with substantial '
+              'dispersion and no monotonic benefit from eight workers. No Axiom compiler kernel is parallelized '
+              'and these are not additional multi-language benchmark cases. '
+              'A separate [TSan smoke run](verification/parallel-dispatch-tsan.json) passed the nine small '
+              'full-output cases and eight invalid arguments with no race diagnostics. '
+              '[Reproduce](../bench/README.md#bounded-runtime-dispatch).', '', *dispatch_results]
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

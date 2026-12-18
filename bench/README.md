@@ -248,3 +248,36 @@ The [results](../metrics/RESULTS.md#full-width-inner-loop-experiment) retain
 the full comparisons, including an adverse case. These are shared-host
 observations; the test neither establishes a cache-miss mechanism nor
 permits automatically tiling general borrowed arrays.
+
+## Bounded runtime dispatch
+
+This is a standalone C experiment, not an Axiom-language benchmark. It
+builds the separate worker library and an elementwise numerical callback at
+Clang 18 `-O3 -ffp-contract=off`. On Linux, the harness uses up to eight
+available logical CPUs as a common affinity mask, inherited by every worker.
+It records the actual mask, reported topology, CPU flags, RAM and compiler
+version. Run on an otherwise quiet machine:
+
+```sh
+python3 bench/measure_parallel.py /tmp/parallel-dispatch.jsonl
+```
+
+The output file must not already exist. Each process initializes two
+arrays, separately measures team creation, the first dispatch, five reused
+dispatches, and destruction; printing, allocation and elementwise checking
+are outside these timers. The first dispatch can include the cost of threads
+actually reaching their wait loops. Every result is checked against the
+independent expected value, then replaced by a negative sentinel. A Python
+periodic checksum provides a second check. An unexpected setup fallback
+invalidates the requested worker-count measurement. The known-small and
+million-element extents expose overhead and available parallel work; four
+process rounds rotate the worker counts. The serial version uses the same
+callback but no team allocation or synchronization.
+
+The [record](../metrics/verification/parallel-dispatch.jsonl) is a single
+shared-host experiment, not a throughput guarantee. The [report](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch)
+retains setup, first dispatch, steady-state min/median/max and teardown.
+A speed benefit for a reused team does not establish one-shot benefit,
+automatic profitability or language-level legality. The numerical workload
+does not change the baseline benchmark inventory. See the
+[standalone runtime design](../docs/DESIGN.md#bounded-worker-team-prototype).

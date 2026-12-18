@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 86 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 87 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -83,14 +83,14 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,117 C++ code lines across src/ and include/. Tests have 3641 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,117 C++ code lines across src/ and include/. Tests have 3713 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|1031|
+|bench|1231|
 |include|214|
 |runtime|200|
-|scripts|1821|
+|scripts|1917|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
@@ -101,7 +101,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|3641|
+|tests|3713|
 
 ## Compilation
 
@@ -355,3 +355,18 @@ The separate C11 worker-team library is not linked into the compiler or emitted 
 |branches|54|56|96.43%|
 
 Coverage is measured only for the standalone runtime translation unit and is not combined with compiler coverage. ASan leak detection was disabled locally; TSan did not report a race in the exercised workloads. This is not proof of a parallelizing compiler, general thread safety or improved numerical performance. [Design and constraints](../docs/DESIGN.md#bounded-worker-team-prototype).
+
+### Creation and reused numerical dispatch
+
+A [standalone C benchmark](../bench/cpp/parallel_dispatch.c) uses the runtime at [f2ff019](https://github.com/rasulshair/Axiom/commit/f2ff0195441f87bfca547a0248dcbed2a61d14ed). Each callback writes one disjoint interval of a fixed input pair, computing a[i]+2*b[i] without reassociation or reduction. All outputs are checked outside each timer, and overwritten with a sentinel before the next dispatch. The pinned [raw records](verification/parallel-dispatch.jsonl) include creation, first dispatch, five reused dispatches and teardown in every process, plus host, flags, source and binary hashes. Four rotated process rounds were recorded with one, two, four and eight workers on the same eight-logical-CPU mask. Creation does not include waiting for each worker to start; the first dispatch may include that delay. Ratios compare the median reused dispatch with serial on the same extent, including synchronization. Small ranges regress sharply; the million-element case benefits from reuse on this host, with substantial dispersion and no monotonic benefit from eight workers. No Axiom compiler kernel is parallelized and these are not additional multi-language benchmark cases. A separate [TSan smoke run](verification/parallel-dispatch-tsan.json) passed the nine small full-output cases and eight invalid arguments with no race diagnostics. [Reproduce](../bench/README.md#bounded-runtime-dispatch).
+
+|Extent|Workers|Create μs|First dispatch μs|Reused μs (min–max)|Reused / serial|Destroy μs|
+|---:|---:|---:|---:|---:|---:|---:|
+|1,024|1|0.060|0.310|0.200 (0.190–0.221)|1.000×|0.045|
+|1,024|2|38.677|57.069|18.002 (13.019–88.671)|90.007×|28.892|
+|1,024|4|92.050|54.406|36.989 (28.031–160.447)|184.947×|177.489|
+|1,024|8|302.106|137.983|107.599 (67.239–327.343)|537.995×|628.432|
+|1,000,000|1|0.070|1031.111|729.687 (576.651–1101.836)|1.000×|0.040|
+|1,000,000|2|94.655|712.481|457.270 (335.314–1287.680)|0.627×|85.066|
+|1,000,000|4|209.549|555.669|318.240 (158.164–839.608)|0.436×|120.032|
+|1,000,000|8|328.174|655.264|411.322 (213.605–1297.214)|0.564×|574.117|
