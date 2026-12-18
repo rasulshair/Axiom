@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 83 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 84 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -83,14 +83,14 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,117 C++ code lines across src/ and include/. Tests have 3185 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,117 C++ code lines across src/ and include/. Tests have 3306 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|688|
+|bench|906|
 |include|214|
 |runtime|35|
-|scripts|1411|
+|scripts|1535|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
@@ -101,7 +101,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|3185|
+|tests|3306|
 
 ## Compilation
 
@@ -271,3 +271,38 @@ The [recorded LLVM IR, remarks and assembly](verification/alias-codegen.json.gz)
 ## SIMD boundaries and ordered reductions
 
 The [native results and hot kernel evidence](verification/simd-paths.jsonl.gz) contain 80 outcomes from 10 distinct source extents and eight routes, including the [accepted reference compiler](https://github.com/rasulshair/Axiom/commit/d0daefdde1502682b19a494c4e697a227745a6b8). The independent model compares every printed element, rather than only a checksum. It checks short and partial-vector loops, odd matrix row strides, a partially updated row, overlapping and disjoint arrays with loop-carried dependencies, and cancellation-sensitive sums. The 65-column graph inspection verifies four-lane AVX2 LLVM remarks, 8-byte-aligned vector loads/stores, packed YMM instructions, conservative overlapping-reference attributes and a non-reassociated scalar sum. This is a code-generation and correctness test; no new runtime benchmark case or speedup is counted.
+
+## Explicit matrix tiling experiment
+
+The [raw paired samples](verification/tiling-runtime) use the compiler at [ab7d4e0](https://github.com/rasulshair/Axiom/commit/ab7d4e08e5207b39a27c9e05bc60cc21c2de5d7c). Each shape and tile configuration uses identical data and ordered additions on both source variants. The C++ i-j-k oracle and an independent periodic integer model agree with the binary64 output digest of every process; the separate [correctness suite](../tests/ir_tiling.py) records 140 [native comparisons](verification/tiling-correctness.log), including the accepted reference, and tests nonzero output initialization and cancellation-sensitive inputs. One warmup and eight paired observations per route and variant were recorded on a pinned core. Only kernel time is compared; printing every output element occurs outside that timer. Ratios above 1 are slower. These are source transformations, not Axiom compiler optimizations or a new timed C++ baseline. The original twelve-case baseline inventory is unchanged. [Method and replay](../bench/README.md#explicit-matrix-tiling).
+
+|Extent|Tile|Route|Untiled kernel ms (median; min–max)|Tiled kernel ms (median; min–max)|Tiled / untiled|
+|---:|---:|---|---:|---:|---:|
+|128|16|direct-checked|0.1929; 0.1581–0.4537|0.3939; 0.3826–0.5445|2.042×|
+|128|16|direct-unchecked|0.1717; 0.1582–0.2800|0.4153; 0.3726–0.9263|2.418×|
+|128|16|graph-checked|0.1664; 0.1581–0.2137|0.3845; 0.3818–0.4357|2.310×|
+|128|16|graph-unchecked|0.1586; 0.1577–0.1914|0.4033; 0.3711–0.4504|2.543×|
+|128|32|direct-checked|0.1584; 0.1581–0.2514|0.4276; 0.3729–0.4578|2.701×|
+|128|32|direct-unchecked|0.1585; 0.1579–0.2791|0.3794; 0.3651–0.4323|2.394×|
+|128|32|graph-checked|0.1583; 0.1579–0.2243|0.3820; 0.3755–0.4562|2.413×|
+|128|32|graph-unchecked|0.1618; 0.1579–0.2495|0.3702; 0.3668–0.4534|2.289×|
+|130|32|direct-checked|0.2632; 0.2524–0.4494|0.4292; 0.4264–0.4889|1.631×|
+|130|32|direct-unchecked|0.2532; 0.2514–2.2403|0.4666; 0.4268–0.5101|1.843×|
+|130|32|graph-checked|0.2766; 0.2529–7.1567|0.4386; 0.4272–0.4645|1.586×|
+|130|32|graph-unchecked|0.2631; 0.2525–0.3235|0.4347; 0.4270–0.7741|1.652×|
+|256|32|direct-checked|1.3980; 1.3173–2.7887|3.4249; 3.2654–3.9888|2.450×|
+|256|32|direct-unchecked|1.3548; 1.2646–1.7524|3.4226; 3.0824–3.8265|2.526×|
+|256|32|graph-checked|1.4930; 1.3005–1.8976|3.3680; 3.2181–3.7208|2.256×|
+|256|32|graph-unchecked|1.3852; 1.2546–1.6547|3.3396; 3.1816–3.7942|2.411×|
+|259|32|direct-checked|1.5890; 1.3909–2.3811|5.6489; 5.4487–6.7734|3.555×|
+|259|32|direct-unchecked|1.6219; 1.3606–1.7012|3.7941; 3.6477–4.4882|2.339×|
+|259|32|graph-checked|1.5324; 1.3859–16.8214|5.8168; 5.2394–8.2931|3.796×|
+|259|32|graph-unchecked|1.5148; 1.3951–1.7182|4.3659; 3.7720–6.0385|2.882×|
+|512|32|direct-checked|17.5955; 16.7691–25.1913|31.9538; 29.6967–39.3905|1.816×|
+|512|32|direct-unchecked|16.4949; 15.4144–18.4709|31.6882; 29.1894–32.6079|1.921×|
+|512|32|graph-checked|15.7367; 14.8969–18.6972|32.1783; 29.4383–42.4669|2.045×|
+|512|32|graph-unchecked|17.5487; 15.2564–19.8146|31.5944; 30.0860–36.0429|1.800×|
+|515|64|direct-checked|15.4892; 13.8017–17.6832|29.2411; 27.4651–33.5673|1.888×|
+|515|64|direct-unchecked|15.6489; 14.2666–17.6903|17.4164; 16.1791–20.5343|1.113×|
+|515|64|graph-checked|16.0159; 13.9873–18.8982|30.0186; 27.8868–36.7962|1.874×|
+|515|64|graph-unchecked|16.7316; 14.2792–19.6791|17.3909; 16.6727–19.2975|1.039×|

@@ -231,3 +231,28 @@ not guaranteed by the language. The proof never changes bounds-check order
 or requests forced vectorization. The [alias fixture](../tests/lit/ir/array_alias.ax)
 checks both emitted attributes and native behavior; the accepted direct
 backend is untouched. See [paired measurements](../metrics/RESULTS.md#paired-alias-proof-runtime).
+
+## Explicit tiling and its legality boundary
+
+The [matrix generator](../bench/compare_tiling.py) emits an untiled i-k-j loop
+or ii-kk-jj tiles containing i-k-j loops. Each partial tile clamps its end to
+the known extent. For a fixed output element, the k blocks and then the k
+indices within each block are visited in ascending order. This preserves the
+sequence of floating-point multiplications and additions, not merely the
+mathematical sum. The two source programs initialize the same disjoint local
+arrays. An independent C++ i-j-k implementation and the Python regression
+model check every result, including order-sensitive cancellation and
+nonzero output initialization.
+
+This is not an automatic transformation: a general borrowed mutable output
+might alias a read buffer, and then reordering operations across output
+indices changes the program. In checked execution, changing the order of
+possibly trapping operations could also change the first diagnostic. The
+explicit program uses statically bounded accesses, no side effects inside the
+kernel except the output stores, and separate arrays, so these concerns do
+not arise. The unmodified program remains the default benchmark. All paired
+tiled medians were slower on the recorded host, and no compilation mode turns
+this transformation on automatically. A future experiment must isolate the
+hot-loop code generation and tile-control overhead before proposing a
+profitability model; the current timing data cannot attribute the regression
+to cache behavior alone.

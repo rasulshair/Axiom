@@ -152,3 +152,58 @@ compiler digests but disables inlining to isolate the kernel, preserves exact
 kernel IR and assembly with hashes and full optimization remarks, and is not
 a timing run. Ratios are shared-host observations, not a universal speedup.
 The workload count remains twelve.
+
+## Explicit matrix tiling
+
+Generate an editable 3-by-3 matrix product with a partial final tile:
+
+```sh
+python3 bench/compare_tiling.py source --extent 3 --tile 2 --tiled > /tmp/tiled.ax
+./axiom run /tmp/tiled.ax -O3 --via-ir --ir-cprop --ir-dse
+./axiom ir /tmp/tiled.ax -O3 --via-ir --ir-cprop --ir-dse
+```
+
+The first printed value is a kernel duration (seconds, not a fixed expected
+value). The next nine values in row-major order are `5 8 6 17 29 21 1 8 15`.
+Omit `--tiled` to generate the untiled loop with identical inputs and output
+shape. The `--pattern cancellation` option initializes the output to 3 and
+uses large cancelling terms. The [regression suite](../tests/ir_tiling.py)
+checks all printed elements against both a Python model and independent C++
+i-j-k arithmetic. It exercises single-element matrices, tiles of width one,
+partial tiles, exact multiples and a tile larger than the matrix. Deliberately
+dropping a k contribution or reversing the reduction is rejected by the model.
+
+Reproduce the paired timing experiment on an otherwise idle Linux host:
+
+```sh
+cmake --preset release
+cmake --build --preset release
+python3 bench/compare_tiling.py measure build/release/axc > /tmp/tiling-runtime.jsonl
+```
+
+The generator holds the original i-k-j operation order for each element and
+clamps all three tile ends. Only the source loop structure changes. For each
+of seven extent/tile settings, it compiles checked and unchecked direct and
+opt-in graph variants at identical `-O3 -march=native --no-inline` settings;
+the graph runs also enable both scalar passes. Each of eight modes executes
+one warmup and eight measured samples, rotating order within each round.
+The single-core C++ oracle independently computes every element using i-j-k
+with contraction disabled; it is not a timed baseline. All timed processes
+emit the complete matrix outside the timed interval. The runner validates its
+binary64 digest, including the sign of zero. This extra output makes process
+wall time inappropriate for comparison with the original checksum-only
+suite. Wall time is retained only to audit internal timer validity.
+
+The [raw data](../metrics/verification/tiling-runtime) records source,
+compiler and executable identities, host, flags, rotation, output digests,
+all warmups and raw samples. The recorded compiler was
+[`ab7d4e0`](https://github.com/rasulshair/Axiom/commit/ab7d4e08e5207b39a27c9e05bc60cc21c2de5d7c).
+The [report](../metrics/RESULTS.md#explicit-matrix-tiling-experiment) includes
+all 28 paired medians and ranges. On the shared pinned host, every tiled
+median was slower (1.039–3.796 times the untiled median); there is no measured
+benefit here and the independent C++ reference is not a performance sample.
+The experiment revisits three baseline extents and adds three nonmultiple
+extents for the paired Axiom comparison, with two tile sizes at extent 128.
+Changing tile size or route does not create a new workload. The original
+12-case multi-language benchmark inventory is unchanged. See the
+[design rationale](../docs/DESIGN.md#explicit-tiling-and-its-legality-boundary).

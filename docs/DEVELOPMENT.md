@@ -307,3 +307,21 @@ build/fuzz/fuzz_array build/array-corpus-replay -runs=0 -max_len=16 -timeout=10 
 
 The report validator checks the archive digest, safe member names and the
 actual seeds/hashes, and compares the file inventory with the replay log.
+
+## Matrix tiling regression and report replay
+
+```sh
+ctest --test-dir build/release -R '^ir_tiling$' --output-on-failure
+python3 tests/ir_tiling.py build/release/axc build/release/matmul_oracle
+```
+
+To compare against the accepted v1.0 path, build its pinned archive separately
+and pass `--reference /path/to/reference/build/release/axc` to the test. The
+[correctness record](../metrics/verification/tiling-correctness.json) pins both
+compiler hashes, C++ oracle, generator and the raw log. The
+[release-evidence suite](../tests/release_evidence.py) rejects missing or
+reordered trials, changed source/binary/output digests, impossible timing and
+corrupted correctness logs. The timing report also independently derives the
+expected ordinary matrix digest from the input residue periods. This checks
+record consistency without rerunning the performance experiment; it is not
+a claim that replayed numbers were newly measured.

@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 17, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph compilation**
+**December 18, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph compilation**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -372,6 +372,46 @@ describes typed graph compilation, not just scalar compilation; its
 checked-only execution policy remains unchanged. The [inspection guide](IR.md#vector-tails-and-alias-dependencies)
 gives runnable commands. No independent usage feedback.
 
+## Explicit matrix tiling
+
+The SIMD change at [ab7d4e0](https://github.com/rasulshair/Axiom/commit/ab7d4e08e5207b39a27c9e05bc60cc21c2de5d7c)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50048339230)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50048345383) CI jobs.
+The [tile generator](../bench/compare_tiling.py) produces disjoint local
+matrices and clamps partial i, k and j tiles. Every output accumulates k in
+increasing order. The [regression](../tests/ir_tiling.py) compares 140 native
+outcomes across two patterns, five extent/tile settings, both source variants
+and seven routes, including the accepted compiler’s O0 path. The Python and
+C++ models agree, with every element checked by its binary64 digest. Both
+intentionally damaged programs were rejected by the oracle. The [raw
+correctness log](../metrics/verification/tiling-correctness.log) and
+[provenance](../metrics/verification/tiling-correctness.json) are archived.
+
+The [paired measurements](../metrics/verification/tiling-runtime)
+include all 448 samples and 56 warmups over seven extent/tile settings and
+four routes, with the same input and compilation flags for each pair. All
+28 tiled medians were slower on the recorded host (1.039–3.796× untiled time).
+The [report](../metrics/RESULTS.md#explicit-matrix-tiling-experiment) retains
+both the distributions and the adverse results. It is a source-level
+experiment, not a compiler optimization; no claim of a cache improvement
+or new C++ performance baseline is made. The generated 3-by-3 worked example
+and edited program passed a [fresh Debian 13 quick-start build](../metrics/verification/tiling-quickstart.log)
+in a path with spaces, including LLVM inspection. No independent usage
+feedback was available.
+
+All 84 test groups passed in each of the five [local configurations](../metrics/verification/matrix.json)
+and the coverage build. The existing release inventory remains 342 checks,
+including repeated modes; the new matrix outcomes are reported separately.
+[Coverage](../metrics/coverage.txt) remained 96.34% lines and 93.71% branches.
+Local ASan and UBSan passed with leak detection disabled. The first build
+using an extracted GCC 13 toolchain encountered a local shared C++ library
+ABI mismatch with the Debian LLVM/GTest packages; linking the distribution’s
+compatible shared libstdc++ and rerunning the entire matrix resolved it
+without a source change. Formatting and [static analysis](../metrics/analysis.json)
+passed, and all 48 direct-path binary digests reproduced against the accepted
+compiler. The report replay retains both timing distributions and the
+pre-existing fuzz and benchmark totals.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -380,7 +420,8 @@ The extended targets remain open: 1,000 distinct meaningful tests have not
 been established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 12 of 50 comparable cases.
 The paired alias timing results include regressions at the largest matrix
-extent. Next, compare a tiled matrix kernel against the existing untiled
-kernel using identical data, arithmetic order and checked/unchecked settings,
-including nonmultiple tile sizes, independent output checks and raw timing
-distributions. Keep any new optimization opt-in and retain adverse measurements.
+extent. Explicit tiling also showed regressions. Next, compare the hot kernel
+LLVM IR, vectorization remarks and assembly for representative tiled and
+untiled cases on the same compiler and flags. Determine whether a full-width
+inner j loop is a useful alternative without changing the arithmetic order.
+Keep any new optimization opt-in and retain adverse measurements.

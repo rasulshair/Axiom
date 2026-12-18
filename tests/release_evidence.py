@@ -375,5 +375,51 @@ class SimdEvidence(unittest.TestCase):
             metrics.simd_results(self.rows)
 
 
+class TilingEvidence(unittest.TestCase):
+    def setUp(self):
+        self.rows = metrics.read_tiling_rows(ROOT / 'metrics/verification/tiling-runtime')
+
+    def test_complete_tiling_experiment(self):
+        _, table = metrics.tiling_table(self.rows)
+        self.assertEqual(len(table), 30)
+
+    def test_complete_tiling_correctness_record(self):
+        base = ROOT / 'metrics/verification'
+        record = json.loads((base / 'tiling-correctness.json').read_text())
+        raw = (base / 'tiling-correctness.log').read_bytes()
+        self.assertEqual(metrics.validate_tiling_correctness(record, raw, self.rows[0]), 140)
+        with self.assertRaisesRegex(ValueError, 'wrong tiling correctness provenance'):
+            metrics.validate_tiling_correctness(record, raw+b'\n', self.rows[0])
+
+    def test_missing_sample(self):
+        with self.assertRaisesRegex(ValueError, 'incomplete or extra tiling records'):
+            metrics.tiling_table(self.rows[:-1])
+
+    def test_reordered_round(self):
+        self.rows[2], self.rows[3] = self.rows[3], self.rows[2]
+        with self.assertRaisesRegex(ValueError, 'missing, duplicated or reordered tiling sample'):
+            metrics.tiling_table(self.rows)
+
+    def test_wrong_oracle(self):
+        self.rows[1]['output_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'wrong tiling C[+][+] oracle output'):
+            metrics.tiling_table(self.rows)
+
+    def test_wrong_element_digest(self):
+        self.rows[-1]['output_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'wrong tiling source, binary or output'):
+            metrics.tiling_table(self.rows)
+
+    def test_wrong_binary(self):
+        self.rows[-1]['binary_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'changed tiling binary'):
+            metrics.tiling_table(self.rows)
+
+    def test_impossible_kernel_time(self):
+        self.rows[-1]['kernel_seconds'] = self.rows[-1]['wall_ns']/1e9+1
+        with self.assertRaisesRegex(ValueError, 'invalid tiling timing'):
+            metrics.tiling_table(self.rows)
+
+
 if __name__ == '__main__':
     unittest.main()

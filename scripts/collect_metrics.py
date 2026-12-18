@@ -22,6 +22,7 @@ from graph_runtime_evidence import graph_runtime_table
 from alias_evidence import alias_runtime_table, alias_codegen_table
 from array_evidence import validate_array_replay
 from simd_evidence import simd_results
+from tiling_evidence import read_tiling_rows, tiling_table, validate_tiling_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
                             validate_builtin_paths, validate_procedure_paths, validate_array_paths,
@@ -212,6 +213,11 @@ def report():
     simd_rows = [json.loads(line) for line in
                  gzip.decompress((METRICS / 'verification/simd-paths.jsonl.gz').read_bytes()).splitlines()]
     simd_programs, simd_observations = simd_results(simd_rows)
+    tiling_rows = read_tiling_rows(METRICS / 'verification/tiling-runtime')
+    tiling_header, tiling_results = tiling_table(tiling_rows)
+    tiling_observations = validate_tiling_correctness(
+        read('verification/tiling-correctness.json'),
+        (METRICS / 'verification/tiling-correctness.log').read_bytes(), tiling_header)
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -436,6 +442,19 @@ def report():
               'loads/stores, packed YMM instructions, conservative overlapping-reference attributes and '
               'a non-reassociated scalar sum. This is a code-generation and correctness test; '
               'no new runtime benchmark case or speedup is counted.']
+    lines += ['', '## Explicit matrix tiling experiment', '',
+              'The [raw paired samples](verification/tiling-runtime) use the compiler at '
+              f'[{tiling_header["revision"][:7]}](https://github.com/rasulshair/Axiom/commit/{tiling_header["revision"]}). '
+              'Each shape and tile configuration uses identical data and ordered additions on both source variants. '
+              'The C++ i-j-k oracle and an independent periodic integer model agree with the binary64 output digest '
+              'of every process; the separate [correctness suite](../tests/ir_tiling.py) records '
+              f'{tiling_observations} [native comparisons](verification/tiling-correctness.log), including the accepted '
+              'reference, and tests nonzero output initialization '
+              'and cancellation-sensitive inputs. One warmup and eight paired observations per route and variant '
+              'were recorded on a pinned core. Only kernel time is compared; printing every output element occurs '
+              'outside that timer. Ratios above 1 are slower. These are source transformations, not Axiom compiler '
+              'optimizations or a new timed C++ baseline. The original twelve-case baseline inventory is unchanged. '
+              '[Method and replay](../bench/README.md#explicit-matrix-tiling).', '', *tiling_results]
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'
