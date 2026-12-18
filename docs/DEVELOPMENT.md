@@ -444,3 +444,28 @@ pins available CPUs, compares requested worker counts with the same
 serial graph, and checks every element outside the timer. See the
 [protocol](../bench/README.md#compiled-parallel-kernels). No automatic
 profitability or new language semantics are enabled.
+
+## Local inspection playground verification
+
+The normal CTest group requires only Python's standard library and a
+real compiler. It tests modes, typed CFG structure, invalid code and
+arguments, local HTTP requests, and subprocess bounds.
+
+```sh
+ctest --test-dir build/release -R '^playground$' --output-on-failure
+```
+
+The separate optional [browser workflow](../tests/playground_browser.py)
+requires Playwright and a local compatible Chromium. Run it with an
+existing local browser installation, or let Playwright find its installed
+Chromium. There is no browser dependency for the compiler or everyday viewer.
+
+```sh
+python3 scripts/record_playground.py build/release/axc /tmp/axiom-playground.json \
+  --chromium /path/to/chromium --screenshots /tmp/axiom-playground-screens
+```
+
+Choose unused output paths. The recorder saves the actual browser log,
+source/test hashes and compiler binary digest only after the real workflow
+passes. Replay checks the raw log and exact source identity. Browser testing
+is separate from C++ coverage. See [trust boundary and usage](PLAYGROUND.md).

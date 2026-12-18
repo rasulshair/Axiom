@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 18, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph and bounded native compilation**
+**December 18, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -589,6 +589,38 @@ The 371-check release inventory includes repeated modes and does not
 include every new grouped test. No language semantics changed.
 See the [design](DESIGN.md#explicit-native-parallel-lowering).
 
+## Local compiler playground
+
+The [native outlining change](https://github.com/rasulshair/Axiom/commit/ac57c965a4b407dfbcff06399201c1ade8acf6e1)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50289868571)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50289875115) CI jobs.
+The [local playground](PLAYGROUND.md) uses actual compiler output, not a
+model of the language. Choose a source example and inspect typed IR,
+control-flow edges and their source locations; select the scalar passes
+or view LLVM IR and assembly with either compiler path. The viewer
+supports diagnosis and correction of malformed source and does not
+execute compiled programs. It has an allowlisted inspection-only endpoint,
+strict loopback Host/Origin/session checks, source/output/time limits,
+and no external requests. This is not a sandbox for malicious source.
+
+The [real browser test](../metrics/verification/playground-browser.log)
+with Chromium 156.0.8078.149 verified rendered control-flow edges and
+instruction navigation, edited source, before/after Axiom passes, both
+LLVM paths/assembly, a malformed return and recovery, and a 390 px
+viewport. No page errors or external requests were observed. The
+[record](../metrics/verification/playground-browser.json) pins exact
+viewer/test files and compiler binary. The [CLI smoke log](../metrics/verification/playground-local.log)
+shows start/stop from a test-disabled checkout, loopback-only access,
+real ordered graph edges and error recovery. Try
+`./axiom check examples/mean.ax`, then `python3 -m playground.server`;
+open the printed loopback URL. No independent user feedback.
+The [adapter, HTTP and process-bound checks](../tests/playground.py)
+are included in the 106 CTest groups that passed all five
+[local configurations](../metrics/verification/matrix.json) and the
+coverage build. The sanitizer configuration passed with local leak
+detection disabled; compiler coverage remains 96.45% lines and 92.73%
+branches, not viewer coverage. Formatting/static analysis passed.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -600,9 +632,10 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: implement a local-only inspection
-playground that maps real typed instructions and CFG edges to source,
-supports inspecting each scalar pass and emitted LLVM/assembly, and handles
-malformed input without executing native programs. Verify the trust boundary
-and a real editable workflow before advancing the release review. No external
-service or new language semantics.
+Keep all experimental paths opt-in. Next: extend independent native
+differential evidence for signed zeros, nonmultiple lengths, multiple
+outputs, forwarded aliases, dynamic bounds and checked traps. Then
+record the release-readiness evaluation, technical paper and verified
+reproduction instructions. The viewer remains local, not a deployed
+service or independently audited security boundary. No release declaration
+until all relevant evidence and permissions are confirmed.

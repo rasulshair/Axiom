@@ -654,5 +654,32 @@ class CompiledRaceEvidence(unittest.TestCase):
             self.validate()
 
 
+class PlaygroundEvidence(unittest.TestCase):
+    def setUp(self):
+        folder = ROOT / 'metrics/verification'
+        self.record = json.loads((folder / 'playground-browser.json').read_text())
+        self.raw = (folder / 'playground-browser.log').read_bytes()
+
+    def test_complete(self):
+        metrics.validate_playground(self.record,self.raw)
+
+    def test_failed_workflow(self):
+        self.record['returncode'] = 1
+        with self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
+            metrics.validate_playground(self.record,self.raw)
+
+    def test_missing_browser_check(self):
+        raw = self.raw.splitlines(keepends=True)
+        raw = b''.join(raw[:-1])
+        self.record['log_sha256'] = hashlib.sha256(raw).hexdigest()
+        with self.assertRaisesRegex(ValueError,'incomplete or unexpected browser workflow output'):
+            metrics.validate_playground(self.record,raw)
+
+    def test_changed_source(self):
+        self.record['source_hashes']['playground/app.js'] = '0'*64
+        with self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
+            metrics.validate_playground(self.record,self.raw)
+
+
 if __name__ == '__main__':
     unittest.main()

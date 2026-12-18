@@ -1,0 +1,10 @@
+$ ./axiom check examples/mean.ax
+Clean test-disabled compiler check: PASS
+$ python3 -m playground.server --port 0
+Server bound exclusively to 127.0.0.1 on an available port
+Local inspection only. Press Ctrl-C to stop.
+Functions: scaled_sum, total, main
+First function edges: bb0->bb1 (goto), bb1->bb2 (true), bb1->bb3 (false), bb2->bb1 (back)
+Malformed source: error: expected i64, got bool
+Corrected source: PASS
+Local server stopped cleanly: 0

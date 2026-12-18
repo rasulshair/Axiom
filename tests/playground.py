@@ -1,0 +1,166 @@
+"""Exercise the local inspection adapter and HTTP contract with a real compiler."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+from unittest.mock import patch
+import unittest
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from playground.server import Inspector, make_server, parse_graph, RequestError, MAX_SOURCE, bounded_run
+from playground import server as backend
+
+COMPILER = Path(sys.argv.pop(1)).resolve()
+EXAMPLES = {
+    'mean': 'fn main()->i64 { let mut s=0; for i in 0..4 {s=s+i;} print(s);return 0;}',
+    'conditional': 'fn choose(a:bool,b:bool)->bool{return a||b;} fn main()->i64{return 0;}',
+}
+SOURCE = EXAMPLES['mean']
+
+
+class InspectorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.adapter = Inspector(COMPILER, EXAMPLES)
+
+    def inspect(self, source=SOURCE, mode='graph', passes='none', route='graph', level=0):
+        return self.adapter.inspect(dict(source=source, mode=mode, passes=passes, route=route, level=level))
+
+    def test_graph_and_back_edge(self):
+        result = self.inspect()
+        self.assertTrue(result['ok'])
+        fn = result['functions'][0]
+        self.assertEqual(fn['name'], 'main')
+        self.assertTrue(any(e['kind']=='back' for e in fn['edges']))
+        self.assertTrue(any(e['kind']=='true' for e in fn['edges']))
+        self.assertTrue(any(e['kind']=='false' for e in fn['edges']))
+        self.assertTrue(all(i['line'] == 1 for b in fn['blocks'] for i in b['instructions']))
+
+    def test_no_label_single_block(self):
+        r = self.inspect('fn main()->i64{return 0;}')
+        self.assertEqual([b['id'] for b in r['functions'][0]['blocks']], ['bb0'])
+        self.assertEqual(r['functions'][0]['edges'], [])
+
+    def test_both_paths_and_passes(self):
+        s = 'fn main()->i64{let mut x=1;x=2;return x;}'
+        for stage in ('none','cprop','dse','both'):
+            r = self.inspect(s, passes=stage)
+            self.assertTrue(r['ok'])
+            self.assertIn('fn main', r['output'])
+        self.assertNotEqual(self.inspect(s)['output'], self.inspect(s, passes='both')['output'])
+        for route in ('direct','graph'):
+            for mode in ('llvm','asm'):
+                r = self.inspect(s, mode=mode, route=route, level=3)
+                self.assertTrue(r['ok'])
+                self.assertIn('main', r['output'])
+        for mode in ('check','liveness','parallel'):
+            self.assertTrue(self.inspect(mode=mode)['ok'])
+
+    def test_bad_source_and_location(self):
+        r = self.inspect('fn main()->i64 { return true; }')
+        self.assertFalse(r['ok'])
+        self.assertEqual(r['output'], '')
+        self.assertEqual(r['diagnostics'][0]['line'], 1)
+        self.assertEqual(r['diagnostics'][0]['column'], 25)
+        self.assertIn('expected i64, got bool', r['error'])
+        self.assertIn('playground.ax', r['error'])
+        self.assertNotIn('/tmp/', r['error'])
+        # A valid result still follows a failed compile.
+        self.assertTrue(self.inspect()['ok'])
+
+    def test_reject_execution_and_option_injection(self):
+        for bad in (
+            dict(source=SOURCE,mode='run',passes='none',route='graph',level=0),
+            dict(source=SOURCE,mode='llvm',passes='--unchecked',route='graph',level=0),
+            dict(source=SOURCE,mode='llvm',passes='none',route='direct',level=True),
+            dict(source=SOURCE,mode='llvm',passes='dse',route='direct',level=0),
+            dict(source='x'*(MAX_SOURCE+1),mode='graph',passes='none',route='graph',level=0),
+            dict(source=SOURCE,mode='graph',passes='none',route='graph',level=0,filename='/etc/passwd'),
+        ):
+            with self.assertRaises(RequestError):
+                self.adapter.inspect(bad)
+
+    def test_graph_parser_fails_closed(self):
+        for bad in (
+            'fn main -> i64\nbb0:\n  goto bb99 @1:1\n',
+            'fn main -> i64\nbb0:\n  %0: i64 = const 0 @1:1\n',
+            'fn main -> i64\nbb0:\n  ret @1:1\nbb0:\n  ret @1:2\n',
+        ):
+            with self.assertRaises(ValueError):
+                parse_graph(bad)
+
+
+class ProcessBoundTests(unittest.TestCase):
+    def test_output_cap(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(backend,'MAX_OUTPUT',1024):
+            with self.assertRaisesRegex(ValueError,'output limit'):
+                bounded_run([sys.executable,'-c','print("x"*4096)'],folder)
+
+    def test_time_cap(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(backend,'TIMEOUT',0.1):
+            with self.assertRaises(TimeoutError):
+                bounded_run([sys.executable,'-c','while True: pass'],folder)
+
+
+class ServerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = make_server(Inspector(COMPILER, EXAMPLES), 0)
+        cls.url = f'http://127.0.0.1:{cls.server.server_port}'
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown(); cls.server.server_close(); cls.thread.join(5)
+
+    def request(self, path, method='GET', headers=None, data=None):
+        return urlopen(Request(self.url+path, data=data, headers=headers or {}, method=method), timeout=20)
+
+    def post(self, payload, **headers):
+        default = {'Content-Type':'application/json','Origin':self.url,
+                   'X-Axiom-Token':self.server.token}
+        default.update(headers)
+        return self.request('/api/inspect', 'POST', default, json.dumps(payload).encode())
+
+    def test_assets_examples_and_headers(self):
+        with self.request('/') as response:
+            self.assertEqual(response.headers['Cache-Control'], 'no-store')
+            self.assertIn("default-src 'none'", response.headers['Content-Security-Policy'])
+            self.assertIn(self.server.token.encode(), response.read())
+        with self.request('/api/examples') as response:
+            self.assertEqual(json.load(response), EXAMPLES)
+        for path in ('/app.js','/style.css'):
+            with self.request(path) as response:
+                self.assertGreater(len(response.read()), 100)
+        for path in ('/etc/passwd','/../server.py','/api/run','/style.css?file=server.py'):
+            with self.assertRaises(HTTPError) as failure:
+                self.request(path)
+            self.assertEqual(failure.exception.code,404)
+
+    def test_only_same_origin_with_token_and_bounded_commands(self):
+        good = dict(source=SOURCE, mode='graph', passes='none', route='graph', level=0)
+        with self.post(good) as response:
+            self.assertTrue(json.load(response)['ok'])
+        for headers in (
+            {'Origin':'http://evil.invalid'},
+            {'X-Axiom-Token':'wrong'},
+            {'X-Axiom-Token':'é'},
+            {'Host':'evil.invalid'},
+            {'Content-Type':'text/plain'},
+        ):
+            with self.assertRaises(HTTPError) as failure:
+                self.post(good, **headers)
+            self.assertIn(failure.exception.code,(403,415))
+        with self.assertRaises(HTTPError) as failure:
+            self.post(dict(good,mode='execute'))
+        self.assertEqual(failure.exception.code,400)
+
+
+if __name__=='__main__':
+    unittest.main()

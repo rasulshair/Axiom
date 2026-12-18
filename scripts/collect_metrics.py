@@ -27,6 +27,7 @@ from parallel_evidence import validate_parallel
 from dispatch_evidence import dispatch_table, validate_dispatch_race
 from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
+from record_playground import validate_playground
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -238,6 +239,8 @@ def report():
     compiled_header, compiled_results = compiled_parallel_table(
         [json.loads(line) for line in (METRICS / 'verification/compiled-parallel.jsonl').read_text().splitlines()])
     race_cases, race_elements = validate_codegen_race(METRICS / 'verification/compiled-parallel-race')
+    playground = read('verification/playground-browser.json')
+    validate_playground(playground,(METRICS/'verification/playground-browser.log').read_bytes())
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -564,6 +567,17 @@ def report():
               'instrumented workloads, not general race freedom or a production-build sanitizer claim. '
               'No additional comparable multi-language cases are counted. '
               '[Design](../docs/DESIGN.md#explicit-native-parallel-lowering).']
+    lines += ['', '## Local compiler inspection workflow', '',
+              f'The [browser record](verification/playground-browser.json) pins exact viewer/test sources, '
+              f'the local compiler binary and Chromium {playground["browser"]}. The '
+              '[raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered '
+              'arrows, instruction and diagnostic locations, edited source, before/after scalar passes, '
+              'both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors '
+              'were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the '
+              'loopback Host/Origin/session boundary, bounded process output and time, and rejection of '
+              'execution requests. This is a local technical workflow test, not independent adoption, '
+              'a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. '
+              '[Reproduce](../docs/PLAYGROUND.md).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

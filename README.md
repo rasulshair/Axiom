@@ -101,6 +101,21 @@ build/dot
 
 The example prints `30`. Keep the runtime archive next to `axc` and a C linker driver on PATH. Use `--help` to list flags. Choose an output with `-o path`. Omitting it uses `a.out` for executables or `a.o` for objects. An empty argument is an error. Checked indexing is the default. Use `--unchecked` only after validating the indices and selecting O2 or O3.
 
+## Local playground
+
+For an editable source viewer that shows the real compiler's typed IR,
+control-flow edges, scalar passes, LLVM IR and assembly:
+
+```sh
+./axiom check examples/mean.ax
+python3 -m playground.server
+```
+
+Open **http://127.0.0.1:8765** locally. Choose an example, edit the source,
+select a view, and click **Inspect**. Clicking an instruction or diagnostic
+selects its source location. The viewer never runs compiled programs;
+use `./axiom run` separately. See the [walkthrough and limitations](docs/PLAYGROUND.md).
+
 ## Inspect compilation
 
 For a small numerical example, try `./axiom run examples/mean.ax`. It prints the count, updated mean and whether the mean exceeds 5. The [walkthrough](docs/IR.md#updating-a-running-mean) explains how to change the reading and inspect the calculation.
