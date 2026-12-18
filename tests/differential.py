@@ -1,14 +1,21 @@
 """Compare Axiom at several settings with an independently compiled C++ reference."""
+import argparse
 import math
 import pathlib
 import re
 import subprocess
-import sys
 import tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-axc,ref=sys.argv[1:3]
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('axc')
+parser.add_argument('reference')
+parser.add_argument('--graph',action='store_true')
+parser.add_argument('--parallel-reference',type=pathlib.Path)
+args=parser.parse_args()
+axc,ref=args.axc,args.reference
+parallel_ref=args.parallel_reference or pathlib.Path(ref).with_name('parallel_example_reference')
 flags=[['-O0'], ['-O1'], ['-O2','--no-fold'], ['-O3','--no-dce'], ['-O3','--unchecked','-march=native']]
-if sys.argv[3:] == ['--graph']:
+if args.graph:
     flags = [
         ['-O0', '--via-ir'],
         ['-O0', '--via-ir', '--ir-cprop'],
@@ -16,8 +23,6 @@ if sys.argv[3:] == ['--graph']:
         ['-O3', '--via-ir', '--ir-cprop', '--ir-dse'],
         ['-O3', '--via-ir', '--ir-cprop', '--ir-dse', '--unchecked', '-march=native'],
     ]
-elif sys.argv[3:]:
-    raise SystemExit('unexpected option')
 
 def run(args):
     return subprocess.check_output(args,text=True,timeout=30).splitlines()
@@ -35,7 +40,7 @@ with tempfile.TemporaryDirectory() as temp:
             path=pathlib.Path(temp)/src.name
             if example:
                 path=src
-                expected=run([ref,'example',src.stem])
+                expected=run([parallel_ref]) if src.stem=='parallel' else run([ref,'example',src.stem])
             else:
                 n=41
                 original=src.read_text()

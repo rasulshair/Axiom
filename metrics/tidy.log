@@ -1,26 +1,28 @@
-[1/13] Processing file src/ast/ast.cpp.
+[1/14] Processing file src/ast/ast.cpp.
 300 warnings generated.
-[2/13] Processing file src/backend/backend.cpp.
+[2/14] Processing file src/backend/backend.cpp.
 1332 warnings generated.
-[3/13] Processing file src/backend/pipeline.cpp.
+[3/14] Processing file src/backend/pipeline.cpp.
 2741 warnings generated.
-[4/13] Processing file src/diag/diagnostics.cpp.
+[4/14] Processing file src/diag/diagnostics.cpp.
 2972 warnings generated.
-[5/13] Processing file src/driver/main.cpp.
+[5/14] Processing file src/driver/main.cpp.
 3649 warnings generated.
-[6/13] Processing file src/ir/constants.cpp.
+[6/14] Processing file src/ir/constants.cpp.
 4028 warnings generated.
-[7/13] Processing file src/ir/ir.cpp.
+[7/14] Processing file src/ir/ir.cpp.
 4470 warnings generated.
-[8/13] Processing file src/ir/liveness.cpp.
+[8/14] Processing file src/ir/liveness.cpp.
 4893 warnings generated.
-[9/13] Processing file src/irgen/lower.cpp.
-5669 warnings generated.
-[10/13] Processing file src/lexer/lexer.cpp.
-5903 warnings generated.
-[11/13] Processing file src/opt/opt.cpp.
-6251 warnings generated.
-[12/13] Processing file src/parser/parser.cpp.
-6565 warnings generated.
-[13/13] Processing file src/sema/sema.cpp.
-6938 warnings generated.
+[9/14] Processing file src/ir/parallel.cpp.
+5230 warnings generated.
+[10/14] Processing file src/irgen/lower.cpp.
+6006 warnings generated.
+[11/14] Processing file src/lexer/lexer.cpp.
+6240 warnings generated.
+[12/14] Processing file src/opt/opt.cpp.
+6588 warnings generated.
+[13/14] Processing file src/parser/parser.cpp.
+6902 warnings generated.
+[14/14] Processing file src/sema/sema.cpp.
+7275 warnings generated.

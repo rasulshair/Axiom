@@ -179,7 +179,10 @@ def report():
     quality = read('analysis.json')
     validate_builds(matrix, quality)
     release = matrix['release']
-    coverage = read('coverage.json')['data'][0]['totals']
+    coverage_data = read('coverage.json')['data'][0]
+    coverage = coverage_data['totals']
+    proof_coverage = next(item['summary'] for item in coverage_data['files']
+                          if item['filename'] == 'src/ir/parallel.cpp')
     ir = read('ir.json')
     observations = [json.loads(line) for line in
                     (METRICS / 'verification/scalar-paths.jsonl').read_text().splitlines()]
@@ -516,6 +519,21 @@ def report():
               'A separate [TSan smoke run](verification/parallel-dispatch-tsan.json) passed the nine small '
               'full-output cases and eight invalid arguments with no race diagnostics. '
               '[Reproduce](../bench/README.md#bounded-runtime-dispatch).', '', *dispatch_results]
+    lines += ['', '## Read-only independent-loop legality analysis', '',
+              'The [typed-graph analysis](../src/ir/parallel.cpp) identifies narrow canonical '
+              'constant-bounded loops without changing the graph or emitting a parallel callback. '
+              'It requires a single body block, exact induction indices, disjoint read/write references '
+              'and a small nontrapping arithmetic subset. Unproved aliases, recurrences, observable effects, '
+              'unsupported control flow and loop-defined SSA values escaping the loop are rejected. '
+              'The [unit tests](../tests/unit/parallel.cpp) include verified graph counterexamples, '
+              'and the [CLI test](../tests/parallel_proof.py) exercises inspection and serial native outputs. '
+              '[Fresh quick-start output](verification/parallel-proof-quickstart.log) records the editable example.',
+              '', '|Analysis source coverage|Covered|Total|Percent|', '|---|---:|---:|---:|',
+              *[f"|{kind}|{proof_coverage[kind]['covered']}|{proof_coverage[kind]['count']}|{proof_coverage[kind]['percent']:.2f}%|"
+                for kind in ('lines', 'branches')],
+              '', 'Coverage is included in the compiler-wide scope, not the separate runtime figure. '
+              'The inspector does not select workers or imply that a candidate is fast. '
+              '[Design](../docs/DESIGN.md#read-only-independent-loop-legality-analysis).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

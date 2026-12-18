@@ -310,3 +310,40 @@ loads/stores and packed assembly, while the potentially overlapping shift
 receives no noalias promise. Its successive reads depend on the previous
 write when called with the same array. The sum retains its operation order.
 These are correctness and code-generation checks, not timing measurements.
+
+## Inspecting independent loops
+
+The read-only inspector works on the verified typed graph before
+optimization. It does not create threads or change any program.
+
+```sh
+./axiom parallel examples/parallel.ax
+./axiom graph examples/parallel.ax
+./axiom run examples/parallel.ax -O3 --via-ir --ir-cprop --ir-dse
+```
+
+The first command identifies three loops in the example:
+
+```text
+parallel analysis (inspection only; no code generation)
+fn scaled_sum @2:9 bb1: candidate, 17 elements; 2 read arrays, 1 write arrays
+fn total @9:9 bb1: serial: operation outside independent arithmetic subset
+fn main @19:9 bb1: candidate, 17 elements; 0 read arrays, 2 write arrays
+```
+
+Each location identifies the induction variable in the original source, and
+the block number identifies the loop header in the graph. The candidate
+`scaled_sum` uses the same index to access separate input and output
+arrays. The scalar recurrence in `total` must remain serial. The graph
+contains the index checks, arithmetic, stores and back edge used by the
+proof. Run the program and expect `20` and `204` on separate lines. Change
+`b[i] = 2.0;` to `b[i] = 3.0;` and predict `22` and `238`.
+
+If a loop reads and writes the same array, forwards uncertain parameter
+aliases, uses a shifted index or dynamic limit, or performs potentially
+observable work inside the body, the inspector leaves it serial. An
+inspection candidate is not an already-parallel program, nor a guarantee of
+speed. See the [design contract](DESIGN.md#read-only-independent-loop-legality-analysis)
+and [runtime experiment](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch).
+The native compiler continues to use its usual serial paths regardless of
+the inspection outcome.

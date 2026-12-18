@@ -1,0 +1,27 @@
+fn scaled_sum(a: [f64; 17], b: [f64; 17], out: mut [f64; 17]) {
+    for i in 0..17 {
+        out[i] = a[i] + 2.0 * b[i];
+    }
+}
+
+fn total(a: [f64; 17]) -> f64 {
+    let mut sum = 0.0;
+    for i in 0..17 {
+        sum = sum + a[i];
+    }
+    return sum;
+}
+
+fn main() -> i64 {
+    let mut a: [f64; 17];
+    let mut b: [f64; 17];
+    let mut out: [f64; 17];
+    for i in 0..17 {
+        a[i] = i as f64;
+        b[i] = 2.0;
+    }
+    scaled_sum(a, b, out);
+    print(out[16]);
+    print(total(out));
+    return 0;
+}

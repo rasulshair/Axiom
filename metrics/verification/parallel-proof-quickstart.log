@@ -1,0 +1,14 @@
+parallel analysis (inspection only; no code generation)
+fn scaled_sum @2:9 bb1: candidate, 17 elements; 2 read arrays, 1 write arrays
+fn total @9:9 bb1: serial: operation outside independent arithmetic subset
+fn main @19:9 bb1: candidate, 17 elements; 0 read arrays, 2 write arrays
+20
+204
+fn scaled_sum -> void
+  array_store %2, %10, %17 @3:9
+fn total -> f64
+fn main -> i64
+  array_store %0, %10, %11 @20:9
+  array_store %1, %13, %14 @21:9
+22
+238

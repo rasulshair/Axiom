@@ -314,3 +314,51 @@ as the default prototype because it obscures setup amortization. Both
 startup and steady-state overhead still need measurement before any
 profitability policy. The runtime remains separate from the accepted
 serial compiler and opt-in for a minimal build.
+
+## Read-only independent-loop legality analysis
+
+The [analysis](../src/ir/parallel.cpp) runs on the verified, unoptimized
+typed graph and does not modify it. It locates back-edge headers, then
+accepts only a three-block counted loop with a zero-initialized i64
+induction slot, constant positive exclusive upper bound, header load and
+less-than branch, one body block, one unit increment and one back edge.
+The header and body must have the expected predecessor sets. Additional
+uses of the induction storage or any loop-defined SSA value outside the loop
+are declined. A verified synthetic graph exposing the final header snapshot
+was initially misclassified; the new use-boundary regression rejects it even
+though the source grammar does not expose the induction variable after its loop. This pattern deliberately
+excludes general induction expressions, early exits, nested control flow
+and dynamic bounds.
+
+Within the body, every accepted array access is one-dimensional, checked
+against a fixed extent that contains the entire range. Its check and access
+must refer to the same array and the exact header induction snapshot.
+The graph verifier establishes type, domination and live ownership before
+this additional proof. We accept only constants, induction casts and
+floating-point add/subtract/multiply/negate over known values, plus the
+array operations and canonical increment. We decline calls, clock/print,
+allocation, noncanonical scalar stores, integer division/remainder, other
+arithmetic and out-of-range or shifted indices. This sacrifices precision
+to keep traps, side effects and loop-carried state serial.
+
+Read and write reference IDs must be disjoint. Distinct owned arrays have
+separate live storage. For borrowed references the closed-program call-site
+check is conservative: repeated references or multiple forwarded parameters
+at any site disable the borrowed-array proof for the callee, even when
+individual calls might be safe. No array slices or escaping references are
+available in the current language. This initial analysis even rejects
+same-array elementwise reads/writes that a later proof might establish safe.
+It is not sufficient merely to show stores indexed by the induction
+variable; dependencies and trap order matter.
+
+The read-only command reports a candidate count and referenced arrays
+or the first specific rejection class. A candidate is a sufficient result
+only within this narrow pattern; it does not select a team, emit a callback
+or guarantee speed. The runtime prototype is still not linked into any
+compiled program. Future lowering must preserve per-iteration operation
+order, ownership, serial fallback and the accepted direct path, and use
+the exact verified graph (or recheck after transformations). All uncertain
+loops continue to compile normally. The [unit tests](../tests/unit/parallel.cpp)
+and [CLI workflow](../tests/parallel_proof.py) exercise positive and negative
+cases, malformed graph rejection, source locations and unchanged native
+outputs.

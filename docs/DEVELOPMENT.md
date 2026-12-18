@@ -389,3 +389,22 @@ changed source, fallback recorded as requested workers, incorrect checksum
 even when the raw output agrees, and impossible elapsed times. The
 [method](../bench/README.md#bounded-runtime-dispatch) describes timing and
 the limitations of this shared-host experiment.
+
+### Loop legality inspection
+
+```sh
+ctest --test-dir build/release -R 'ParallelProof|^parallel_proof$' --output-on-failure
+./axiom parallel examples/parallel.ax
+```
+
+The internal proof is read-only and verifies the complete typed graph
+before classification. The unit cases exercise distinct owned and borrowed
+arrays, same-array and forwarded aliasing, constant/dynamic/shifted bounds,
+scalar recurrences, trap and effect candidates, malformed graphs, and
+unsupported control flow. The CLI test runs the editable example through
+direct and experimental serial paths, inspects the exact rejection
+messages and source locations, and ensures the inspector does not replace
+an existing output file. It rejects an invalid source without printing a
+partial plan. The separate [C++ example reference](../bench/cpp/parallel_example_reference.cpp)
+independently evaluates the example with a closed-form arithmetic progression.
+The historical timed benchmark reference remains byte-identical.

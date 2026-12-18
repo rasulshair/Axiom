@@ -507,6 +507,41 @@ and the coverage build; local ASan/UBSan passed (leak detection off).
 Compiler coverage remains 96.34% lines and 93.71% branches, quality passed.
 No compiler loop is parallelized.
 
+## Read-only independent-loop legality analysis
+
+The [numerical dispatch measurement](https://github.com/rasulshair/Axiom/commit/e2124bc1e478354db543108bb7c3c2ee031d4c74)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50284497797)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50284505267) CI jobs.
+The [verified-graph analysis](../src/ir/parallel.cpp) accepts only a narrow
+canonical constant-bounded one-dimensional loop with disjoint read/write
+references, exact induction indexing and nontrapping arithmetic. It leaves
+any uncertain graph serial. During review, a verified synthetic graph
+exposing its header SSA value after the loop was misclassified; the
+[test](../tests/unit/parallel.cpp) reproduced this and the fix rejects uses
+of loop-defined values outside the loop. Verified nonunit and unsupported
+outside-capture mutations are also rejected. No generated program runs in
+parallel.
+
+The read-only command `./axiom parallel examples/parallel.ax` shows two
+candidates and the ordered scalar sum's serial rejection. The
+[fresh quick-start workflow](../metrics/verification/parallel-proof-quickstart.log)
+in a path with spaces confirmed the displayed locations, graph stores and
+expected outputs `20`, `204`; editing the input produces `22`, `238`.
+The minimal build still omits the experimental runtime library. The
+[independent C++ reference](../bench/cpp/parallel_example_reference.cpp) computes the result
+using the closed-form sum. It is separate from the historical benchmark reference
+to preserve exact archived source provenance. All 48 direct native benchmark digests match
+the accepted compiler; no new timed baseline cases or fuzz campaigns are
+counted. The [CLI test](../tests/parallel_proof.py) preserves existing output
+files and rejects invalid input without a partial plan. No independent
+user feedback. Compiler coverage is 96.30% lines and 92.66% branches;
+analysis source coverage is 95.73% lines and 82.74% branches. All 104
+CTest groups passed the five [local configurations](../metrics/verification/matrix.json)
+and the coverage build. The release inventory contains 371 checks with
+repeated modes; it is not a distinct-test total. ASan/UBSan passed with local
+leak detection off, and formatting/static analysis passed. See
+[coverage](../metrics/coverage.txt) and [design](DESIGN.md#read-only-independent-loop-legality-analysis).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -516,8 +551,8 @@ been established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 12 of 50 comparable cases.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
-validated compiler profitability policy. Next, implement a conservative, read-only typed-graph legality proof for
-constant-bounded one-dimensional loops. Reject uncertain aliases,
-cross-iteration dependencies and possibly trapping or observable effects.
-Do not emit parallel code until the proof and counterexamples pass. Keep the accepted compiler and
+validated compiler profitability policy. Next, outline one exact post-verification candidate into a synchronous
+callback, preserve the direct and serial graph paths, and expose it only via
+an explicit bounded worker option. Verify outputs across workers, setup
+fallback and real generated-code instrumentation before any scaling claim. Keep the accepted compiler and
 serial behavior unchanged; no new language or memory semantics are implied.

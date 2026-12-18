@@ -36,16 +36,16 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 87 CTest entries. The release configuration ran 342 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 104 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|70|
+|unit|86|
 |lit|41|
 |negative|86|
-|differential|60|
-|graph_differential|60|
-|examples|18|
+|differential|65|
+|graph_differential|65|
+|examples|21|
 |driver|1|
 |inventory|1|
 |version|1|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 87 CTest ent
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.34% of lines and 93.71% of branches. Clang-tidy reported 0 actionable project diagnostics across 13 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.30% of lines and 92.66% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -83,25 +83,25 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,117 C++ code lines across src/ and include/. Tests have 3713 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,347 C++ code lines across src/ and include/. Tests have 3962 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 83 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|1231|
-|include|214|
+|bench|1236|
+|include|230|
 |runtime|200|
-|scripts|1917|
+|scripts|1935|
 |src/ast|36|
 |src/backend|211|
 |src/diag|21|
-|src/driver|182|
-|src/ir|1038|
+|src/driver|189|
+|src/ir|1245|
 |src/irgen|616|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|3713|
+|tests|3962|
 
 ## Compilation
 
@@ -370,3 +370,14 @@ A [standalone C benchmark](../bench/cpp/parallel_dispatch.c) uses the runtime at
 |1,000,000|2|94.655|712.481|457.270 (335.314–1287.680)|0.627×|85.066|
 |1,000,000|4|209.549|555.669|318.240 (158.164–839.608)|0.436×|120.032|
 |1,000,000|8|328.174|655.264|411.322 (213.605–1297.214)|0.564×|574.117|
+
+## Read-only independent-loop legality analysis
+
+The [typed-graph analysis](../src/ir/parallel.cpp) identifies narrow canonical constant-bounded loops without changing the graph or emitting a parallel callback. It requires a single body block, exact induction indices, disjoint read/write references and a small nontrapping arithmetic subset. Unproved aliases, recurrences, observable effects, unsupported control flow and loop-defined SSA values escaping the loop are rejected. The [unit tests](../tests/unit/parallel.cpp) include verified graph counterexamples, and the [CLI test](../tests/parallel_proof.py) exercises inspection and serial native outputs. [Fresh quick-start output](verification/parallel-proof-quickstart.log) records the editable example.
+
+|Analysis source coverage|Covered|Total|Percent|
+|---|---:|---:|---:|
+|lines|202|211|95.73%|
+|branches|187|226|82.74%|
+
+Coverage is included in the compiler-wide scope, not the separate runtime figure. The inspector does not select workers or imply that a candidate is fast. [Design](../docs/DESIGN.md#read-only-independent-loop-legality-analysis).

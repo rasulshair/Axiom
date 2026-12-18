@@ -45,6 +45,10 @@ An empty diff means the output matches. Add `$prefix/bin` to your PATH to use `a
 
 After the first build, a successful `check` prints nothing when the build is up to date. To see a shape diagnostic, change only the declaration of `samples` from `[f64; 5]` to `[f64; 4]` and run `check` again. The compiler points to the call and reports `expected [f64; 5], got [f64; 4]`. Restore the original shape before running the program.
 
+For a read-only look at why numerical loops are or are not candidates for parallel execution, run
+`./axiom parallel examples/parallel.ax`. It does not generate parallel code.
+See the [editable example and graph trace](docs/IR.md#inspecting-independent-loops).
+
 If a build fails or a result looks wrong, [report a problem](https://github.com/rasulshair/Axiom/issues/new?template=problem.yml) with the smallest input that reproduces it. Use synthetic data in public reports.
 
 ## Language example
