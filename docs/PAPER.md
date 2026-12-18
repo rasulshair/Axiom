@@ -1,0 +1,316 @@
+# Axiom: typed numerical compilation with a conservative experimental graph
+
+**Working technical report · December 18, 2026**
+
+## Abstract
+
+Axiom is a statically typed numerical language and C++20 compiler that
+targets x86-64 Linux through LLVM 18. This report investigates whether a
+small Axiom-specific typed intermediate representation can expose useful
+transformations and make the compiler more inspectable without changing
+the behavior of its original direct lowering. The original compiler's
+v1.0 acceptance is recorded at [d0daefd](https://github.com/rasulshair/Axiom/commit/d0daefdde1502682b19a494c4e697a227745a6b8);
+experimental control flow, scalar data flow, alias analysis, parallel
+lowering and the local inspection viewer remain separate from that
+acceptance. The archived baseline's twelve unchecked O3 kernel comparisons
+all met the 1.3× C++ target, with a median ratio of 0.940. Experiments
+with the graph show that replacing a lowering path, introducing cache
+blocking or adding workers is not inherently beneficial: smaller matrix
+and dispatch cases regress. The report presents the measurements and
+their limitations rather than treating optimization as a guaranteed
+speedup. It is a working evaluation, not a claim of an accepted extended
+release.
+
+## 1. Language and compiler architecture
+
+The [language contract](SPEC.md) defines scalar i64, f64 and bool values,
+fixed-shape arrays, typed functions, control flow, checked indexing,
+observable traps and ordered floating-point arithmetic. Mutable
+array parameters borrow storage; ordinary local arrays have scoped
+ownership. The language does not provide general pointer arithmetic,
+array slices or external asynchronous tasks.
+
+The compiler lexes source into located tokens, builds an AST, and
+type-checks names, expressions and array shapes. The baseline runs
+handwritten AST folding and dead-code elimination, constructs LLVM IR
+directly, verifies it, invokes LLVM's configured optimization pipeline,
+and emits a native object and optionally links it against a C runtime.
+The [optimization inventory](OPTIMIZATIONS.md) distinguishes these Axiom
+passes from LLVM transformations such as instruction simplification,
+mem2reg, vectorization and target code generation.
+
+The opt-in route inserts a [typed graph](IR.md) between semantic checking
+and LLVM lowering. Typed operations carry source coordinates, block
+terminators encode explicit transfers, and immutable values coexist
+with named mutable scalar slots and array references. The verifier
+checks type and use boundaries, dominance, targets, joins, back edges
+and array lifetimes. It is run before graph transformations and again
+afterward. A source expression is not itself a native instruction;
+the separate graph is an explicit, inspectable contract between the
+frontend and backend.
+
+The original path remains available and is compared against a separately
+built accepted revision. The [native executable digest inventory](../metrics/verification/native-binaries.sha256)
+contains 48 benchmark/mode outputs, not 48 distinct benchmark workloads.
+Byte agreement is useful evidence of preservation on the recorded
+machine, but not a proof of all possible programs.
+
+## 2. Scalar analysis and correctness
+
+For a basic block B, backward scalar liveness computes the union of
+successor live-in sets as live-out. Walking instructions backward adds
+a slot on a load and removes it on a store or definition. The
+[liveness implementation](../src/ir/liveness.cpp) starts with empty
+sets and requeues predecessors when a fact changes. The fixed point
+allows an unread scalar store to be removed; computation feeding
+that store is not automatically removed because it may trap or have
+observable side effects.
+
+[Constant propagation](../src/ir/constants.cpp) moves forward with
+exact known scalar facts. At control-flow joins, a value is kept
+only when incoming facts agree; an unknown or conflicting value is
+not assumed constant. The facts distinguish a loaded snapshot from
+the mutable slot it came from. Literal spelling is conservative:
+negative and positive floating zero are not merged using host equality.
+Facts that cannot be read along successor paths are dropped to bound
+analysis work. The graph's own verifier constrains replacements.
+
+A comparison of four scalar test programs found that the two optional
+graph passes sometimes cut pre-LLVM operations but did not change the
+final LLVM O2 instruction counts in these fixtures. For example,
+`constant_slots` went from two loads and three stores to one load and
+one store, and LLVM O0 instructions from 24 to 21, while LLVM O2 remained
+four instructions. In `dead_store`, O2 IR generation took a median
+215.1 μs without either graph pass and 309.7 μs with both. These
+[phase measurements](../metrics/RESULTS.md#scalar-constant-propagation)
+are not native runtime comparisons or evidence of universal improvement.
+
+Correctness comparisons exercise direct and graph output, branch paths,
+checked failures, ordered reductions, array ownership and independent
+reference calculations. The [defect register](BUGS.md) describes
+the actual fixed defects and regressions, including an ordered
+floating-point reduction miscompile. A pass that improves timing while
+changing a required result fails the evaluation.
+
+## 3. Experimental numerical transformations
+
+### 3.1 Array alias and vectorization
+
+Baseline and graph lowering share the C runtime for ownership and bounds,
+but the initial graph emitted less array alias information. On the first
+paired graph experiment, matrix multiplication at extent 128 was 2.497×
+the direct checked time; adding both scalar passes made the ratio 2.285×.
+The comparison uses the same input and flags with a C++ checksum
+reference; measurements for larger workloads and other kernels appear
+in the [full graph table](../metrics/RESULTS.md#numerical-runtime-on-the-experimental-graph).
+
+The [alias analysis](DESIGN.md) conservatively recovers disjoint borrowed
+references only when closed-program call sites support the claim. A
+repeated reference or uncertain multiple forwarded references invalidates
+the assumption. The implementation leaves dependent calls valid rather
+than promising LLVM that aliases do not exist. The [paired alias
+measurements](../metrics/RESULTS.md#paired-alias-proof-runtime) include
+adverse and favorable outcomes.
+
+LLVM reported vectorization in eight of twelve hot loops in a no-inline
+probe. Matrix multiplication, SAXPY and stencil were amenable to packed
+operations; ordered dot, sum and maximum loops did not produce those
+successful remarks. The [probe](../metrics/RESULTS.md#compilation)
+describes a measured host and compiler, not an architecture-independent
+guarantee. Axiom does not reclassify LLVM's vectorizer as a handwritten
+pass.
+
+### 3.2 Cache tiling
+
+Explicit matrix tiling was compared at partial and complete tile sizes
+with the same checked or unchecked route and independent full-output
+oracles. The [three-axis comparison](../metrics/RESULTS.md#explicit-matrix-tiling-experiment)
+found all 28 median ratios greater than one (1.039–3.796×).
+The loops preserved the reduction order, but the overhead of extra
+loops and altered SIMD shape mattered. A follow-up kept the full-width
+inner j loop and blocked only the i/k dimensions. The
+[follow-up measurements](../metrics/RESULTS.md#full-width-inner-loop-experiment)
+showed row/k ratios 0.732–1.014× across six graph settings, including
+one regression. At 128/32 the three-axis kernel had no packed add/multiply
+instructions in the static hot-function trace while row/k restored
+eight-lane loop-vectorization remarks and packed arithmetic. This is
+evidence about the emitted code, not a hardware cache-miss measurement
+or an automatic tiling profitability policy.
+
+### 3.3 Bounded parallel execution
+
+The [runtime](../runtime/axiom_parallel.c) owns a bounded synchronous
+team of at most 32 requested participants including the caller.
+It partitions the half-open range using quotient and remainder without
+overflow, publishes the callback and context under a mutex, waits
+for the workers to finish, and destroys the team on normal exit.
+Partial thread-setup failures roll back to a null serial handle
+before any work begins. The API rejects overlapping or reentrant
+dispatch on a live team. No user-level asynchronous semantics are
+introduced.
+
+A [verified graph legality check](../src/ir/parallel.cpp) establishes a
+narrow canonical zero-to-constant counting loop, exact checked
+same-index access inside the fixed shape, disjoint input/output
+references, nontrapping arithmetic, and no escaping loop-defined
+values. It rejects uncertain aliases, reductions, dynamic bounds,
+shifted accesses and observable operations. The native lowering outlines
+an eligible body into a private callback and passes stack-resident
+reference context into the synchronous call. The original serial
+route remains the default; `--parallel-workers N` requires `--via-ir`
+and N=1 is serial. This is not general dependence analysis.
+
+The standalone [runtime measurements](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch)
+separate setup, first dispatch, repeated work and teardown. The
+[compiled Axiom comparison](../metrics/RESULTS.md#opt-in-compiled-independent-kernels)
+times only the kernel call in source while checking every output per
+trial. On the recorded pinned host, 1,024 elements took 81.428–282.235×
+the serial median with 2–8 requested workers; at 1,000,000 elements
+the ratios were 0.476/0.420/0.480× at 2/4/8. The four-requested-worker
+median was 299.827 μs versus 713.578 μs serial, with visible dispersion.
+Actual participant count after possible fallback was not instrumented
+in the compiled experiment, so the comparison is by requested counts.
+There is no universal threshold or monotonic scalability claim.
+
+
+For a concrete trace, the [editable example](../examples/parallel.ax)
+uses this fixed-shape assignment:
+
+```text
+for i in 0..17 {
+    out[i] = a[i] + 2.0 * b[i];
+}
+```
+
+The graph dump contains a header load, less-than condition and a
+conditional terminator:
+
+```text
+bb1:
+  %7: i64 = load %5 @2:9
+  %8: bool = lt %7, %4 @2:9
+  br %8, bb2, bb3 @2:9
+```
+
+The body checks each array index against its fixed shape, loads the
+input elements, multiplies, adds, stores the computed value and
+back-transfers to the header. The store is
+`array_store %2, %10, %17 @3:9`. Selecting four requested workers
+produces the internal callback and a synchronous
+`ax_team_run` with range length 17; the ordered `total` function
+does not outline. The [raw quick-start output](../metrics/verification/compiled-parallel-quickstart.log)
+shows two dispatches (including initialization), one team creation
+and one destruction, and matching edited example results. Start-up
+is amortized across dispatches; the alternative of allocating a
+team per loop avoids passing a hidden handle through all internal
+functions but incurs setup cost per call. The implementation avoids
+global mutable state and uses one synchronous owner.
+
+The [native tests](../tests/parallel_codegen.py) compare complete
+outputs, verify serial fallback after injected pthread creation failure,
+exercise recursion, and compare checked traps. The
+[instrumented race workloads](../metrics/verification/compiled-parallel-race)
+explicitly mark compiler-emitted LLVM definitions for TSan, require
+memory instrumentation inside the outlined callback, and compare
+24,836 outputs across four runs. No diagnostics were recorded.
+These tests are not verification of race freedom for arbitrary programs.
+
+A [generated native differential](../metrics/verification/parallel-generated.jsonl)
+adds 56 distinct source programs, each executed in five native modes.
+Twenty candidates outlined and 36 dependent or unsupported kernels
+remained serial in the inspected graph-route module. Multiple
+output arrays, repeated writes, nonmultiple extents, heap-sized
+arrays, same and forwarded aliases, dynamic bounds, ordered reductions
+and six checked traps were compared with independent arithmetic and
+diagnostic oracles. Unary-negated zero is compared byte-for-byte,
+not normalized. The 280 native mode outcomes are not 280 distinct
+programs or additional fuzz executions. [Method](DEVELOPMENT.md#generated-native-parallel-differential).
+
+## 4. Evaluation methodology and baseline data
+
+The [benchmark protocol](../bench/README.md) distinguishes checked
+and explicitly unchecked optimization levels, uses paired kernel time
+and process time, records flags, hosts, checksums, inputs and exit codes,
+and retains distributions rather than one selected fastest observation.
+Baseline timings compare the original compiler to equivalent C++,
+scalar Python and NumPy. In the baseline, all twelve unchecked O3
+Axiom/C++ ratios met 1.3× and the median was 0.940×; the measured
+range was 0.499–1.127×. Python/Axiom speedups varied by workload.
+These figures describe the baseline measured revision and host,
+not the new graph and runtime. See [every case and raw trial](../metrics/RESULTS.md#kernel-timings).
+The independent graph, SIMD, tiling and parallel experiments revisit
+workloads and are not counted as additional multi-language baseline cases.
+
+The local verification matrix uses Clang/GCC release and debug as
+well as ASan/UBSan. Compiler source coverage reached 96.45% lines
+and 92.77% branches after the generated differential checks. All 107 CTest groups passed in each of five configurations and the coverage build.
+Leak detection was disabled locally. Separate standalone runtime
+coverage was 98.51% lines and 96.43% branches; it is not combined
+with compiler coverage. TSan tests are separate from the ASan build.
+The [nine archived fuzz campaigns](../metrics/RESULTS.md#fuzz-campaigns)
+total 19,524,577 executed inputs, including repeated inputs, and
+record no unique crash artifacts. These are counts for the actual
+recorded revisions, not proof of absence of defects. No arbitrary
+reruns or corpus replays are added to the total.
+
+## 5. Reproduction and release decision
+
+The [local playground](PLAYGROUND.md) lets a numerical programmer
+or learner inspect exact graph, CFG, passes, LLVM and assembly and
+select diagnostic locations. Its browser workflow used the actual
+local compiler and observed no external requests. It does not
+execute native programs, provide a sandbox or establish independent
+adoption.
+
+From a clean supported toolchain, first run the [README](../README.md)
+setup. Then verify:
+
+```sh
+cmake --preset release
+cmake --build --preset release
+ctest --preset release
+python3 scripts/verify.py
+bash scripts/coverage.sh
+bash scripts/quality.sh
+bash tests/reproduce.sh HEAD
+./axiom parallel examples/parallel.ax
+./axiom run examples/parallel.ax -O3 --via-ir --parallel-workers=4
+```
+
+The last command should print 20 and 204. The [benchmark guide](../bench/README.md)
+identifies the exact baseline revisions and recording commands for each
+separate performance experiment. Reproduction compares fresh
+distributions, not exact timings; the report replay instead regenerates
+reports byte-for-byte from the archived raw data. Fresh optional
+[TSan](DEVELOPMENT.md#opt-in-compiled-parallel-verification) and
+[browser workflows](DEVELOPMENT.md#local-inspection-playground-verification)
+have separate commands and dependencies.
+
+The [baseline release review](ACCEPTANCE.md) accepted the v1.0 compiler
+source requirements, not a release artifact or version tag; the binary still reports 0.1.0. The current
+experimental tree still requires review of CI for its exact head,
+permission to merge, and final supported-platform release reproduction.
+Its scalar, array, parallel and viewer paths remain opt-in or separately
+invoked. No standalone benchmark comparison warrants making an
+experimental path the default.
+
+| Extension | Evidence so far | Release constraint |
+| --- | --- | --- |
+| Baseline reproducibility and hardening | Accepted merged source, clean replay, ordering and defect regressions | Preserve direct path; no unverified tagged artifact |
+| Typed IR and CFG | Verified graph, negative tests, direct/native comparisons | Opt-in until complete review |
+| Data flow and graph passes | Liveness, constant facts, pass cross-comparisons and phase measurements | No universal runtime advantage |
+| SIMD and cache experiments | Tail/dependence tests, LLVM remarks, full matrix results, negative timings | Explicit source tiling only; no general cache or automatic tiling policy |
+| Bounded workers and native callbacks | Setup rollback, exact partitioning, native outputs, actual TSan instrumentation and requested-worker measurements | Narrow proof; uninstrumented actual worker count in the compiled measurement; keep opt-in |
+| Local tooling | Real browser/CLI checks, source navigation and diagnostics | Local trusted source, not security-certified or independently adopted |
+| Extended release evaluation | Reproducible working report with adverse results | More independent cases, clean release audit and permission/CI checks remain |
+
+The longer-term [roadmap](ROADMAP.md#quality-goals) has explicit open gaps:
+compiler source coverage meets the 95% target at the recorded snapshot,
+but the grouped test inventory includes repeated modes and does not
+establish 1,000 distinct meaningful tests; 19,524,577 of 500 million
+documented fuzz executions and 12 of 50 comparable benchmark cases are
+recorded. Line count is not an acceptance criterion. Remaining priorities
+are more meaningful comparable workloads (including SIMD tails and
+allocation/cache thresholds), broader independent generated comparisons
+and fuzz evidence targeted at real risk, followed by a clean release audit. This report is provisional and should be revised as
+new evidence lands. No final release or external adoption is claimed.

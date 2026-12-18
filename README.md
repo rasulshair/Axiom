@@ -2,7 +2,7 @@
 
 Axiom compiles numerical loops and fixed-shape arrays to native x86-64 Linux executables. Change a loop, run it with bounds checks, then inspect the LLVM IR and assembly. The compiler is written in C++20 with LLVM 18 and is in development.
 
-[Project status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Language specification](docs/SPEC.md) · [Grammar](docs/GRAMMAR.md) · [Development guide](docs/DEVELOPMENT.md) · [Verification results](metrics/RESULTS.md)
+[Project status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Language specification](docs/SPEC.md) · [Grammar](docs/GRAMMAR.md) · [Development guide](docs/DEVELOPMENT.md) · [Verification results](metrics/RESULTS.md) · [Working technical report](docs/PAPER.md)
 
 ## Quick start
 

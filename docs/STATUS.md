@@ -651,6 +651,21 @@ local leak detection disabled. Compiler source coverage is
 all 48 accepted direct-path executable digests matched the reference.
 No compiler C++ source was changed for this checkpoint.
 
+The generated differential evidence was published at
+[143c9a3](https://github.com/rasulshair/Axiom/commit/143c9a3b6cdb57db5d33e47178b08413e7ccdb2f).
+The 107 evidence checks, eight-report replay and exact staged tree
+verification passed locally; hosted CI for this revision must be checked
+separately.
+
+## Working technical evaluation
+
+The [technical report](PAPER.md) traces the direct and graph compiler paths,
+describes the proof and optimization choices, and records the actual
+baseline, negative cache-blocking results, requested-worker timings,
+generated comparisons, browser workflow and reproduction commands.
+It is a provisional evaluation of the measured revisions, not a
+release declaration or a replacement for the specification.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -662,8 +677,10 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: record the provisional
-technical paper and release-readiness evaluation with verified
-reproduction instructions and explicit measurement limitations. The viewer remains local, not a deployed
+Keep all experimental paths opt-in. Next: design fresh comparable boundary
+workloads around SIMD tails and allocation/cache thresholds, using Axiom,
+C++, scalar Python and NumPy on the same host with matched initialization,
+flags and independently checked outputs. Preserve historical data and
+do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.
