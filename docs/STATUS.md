@@ -902,21 +902,36 @@ analysis passed. The SLP checkpoint passed all four hosted jobs in
 and [PR](https://github.com/rasulshair/Axiom/actions/runs/50481541577)
 CI. No independent user feedback or deployment. See [results](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation).
 
+## Distinct test identity inventory (December 19 Pacific)
+
+The [rectangular checkpoint](https://github.com/rasulshair/Axiom/commit/fbac028fb682ec23a2c27a2472ed41daa25314a7)
+is published. The selected [test identity inventory](../metrics/test-inventory.json)
+ties 355 selected unique source or unit identities to actual passing release
+logs and validated generated native observations (17 identities retain multiple
+evidence aliases). It ignores comments and formatting
+without joining adjacent tokens, retains invalid characters, rejects duplicate
+unit definitions and retains all distinct evidence aliases. Different source
+identities are not proof of semantically independent coverage. Uninventoried
+suites, benchmark/fuzz trials and repeats across routes/configurations are
+excluded. The count must not be inflated by repeated invocations or treated
+as an exhaustive test count. All 115 CTest groups passed across five local
+configurations and coverage; local ASan/UBSan passed with leak detection
+disabled. Source line/branch coverage is unchanged at 96.49%/92.91%;
+formatting and static analysis passed. See [method](DEVELOPMENT.md#distinct-test-identities)
+and the [deduplication tests](../tests/test_identity_inventory.py).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
-The extended targets remain open: 1,000 distinct meaningful tests have not
-been established, nine distinct campaigns total 19,524,577 of 500 million
+The extended targets remain open: 355 selected test identities are documented toward the 1,000 distinct
+meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 36 of 50 comparable cases (12 original, 15 exploratory repeated SAXPY shapes and nine rectangular matrix-vector shapes); 21 follow the ten-run Hyperfine protocol.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: build a conservative, reproducible
-distinct test-identity inventory from actual passing release results and
-validated generated native records, deduplicating across routes and
-configurations. Do not infer profitability from static counts or measure
+Keep all experimental paths opt-in. Next: validate rectangular matrix-vector operations with order-sensitive f64 inputs, including cancellation, signed zero and separate multiplication/addition, against the baseline and experimental paths. Do not infer profitability from static counts or measure
 progress by repeated runs.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration

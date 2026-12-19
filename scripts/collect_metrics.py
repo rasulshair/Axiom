@@ -34,6 +34,7 @@ from unroll_evidence import validate as validate_unroll
 from storage_evidence import validate as validate_storage
 from slp_evidence import validate as validate_slp
 from matvec_evidence import validate as validate_matvec
+from test_inventory import inventory as build_test_inventory
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -281,7 +282,9 @@ def report():
     line = coverage['lines']['percent']
     branch = coverage['branches']['percent']
     median = statistics.median(ratios)
-    write('summary.json', dict(source=inv['source'], checks=release['checks'], line_coverage=line,
+    identities = build_test_inventory(ROOT)
+    write('test-inventory.json', identities)
+    write('summary.json', dict(distinct_test_identities=identities['unique_test_identities'], source=inv['source'], checks=release['checks'], line_coverage=line,
           branch_coverage=branch, fuzz_executions=executions, fuzz_cpu_hours=cpu, crash_files=len(crashes),
           source_fuzz_executions=source_inputs, logic_fuzz_executions=logic, flow_fuzz_executions=flow,
           execute_fuzz_executions=execute, array_fuzz_executions=array_runs,
@@ -338,6 +341,13 @@ def report():
               'The sanitizer matrix completed without an ASan or UBSan report. '
               'Check the [recorded options](verification/matrix.json) for local settings. '
               'Leak detection was disabled for the original local sandbox. Hosted CI uses its own settings.',
+              '', '## Distinct test identities', '',
+              f"The [selected identity inventory](test-inventory.json) records {identities['unique_test_identities']} unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.",
+              'Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.',
+              '', '|Primary category|Selected identities|', '|---|---:|']
+    for category, count in identities['categories'].items():
+        lines.append(f'|{category}|{count}|')
+    lines += ['', '[Inventory method and replay](../docs/DEVELOPMENT.md#distinct-test-identities).',
               '', '## Fuzz campaigns', '',
               '|Target|Log|Seconds|CPU seconds|Executions|Saved files|Exit|',
               '|---|---|---:|---:|---:|---:|---:|']

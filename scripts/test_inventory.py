@@ -1,0 +1,202 @@
+"""A conservative, reproducible inventory of explicitly verified test identities."""
+import hashlib
+import gzip
+import json
+import os
+from pathlib import Path
+import re
+import tempfile
+import sys
+from collections import Counter
+
+# Axiom has no string literals or block comments. Keep every token, including
+# invalid non-whitespace characters; do not concatenate adjacent tokens.
+TOKEN = re.compile(r'//[^\n]*|[A-Za-z_][A-Za-z0-9_]*|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]*)?|->|\.\.|==|!=|<=|>=|&&|\|\||[^ \n\t\r]')
+PASS_LINE = re.compile(r'^\s*\d+/\d+ Test\s*#\s*\d+:\s+(\S+)\s+\.+\s+Passed\s+', re.M)
+PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks')
+UNIT = re.compile(r'\bTEST\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)')
+
+
+def sha(value):
+    return hashlib.sha256(value).hexdigest()
+
+
+def token_id(source):
+    return sha(json.dumps([t.group() for t in TOKEN.finditer(source) if not t.group().startswith('//')],
+                          ensure_ascii=False,separators=(',',':')).encode())
+
+
+def need(condition, detail):
+    if not condition:
+        raise ValueError('distinct test inventory: '+detail)
+
+
+class Inventory:
+    def __init__(self):
+        self.entries={}
+
+    def add(self, category, case_id, evidence, source_sha, expected_sha=None, expected_kind=None):
+        record=dict(category=category, evidence=evidence, source_sha256=source_sha)
+        if expected_sha is not None:
+            need(re.fullmatch(r'[0-9a-f]{64}',expected_sha) and expected_kind,'invalid expected digest')
+            record.update(expected_sha256=expected_sha,expected_kind=expected_kind)
+        key=('unit:' if category=='unit' else 'axiom:')+case_id
+        aliases=self.entries.setdefault(key,[])
+        # Unit identities are never merged between duplicate definitions.
+        need(not(category=='unit' and aliases), 'duplicate unit name '+case_id)
+        if record not in aliases:aliases.append(record)
+
+    def axiom(self, category, source, evidence, expected=None, expected_digest=None):
+        need(expected is None or expected_digest is None,'ambiguous expected oracle')
+        self.add(category,token_id(source),evidence,sha(source.encode()),
+                 expected_digest if expected_digest is not None else sha(expected.encode()) if expected is not None else None,
+                 'binary64-sequence' if expected_digest is not None else 'utf8-oracle' if expected is not None else None)
+
+    def result(self):
+        entries=[dict(id=k,primary_category=min((r['category'] for r in v),key=lambda c:(PRIORITY.index(c) if c in PRIORITY else len(PRIORITY),c)),
+                      observations=sorted(v,key=lambda r:(r['category'],r['evidence'],r['source_sha256'],r.get('expected_sha256',''))))
+                 for k,v in sorted(self.entries.items())]
+        categories=Counter(entry['primary_category'] for entry in entries)
+        return dict(schema=1, unique_test_identities=len(entries),
+                    categories=dict(sorted(categories.items())), entries=entries,
+                    scope='Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.')
+
+
+def passing_groups(log,expected_count):
+    groups=PASS_LINE.findall(log)
+    need(len(groups)==len(set(groups))==expected_count and
+         '100% tests passed, 0 tests failed' in log,'incomplete release results')
+    return groups
+
+
+def inventory(root=Path('.')):
+    # Some existing historical validators intentionally resolve checked-in
+    # file paths relative to project root; keep their context consistent.
+    root=Path(root).resolve()
+    for folder in ('bench','tests','scripts'):
+        p=str(root/folder)
+        if p not in sys.path:sys.path.insert(0,p)
+    prior=Path.cwd()
+    try:
+        os.chdir(root)
+        return _inventory(root)
+    finally:
+        os.chdir(prior)
+
+
+def _inventory(root):
+    from graph_evidence import (validate_scalar_paths, validate_constant_paths, validate_call_paths,
+                                validate_builtin_paths, validate_procedure_paths,validate_array_paths,
+                                validate_alias_paths)
+    from parallel_generated_evidence import validate_parallel_generated
+    from ir_native import cases as scalar_cases
+    from ir_constants import cases as constant_cases, source_text
+    from ir_calls import cases as call_cases
+    from ir_builtins import cases as builtin_cases
+    from ir_procedures import cases as procedure_cases
+    from ir_arrays import cases as array_cases
+    from ir_aliases import cases as alias_cases
+    from parallel_generated import cases as parallel_cases, case, oracle_error
+    from simd_evidence import simd_results
+    from ir_simd import EXTENTS, expected as simd_expected, source_text as simd_source
+    from tiling_evidence import read_tiling_rows, tiling_table, validate_tiling_correctness
+    from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
+    from ir_tiling import CASES as TILE_CASES, oracle as tile_oracle, output_digest
+    from compare_tiling import generate as tile_source
+    from row_blocks import row_source
+
+    root=root.resolve(); verification=root/'metrics/verification'; inv=Inventory()
+    release=verification/'release.log'; detail=(verification/'release-detail.log').read_text()
+    matrix=json.loads((verification/'matrix.json').read_text())
+    need(all(c['returncode']==0 for c in matrix['release']['commands']), 'release command failed')
+    groups=passing_groups(release.read_text(),matrix['release']['ctest_count'])
+    need({'golden','syntax','types','examples','ir_constants','parallel_generated','ir_tiling','ir_row_blocks'}<=set(groups), 'missing required test group')
+    unit={}
+    for f in sorted([*(root/'tests/unit').glob('*.cpp'),root/'tests/fuzz/logic.cpp']):
+        text=f.read_text()
+        for suite,name in UNIT.findall(text):
+            key=suite+'.'+name
+            need(key not in unit,'duplicate unit definition '+key)
+            unit[key]=(f,sha(text.encode()))
+    need(set(unit)=={n for n in groups if '.' in n},'unit definitions do not match actual pass inventory')
+    for name,(f,fingerprint) in sorted(unit.items()):
+        inv.add('unit',name,f.relative_to(root).as_posix()+'#'+name,fingerprint)
+    lit=sorted((root/'tests/lit').rglob('*.ax'))
+    need(f'Total Discovered Tests: {len(lit)}' in detail and re.search(rf'(?m)^\s*Passed:\s*{len(lit)}\s',detail),'lit count mismatch')
+    for f in lit:
+        text=f.read_text();need('// RUN:' in text, 'lit file without executable check')
+        inv.axiom('golden',text,f.relative_to(root).as_posix())
+    for f in sorted((root/'tests/errors').glob('*.ax')):
+        text=f.read_text();need(text.startswith('// ERROR: ') and re.search(rf'(?m)^{re.escape(f.name)} PASS$',detail),'unverified negative case '+f.name)
+        inv.axiom('negative',text,f.relative_to(root).as_posix(),text.splitlines()[0].removeprefix('// ERROR: '))
+    for f in sorted((root/'examples').glob('*.ax')):
+        text=f.read_text();out=f.with_suffix('.out').read_text()
+        need(re.search(rf'(?m)^{re.escape(f.name)} .* PASS$',detail),'unverified example '+f.name)
+        inv.axiom('example',text,f.relative_to(root).as_posix(),out)
+
+    def read(name):return [json.loads(line) for line in (verification/name).read_text().splitlines()]
+    def add_archive(category, filename, validator, generated):
+        rows=read(filename);count=validator(rows)
+        cases=list(generated)
+        need(count==len(cases),'archive case count '+filename)
+        for name,text,expected in cases:
+            inv.axiom(category,text,'metrics/verification/'+filename+'#'+name,json.dumps(expected,separators=(',',':')))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        def scalar():
+            for p,ans in scalar_cases(root/'tests/lit/ir/native.ax',Path(tmp)):
+                yield p.name,p.read_text(),ans
+        add_archive('scalar','scalar-paths.jsonl',validate_scalar_paths,scalar())
+    add_archive('constant','constant-paths.jsonl',validate_constant_paths,
+                ((name,source_text(body),answer) for name,body,answer,_ in constant_cases()))
+    for cat,filename,validator,generator,fixture in (
+        ('call','call-paths.jsonl',validate_call_paths,call_cases,'calls.ax'),
+        ('builtin','builtin-paths.jsonl',validate_builtin_paths,builtin_cases,'numerics.ax'),
+        ('procedure','procedure-paths.jsonl',validate_procedure_paths,procedure_cases,'procedures.ax'),
+        ('array','array-paths.jsonl',validate_array_paths,array_cases,'array_kernel.ax'),
+        ('alias','alias-paths.jsonl',validate_alias_paths,alias_cases,'array_alias.ax')):
+        add_archive(cat,filename,validator,generator(root/'tests/lit/ir'/fixture))
+    rows=read('parallel-generated.jsonl');count,_,_,_=validate_parallel_generated(rows)
+    generated=list(parallel_cases());need(len(generated)==count,'parallel inventory mismatch')
+    for i,(kind,n) in enumerate(generated):
+        src,output,_,trap=case(kind,n,i)
+        inv.axiom('parallel-generated',src,f'metrics/verification/parallel-generated.jsonl#{kind}-{n}',
+                  json.dumps([2 if trap else 0,output,oracle_error(src,n,trap)],separators=(',',':')))
+    # Count actual independently checked test source variants, not benchmark
+    # timings or alternative compiler modes. The archived validators prove
+    # the observations match the current generators and expected values.
+    simd_rows=[json.loads(line) for line in gzip.decompress((verification/'simd-paths.jsonl.gz').read_bytes()).splitlines()]
+    simd_count,_=simd_results(simd_rows)
+    need(simd_count==len(EXTENTS),'SIMD case inventory mismatch')
+    fixture=(root/'tests/lit/ir/simd_tails.ax').read_text()
+    for n in EXTENTS:
+        inv.axiom('simd',simd_source(fixture,n),f'metrics/verification/simd-paths.jsonl.gz#{n}',json.dumps(simd_expected(n)))
+    th,_=tiling_table(read_tiling_rows(verification/'tiling-runtime'))
+    rh,_,_=row_blocks_tables(read_row_blocks(verification/'row-blocks-runtime'))
+    validate_tiling_correctness(json.loads((verification/'tiling-correctness.json').read_text()),
+                                (verification/'tiling-correctness.log').read_bytes(),th)
+    validate_row_blocks_correctness(json.loads((verification/'row-blocks-correctness.json').read_text()),
+                                    (verification/'row-blocks-correctness.log').read_bytes(),rh)
+    for n,tile in TILE_CASES:
+        for pattern in ('ordinary','cancellation'):
+            want=output_digest(tile_oracle(n,pattern))
+            for tiled in (False,True):
+                inv.axiom('tiling',tile_source(n,tile,pattern,tiled),
+                          f'metrics/verification/tiling-correctness.log#{n}-{tile}-{pattern}-{tiled}',expected_digest=want)
+            inv.axiom('row-blocks',row_source(n,tile,pattern,'row-k'),
+                      f'metrics/verification/row-blocks-correctness.log#{n}-{tile}-{pattern}',expected_digest=want)
+    result=inv.result()
+    result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
+                                ('release.log','release-detail.log','matrix.json')}
+    return result
+
+
+def verify_snapshot(record, root=Path('.')):
+    """Refuse a summary or case list that differs from verified inputs."""
+    actual=inventory(root)
+    need(record==actual,'saved identities differ from verified inputs')
+    return actual['unique_test_identities']
+
+
+if __name__=='__main__':
+    print(json.dumps(inventory(Path(__file__).resolve().parents[1]),indent=2))

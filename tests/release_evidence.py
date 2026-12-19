@@ -760,5 +760,23 @@ class GeneratedParallelEvidence(unittest.TestCase):
             metrics.validate_parallel_generated(self.rows)
 
 
+class TestIdentityEvidence(unittest.TestCase):
+    def setUp(self):
+        import test_inventory
+        self.verify = test_inventory.verify_snapshot
+        self.record = json.loads((ROOT/'metrics/test-inventory.json').read_text())
+
+    def test_complete(self):
+        self.assertEqual(self.verify(self.record, ROOT), len(self.record['entries']))
+
+    def test_count_and_duplicate_rejected(self):
+        self.record['unique_test_identities'] += 1
+        with self.assertRaisesRegex(ValueError,'saved identities differ'):
+            self.verify(self.record, ROOT)
+        self.record['entries'].append(self.record['entries'][0])
+        with self.assertRaisesRegex(ValueError,'saved identities differ'):
+            self.verify(self.record, ROOT)
+
+
 if __name__ == '__main__':
     unittest.main()
