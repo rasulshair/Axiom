@@ -449,3 +449,40 @@ contains its own host, compiler and source digests, per-sample timing and
 output hashes and actual length-32 IR and assembly. The report compares
 three unchanged executable references against the preceding archive.
 See [Results](../metrics/RESULTS.md#explicit-llvm-slp-comparison).
+
+## Rectangular matrix-vector accumulation
+
+Nine shapes cover short inner reductions around eight lanes, swapped odd
+rectangular shapes, and matrix storage below/at/above 64 KiB. All modes
+accumulate `y[i] += A[i,k] * x[k]` into the same initialized vector.
+The row and column loop orders each preserve increasing k for every y[i]
+and use the same row-major input storage. C++ uses strict FP contraction
+settings, Axiom retains the language's ordered arithmetic, and Python
+scalar follows row order. NumPy computes the library dot product into a
+preallocated scratch vector before adding it to y. That different
+arithmetic order is exactly equivalent for the selected bounded integer
+f64 inputs, not in general. Output initialization and printing occur
+outside the timer; every output is checked against an independent
+integer oracle. Hyperfine takes one warmup and ten measured runs per
+mode and shape, pinned to one logical core. Mode order rotates across
+shapes; trials within a mode are grouped. A small shell capture wrapper
+is included in the end-to-end timing, and writes distinct stdout/stderr
+files using the Hyperfine iteration ID; the internal kernel timer does
+not include that wrapper. The raw archive includes every exit, time and
+validated output digest, CPU/core count, visible RAM, SIMD, OS and LLVM
+version. A repeated shape with a different traversal or compiler
+policy counts as one workload.
+
+```sh
+python3 bench/matvec_bench.py --compiler build/release/axc \
+  --reference ../accepted/build/release/axc --output /tmp/matvec-new.json
+python3 tests/matvec_checks.py
+```
+
+Build `../accepted` from the accepted [reference revision](../docs/ACCEPTANCE.md)
+with matching runtime and toolchain. The runner rejects a wrong reference
+revision. Record a new archive rather than overwrite the historical record.
+The checks replay the tracked evidence. Full output hashes, host and
+individual kernel/process timings are retained in the
+[archive](../metrics/verification/matvec-bench.json); see the
+[results](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation).

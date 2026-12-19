@@ -1,10 +1,10 @@
 {
   "tokei": {
-    "bench": 1829,
+    "bench": 2054,
     "include": 233,
     "playground": 551,
     "runtime": 200,
-    "scripts": 2699,
+    "scripts": 2829,
     "src/ast": 36,
     "src/backend": 230,
     "src/diag": 21,
@@ -15,12 +15,12 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 5125
+    "tests": 5214
   },
   "axiom_lines": {
     "tests": 623,
     "bench": 120,
-    "examples": 119
+    "examples": 141
   },
   "source": 3537,
   "ast": [

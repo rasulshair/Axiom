@@ -277,11 +277,11 @@ Note: Google Test filter = ExecuteGraph.CompareAllPasses
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteGraph
 [ RUN      ] ExecuteGraph.CompareAllPasses
-[       OK ] ExecuteGraph.CompareAllPasses (1 ms)
-[----------] 1 test from ExecuteGraph (1 ms total)
+[       OK ] ExecuteGraph.CompareAllPasses (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
+[==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -290,11 +290,11 @@ Note: Google Test filter = ExecuteArrays.IndependentSourceModel
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteArrays
 [ RUN      ] ExecuteArrays.IndependentSourceModel
-[       OK ] ExecuteArrays.IndependentSourceModel (1 ms)
-[----------] 1 test from ExecuteArrays (1 ms total)
+[       OK ] ExecuteArrays.IndependentSourceModel (0 ms)
+[----------] 1 test from ExecuteArrays (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
+[==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -732,11 +732,11 @@ Note: Google Test filter = IR.PlainContinuation
 [----------] Global test environment set-up.
 [----------] 1 test from IR
 [ RUN      ] IR.PlainContinuation
-[       OK ] IR.PlainContinuation (1 ms)
-[----------] 1 test from IR (1 ms total)
+[       OK ] IR.PlainContinuation (0 ms)
+[----------] 1 test from IR (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
+[==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -905,7 +905,7 @@ Note: Google Test filter = IRArrays.VerifyReferenceArguments
 [----------] 1 test from IRArrays (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1208,7 +1208,7 @@ type9.ax PASS
 -- Testing: 41 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 16.32s
+Testing Time: 16.48s
 
 Total Discovered Tests: 41
   Passed: 41 (100.00%)
@@ -1232,6 +1232,9 @@ fit.ax ['-O2', '--unchecked'] PASS
 matmul.ax ['-O0'] PASS
 matmul.ax ['-O3'] PASS
 matmul.ax ['-O2', '--unchecked'] PASS
+matvec.ax ['-O0'] PASS
+matvec.ax ['-O3'] PASS
+matvec.ax ['-O2', '--unchecked'] PASS
 mean.ax ['-O0'] PASS
 mean.ax ['-O3'] PASS
 mean.ax ['-O2', '--unchecked'] PASS
@@ -1264,6 +1267,11 @@ PASS examples matmul -O1
 PASS examples matmul -O2 --no-fold
 PASS examples matmul -O3 --no-dce
 PASS examples matmul -O3 --unchecked -march=native
+PASS examples matvec -O0
+PASS examples matvec -O1
+PASS examples matvec -O2 --no-fold
+PASS examples matvec -O3 --no-dce
+PASS examples matvec -O3 --unchecked -march=native
 PASS examples mean -O0
 PASS examples mean -O1
 PASS examples mean -O2 --no-fold
@@ -1330,6 +1338,11 @@ PASS examples matmul -O0 --via-ir --ir-cprop
 PASS examples matmul -O0 --via-ir --ir-dse
 PASS examples matmul -O3 --via-ir --ir-cprop --ir-dse
 PASS examples matmul -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples matvec -O0 --via-ir
+PASS examples matvec -O0 --via-ir --ir-cprop
+PASS examples matvec -O0 --via-ir --ir-dse
+PASS examples matvec -O3 --via-ir --ir-cprop --ir-dse
+PASS examples matvec -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
 PASS examples mean -O0 --via-ir
 PASS examples mean -O0 --via-ir --ir-cprop
 PASS examples mean -O0 --via-ir --ir-dse
@@ -1569,7 +1582,7 @@ PASS 56 distinct generated programs across 5 native modes; exact full outputs an
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 1.039s
+Ran 12 tests in 1.022s
 
 OK
 
@@ -1579,7 +1592,7 @@ Constant propagation graph and native comparisons PASS
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 3.833s
+Ran 13 tests in 3.659s
 
 OK
 
@@ -1649,6 +1662,12 @@ PASS explicit SLP numerical cases, strict FP, traps, SIMD dependence oracles, pa
 
 PASS explicit unroll policies, checked and unchecked numerical cases, strict FP, trap and launcher
 
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.134s
+
+OK
+
 ...........
 ----------------------------------------------------------------------
 Ran 11 tests in 0.195s
@@ -1657,28 +1676,28 @@ OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.151s
+Ran 11 tests in 0.105s
 
 OK
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.154s
+Ran 10 tests in 0.131s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.114s
+Ran 14 tests in 0.108s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.154s
+Ran 14 tests in 0.152s
 
 OK
 
 Inventory order, record preservation and failed scan recovery PASS
 
-Relocated compiler, runtime and example PASS
+Relocated compiler, runtime, fit and rectangular matvec examples PASS

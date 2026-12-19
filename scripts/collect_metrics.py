@@ -33,6 +33,7 @@ from boundary_evidence import validate as validate_boundary
 from unroll_evidence import validate as validate_unroll
 from storage_evidence import validate as validate_storage
 from slp_evidence import validate as validate_slp
+from matvec_evidence import validate as validate_matvec
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -252,6 +253,8 @@ def report():
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
     boundary_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in boundary]
+    matvec = validate_matvec(read('verification/matvec-bench.json'), ROOT)
+    matvec_ratios = [r['times']['direct-row']['median']/r['times']['cpp-row']['median'] for r in matvec]
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -284,7 +287,9 @@ def report():
           execute_fuzz_executions=execute, array_fuzz_executions=array_runs,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
           within_target=passed, cases=len(rows), median_ratio=median,
-          boundary_cases=len(boundary), comparable_cases=len(rows)+len(boundary),
+          boundary_cases=len(boundary), matvec_cases=len(matvec), comparable_cases=len(rows)+len(boundary)+len(matvec),
+          full_hyperfine_protocol_cases=len(rows)+len(matvec), exploratory_paired_cases=len(boundary),
+          matvec_within_target=sum(r <= 1.3 for r in matvec_ratios),
           boundary_within_target=sum(r <= 1.3 for r in boundary_ratios)))
     lines = ['# Axiom verification results', '',
              f'**{passed} of {len(rows)} cases** met the 1.3× C++ kernel time target. '
@@ -722,6 +727,46 @@ def report():
     lines += ['', 'The new switch remains experimental; the interaction with loop unrolling and the '
               'different shapes can be unfavorable. Shared-host results do not establish a general '
               'profitability rule. [Reproduction](../bench/README.md#explicit-llvm-slp-comparison).']
+    lines += ['', '## Rectangular matrix-vector accumulation', '',
+              f'The [rectangular cohort](verification/matvec-bench.json) adds {len(matvec)} distinct '
+              'matrix-vector workloads. C++ and Axiom row and column loop orders use the same '
+              'row-major storage and preserve increasing k operation order per output. The Python '
+              'scalar follows the row order, while NumPy uses its library matmul then adds the dot '
+              'to y, equivalent for these exact bounded integer-valued f64 inputs only. '
+              'This library comparison is not a claim of general floating-point equivalence. '
+              'Every output element matched the independent integer oracle, with one accepted-reference '
+              'run and one warmup plus ten Hyperfine measured runs per mode per shape. '
+              'All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.', '',
+              f'Across the original and extended suites there are {len(rows)+len(boundary)+len(matvec)} comparable distinct workloads, of which {len(rows)+len(matvec)} use the specification’s ten-run Hyperfine protocol. The {len(boundary)} earlier experimental SAXPY shapes use seven paired measured rounds and do not establish that full protocol. No historical host metadata was backfilled.', '',
+              f'{sum(r <= 1.3 for r in matvec_ratios)} of {len(matvec)} direct unchecked row medians '
+              f'met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. '
+              'Row and column loop orders are alternate implementations of each case, not additional cases.', '',
+              '|Rows×cols|Direct row / C++ row|Graph checked row / C++ row|Graph row / C++ row|SLP row / graph row|',
+              '|---|---:|---:|---:|---:|']
+    for row in matvec:
+        med = {m:v['median'] for m,v in row['times'].items()}
+        ratios = [med[m]/med['cpp-row'] for m in ('direct-row','graph-row-checked','graph-row')]+[med['graph-row-slp']/med['graph-row']]
+        lines.append(f"|{row['rows']}×{row['cols']}|" + '|'.join(f'{v:.3f}×' for v in ratios) + '|')
+    lines += ['', '|Rows×cols|C++ column / row|Graph column / row|SLP column / graph column|Graph checked column / C++ column|Python / C++ row|NumPy / C++ row|',
+              '|---|---:|---:|---:|---:|---:|---:|']
+    for row in matvec:
+        med = {m:v['median'] for m,v in row['times'].items()}
+        ratios = [med[a]/med[b] for a,b in (('cpp-column','cpp-row'),('graph-column','graph-row'),
+                  ('graph-column-slp','graph-column'),('graph-column-checked','cpp-column'),
+                  ('python','cpp-row'),('numpy','cpp-row'))]
+        lines.append(f"|{row['rows']}×{row['cols']}|" + '|'.join(f'{v:.3f}×' for v in ratios) + '|')
+    lines += ['', 'Kernel and complete-process dispersion (ms). Each cell is median / sample stddev / minimum.', '',
+              '|Rows×cols|Mode|Kernel|Process (Hyperfine)|', '|---|---|---:|---:|']
+    for row in matvec:
+        for mode,t in row['times'].items():
+            kernel = ' / '.join(f"{t[key]*1e3:.6f}" for key in ('median','stddev','low'))
+            process = ' / '.join(f"{t[key]:.6f}" for key in ('process_ms','process_stddev_ms','process_min_ms'))
+            lines.append(f"|{row['rows']}×{row['cols']}|{mode}|{kernel}|{process}|")
+    lines += ['', 'Initialization and full output are outside the kernel timer. All raw '
+              'warmups, measured samples, process times, flags, oracle hashes and compiler '
+              'identities are retained; loop order and SLP remain experimental alternatives, '
+              'not an automatic policy. Shared-host data include short timer intervals. '
+              '[Reproduction](../bench/README.md#rectangular-matrix-vector-accumulation).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

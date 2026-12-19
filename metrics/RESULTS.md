@@ -36,16 +36,16 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 113 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 114 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
 |unit|86|
 |lit|41|
 |negative|86|
-|differential|65|
-|graph_differential|65|
-|examples|21|
+|differential|70|
+|graph_differential|70|
+|examples|24|
 |driver|1|
 |inventory|1|
 |version|1|
@@ -83,15 +83,15 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,537 C++ code lines across src/ and include/. Tests have 5125 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,537 C++ code lines across src/ and include/. Tests have 5214 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|1829|
+|bench|2054|
 |include|233|
 |playground|551|
 |runtime|200|
-|scripts|2699|
+|scripts|2829|
 |src/ast|36|
 |src/backend|230|
 |src/diag|21|
@@ -102,7 +102,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|5125|
+|tests|5214|
 
 ## Compilation
 
@@ -554,3 +554,141 @@ Static add instructions between timer calls at n=32:
 |slp-late|0|64|
 
 The new switch remains experimental; the interaction with loop unrolling and the different shapes can be unfavorable. Shared-host results do not establish a general profitability rule. [Reproduction](../bench/README.md#explicit-llvm-slp-comparison).
+
+## Rectangular matrix-vector accumulation
+
+The [rectangular cohort](verification/matvec-bench.json) adds 9 distinct matrix-vector workloads. C++ and Axiom row and column loop orders use the same row-major storage and preserve increasing k operation order per output. The Python scalar follows the row order, while NumPy uses its library matmul then adds the dot to y, equivalent for these exact bounded integer-valued f64 inputs only. This library comparison is not a claim of general floating-point equivalence. Every output element matched the independent integer oracle, with one accepted-reference run and one warmup plus ten Hyperfine measured runs per mode per shape. All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.
+
+Across the original and extended suites there are 36 comparable distinct workloads, of which 21 use the specification’s ten-run Hyperfine protocol. The 15 earlier experimental SAXPY shapes use seven paired measured rounds and do not establish that full protocol. No historical host metadata was backfilled.
+
+9 of 9 direct unchecked row medians met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. Row and column loop orders are alternate implementations of each case, not additional cases.
+
+|Rows×cols|Direct row / C++ row|Graph checked row / C++ row|Graph row / C++ row|SLP row / graph row|
+|---|---:|---:|---:|---:|
+|3×7|0.726×|0.726×|0.726×|1.000×|
+|3×8|0.760×|0.760×|0.760×|1.000×|
+|3×9|0.787×|0.787×|0.787×|1.000×|
+|31×33|0.986×|0.997×|0.995×|0.999×|
+|33×31|0.187×|0.163×|0.198×|0.892×|
+|64×127|0.998×|0.998×|1.089×|0.917×|
+|64×128|1.061×|0.997×|1.022×|0.980×|
+|64×129|0.997×|1.000×|1.000×|1.142×|
+|128×64|0.815×|0.820×|0.820×|1.000×|
+
+|Rows×cols|C++ column / row|Graph column / row|SLP column / graph column|Graph checked column / C++ column|Python / C++ row|NumPy / C++ row|
+|---|---:|---:|---:|---:|---:|---:|
+|3×7|1.000×|1.001×|1.000×|0.725×|221.039×|210.201×|
+|3×8|1.000×|1.001×|1.117×|0.763×|211.379×|180.553×|
+|3×9|1.000×|1.000×|0.999×|0.787×|207.507×|164.089×|
+|31×33|1.029×|0.637×|1.308×|0.615×|195.918×|4.146×|
+|33×31|1.088×|3.183×|1.558×|0.580×|190.208×|4.166×|
+|64×127|0.640×|0.549×|1.000×|0.935×|123.849×|0.583×|
+|64×128|1.767×|1.645×|1.052×|1.035×|118.625×|0.559×|
+|64×129|0.639×|0.594×|1.000×|1.009×|119.765×|0.564×|
+|128×64|1.236×|1.486×|1.002×|0.986×|154.335×|0.686×|
+
+Kernel and complete-process dispersion (ms). Each cell is median / sample stddev / minimum.
+
+|Rows×cols|Mode|Kernel|Process (Hyperfine)|
+|---|---|---:|---:|
+|3×7|cpp-row|0.046615 / 0.000027 / 0.046590|1.998356 / 0.140711 / 1.796807|
+|3×7|cpp-column|0.046610 / 0.017473 / 0.046600|1.762816 / 0.072442 / 1.694613|
+|3×7|direct-row|0.033826 / 0.031089 / 0.033771|1.378772 / 0.217315 / 1.129442|
+|3×7|graph-row-checked|0.033840 / 0.080853 / 0.033781|1.134089 / 0.112140 / 1.104103|
+|3×7|graph-row|0.033821 / 0.000805 / 0.033761|1.208121 / 0.084503 / 1.109110|
+|3×7|graph-row-slp|0.033836 / 0.017638 / 0.033811|1.252117 / 0.120451 / 1.135241|
+|3×7|graph-column-checked|0.033811 / 0.000073 / 0.033781|1.166573 / 0.175117 / 1.119367|
+|3×7|graph-column|0.033841 / 0.011281 / 0.033800|1.241596 / 0.075072 / 1.157905|
+|3×7|graph-column-slp|0.033841 / 0.000064 / 0.033801|1.198230 / 0.115614 / 1.111885|
+|3×7|python|10.303727 / 0.322429 / 10.067200|21.980103 / 0.317040 / 21.470996|
+|3×7|numpy|9.798516 / 0.427190 / 9.570773|70.255882 / 11.262363 / 68.636392|
+|3×8|cpp-column|0.053260 / 0.005301 / 0.053250|1.971777 / 0.284516 / 1.772601|
+|3×8|direct-row|0.040496 / 0.007579 / 0.040451|1.232653 / 0.115047 / 1.123813|
+|3×8|graph-row-checked|0.040476 / 0.006696 / 0.040431|1.284020 / 0.219724 / 1.153178|
+|3×8|graph-row|0.040491 / 0.050993 / 0.040451|1.304241 / 0.116797 / 1.194971|
+|3×8|graph-row-slp|0.040501 / 0.000021 / 0.040471|1.177660 / 0.364403 / 1.120078|
+|3×8|graph-column-checked|0.040657 / 0.012611 / 0.040511|1.267109 / 0.118135 / 1.169212|
+|3×8|graph-column|0.040517 / 0.027263 / 0.040491|1.436465 / 0.545273 / 1.188011|
+|3×8|graph-column-slp|0.045263 / 0.000776 / 0.044397|1.797158 / 0.721387 / 1.364106|
+|3×8|python|11.261195 / 0.178720 / 10.946186|21.544507 / 0.483995 / 20.979545|
+|3×8|numpy|9.618986 / 0.307210 / 9.432786|72.239722 / 2.901303 / 67.967544|
+|3×8|cpp-row|0.053275 / 0.000171 / 0.053250|1.768240 / 0.079134 / 1.729216|
+|3×9|direct-row|0.047171 / 0.007599 / 0.047141|1.155151 / 0.100986 / 1.122631|
+|3×9|graph-row-checked|0.047161 / 0.005678 / 0.047131|1.173999 / 0.155335 / 1.140559|
+|3×9|graph-row|0.047171 / 0.005979 / 0.047151|1.171275 / 0.055523 / 1.123693|
+|3×9|graph-row-slp|0.047161 / 0.005739 / 0.047132|1.151836 / 0.054555 / 1.122431|
+|3×9|graph-column-checked|0.047161 / 0.000030 / 0.047091|1.131990 / 0.052638 / 1.116242|
+|3×9|graph-column|0.047191 / 0.008690 / 0.047161|1.232096 / 0.089781 / 1.141440|
+|3×9|graph-column-slp|0.047141 / 0.000816 / 0.047071|1.205387 / 0.094043 / 1.125736|
+|3×9|python|12.431923 / 3.152113 / 12.056477|23.699235 / 14.081432 / 21.995422|
+|3×9|numpy|9.830718 / 0.210504 / 9.497932|75.937048 / 6.749240 / 71.569021|
+|3×9|cpp-row|0.059911 / 0.013765 / 0.059901|1.831866 / 0.090128 / 1.754083|
+|3×9|cpp-column|0.059911 / 0.080102 / 0.059910|1.899422 / 0.355895 / 1.765570|
+|31×33|graph-row-checked|0.084802 / 0.049402 / 0.083296|1.376520 / 0.132667 / 1.260249|
+|31×33|graph-row|0.084617 / 0.026297 / 0.084047|1.311411 / 0.102080 / 1.175021|
+|31×33|graph-row-slp|0.084527 / 0.000803 / 0.083726|1.325237 / 0.092097 / 1.210835|
+|31×33|graph-column-checked|0.053786 / 0.015875 / 0.053691|1.211230 / 0.250680 / 1.168150|
+|31×33|graph-column|0.053871 / 0.012738 / 0.053691|1.267044 / 0.103579 / 1.154489|
+|31×33|graph-column-slp|0.070466 / 0.005985 / 0.070116|1.244331 / 0.089596 / 1.153598|
+|31×33|python|16.657535 / 5.649010 / 15.920559|28.521021 / 5.940922 / 26.926654|
+|31×33|numpy|0.352506 / 0.040937 / 0.331159|64.502824 / 2.215504 / 61.414981|
+|31×33|cpp-row|0.085023 / 0.022904 / 0.084027|1.797303 / 0.104608 / 1.751529|
+|31×33|cpp-column|0.087462 / 0.019497 / 0.087161|1.913032 / 0.108002 / 1.751840|
+|31×33|direct-row|0.083796 / 0.024617 / 0.083045|1.250610 / 0.163382 / 1.177355|
+|33×31|graph-row|0.016831 / 0.001516 / 0.013801|1.513116 / 0.083195 / 1.411917|
+|33×31|graph-row-slp|0.015008 / 0.001488 / 0.012188|1.189046 / 0.113202 / 1.108981|
+|33×31|graph-column-checked|0.053581 / 0.006507 / 0.053401|1.160889 / 0.112520 / 1.129672|
+|33×31|graph-column|0.053571 / 0.005656 / 0.053481|1.227044 / 0.254683 / 1.145946|
+|33×31|graph-column-slp|0.083456 / 0.006131 / 0.082995|1.177359 / 0.096601 / 1.158005|
+|33×31|python|16.155066 / 0.525124 / 15.703610|27.279367 / 1.307552 / 26.609823|
+|33×31|numpy|0.353798 / 0.041654 / 0.333512|64.563403 / 2.939850 / 59.483064|
+|33×31|cpp-row|0.084934 / 0.005267 / 0.083956|1.898566 / 0.701290 / 1.794254|
+|33×31|cpp-column|0.092399 / 0.031678 / 0.092089|2.035727 / 0.342944 / 1.774894|
+|33×31|direct-row|0.015879 / 0.020113 / 0.012740|1.326063 / 1.050044 / 1.241961|
+|33×31|graph-row-checked|0.013881 / 0.001661 / 0.013670|1.192752 / 0.078312 / 1.096322|
+|64×127|graph-row-slp|0.141088 / 0.018584 / 0.139600|1.500666 / 0.200427 / 1.288842|
+|64×127|graph-column-checked|0.084513 / 0.001529 / 0.084438|1.402734 / 0.232691 / 1.226709|
+|64×127|graph-column|0.084532 / 0.006794 / 0.084397|1.445063 / 0.162325 / 1.224805|
+|64×127|graph-column-slp|0.084537 / 0.049045 / 0.084437|1.359288 / 0.414317 / 1.234760|
+|64×127|python|17.500183 / 4.209212 / 16.156994|31.529070 / 4.576199 / 28.711440|
+|64×127|numpy|0.082414 / 0.016786 / 0.079590|63.735947 / 25.984555 / 61.556738|
+|64×127|cpp-row|0.141303 / 0.005783 / 0.141153|2.373662 / 0.253772 / 1.855876|
+|64×127|cpp-column|0.090371 / 0.000121 / 0.090196|2.054130 / 0.243237 / 1.845311|
+|64×127|direct-row|0.141018 / 0.038627 / 0.140943|1.383570 / 0.169685 / 1.335782|
+|64×127|graph-row-checked|0.141067 / 0.035017 / 0.140882|1.343695 / 0.092277 / 1.261311|
+|64×127|graph-row|0.153857 / 0.078514 / 0.140983|1.365358 / 0.160430 / 1.292497|
+|64×128|graph-column-checked|0.260914 / 0.074289 / 0.236566|1.815200 / 0.214859 / 1.366790|
+|64×128|graph-column|0.240012 / 0.017041 / 0.237387|1.534568 / 0.416983 / 1.397657|
+|64×128|graph-column-slp|0.252535 / 0.059423 / 0.237218|1.653607 / 0.209772 / 1.363775|
+|64×128|python|16.932573 / 0.500834 / 16.382319|28.125867 / 0.652780 / 26.989865|
+|64×128|numpy|0.079780 / 0.070898 / 0.077326|62.366363 / 35.944768 / 60.780488|
+|64×128|cpp-row|0.142740 / 0.021982 / 0.142665|2.104962 / 0.136723 / 1.888887|
+|64×128|cpp-column|0.252200 / 0.006330 / 0.249646|2.017641 / 0.086413 / 1.954476|
+|64×128|direct-row|0.151504 / 0.032204 / 0.142375|1.403275 / 0.111936 / 1.348222|
+|64×128|graph-row-checked|0.142364 / 0.033820 / 0.142224|1.379414 / 0.118991 / 1.256224|
+|64×128|graph-row|0.145884 / 0.037320 / 0.142285|1.443731 / 0.301117 / 1.267841|
+|64×128|graph-row-slp|0.142905 / 0.015694 / 0.142344|1.332609 / 0.187703 / 1.254841|
+|64×129|graph-column|0.085900 / 0.012763 / 0.085809|1.315412 / 0.083491 / 1.224054|
+|64×129|graph-column-slp|0.085915 / 0.006834 / 0.085809|1.335287 / 0.156934 / 1.216914|
+|64×129|python|17.317058 / 1.988647 / 16.423777|29.585785 / 13.266012 / 28.744482|
+|64×129|numpy|0.081503 / 0.001474 / 0.079029|66.030437 / 5.146336 / 62.376634|
+|64×129|cpp-row|0.144592 / 0.069895 / 0.144468|2.109534 / 0.160616 / 1.866393|
+|64×129|cpp-column|0.092449 / 0.033345 / 0.092349|2.035803 / 0.066731 / 1.965462|
+|64×129|direct-row|0.144212 / 0.056107 / 0.144067|1.366334 / 0.092469 / 1.315763|
+|64×129|graph-row-checked|0.144613 / 0.034643 / 0.144428|1.506556 / 0.240698 / 1.366208|
+|64×129|graph-row|0.144658 / 0.041222 / 0.144498|1.415258 / 0.099576 / 1.327230|
+|64×129|graph-row-slp|0.165129 / 0.018782 / 0.144487|1.357536 / 0.112731 / 1.297426|
+|64×129|graph-column-checked|0.093326 / 0.047199 / 0.085839|1.387576 / 0.114903 / 1.223894|
+|128×64|graph-column-slp|0.147387 / 0.025807 / 0.146942|1.486235 / 0.107676 / 1.310265|
+|128×64|python|18.637071 / 2.825094 / 16.877773|32.106347 / 8.544901 / 29.667658|
+|128×64|numpy|0.082835 / 0.018071 / 0.077627|65.652285 / 3.694441 / 62.974739|
+|128×64|cpp-row|0.120757 / 0.045093 / 0.120482|2.106600 / 0.222057 / 1.883278|
+|128×64|cpp-column|0.149210 / 0.016230 / 0.148834|2.051151 / 0.137066 / 1.844890|
+|128×64|direct-row|0.098414 / 0.072421 / 0.097858|1.351902 / 0.114702 / 1.254871|
+|128×64|graph-row-checked|0.099079 / 0.017294 / 0.098409|1.375673 / 0.166098 / 1.223093|
+|128×64|graph-row|0.098994 / 0.037436 / 0.098468|1.363640 / 0.151008 / 1.231366|
+|128×64|graph-row-slp|0.098994 / 0.018680 / 0.098438|1.327386 / 0.125968 / 1.222372|
+|128×64|graph-column-checked|0.147167 / 0.029907 / 0.146822|1.368117 / 0.098158 / 1.280560|
+|128×64|graph-column|0.147136 / 0.039781 / 0.147031|1.444662 / 0.126057 / 1.269954|
+
+Initialization and full output are outside the kernel timer. All raw warmups, measured samples, process times, flags, oracle hashes and compiler identities are retained; loop order and SLP remain experimental alternatives, not an automatic policy. Shared-host data include short timer intervals. [Reproduction](../bench/README.md#rectangular-matrix-vector-accumulation).

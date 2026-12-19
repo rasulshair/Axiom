@@ -2,6 +2,8 @@
 
 ## Unreleased · December 19, 2026
 
+- Add an editable, installable rectangular matrix-vector example and nine matched matrix-vector workloads comparing loop order and explicit SLP.
+
 - Add graph-only opt-in LLVM SLP vectorization at O2/O3, with separate loop-schedule controls, numerical differential checks and paired evidence.
 
 - Compare automatic-duration C++ array objects against vector storage and retain executable code-size evidence for the existing boundary workloads.

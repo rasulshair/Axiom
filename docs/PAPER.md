@@ -347,3 +347,18 @@ SLP and late unroll did not produce the same gain. Length 31 remains slower
 than C++ despite improvement over the graph. These are exact-output checked
 observations on the same workloads, not new cases or an Axiom-authored
 vectorization pass; no general automatic tuning policy follows from them.
+
+### Transfer to rectangular matrix-vector accumulation
+
+The [nine-shape cohort](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation)
+compares both row and column loop orders with the same row-major matrix
+and increasing k arithmetic for each output. All eleven modes used an
+independent full-output oracle; the NumPy library variant changes grouping
+only on the exact integer-valued f64 inputs. Direct row medians all met
+the 1.3× target in this cohort, but the large 33×31 advantage is not
+a proven general optimization. SLP and loop order both depend on shape;
+row SLP at 64×129 regressed 1.142× and column SLP at 33×31 regressed
+1.558×, while row SLP at 64×127 measured 0.917×. The final cohort
+uses ten measured Hyperfine runs and includes full host metadata, unlike
+the earlier seven-run exploratory paired SAXPY study. This evidence extends numerical coverage without choosing an
+automatic policy.

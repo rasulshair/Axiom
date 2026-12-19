@@ -20,6 +20,16 @@ The first run builds the compiler in `build/quickstart`. Later runs reuse that b
 
 The example fits a straight line to five measurements. It prints three lines, `2` for the slope, `1` for the intercept and `11` for the predicted value at x = 5. Change `predict(samples, 5.0)` to `predict(samples, 6.0)` and run it again. The prediction becomes `13`. Replace the five sample values to fit your own equally spaced readings.
 
+The [rectangular matrix-vector example](examples/matvec.ax) multiplies a 3×4 matrix by a four-element vector:
+
+```bash
+./axiom run examples/matvec.ax
+./axiom run examples/matvec.ax -O3 --via-ir --ir-slp
+./axiom asm examples/matvec.ax -O3 --via-ir --ir-slp
+```
+
+Expect `6`, `14`, and `22`. Change `x[1]` from `0.0` to `3.0` to get `12`, `32`, and `52`. The experimental SLP flag enables LLVM's vectorization pass for optimized graph code; it is not a language requirement or guaranteed speedup. Remove the flags to run the verified default backend.
+
 ### Install locally (optional)
 
 After the quick start, install into a dedicated directory you own. Choose an unused prefix and run the example from a scratch directory.

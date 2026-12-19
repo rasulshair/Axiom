@@ -851,21 +851,73 @@ and static analysis passing. The container-control checkpoint passed all four ho
 [Design](DESIGN.md#explicit-llvm-slp-experiment) and
 [Results](../metrics/RESULTS.md#explicit-llvm-slp-comparison).
 
+## Rectangular matrix-vector workflow and benchmark (December 19 Pacific)
+
+The SLP checkpoint was published at
+[f5d67ef](https://github.com/rasulshair/Axiom/commit/f5d67ef740f4fe1d6d9f767a7a70dfd814536f22).
+The [editable 3×4 example](../examples/matvec.ax) supplies independent
+expected output and a documented input edit. Both direct and experimental
+graph runs are tested; the installed example is packaged with its expected
+output and exercised after relocating the installation. Its independent
+[C++ reference](../bench/cpp/matvec_example_reference.cpp) derives the
+three dot products without reusing the Axiom implementation. Five focused
+CTest groups (examples, direct/graph differential, installation and archive)
+passed, including the previous missing-installation regression.
+
+The [rectangular cohort](../metrics/verification/matvec-bench.json)
+adds nine distinct shapes, including column tails, odd rectangular
+strides and matrix sizes around the 64 KiB allocation threshold. Both
+C++ and Axiom row/column orders preserve increasing k for each output,
+with the same row-major storage and strict contraction settings. Python
+scalar uses the row order; NumPy computes dot products separately then
+adds to y, exact on these bounded integer-valued f64 inputs only. All
+1,089 full-output observations passed (99 warmups, 990 measured), plus
+nine accepted-reference runs and identical direct executable digests.
+An earlier 792-observation paired preflight is excluded; all 81 native
+executable hashes matched between the preflight and final Hyperfine
+cohort. The final cohort has ten measured runs per mode and shape, with
+mode order rotated between shapes, and full required host metadata.
+Twenty [archive and workload checks](../tests/matvec_checks.py) passed.
+All nine direct unchecked row medians were within 1.3× C++ row in
+this shared-host cohort (0.187–1.061×). The unusually favorable 33×31
+case warrants code-generation investigation, not a universal speed claim.
+SLP does not reliably improve a different kernel family: at 64×127
+row SLP measured 0.917× default graph, while at 64×129 row SLP
+measured 1.142× default graph and at 33×31 column SLP measured
+1.558× the default column graph. Graph column/row ranged from
+0.549× to 3.183×. Loop-order and layout overhead are not isolated
+from register allocation and compiler transformations. Neither alternate
+loop order nor SLP should be automatically selected from this data.
+The 15 earlier SAXPY cases are distinct paired exploratory comparisons
+with seven timed runs; they lack full Hyperfine protocol and complete
+core-count/RAM provenance. The original 12 plus these nine are the 21
+cases using the full ten-run Hyperfine protocol; do not claim all 36
+meet it. No historical host fields are backfilled. A clean test-disabled checkout ran the original and edited example,
+emitted graph and assembly, and ran the relocated installed example.
+All 114 CTest groups passed across five local configurations and
+coverage; local ASan/UBSan passed with leak detection disabled.
+Line/branch coverage was 96.49%/92.91%, and formatting and static
+analysis passed. The SLP checkpoint passed all four hosted jobs in
+[push](https://github.com/rasulshair/Axiom/actions/runs/50481535835)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50481541577)
+CI. No independent user feedback or deployment. See [results](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
 The extended targets remain open: 1,000 distinct meaningful tests have not
 been established, nine distinct campaigns total 19,524,577 of 500 million
-executions, and the benchmark inventory has 27 of 50 comparable cases (12 original and 15 new).
+executions, and the benchmark inventory has 36 of 50 comparable cases (12 original, 15 exploratory repeated SAXPY shapes and nine rectangular matrix-vector shapes); 21 follow the ten-run Hyperfine protocol.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: test transfer of the explicit
-SLP policy to a separate meaningful numerical workload family with
-rectangular/odd-stride shapes, independent full-output reference and
-checked/unchecked graph modes. Do not infer profitability from static counts.
+Keep all experimental paths opt-in. Next: build a conservative, reproducible
+distinct test-identity inventory from actual passing release results and
+validated generated native records, deduplicating across routes and
+configurations. Do not infer profitability from static counts or measure
+progress by repeated runs.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.

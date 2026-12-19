@@ -383,3 +383,22 @@ to the explicit unroll option.
 
 [Design](DESIGN.md#explicit-llvm-slp-experiment) ·
 [Measured comparison](../metrics/RESULTS.md#explicit-llvm-slp-comparison).
+
+## Running a rectangular matrix-vector product
+
+The [3-by-4 matrix example](../examples/matvec.ax) implements a row-wise
+matrix-vector product without external libraries. Its four input vector
+values multiply the matching elements of each matrix row. Inspect both
+native paths and the explicit SLP alternative:
+
+```sh
+./axiom run examples/matvec.ax
+./axiom graph examples/matvec.ax --ir-cprop --ir-dse
+./axiom ir examples/matvec.ax -O3 --via-ir --ir-slp
+```
+
+The outputs are `6`, `14`, and `22`. Edit the second vector entry from
+`0.0` to `3.0`; each row now contributes that column's value three more
+times and the outputs become `12`, `32`, and `52`. The benchmark
+[compares row and column traversal](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation)
+without changing the order of additions for an individual output.
