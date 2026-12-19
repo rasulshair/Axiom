@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 18, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 19, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -666,21 +666,64 @@ generated comparisons, browser workflow and reproduction commands.
 It is a provisional evaluation of the measured revisions, not a
 release declaration or a replacement for the specification.
 
+## Matched vector-tail and array-boundary benchmarks (December 19 Pacific)
+
+The fresh build of development at `fe6d202` passed the original 107 release
+CTest groups and reproduced all eight archived reports twice. Push
+[CI](https://github.com/rasulshair/Axiom/actions/runs/50294270345) and
+[PR CI](https://github.com/rasulshair/Axiom/actions/runs/50294276850)
+passed at that exact head. The accepted reference `d0daefd` was built
+separately in a clean worktree.
+
+The [new workload and protocol](../bench/README.md#matched-repeated-saxpy-boundary-workloads)
+cover 15 distinct repeated SAXPY sizes in five triplets, including
+nonmultiple SIMD lengths, 32 and 512 KiB two-array working sets and the
+64 KiB per-array storage boundary. Six modes run on one CPU, including
+C++, scalar Python, NumPy, direct checked and unchecked Axiom and the
+opt-in graph unchecked path. A separate accepted-compiler execution
+was checked for every case. All 720 mode observations (90 warmups,
+630 measured) and all 15 reference outputs matched the independent
+signed arithmetic oracle byte-for-byte. A preflight was superseded
+after formatting the source, and is excluded from these counts.
+[Raw samples](../metrics/verification/boundary-bench.json) include the
+source and binary hashes, raw timing lines, process wall times and
+full output hashes, which the [replay validator](../scripts/boundary_evidence.py)
+reconstructs. The [14 focused tests](../tests/boundary_checks.py) passed,
+including corrupted or missing evidence mutations. The edited 9-element
+example printed the independently expected nine values.
+
+The new cohort is separate from the 12-case historical comparison.
+Eleven of 15 direct unchecked medians met the 1.3× C++ target. The
+ratios ranged from 0.940 to 3.658×, with the greatest regressions at
+31–33 elements. Small timings include repeated loop overhead, and
+hardware cache misses and allocation latency were not separately
+measured. The original benchmark totals are preserved; the combined
+inventory has 27 distinct comparable workloads. The independent
+numerical result is required before a performance sample is accepted.
+
+All 108 CTest groups passed in each of five
+[configurations](../metrics/verification/matrix.json) and the
+[coverage build](../metrics/coverage-tests.log); ASan/UBSan passed with
+local leak detection disabled. Compiler coverage remains 96.45% lines
+and 92.77% branches. Formatting and static analysis passed; all 48
+accepted direct-path executable hashes matched. No compiler implementation
+changed in this measurement checkpoint.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
 The extended targets remain open: 1,000 distinct meaningful tests have not
 been established, nine distinct campaigns total 19,524,577 of 500 million
-executions, and the benchmark inventory has 12 of 50 comparable cases.
+executions, and the benchmark inventory has 27 of 50 comparable cases (12 original and 15 new).
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: design fresh comparable boundary
-workloads around SIMD tails and allocation/cache thresholds, using Axiom,
-C++, scalar Python and NumPy on the same host with matched initialization,
-flags and independently checked outputs. Preserve historical data and
-do not count reruns as distinct cases. The viewer remains local, not a deployed
+Keep all experimental paths opt-in. Next: investigate the short-loop
+31–33-element repeated SAXPY regressions using emitted LLVM IR and
+assembly, including unrolling and loop versioning, followed by paired
+verified measurements if an independently justified improvement is found.
+Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.

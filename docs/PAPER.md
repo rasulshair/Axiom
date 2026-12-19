@@ -308,9 +308,13 @@ The longer-term [roadmap](ROADMAP.md#quality-goals) has explicit open gaps:
 compiler source coverage meets the 95% target at the recorded snapshot,
 but the grouped test inventory includes repeated modes and does not
 establish 1,000 distinct meaningful tests; 19,524,577 of 500 million
-documented fuzz executions and 12 of 50 comparable benchmark cases are
-recorded. Line count is not an acceptance criterion. Remaining priorities
-are more meaningful comparable workloads (including SIMD tails and
-allocation/cache thresholds), broader independent generated comparisons
-and fuzz evidence targeted at real risk, followed by a clean release audit. This report is provisional and should be revised as
+documented fuzz executions and 27 of 50 comparable benchmark cases are
+recorded. The additional [15 repeated SAXPY workloads](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads)
+are a separate matched cohort. Eleven direct unchecked medians met the 1.3×
+C++ goal; the remaining four include short-loop regressions. The two-array
+working-set experiment did not measure hardware cache misses or allocation
+latency. Line count is not an acceptance criterion. Remaining priorities
+are investigation of the short-loop code generation, more comparable
+workloads, broader independent generated comparisons and fuzz evidence
+targeted at real risk, followed by a clean release audit. This report is provisional and should be revised as
 new evidence lands. No final release or external adoption is claimed.

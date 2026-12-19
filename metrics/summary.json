@@ -17,5 +17,8 @@
   "mean_dce_percent": 3.6363636363636362,
   "within_target": 12,
   "cases": 12,
-  "median_ratio": 0.9402508117422275
+  "median_ratio": 0.9402508117422275,
+  "boundary_cases": 15,
+  "comparable_cases": 27,
+  "boundary_within_target": 11
 }

@@ -309,3 +309,66 @@ Actual thread count after possible serial fallback is not instrumented;
 table labels describe requested counts. First dispatch includes any
 remaining worker wakeup. No additional multi-language benchmark cases
 are counted. [Results](../metrics/RESULTS.md#opt-in-compiled-independent-kernels).
+
+## Matched repeated SAXPY boundary workloads
+
+The separate December 19 cohort measures a repeated update
+`b[i] = 3*a[i] + b[i]` with signed, exactly representable f64 inputs.
+It tests lengths immediately below, at and above 8 and 32 (SIMD tails
+and short loops), 2048 (32 KiB total for two arrays), 8192 (64 KiB
+per-array allocation boundary), and 32768 (512 KiB total working set).
+These are controlled working-set sizes, not measured cache-capacity
+or cache-miss thresholds. All three sizes in a triplet use the same
+number of repetitions. Mutating the output on each repetition prevents
+discarding the work as identical stores. C++ uses compile-time extents,
+the same arithmetic order, `-O3 -march=native -ffp-contract=off`;
+Axiom uses the direct checked/unchecked and opt-in graph unchecked
+routes. Scalar Python uses lists of floats and NumPy uses float64 arrays
+with preallocated scratch storage for separate multiplication and
+addition. NumPy therefore moves additional data. There is no claim of
+identical allocation mechanisms or generated instructions.
+
+The closed-form integer oracle independently computes each final
+element. Output comparison is exact and checks all elements after
+every process, including warmups and the untimed correctness run on
+the accepted v1.0 compiler. All timed children use the same logical
+CPU and single-thread library environment variables. Each shape has
+one warmup and seven measured rotated rounds per mode. Initialization
+and output are outside kernel time. Process time includes startup,
+initialization and output, so it is not a kernel-only measure.
+Small triplets time many updates rather than a single call, and may
+expose timer resolution, loop overhead or unrolling effects. The
+archived raw record pins the compiler/reference, sources, flags,
+machine, times and complete output hashes. Replay reconstructs the
+expected stdout from each raw timing line and every output value.
+Repeated modes and trials never add new cases.
+
+Generate an editable nine-element case and inspect or execute it:
+
+```sh
+python3 bench/boundary_bench.py source 9 2 > /tmp/boundary.ax
+./axiom run /tmp/boundary.ax -O3 --via-ir --ir-cprop --ir-dse
+./axiom asm /tmp/boundary.ax -O3
+```
+
+The first printed number is the measured duration in seconds. The
+nine subsequent elements are `-20 -13 -6 1 8 10 17 -18 -11`.
+
+Build the accepted revision in a separate worktree at
+`d0daefdde1502682b19a494c4e697a227745a6b8` and the measured development
+revision (see the record). With Clang 18, Python and NumPy installed,
+choose an available logical CPU and run:
+
+```sh
+python3 bench/boundary_bench.py record --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --core 0 \
+  --output /tmp/boundary-bench.json
+python3 tests/boundary_checks.py
+```
+
+Record to a fresh location. The tests replay the tracked evidence
+without needing NumPy and reject missing cases, changed outputs,
+bad timing, reordered samples, wrong flags and failed processes.
+Fresh timings are expected to vary. The initial twelve-case baseline
+and its target evaluation remain unchanged; the new cohort has its
+own table in [results](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads).

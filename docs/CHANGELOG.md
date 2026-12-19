@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · December 19, 2026
+
+- Add matched repeated SAXPY boundary measurements across four languages, checked and unchecked native paths, and full-output replay against the accepted compiler and an independent oracle.
+
 ## Unreleased · December 18, 2026
 
 - Compare [generated independent and dependent kernels](DEVELOPMENT.md#generated-native-parallel-differential) across five native modes, including exact signed zeros and checked index diagnostics.

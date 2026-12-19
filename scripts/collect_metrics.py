@@ -29,6 +29,7 @@ from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from parallel_generated_evidence import validate_parallel_generated
+from boundary_evidence import validate as validate_boundary
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -244,6 +245,8 @@ def report():
     validate_playground(playground,(METRICS/'verification/playground-browser.log').read_bytes())
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
+    boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
+    boundary_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in boundary]
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -275,7 +278,9 @@ def report():
           source_fuzz_executions=source_inputs, logic_fuzz_executions=logic, flow_fuzz_executions=flow,
           execute_fuzz_executions=execute, array_fuzz_executions=array_runs,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
-          within_target=passed, cases=len(rows), median_ratio=median))
+          within_target=passed, cases=len(rows), median_ratio=median,
+          boundary_cases=len(boundary), comparable_cases=len(rows)+len(boundary),
+          boundary_within_target=sum(r <= 1.3 for r in boundary_ratios)))
     lines = ['# Axiom verification results', '',
              f'**{passed} of {len(rows)} cases** met the 1.3× C++ kernel time target. '
              f'The median of the per-case ratios was {median:.3f}×. '
@@ -595,6 +600,28 @@ def report():
               'hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr '
               'digests. Repeated modes do not count as distinct programs; these are not timed cases or '
               'additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).']
+    lines += ['', '## Matched repeated SAXPY boundary workloads', '',
+              f'The [December 19 cohort](verification/boundary-bench.json) adds {len(boundary)} distinct '
+              f'repeated f64 SAXPY workloads to the {len(rows)} historical cases. These are separate from '
+              'the original single-call timings. Each shape is run with the accepted compiler for '
+              'correctness, then with six modes in rotated order, one warmup and seven measured samples '
+              'per mode on a single pinned logical CPU. The full signed output of every process is '
+              'compared byte-for-byte with an integer oracle. '
+              f'{sum(r <= 1.3 for r in boundary_ratios)} of {len(boundary)} new unchecked direct medians '
+              f'met the 1.3× C++ target (range {min(boundary_ratios):.3f}–{max(boundary_ratios):.3f}×). '
+              'Initialization, allocation and output printing are outside kernel timing; process timing '
+              'includes them. NumPy uses a preallocated temporary and two array passes. '
+              'The shared-host observations include regressions; the experiment does not isolate cache '
+              'misses, allocation latency or the effect of any individual optimization. '
+              '[Method and reproduction](../bench/README.md#matched-repeated-saxpy-boundary-workloads).',
+              '', 'Kernel median in microseconds for all repetitions (min–max in parentheses). '
+              'Individual kernel and process samples, flags, output digests and toolchain are archived.',
+              '', '|Length|Repeats|C++|Axiom checked|Axiom unchecked|Graph unchecked|Python|NumPy|Direct/C++|',
+              '|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for row, ratio in zip(boundary, boundary_ratios):
+        cells = [f"{v['median']:.3f} ({v['low']:.3f}–{v['high']:.3f})"
+                 for v in row['times'].values()]
+        lines.append(f"|{row['n']}|{row['repeats']}|" + '|'.join(cells) + f'|{ratio:.3f}×|')
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

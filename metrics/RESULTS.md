@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 107 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 108 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -83,15 +83,15 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,504 C++ code lines across src/ and include/. Tests have 4591 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,504 C++ code lines across src/ and include/. Tests have 4656 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|1359|
+|bench|1571|
 |include|231|
 |playground|539|
 |runtime|200|
-|scripts|2289|
+|scripts|2393|
 |src/ast|36|
 |src/backend|221|
 |src/diag|21|
@@ -102,7 +102,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|4591|
+|tests|4656|
 
 ## Compilation
 
@@ -408,3 +408,27 @@ The [browser record](verification/playground-browser.json) pins exact viewer/tes
 ## Generated native parallel differential checks
 
 The [deterministic generator](../tests/parallel_generated.py) executed 56 distinct source programs in 5 native modes (direct O3, serial graph, requested-four-worker O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent expectation: 20 outlined kernels and 36 rejected kernels. All full output bytes, including negative zero, matched the independently constructed arithmetic oracle. The 6 trapping cases also matched exact source location, diagnostic and exit code for every mode. The programs cover multiple outputs, repeated stores, nonmultiple lengths, heap-sized arrays, repeated and forwarded aliases, shifted access, dynamic bounds and ordered reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr digests. Repeated modes do not count as distinct programs; these are not timed cases or additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).
+
+## Matched repeated SAXPY boundary workloads
+
+The [December 19 cohort](verification/boundary-bench.json) adds 15 distinct repeated f64 SAXPY workloads to the 12 historical cases. These are separate from the original single-call timings. Each shape is run with the accepted compiler for correctness, then with six modes in rotated order, one warmup and seven measured samples per mode on a single pinned logical CPU. The full signed output of every process is compared byte-for-byte with an integer oracle. 11 of 15 new unchecked direct medians met the 1.3× C++ target (range 0.940–3.658×). Initialization, allocation and output printing are outside kernel timing; process timing includes them. NumPy uses a preallocated temporary and two array passes. The shared-host observations include regressions; the experiment does not isolate cache misses, allocation latency or the effect of any individual optimization. [Method and reproduction](../bench/README.md#matched-repeated-saxpy-boundary-workloads).
+
+Kernel median in microseconds for all repetitions (min–max in parentheses). Individual kernel and process samples, flags, output digests and toolchain are archived.
+
+|Length|Repeats|C++|Axiom checked|Axiom unchecked|Graph unchecked|Python|NumPy|Direct/C++|
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|7|8192|6.700 (6.690–6.710)|7.251 (7.231–7.471)|7.271 (7.251–7.391)|7.211 (7.210–7.241)|2223.058 (2182.448–2491.213)|7264.382 (7074.206–11332.059)|1.085×|
+|8|8192|6.690 (6.680–6.691)|8.382 (8.323–8.502)|8.372 (8.353–8.383)|8.332 (8.293–8.432)|2403.700 (2308.618–2641.148)|7041.186 (6927.615–7474.929)|1.251×|
+|9|8192|6.690 (6.680–28.432)|9.515 (9.454–9.625)|9.494 (9.464–9.564)|9.444 (9.415–9.524)|2920.809 (2711.594–3952.854)|7143.399 (6850.889–7363.171)|1.419×|
+|31|2048|2.604 (2.544–2.804)|8.403 (8.373–8.603)|8.383 (8.363–8.412)|8.372 (8.333–8.593)|2074.264 (2016.728–2678.975)|1794.873 (1752.159–1899.542)|3.219×|
+|32|2048|2.294 (2.263–2.524)|8.413 (8.373–38.668)|8.392 (8.363–8.543)|8.422 (8.393–8.643)|2039.341 (2000.163–3433.211)|1834.383 (1767.502–2237.951)|3.658×|
+|33|2048|2.584 (2.543–2.814)|9.174 (9.144–9.304)|9.124 (9.054–9.424)|9.194 (9.053–9.284)|2201.175 (2058.841–2718.475)|1889.977 (1752.119–2182.438)|3.531×|
+|2047|128|33.981 (33.961–34.302)|27.611 (27.031–60.711)|33.721 (26.860–130.147)|27.592 (26.900–60.452)|10039.692 (9804.718–10566.526)|239.922 (211.379–568.587)|0.992×|
+|2048|128|26.409 (26.330–26.560)|21.722 (21.573–103.156)|31.938 (21.562–32.900)|21.792 (21.563–32.969)|10377.000 (9789.274–10911.034)|233.692 (207.853–249.536)|1.209×|
+|2049|128|26.310 (26.120–26.360)|26.520 (26.229–32.198)|26.981 (26.350–101.503)|32.569 (26.240–54.532)|10185.612 (10123.057–13159.121)|235.284 (210.457–247.953)|1.026×|
+|8191|32|41.723 (41.463–42.094)|40.010 (37.346–55.944)|39.209 (37.356–43.876)|42.454 (37.507–58.248)|10348.737 (9943.418–10884.154)|120.732 (117.617–150.647)|0.940×|
+|8192|32|36.515 (36.425–36.595)|36.726 (35.563–43.566)|42.685 (35.574–116.806)|41.733 (35.563–71.778)|10449.289 (10177.000–13871.674)|118.929 (118.138–152.990)|1.169×|
+|8193|32|36.515 (36.395–41.222)|41.893 (41.632–42.655)|42.074 (41.573–114.442)|41.783 (41.643–146.921)|12213.958 (10938.105–43644.755)|121.182 (119.741–196.536)|1.152×|
+|32767|8|46.149 (44.918–47.762)|45.899 (45.389–46.200)|46.360 (45.358–54.772)|45.488 (45.018–48.102)|10617.643 (10350.411–11689.948)|116.986 (107.723–133.782)|1.005×|
+|32768|8|43.846 (43.535–55.163)|46.179 (44.717–47.472)|46.640 (45.008–49.074)|46.460 (45.298–65.959)|10360.107 (10109.027–14476.888)|113.451 (110.717–117.387)|1.064×|
+|32769|8|44.436 (43.225–45.348)|44.928 (44.447–46.200)|45.538 (44.908–84.497)|45.208 (44.587–108.032)|10561.600 (10100.996–16704.363)|139.000 (111.749–219.982)|1.025×|
