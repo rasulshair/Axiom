@@ -920,18 +920,40 @@ disabled. Source line/branch coverage is unchanged at 96.49%/92.91%;
 formatting and static analysis passed. See [method](DEVELOPMENT.md#distinct-test-identities)
 and the [deduplication tests](../tests/test_identity_inventory.py).
 
+## Ordered rectangular floating-point correctness (December 19 Pacific)
+
+The [test identity checkpoint](https://github.com/rasulshair/Axiom/commit/16a9fe48b670106379a48d39464f3c72b5290fc4)
+is published. The [rectangular f64 tests](../tests/ir_matvec_fp.py) compare six
+generated source variants (three shapes, two loop orders) with independently
+evaluated scalar binary64 arithmetic. The 3×1 case distinguishes rounding
+each multiplication from contraction to a fused multiply-add and preserves
+signed zero. The 7×4 and 5×9 cases expose order-sensitive cancellation, odd
+strides and exceptional values. NaN sign/payload are not asserted. A compiled
+reversed reduction is rejected by the oracle. All 66 native observations
+(ten current modes plus accepted O0 per source) matched, including native
+target direct and graph SLP paths. Six [archive checks](../tests/matvec_fp_checks.py)
+passed. The identity checkpoint had all four hosted jobs green in both
+[push](https://github.com/rasulshair/Axiom/actions/runs/50483842957) and
+[PR](https://github.com/rasulshair/Axiom/actions/runs/50483846405) CI.
+All 117 CTest groups passed across five configurations and coverage.
+ASan/UBSan passed with leak detection disabled locally; 96.49% line and
+92.91% branch coverage, formatting and static analysis passed. The six
+new source identities bring the selected inventory to 361.
+No compiler behavior or benchmark timings changed; flags remain
+opt-in. See [raw outputs](../metrics/verification/matvec-fp.json).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
-The extended targets remain open: 355 selected test identities are documented toward the 1,000 distinct
+The extended targets remain open: 361 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 36 of 50 comparable cases (12 original, 15 exploratory repeated SAXPY shapes and nine rectangular matrix-vector shapes); 21 follow the ten-run Hyperfine protocol.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: validate rectangular matrix-vector operations with order-sensitive f64 inputs, including cancellation, signed zero and separate multiplication/addition, against the baseline and experimental paths. Do not infer profitability from static counts or measure
+Keep all experimental paths opt-in. Next: replace the incomplete earlier SAXPY timing protocol with a separately archived ten-run Hyperfine remeasurement of the same workloads; preserve the earlier raw evidence and do not count the workloads twice. Do not infer profitability from static counts or measure
 progress by repeated runs.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration

@@ -73,6 +73,26 @@ proof of different semantics; review the represented behavior rather than
 optimizing for the count. Benchmark and fuzz workloads, repeat flag runs and
 repeat configurations do not inflate the inventory.
 
+### Rectangular floating-point correctness
+
+`ctest --test-dir build/release -R 'ir_matvec_fp|matvec_fp_evidence' --output-on-failure`
+runs the generated small rectangular kernels and validates the archived full
+outputs, respectively. To record a new comparison including the independently
+built accepted compiler, run:
+
+```sh
+python3 tests/ir_matvec_fp.py build/release/axc \
+  --reference /path/to/accepted/build/release/axc --evidence /tmp/matvec-fp.json
+```
+
+The independent Python model evaluates multiplication and addition separately
+and visits each element in increasing shared-dimension order. Hexadecimal
+binary64 identities preserve signed zero; infinities are distinguished and
+NaN payload/sign are deliberately unspecified. The archive validator rejects
+changed expectations, absent compiler modes, failed runs and source changes.
+A deliberately reversed compiled reduction must fail the same oracle. This
+is correctness evidence, not performance or additional fuzz evidence.
+
 ## Minimal Ubuntu installation check
 
 In a clean Ubuntu 24.04 environment, install only the packages in the [quick start](../README.md#quick-start). Run `bash tests/quickstart.sh` in a fresh source checkout. This deliberately runs outside CTest so the test, coverage and benchmark dependencies cannot mask a missing build dependency. It refuses to reuse a pre-existing quick-start build.

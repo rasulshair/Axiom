@@ -13,7 +13,7 @@ from collections import Counter
 # invalid non-whitespace characters; do not concatenate adjacent tokens.
 TOKEN = re.compile(r'//[^\n]*|[A-Za-z_][A-Za-z0-9_]*|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]*)?|->|\.\.|==|!=|<=|>=|&&|\|\||[^ \n\t\r]')
 PASS_LINE = re.compile(r'^\s*\d+/\d+ Test\s*#\s*\d+:\s+(\S+)\s+\.+\s+Passed\s+', re.M)
-PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks')
+PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks','matvec-fp')
 UNIT = re.compile(r'\bTEST\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)')
 
 
@@ -185,6 +185,17 @@ def _inventory(root):
                           f'metrics/verification/tiling-correctness.log#{n}-{tile}-{pattern}-{tiled}',expected_digest=want)
             inv.axiom('row-blocks',row_source(n,tile,pattern,'row-k'),
                       f'metrics/verification/row-blocks-correctness.log#{n}-{tile}-{pattern}',expected_digest=want)
+    from matvec_fp_evidence import validate as validate_matvec_fp
+    from ir_matvec_fp import source as matvec_fp_source
+    fp_record=json.loads((verification/'matvec-fp.json').read_text())
+    count,_=validate_matvec_fp(fp_record)
+    need(count==len(fp_record['cases']),'rectangular f64 case count')
+    need('ir_matvec_fp' in groups,'missing rectangular f64 test group')
+    for row in fp_record['cases']:
+        rows,cols,pattern,column=(row[k] for k in ('rows','cols','pattern','column'))
+        inv.axiom('matvec-fp',matvec_fp_source(rows,cols,pattern,column),
+                  f'metrics/verification/matvec-fp.json#{rows}x{cols}-{pattern}-{column}',
+                  json.dumps(row['expected'],separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}

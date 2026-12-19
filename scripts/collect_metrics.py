@@ -35,6 +35,7 @@ from storage_evidence import validate as validate_storage
 from slp_evidence import validate as validate_slp
 from matvec_evidence import validate as validate_matvec
 from test_inventory import inventory as build_test_inventory
+from matvec_fp_evidence import validate as validate_matvec_fp
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -737,6 +738,11 @@ def report():
     lines += ['', 'The new switch remains experimental; the interaction with loop unrolling and the '
               'different shapes can be unfavorable. Shared-host results do not establish a general '
               'profitability rule. [Reproduction](../bench/README.md#explicit-llvm-slp-comparison).']
+    fp_count,fp_observations=validate_matvec_fp(read('verification/matvec-fp.json'))
+    lines += ['', '## Ordered rectangular floating-point correctness', '',
+              f'{fp_count} distinct generated input texts across row and column loop orders, {fp_observations} native observations including the accepted compiler. Direct and graph code, baseline/native targets, explicit SLP and alternate unroll schedules were matched against an independent sequential binary64 model. Output is compared exactly (including zero sign); NaN sign and payload are not asserted. No timings are recorded.',
+              'The single-column case distinguishes a fused multiply-add from separately rounded arithmetic. Other cases exercise cancellation, odd strides, infinities and NaNs. The test compiles a deliberately reversed reduction and requires the oracle to reject its result.',
+              '[Raw outputs](verification/matvec-fp.json) · [Test](../tests/ir_matvec_fp.py) · [Archive checks](../tests/matvec_fp_checks.py).']
     lines += ['', '## Rectangular matrix-vector accumulation', '',
               f'The [rectangular cohort](verification/matvec-bench.json) adds {len(matvec)} distinct '
               'matrix-vector workloads. C++ and Axiom row and column loop orders use the same '

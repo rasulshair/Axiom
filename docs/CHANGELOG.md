@@ -2,6 +2,8 @@
 
 ## Unreleased · December 19, 2026
 
+- Check rectangular matrix-vector evaluation order, separate multiply/add rounding, signed zero, infinities and NaNs on direct and opt-in graph paths.
+
 - Add an editable, installable rectangular matrix-vector example and nine matched matrix-vector workloads comparing loop order and explicit SLP.
 
 - Add graph-only opt-in LLVM SLP vectorization at O2/O3, with separate loop-schedule controls, numerical differential checks and paired evidence.

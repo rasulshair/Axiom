@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 355,
+  "unique_test_identities": 361,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -9,6 +9,7 @@
     "constant": 15,
     "example": 8,
     "golden": 41,
+    "matvec-fp": 6,
     "negative": 86,
     "parallel-generated": 56,
     "procedure": 4,
@@ -687,6 +688,19 @@
       ]
     },
     {
+      "id": "axiom:367bf1deb7614b24149e292a143b9a018548d71f971415f61824f54a7ff9d1ad",
+      "primary_category": "matvec-fp",
+      "observations": [
+        {
+          "category": "matvec-fp",
+          "evidence": "metrics/verification/matvec-fp.json#5x9-tail-False",
+          "source_sha256": "7a8ae9e636b8061fd03cb882a39c4264f54ca17c947264533e637c3de25b1938",
+          "expected_sha256": "07f46136684094d110349152e02d06d9ad2d53679d8502732b8df2a4c8eaa412",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:369d83026f61347c6643ac949681f6a0f81e43a8378f3dd34f73ac2753fcda5f",
       "primary_category": "parallel-generated",
       "observations": [
@@ -1196,6 +1210,19 @@
       ]
     },
     {
+      "id": "axiom:5d38fb8e97315b8d079841f91cd881f9c6c3bf44c80a53b25585886a3805eac9",
+      "primary_category": "matvec-fp",
+      "observations": [
+        {
+          "category": "matvec-fp",
+          "evidence": "metrics/verification/matvec-fp.json#7x4-special-True",
+          "source_sha256": "6570e257a2df4833443c2aafa691707dc9a2589138475793097918df10d5551a",
+          "expected_sha256": "ff51f0fdbfa06271f973ad4542650258c1de0c232942c16e73196a64d9db3d4d",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:5dd4dace4ab477c523862ce85999e9f187a911b1d5b6f39a5cf14b7a84a7b572",
       "primary_category": "parallel-generated",
       "observations": [
@@ -1531,6 +1558,19 @@
           "evidence": "tests/errors/type17.ax",
           "source_sha256": "9acf99d9661e7804e110b98ed4c171bfa5c4e6d98cd7f25408b5ce6fd315bda0",
           "expected_sha256": "ab010e163af47ecad1bf108234e5b2b14e66168f3c18f557bfad5a38affae1b4",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:746d26780318785f5cc7be4e98b8d4a6f7d07fc79fdd378b475aead3da9a2663",
+      "primary_category": "matvec-fp",
+      "observations": [
+        {
+          "category": "matvec-fp",
+          "evidence": "metrics/verification/matvec-fp.json#3x1-rounding-False",
+          "source_sha256": "249bf25628a912e0aab4995e81c39e27678d14a7c08f7fe5d65203833c966b1b",
+          "expected_sha256": "92c378e8c0ea61afe3604a355c361d41134c208c8868ba4f34bc44fc583a0622",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -1999,6 +2039,19 @@
       ]
     },
     {
+      "id": "axiom:96814cc8dbfe9d9a0a23c3d87f42dc613db1ffe037e499eb9c6557add13c3006",
+      "primary_category": "matvec-fp",
+      "observations": [
+        {
+          "category": "matvec-fp",
+          "evidence": "metrics/verification/matvec-fp.json#5x9-tail-True",
+          "source_sha256": "f23e6a5dbabdb7e5f92c1a68fc8eae6e8704a46be4488834f84b48bb0fc319f8",
+          "expected_sha256": "07f46136684094d110349152e02d06d9ad2d53679d8502732b8df2a4c8eaa412",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:96ce6e364177a36c053af97c5b73885af51c498038527a0a527454d197551c49",
       "primary_category": "parallel-generated",
       "observations": [
@@ -2415,6 +2468,19 @@
           "source_sha256": "717113b38381e8aecf7c6b60acb4604e79d57dd51afa96b13333fbbcacc90e8d",
           "expected_sha256": "702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113",
           "expected_kind": "binary64-sequence"
+        }
+      ]
+    },
+    {
+      "id": "axiom:adad3b8be05e1eb8de7dc07b325238463f15203b0c64802b2fe3c954139a0e26",
+      "primary_category": "matvec-fp",
+      "observations": [
+        {
+          "category": "matvec-fp",
+          "evidence": "metrics/verification/matvec-fp.json#3x1-rounding-True",
+          "source_sha256": "263577ba5e561f6a5f5a47fa9897260d81cd1eb83a293d6b25608f46a365fc63",
+          "expected_sha256": "92c378e8c0ea61afe3604a355c361d41134c208c8868ba4f34bc44fc583a0622",
+          "expected_kind": "utf8-oracle"
         }
       ]
     },
@@ -3554,6 +3620,19 @@
       ]
     },
     {
+      "id": "axiom:ff2ed47fa24acb2576d67e85c4fe76076c55c1a49d74183cc82286a385561987",
+      "primary_category": "matvec-fp",
+      "observations": [
+        {
+          "category": "matvec-fp",
+          "evidence": "metrics/verification/matvec-fp.json#7x4-special-False",
+          "source_sha256": "b31efb2fa3df2a0d897ee523dbe958140b91888fe81dce5f977254f348aa02cb",
+          "expected_sha256": "ff51f0fdbfa06271f973ad4542650258c1de0c232942c16e73196a64d9db3d4d",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "unit:Constants.KeepOnlyValuesNeededAcrossEdges",
       "primary_category": "unit",
       "observations": [
@@ -4502,8 +4581,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "f33982f2cc8e3f96d3f5d0614e6dec33410256f764d5440cd1d6911d832ec5ca",
-    "release-detail.log": "bc96659cc814d8fd620a75060d91ca42a5204edd40ac68df0a187a682d52a482",
-    "matrix.json": "e99f5e57c9379af96dcaba1b3e5432d87177aa7af7b0562df1fd36d04d075974"
+    "release.log": "23e02aa84a4518dd594bd44d8628587534f28281d43ac021f0a54ce7a7d0acc4",
+    "release-detail.log": "cf840626ef71991969dfaa23d91311b19e6a409eb439b2252bdd5f0f7f75b068",
+    "matrix.json": "24d67deaae2b7319a0a467c4f38adf2a32ae6795c06696c062b8ce212dbbc8b1"
   }
 }
