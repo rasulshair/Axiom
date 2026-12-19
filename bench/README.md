@@ -373,6 +373,29 @@ Fresh timings are expected to vary. The initial twelve-case baseline
 and its target evaluation remain unchanged; the new cohort has its
 own table in [results](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads).
 
+## Full-protocol SAXPY boundary remeasurement
+
+The earlier paired seven-run study is exploratory, because the specification
+requires ten Hyperfine runs and complete host provenance. The separate
+[remeasurement](../metrics/verification/boundary-hyperfine.json) uses the same
+15 shapes and six modes, one warmup and ten timed process runs/mode, a common
+capture wrapper and a pinned core. Mode order is rotated by shape. Every
+output is checked in full; per-iteration output hashes and raw timing samples
+are saved, together with visible CPU count, RAM, OS, SIMD, LLVM and thread
+settings. Kernel intervals exclude setup/output, while process timings include
+the capture wrapper. All 60 native binaries matched the earlier measurements.
+The old archive remains unchanged; these are not 15 additional cases.
+
+```sh
+python3 bench/boundary_hyperfine.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --output /tmp/boundary-hyperfine.json
+python3 tests/boundary_hyperfine_checks.py
+```
+
+Install Hyperfine and NumPy before running. Keep other workloads off the
+measurement core and use an idle host for cross-machine comparisons.
+[Results](../metrics/RESULTS.md#full-protocol-saxpy-boundary-remeasurement).
+
 ## Explicit LLVM unroll scheduling
 
 The same 15 boundary workloads can be compared in five matched modes:

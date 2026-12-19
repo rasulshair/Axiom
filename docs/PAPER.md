@@ -306,10 +306,10 @@ experimental path the default.
 
 The longer-term [roadmap](ROADMAP.md#quality-goals) has explicit open gaps:
 compiler source coverage meets the 95% target at the recorded snapshot,
-but the grouped test inventory includes repeated modes and does not
-establish 1,000 distinct meaningful tests; 19,524,577 of 500 million
-documented fuzz executions and 27 of 50 comparable benchmark cases are
-recorded. The additional [15 repeated SAXPY workloads](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads)
+but the selected, deduplicated inventory documents 361 source/unit identities
+without establishing 1,000 semantically meaningful tests; 19,524,577 of 500
+million documented fuzz executions and 36 of 50 comparable benchmark cases
+are recorded. The additional [15 repeated SAXPY workloads](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads)
 are a separate matched cohort. Eleven direct unchecked medians met the 1.3×
 C++ goal; the remaining four include short-loop regressions. The two-array
 working-set experiment did not measure hardware cache misses or allocation
@@ -360,5 +360,24 @@ a proven general optimization. SLP and loop order both depend on shape;
 row SLP at 64×129 regressed 1.142× and column SLP at 33×31 regressed
 1.558×, while row SLP at 64×127 measured 0.917×. The final cohort
 uses ten measured Hyperfine runs and includes full host metadata, unlike
-the earlier seven-run exploratory paired SAXPY study. This evidence extends numerical coverage without choosing an
-automatic policy.
+the earlier seven-run exploratory paired SAXPY study. This evidence extends
+numerical coverage without choosing an automatic policy.
+
+The independent [ordered floating-point checks](../metrics/RESULTS.md#ordered-rectangular-floating-point-correctness)
+exercise the same arithmetic structure with six source variants and
+exact signed-zero, order, separate rounding and exceptional-value
+oracles. All 66 native observations matched, including accepted O0 and
+experimental SLP with alternate schedules. NaN sign and payload are not
+asserted. A deliberately reversed native reduction fails the oracle.
+
+### Full-protocol SAXPY remeasurement
+
+The [separate remeasurement](../metrics/RESULTS.md#full-protocol-saxpy-boundary-remeasurement)
+closes the earlier timing-protocol gap for the same 15 workloads without
+rewriting any historical record. All 60 repeated native binary digests
+match. With ten measured runs per mode and complete host metadata, 11 of
+15 direct unchecked medians again meet the target; lengths 31–33 remain
+slower than the matched C++ reference. The pipeline and hardware-level
+causes are still unsettled. All 36 unique comparable cases now have
+ten-run Hyperfine cohorts, but repeated trials and experimental flag
+comparisons are not additional case identities.

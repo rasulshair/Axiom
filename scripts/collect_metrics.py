@@ -30,6 +30,7 @@ from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
+from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
 from unroll_evidence import validate as validate_unroll
 from storage_evidence import validate as validate_storage
 from slp_evidence import validate as validate_slp
@@ -255,6 +256,14 @@ def report():
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
     boundary_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in boundary]
+    full_boundary_record=read('verification/boundary-hyperfine.json')
+    full_boundary=validate_boundary_hyperfine(full_boundary_record,ROOT)
+    paired_boundary_record=read('verification/boundary-bench.json')
+    for paired,full in zip(paired_boundary_record['cases'],full_boundary_record['cases']):
+        require(paired['n']==full['n'] and paired['repeats']==full['repeats'] and
+                paired['binaries']==full['binaries'],'boundary remeasurement changed an executable')
+    full_boundary_ratios=[r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in full_boundary]
+
     matvec = validate_matvec(read('verification/matvec-bench.json'), ROOT)
     matvec_ratios = [r['times']['direct-row']['median']/r['times']['cpp-row']['median'] for r in matvec]
     bugs = defect_counts()
@@ -292,9 +301,11 @@ def report():
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
           within_target=passed, cases=len(rows), median_ratio=median,
           boundary_cases=len(boundary), matvec_cases=len(matvec), comparable_cases=len(rows)+len(boundary)+len(matvec),
-          full_hyperfine_protocol_cases=len(rows)+len(matvec), exploratory_paired_cases=len(boundary),
+          full_hyperfine_protocol_cases=len(rows)+len(matvec)+len(full_boundary), exploratory_only_cases=0,
+          historical_exploratory_pairs=len(boundary),
           matvec_within_target=sum(r <= 1.3 for r in matvec_ratios),
-          boundary_within_target=sum(r <= 1.3 for r in boundary_ratios)))
+          boundary_within_target=sum(r <= 1.3 for r in full_boundary_ratios),
+          boundary_exploratory_within_target=sum(r <= 1.3 for r in boundary_ratios)))
     lines = ['# Axiom verification results', '',
              f'**{passed} of {len(rows)} cases** met the 1.3× C++ kernel time target. '
              f'The median of the per-case ratios was {median:.3f}×. '
@@ -626,7 +637,7 @@ def report():
               'digests. Repeated modes do not count as distinct programs; these are not timed cases or '
               'additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).']
     lines += ['', '## Matched repeated SAXPY boundary workloads', '',
-              f'The [December 19 cohort](verification/boundary-bench.json) adds {len(boundary)} distinct '
+              f'The [original December 19 exploratory cohort](verification/boundary-bench.json) adds {len(boundary)} distinct '
               f'repeated f64 SAXPY workloads to the {len(rows)} historical cases. These are separate from '
               'the original single-call timings. Each shape is run with the accepted compiler for '
               'correctness, then with six modes in rotated order, one warmup and seven measured samples '
@@ -647,6 +658,21 @@ def report():
         cells = [f"{v['median']:.3f} ({v['low']:.3f}–{v['high']:.3f})"
                  for v in row['times'].values()]
         lines.append(f"|{row['n']}|{row['repeats']}|" + '|'.join(cells) + f'|{ratio:.3f}×|')
+    lines += ['', '## Full-protocol SAXPY boundary remeasurement', '',
+              'The [separate Hyperfine archive](verification/boundary-hyperfine.json) remeasures the same 15 inputs and six modes. Each mode has one warmup and ten measured runs, with mode order rotated by shape and complete visible host metadata. All 990 full outputs (90 warmups, 900 measured) and 15 accepted-reference outputs matched the independent oracle. All 60 native binary hashes matched the earlier paired cohort. The earlier measurements remain exploratory; their history is not rewritten and no shapes are added twice.',
+              f'{sum(r <= 1.3 for r in full_boundary_ratios)} of {len(full_boundary)} unchecked direct kernel medians met 1.3× C++ (range {min(full_boundary_ratios):.3f}–{max(full_boundary_ratios):.3f}×). The shared host, grouped samples and tiny kernels do not establish hardware causality.',
+              '', '|Length|Direct/C++|Checked/C++|Graph/C++|Python/direct|NumPy/direct|',
+              '|---:|---:|---:|---:|---:|---:|']
+    for row,ratio in zip(full_boundary,full_boundary_ratios):
+        m={k:v['median'] for k,v in row['times'].items()}
+        lines.append(f"|{row['n']}|{ratio:.3f}×|{m['direct-checked']/m['cpp']:.3f}×|{m['graph-unchecked']/m['cpp']:.3f}×|{m['python']/m['direct-unchecked']:.3f}×|{m['numpy']/m['direct-unchecked']:.3f}×|")
+    lines += ['', 'Kernel times in microseconds; wrapper-inclusive process times in milliseconds. Raw samples are retained separately.',
+              '', '|Length|Mode|Kernel median|Kernel min|Kernel SD|Process median|Process min|Process SD|',
+              '|---:|---|---:|---:|---:|---:|---:|---:|']
+    for row in full_boundary:
+        for mode,stats in row['times'].items():
+            lines.append(f"|{row['n']}|{mode}|{stats['median']*1e6:.4f}|{stats['low']*1e6:.4f}|{stats['stddev']*1e6:.4f}|{stats['process_ms']:.4f}|{stats['process_min_ms']:.4f}|{stats['process_stddev_ms']:.4f}|")
+    lines += ['', '[Method and replay](../bench/README.md#full-protocol-saxpy-boundary-remeasurement).']
     unroll_record = read('verification/unroll-bench.json')
     unroll, codegen = validate_unroll(unroll_record, ROOT)
     prior_record = read('verification/boundary-bench.json')
@@ -753,7 +779,7 @@ def report():
               'Every output element matched the independent integer oracle, with one accepted-reference '
               'run and one warmup plus ten Hyperfine measured runs per mode per shape. '
               'All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.', '',
-              f'Across the original and extended suites there are {len(rows)+len(boundary)+len(matvec)} comparable distinct workloads, of which {len(rows)+len(matvec)} use the specification’s ten-run Hyperfine protocol. The {len(boundary)} earlier experimental SAXPY shapes use seven paired measured rounds and do not establish that full protocol. No historical host metadata was backfilled.', '',
+              f'Across the original and extended suites there are {len(rows)+len(boundary)+len(matvec)} comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier {len(boundary)} seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.', '',
               f'{sum(r <= 1.3 for r in matvec_ratios)} of {len(matvec)} direct unchecked row medians '
               f'met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. '
               'Row and column loop orders are alternate implementations of each case, not additional cases.', '',

@@ -890,9 +890,9 @@ from register allocation and compiler transformations. Neither alternate
 loop order nor SLP should be automatically selected from this data.
 The 15 earlier SAXPY cases are distinct paired exploratory comparisons
 with seven timed runs; they lack full Hyperfine protocol and complete
-core-count/RAM provenance. The original 12 plus these nine are the 21
-cases using the full ten-run Hyperfine protocol; do not claim all 36
-meet it. No historical host fields are backfilled. A clean test-disabled checkout ran the original and edited example,
+core-count/RAM provenance. At that point, the original 12 plus these nine were the 21
+cases using the full ten-run Hyperfine protocol; not all 36
+met it. The later separate remeasurement below closes this protocol gap. No historical host fields are backfilled. A clean test-disabled checkout ran the original and edited example,
 emitted graph and assembly, and ran the relocated installed example.
 All 114 CTest groups passed across five local configurations and
 coverage; local ASan/UBSan passed with leak detection disabled.
@@ -942,18 +942,36 @@ new source identities bring the selected inventory to 361.
 No compiler behavior or benchmark timings changed; flags remain
 opt-in. See [raw outputs](../metrics/verification/matvec-fp.json).
 
+## Full-protocol SAXPY boundary remeasurement (December 19 Pacific)
+
+The [ordered rectangular check](https://github.com/rasulshair/Axiom/commit/e127cdbd9cd811347bd88cd9c2c61eea35859c52) is published.
+The [complete ten-run remeasurement](../metrics/verification/boundary-hyperfine.json)
+addresses the previously documented protocol gap without revising the earlier
+record or claiming new shapes. All 990 full outputs (90 warmups, 900 measured)
+and 15 accepted-reference executions passed. All 60 repeated native binaries
+were identical to the earlier seven-round cohort. Eleven of 15 direct unchecked
+kernel medians were within 1.3× C++ (0.805–3.704×). The n=31–33 adverse cases
+persist; no general optimization policy or causal claim is made. Host metadata
+and per-sample Hyperfine process and kernel timing are retained. The total is
+still 36 distinct comparable workloads, now all represented by the ten-run
+Hyperfine protocol. See [results](../metrics/RESULTS.md#full-protocol-saxpy-boundary-remeasurement)
+and [evidence tests](../tests/boundary_hyperfine_checks.py). Eight focused
+archive tests passed. All 118 CTest groups passed across five configurations
+and coverage. ASan/UBSan passed with leak detection disabled locally;
+96.49% line/92.91% branch coverage, formatting and static analysis passed.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
 The extended targets remain open: 361 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
-executions, and the benchmark inventory has 36 of 50 comparable cases (12 original, 15 exploratory repeated SAXPY shapes and nine rectangular matrix-vector shapes); 21 follow the ten-run Hyperfine protocol.
+executions, and the benchmark inventory has 36 of 50 comparable cases (12 original, 15 repeated SAXPY shapes and nine rectangular matrix-vector shapes); all 36 have ten-run Hyperfine cohorts. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: replace the incomplete earlier SAXPY timing protocol with a separately archived ten-run Hyperfine remeasurement of the same workloads; preserve the earlier raw evidence and do not count the workloads twice. Do not infer profitability from static counts or measure
+Keep all experimental paths opt-in. Next: make explicit LLVM SLP inspection available in the local playground with the matrix-vector example, preserving older requests and keeping program execution unavailable. Do not infer profitability from static counts or measure
 progress by repeated runs.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration

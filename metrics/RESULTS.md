@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 117 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 118 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -109,15 +109,15 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,537 C++ code lines across src/ and include/. Tests have 5459 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,537 C++ code lines across src/ and include/. Tests have 5497 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|2054|
+|bench|2122|
 |include|233|
 |playground|551|
 |runtime|200|
-|scripts|3068|
+|scripts|3177|
 |src/ast|36|
 |src/backend|230|
 |src/diag|21|
@@ -128,7 +128,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|5459|
+|tests|5497|
 
 ## Compilation
 
@@ -437,7 +437,7 @@ The [deterministic generator](../tests/parallel_generated.py) executed 56 distin
 
 ## Matched repeated SAXPY boundary workloads
 
-The [December 19 cohort](verification/boundary-bench.json) adds 15 distinct repeated f64 SAXPY workloads to the 12 historical cases. These are separate from the original single-call timings. Each shape is run with the accepted compiler for correctness, then with six modes in rotated order, one warmup and seven measured samples per mode on a single pinned logical CPU. The full signed output of every process is compared byte-for-byte with an integer oracle. 11 of 15 new unchecked direct medians met the 1.3× C++ target (range 0.940–3.658×). Initialization, allocation and output printing are outside kernel timing; process timing includes them. NumPy uses a preallocated temporary and two array passes. The shared-host observations include regressions; the experiment does not isolate cache misses, allocation latency or the effect of any individual optimization. [Method and reproduction](../bench/README.md#matched-repeated-saxpy-boundary-workloads).
+The [original December 19 exploratory cohort](verification/boundary-bench.json) adds 15 distinct repeated f64 SAXPY workloads to the 12 historical cases. These are separate from the original single-call timings. Each shape is run with the accepted compiler for correctness, then with six modes in rotated order, one warmup and seven measured samples per mode on a single pinned logical CPU. The full signed output of every process is compared byte-for-byte with an integer oracle. 11 of 15 new unchecked direct medians met the 1.3× C++ target (range 0.940–3.658×). Initialization, allocation and output printing are outside kernel timing; process timing includes them. NumPy uses a preallocated temporary and two array passes. The shared-host observations include regressions; the experiment does not isolate cache misses, allocation latency or the effect of any individual optimization. [Method and reproduction](../bench/README.md#matched-repeated-saxpy-boundary-workloads).
 
 Kernel median in microseconds for all repetitions (min–max in parentheses). Individual kernel and process samples, flags, output digests and toolchain are archived.
 
@@ -458,6 +458,126 @@ Kernel median in microseconds for all repetitions (min–max in parentheses). In
 |32767|8|46.149 (44.918–47.762)|45.899 (45.389–46.200)|46.360 (45.358–54.772)|45.488 (45.018–48.102)|10617.643 (10350.411–11689.948)|116.986 (107.723–133.782)|1.005×|
 |32768|8|43.846 (43.535–55.163)|46.179 (44.717–47.472)|46.640 (45.008–49.074)|46.460 (45.298–65.959)|10360.107 (10109.027–14476.888)|113.451 (110.717–117.387)|1.064×|
 |32769|8|44.436 (43.225–45.348)|44.928 (44.447–46.200)|45.538 (44.908–84.497)|45.208 (44.587–108.032)|10561.600 (10100.996–16704.363)|139.000 (111.749–219.982)|1.025×|
+
+## Full-protocol SAXPY boundary remeasurement
+
+The [separate Hyperfine archive](verification/boundary-hyperfine.json) remeasures the same 15 inputs and six modes. Each mode has one warmup and ten measured runs, with mode order rotated by shape and complete visible host metadata. All 990 full outputs (90 warmups, 900 measured) and 15 accepted-reference outputs matched the independent oracle. All 60 native binary hashes matched the earlier paired cohort. The earlier measurements remain exploratory; their history is not rewritten and no shapes are added twice.
+11 of 15 unchecked direct kernel medians met 1.3× C++ (range 0.805–3.704×). The shared host, grouped samples and tiny kernels do not establish hardware causality.
+
+|Length|Direct/C++|Checked/C++|Graph/C++|Python/direct|NumPy/direct|
+|---:|---:|---:|---:|---:|---:|
+|7|1.085×|1.085×|1.081×|316.455×|993.314×|
+|8|1.251×|1.251×|1.249×|302.677×|876.651×|
+|9|1.418×|1.421×|1.415×|296.764×|792.955×|
+|31|3.284×|3.274×|3.284×|241.820×|217.487×|
+|32|3.704×|3.686×|3.693×|249.714×|216.516×|
+|33|3.557×|3.562×|3.574×|233.132×|197.169×|
+|2047|0.805×|0.964×|0.805×|371.475×|8.195×|
+|2048|0.822×|1.016×|1.232×|469.927×|11.137×|
+|2049|1.003×|1.102×|1.211×|408.915×|9.522×|
+|8191|0.974×|1.031×|1.034×|283.186×|3.205×|
+|8192|0.989×|1.159×|1.080×|292.564×|3.616×|
+|8193|1.140×|1.143×|1.141×|254.353×|3.158×|
+|32767|1.002×|0.996×|0.996×|251.222×|2.619×|
+|32768|1.050×|1.052×|1.038×|251.020×|2.448×|
+|32769|1.035×|1.050×|1.026×|251.929×|2.549×|
+
+Kernel times in microseconds; wrapper-inclusive process times in milliseconds. Raw samples are retained separately.
+
+|Length|Mode|Kernel median|Kernel min|Kernel SD|Process median|Process min|Process SD|
+|---:|---|---:|---:|---:|---:|---:|---:|
+|7|cpp|6.7000|6.6900|0.0391|2.2266|1.9333|0.1820|
+|7|direct-checked|7.2710|7.2310|0.0361|1.4107|1.1264|0.2393|
+|7|direct-unchecked|7.2710|7.2310|7.5167|1.2915|1.1303|0.2815|
+|7|graph-unchecked|7.2410|7.2110|0.0262|1.2582|1.1207|0.2169|
+|7|python|2300.9415|2127.0650|410.0657|13.8350|12.5426|3.6980|
+|7|numpy|7222.3835|6888.0500|407.5910|74.0605|70.8512|2.1036|
+|8|direct-checked|8.3720|8.3620|11.0802|1.6501|1.1844|0.2363|
+|8|direct-unchecked|8.3725|8.3420|0.0578|1.3091|1.2183|0.5104|
+|8|graph-unchecked|8.3575|8.3120|29.3551|1.2647|1.1003|0.6251|
+|8|python|2534.1640|2332.3550|776.3548|13.6412|13.0066|0.7180|
+|8|numpy|7339.7610|7002.6530|309.8413|73.2237|66.7843|5.7212|
+|8|cpp|6.6900|6.6800|0.0135|1.8532|1.6988|0.1645|
+|9|direct-unchecked|9.4845|9.4340|0.0280|1.2208|1.1338|0.1308|
+|9|graph-unchecked|9.4645|9.4250|0.0498|1.4469|1.1170|0.2232|
+|9|python|2814.6565|2592.7470|347.5848|13.6680|13.0758|0.3648|
+|9|numpy|7520.7775|6947.8190|1303.9705|75.9941|71.4976|23.0225|
+|9|cpp|6.6900|6.6800|0.1614|1.9455|1.7839|0.7765|
+|9|direct-checked|9.5040|9.4540|0.0240|1.2073|1.1109|0.1604|
+|31|graph-unchecked|8.3875|8.3530|0.0200|1.2005|1.1020|0.0738|
+|31|python|2028.2615|1917.2600|111.7406|12.3540|11.8029|0.5321|
+|31|numpy|1824.1740|1741.6450|130.5577|67.7638|64.3909|5.0791|
+|31|cpp|2.5540|2.5540|0.0047|1.8670|1.7031|1.0463|
+|31|direct-checked|8.3620|8.3420|0.0224|1.1661|1.1048|0.0644|
+|31|direct-unchecked|8.3875|8.3220|6.2612|1.2856|1.1172|0.1664|
+|32|python|2103.2200|1993.5540|69.6830|12.7715|11.8139|0.6520|
+|32|numpy|1823.6085|1753.3320|339.5926|69.0046|63.5909|83.8295|
+|32|cpp|2.2740|2.2640|0.0077|1.8914|1.7266|0.2041|
+|32|direct-checked|8.3825|8.3620|0.0904|1.1799|1.0970|0.1326|
+|32|direct-unchecked|8.4225|8.3830|0.0613|1.1857|1.0885|0.1591|
+|32|graph-unchecked|8.3970|8.3430|0.0369|1.2774|1.1126|0.1598|
+|33|numpy|1787.1385|1710.3670|74.4828|64.7097|60.8107|9.1167|
+|33|cpp|2.5485|2.5430|7.5679|1.8279|1.7006|0.2052|
+|33|direct-checked|9.0780|9.0440|0.0334|1.3395|1.1275|0.1834|
+|33|direct-unchecked|9.0640|9.0230|0.0275|1.1927|1.1134|0.1741|
+|33|graph-unchecked|9.1080|9.0540|0.0774|1.2462|1.1647|0.1591|
+|33|python|2113.1095|2058.9020|95.9483|11.9243|11.6069|0.2405|
+|2047|cpp|34.0160|33.9610|5.6032|2.1964|2.1300|0.6950|
+|2047|direct-checked|32.7790|26.8700|2.8916|1.5226|1.4176|0.1441|
+|2047|direct-unchecked|27.3965|26.7910|2.9360|1.4883|1.4125|0.5573|
+|2047|graph-unchecked|27.3660|26.8100|3.3171|1.4544|1.4131|0.0568|
+|2047|python|10177.1055|9880.8990|766.7863|21.6227|21.2520|1.0320|
+|2047|numpy|224.5085|208.1030|22.7643|64.0663|62.6321|3.8435|
+|2048|direct-checked|26.8150|21.5820|5.4679|1.7459|1.5921|0.1126|
+|2048|direct-unchecked|21.6925|21.5530|4.3648|1.4389|1.3677|0.2024|
+|2048|graph-unchecked|32.5035|21.7130|8.6370|1.4498|1.3764|0.0557|
+|2048|python|10193.8855|9716.8030|369.7474|21.3428|20.3364|0.7523|
+|2048|numpy|241.5790|208.7840|107.3023|73.0437|65.2485|29.9805|
+|2048|cpp|26.3850|26.3400|5.6150|2.3175|2.1883|0.1442|
+|2049|direct-unchecked|26.3895|26.0700|51.3415|1.8295|1.4920|0.1888|
+|2049|graph-unchecked|31.8430|26.1790|3.0332|1.4804|1.4199|0.0764|
+|2049|python|10791.0510|9937.7440|1074.4780|24.6361|22.5446|1.8766|
+|2049|numpy|251.2885|208.9640|81.7299|75.0187|68.7861|28.5362|
+|2049|cpp|26.2995|26.1390|0.0924|2.4583|2.1058|0.7125|
+|2049|direct-checked|28.9935|26.2200|24.5887|1.5331|1.4031|0.3352|
+|8191|graph-unchecked|42.9700|37.4670|6.9048|2.4588|2.1849|1.3380|
+|8191|python|11457.8605|10521.6640|947.9418|27.6114|25.5098|1.6361|
+|8191|numpy|129.6700|121.1630|23.5362|77.7235|70.5507|5.9003|
+|8191|cpp|41.5525|41.2420|0.1455|5.1712|3.2101|1.0285|
+|8191|direct-checked|42.8245|37.1660|2.9269|2.2247|2.1381|0.6271|
+|8191|direct-unchecked|40.4605|37.0060|2.8649|2.1566|2.1220|0.7431|
+|8192|python|10542.3900|10259.4890|805.4187|25.8871|24.6241|1.0543|
+|8192|numpy|130.3115|119.9910|57.0180|65.3197|62.3759|25.5843|
+|8192|cpp|36.4500|36.3650|13.2700|3.3961|3.1768|0.1228|
+|8192|direct-checked|42.2290|36.5050|12.9212|2.4145|2.1531|1.6924|
+|8192|direct-unchecked|36.0345|35.5530|3.2878|2.2494|2.1305|0.1085|
+|8192|graph-unchecked|39.3835|35.5730|9.9865|2.3246|2.1486|0.1579|
+|8193|numpy|131.3625|117.5470|28.7770|72.3984|62.5197|42.3790|
+|8193|cpp|36.4950|36.4250|0.0600|3.2759|3.2040|0.1338|
+|8193|direct-checked|41.7080|41.3430|1.1777|2.3581|2.2085|0.1149|
+|8193|direct-unchecked|41.5925|41.1720|642.4883|2.5255|2.1249|1.4769|
+|8193|graph-unchecked|41.6525|41.3720|5.7175|2.2833|2.0944|0.8907|
+|8193|python|10579.1805|10201.6710|347.1740|24.7213|23.7238|0.7718|
+|32767|cpp|45.0430|44.4770|1.8201|7.5886|7.0417|1.8219|
+|32767|direct-checked|44.8775|44.1970|6.5566|4.9413|4.7302|0.2202|
+|32767|direct-unchecked|45.1180|44.1360|0.5389|5.3551|4.8539|0.2338|
+|32767|graph-unchecked|44.8430|43.9460|11.8520|5.1488|4.7495|0.3170|
+|32767|python|11334.6245|10459.4000|392.8232|34.5926|32.7456|1.0431|
+|32767|numpy|118.1480|108.6430|48.7826|75.4856|72.8145|52.7732|
+|32768|direct-checked|45.9595|44.8880|2.7993|5.6985|5.1420|0.5310|
+|32768|direct-unchecked|45.8690|44.2170|14.7509|5.4235|4.8765|0.3882|
+|32768|graph-unchecked|45.3635|44.2870|1.0553|5.2573|4.9435|0.4827|
+|32768|python|11514.0245|10498.7000|1157.4978|35.2737|33.5238|1.5690|
+|32768|numpy|112.2645|108.3940|13.7940|72.6328|69.6810|2.5815|
+|32768|cpp|43.7005|42.7240|38.3033|7.3967|6.9073|0.4438|
+|32769|direct-unchecked|44.9730|43.9960|15.8001|4.9810|4.8461|0.1684|
+|32769|graph-unchecked|44.5670|44.2360|50.0240|5.1431|4.8846|0.1521|
+|32769|python|11330.0225|10432.5900|1510.3555|34.4175|32.4186|1.9038|
+|32769|numpy|114.6175|110.1460|45.0226|84.2882|74.2240|8.8047|
+|32769|cpp|43.4505|43.1150|18.7004|7.8636|7.1212|0.5605|
+|32769|direct-checked|45.6190|44.3570|2.8167|4.8843|4.7389|0.1162|
+
+[Method and replay](../bench/README.md#full-protocol-saxpy-boundary-remeasurement).
 
 ## Explicit LLVM unroll scheduling experiment
 
@@ -591,7 +711,7 @@ The single-column case distinguishes a fused multiply-add from separately rounde
 
 The [rectangular cohort](verification/matvec-bench.json) adds 9 distinct matrix-vector workloads. C++ and Axiom row and column loop orders use the same row-major storage and preserve increasing k operation order per output. The Python scalar follows the row order, while NumPy uses its library matmul then adds the dot to y, equivalent for these exact bounded integer-valued f64 inputs only. This library comparison is not a claim of general floating-point equivalence. Every output element matched the independent integer oracle, with one accepted-reference run and one warmup plus ten Hyperfine measured runs per mode per shape. All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.
 
-Across the original and extended suites there are 36 comparable distinct workloads, of which 21 use the specification’s ten-run Hyperfine protocol. The 15 earlier experimental SAXPY shapes use seven paired measured rounds and do not establish that full protocol. No historical host metadata was backfilled.
+Across the original and extended suites there are 36 comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier 15 seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.
 
 9 of 9 direct unchecked row medians met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. Row and column loop orders are alternate implementations of each case, not additional cases.
 
