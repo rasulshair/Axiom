@@ -404,3 +404,19 @@ measured host. No automatic threshold is selected. The native and
 [instrumented callback tests](../scripts/verify_compiled_parallel.py) test
 the actual lowering, not a general theorem of race freedom. No language
 or floating-point reduction semantics are changed.
+
+## Explicit LLVM unroll scheduling
+
+The default direct and graph paths pass the default tuning options to
+LLVM's PassBuilder. An experimental switch for optimized graph code
+selects either disabling ordinary LLVM unrolling or additionally running
+its loop unroll pass at the end. Deferring the unroll can preserve a
+packed loop before duplicating it; disabling it can leave substantial
+loop overhead. Both are explicit experimental choices, not a
+shape-dependent optimization or a change to ordered floating-point
+semantics. Reject the switch for direct compilation, O0 and inspection
+modes before code generation. The numerical evidence does not support
+changing the default: packed arithmetic at length 32 did not yield a
+speedup; length 33 improved while lengths 7 and 9 regressed. See
+[results](../metrics/RESULTS.md#explicit-llvm-unroll-scheduling-experiment)
+and [native checks](../tests/ir_unroll.py).

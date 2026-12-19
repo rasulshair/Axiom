@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 108 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 110 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 108 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.45% of lines and 92.77% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.47% of lines and 92.83% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -83,26 +83,26 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,504 C++ code lines across src/ and include/. Tests have 4656 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,527 C++ code lines across src/ and include/. Tests have 4788 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|1571|
-|include|231|
+|bench|1648|
+|include|233|
 |playground|539|
 |runtime|200|
-|scripts|2393|
+|scripts|2494|
 |src/ast|36|
-|src/backend|221|
+|src/backend|228|
 |src/diag|21|
-|src/driver|203|
+|src/driver|217|
 |src/ir|1245|
 |src/irgen|748|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|4656|
+|tests|4788|
 
 ## Compilation
 
@@ -432,3 +432,37 @@ Kernel median in microseconds for all repetitions (min–max in parentheses). In
 |32767|8|46.149 (44.918–47.762)|45.899 (45.389–46.200)|46.360 (45.358–54.772)|45.488 (45.018–48.102)|10617.643 (10350.411–11689.948)|116.986 (107.723–133.782)|1.005×|
 |32768|8|43.846 (43.535–55.163)|46.179 (44.717–47.472)|46.640 (45.008–49.074)|46.460 (45.298–65.959)|10360.107 (10109.027–14476.888)|113.451 (110.717–117.387)|1.064×|
 |32769|8|44.436 (43.225–45.348)|44.928 (44.447–46.200)|45.538 (44.908–84.497)|45.208 (44.587–108.032)|10561.600 (10100.996–16704.363)|139.000 (111.749–219.982)|1.025×|
+
+## Explicit LLVM unroll scheduling experiment
+
+The [paired trials and raw emitted IR/assembly](verification/unroll-bench.json) repeat the same 15 boundary workloads, rather than adding distinct cases. All 600 process outputs (75 warmups, 525 measured) matched the independent oracle. The alternatives disable LLVM’s ordinary pipeline unrolling; late additionally runs LLVM’s unroll pass after the default pipeline. These are LLVM scheduling experiments, not handwritten Axiom optimization passes. The default paths are unchanged. Results are highly shape-dependent; neither policy is an automatic profitability rule.
+
+|Length|Direct/C++|Default graph/C++|None/default|Late/default|Late/C++|
+|---:|---:|---:|---:|---:|---:|
+|7|1.090×|1.082×|8.425×|8.773×|9.496×|
+|8|1.253×|1.253×|0.798×|0.798×|1.000×|
+|9|1.415×|1.413×|8.134×|3.576×|5.054×|
+|31|3.270×|3.266×|1.250×|1.005×|3.281×|
+|32|3.695×|3.708×|1.906×|1.039×|3.854×|
+|33|3.550×|3.550×|1.055×|0.693×|2.460×|
+|2047|0.969×|0.968×|1.029×|0.998×|0.966×|
+|2048|1.208×|1.249×|1.015×|0.655×|0.818×|
+|2049|1.002×|1.005×|1.011×|1.007×|1.012×|
+|8191|1.044×|0.934×|1.098×|1.125×|1.051×|
+|8192|1.001×|1.003×|1.006×|0.973×|0.976×|
+|8193|1.140×|1.132×|0.980×|1.014×|1.148×|
+|32767|0.986×|0.992×|0.993×|0.985×|0.977×|
+|32768|1.031×|1.032×|0.993×|0.983×|1.014×|
+|32769|1.033×|1.034×|0.994×|0.987×|1.021×|
+
+Static add instructions between the timer calls at n=32 (not dynamic counts):
+
+|Mode|Scalar adds|Packed adds|
+|---|---:|---:|
+|cpp|0|256|
+|direct|216|0|
+|default|216|0|
+|none|0|1|
+|late|0|64|
+
+Packed instructions alone are not evidence of speedup. Raw timings, ranges, full-output digests and assembly are retained; the shared host and small timing intervals limit inference. [Reproduction](../bench/README.md#explicit-llvm-unroll-scheduling).

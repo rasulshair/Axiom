@@ -4,7 +4,7 @@ set -euo pipefail
 
 usage() {
     cat <<'HELP'
-Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [--ir-dse] [--parallel-workers=N]
+Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [--ir-dse] [--parallel-workers=N] [--ir-unroll=none|late]
        ./axiom graph file.ax [--ir-cprop] [--ir-dse]
        ./axiom <check|live|parallel> file.ax
   run    Compile and run a trusted local program with bounds checks
@@ -31,13 +31,14 @@ case "${1:-}" in
     run|check|graph|live|parallel|ir|asm) mode=$1 ;;
     *) usage >&2; exit 2 ;;
 esac
-[[ $# -ge 2 && $# -le 7 ]] || { usage >&2; exit 2; }
+[[ $# -ge 2 && $# -le 8 ]] || { usage >&2; exit 2; }
 source_file=$2
 shift 2
 level=
 route=()
 passes=()
 parallel=()
+unroll=()
 workers=1
 for arg in "$@"; do
     case "$arg" in
@@ -58,12 +59,18 @@ for arg in "$@"; do
             [[ $workers =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || fail "worker count must be 1 through 32"
             parallel=(--parallel-workers "$workers")
             ;;
+        --ir-unroll=*)
+            [[ $mode == run || $mode == ir || $mode == asm ]] || fail "--ir-unroll requires run, ir or asm"
+            [[ ${#unroll[@]} -eq 0 ]] || fail "duplicate --ir-unroll"
+            [[ $arg == --ir-unroll=none || $arg == --ir-unroll=late ]] || fail "expected --ir-unroll=none or --ir-unroll=late"
+            unroll=("$arg")
+            ;;
         --ir-cprop|--ir-dse)
             [[ $mode != check && $mode != live && $mode != parallel ]] || fail "$arg requires graph, run, ir or asm"
             [[ " ${passes[*]} " != *" $arg "* ]] || fail "duplicate $arg"
             passes+=("$arg")
             ;;
-        *) fail "expected an optimization level, --via-ir, --ir-cprop, --ir-dse or --parallel-workers=N" ;;
+        *) fail "expected an optimization level, --via-ir, --ir-cprop, --ir-dse  --parallel-workers=N or --ir-unroll=none|late" ;;
     esac
 done
 if [[ ${#passes[@]} -ne 0 && $mode != graph && ${#route[@]} -eq 0 ]]; then
@@ -73,6 +80,9 @@ if [[ ${#parallel[@]} -ne 0 && ${#route[@]} -eq 0 ]]; then
     fail "--parallel-workers requires --via-ir"
 fi
 level=${level:--O2}
+if [[ ${#unroll[@]} -ne 0 && ( ${#route[@]} -eq 0 || $level == -O0 ) ]]; then
+    fail "--ir-unroll requires --via-ir and an optimization level above -O0"
+fi
 [[ -f $source_file && -r $source_file ]] || fail "cannot read $source_file"
 [[ $source_file == /* ]] || source_file="$PWD/$source_file"
 
@@ -109,12 +119,12 @@ case "$mode" in
     graph) exec "$compiler" "$source_file" --dump-ir "${passes[@]}" ;;
     live) exec "$compiler" "$source_file" --dump-liveness ;;
     parallel) exec "$compiler" "$source_file" --dump-parallel ;;
-    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" --emit-llvm ;;
-    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" --emit-asm ;;
+    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" --emit-llvm ;;
+    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" --emit-asm ;;
     run)
         work=$(mktemp -d "${TMPDIR:-/tmp}/axiom.XXXXXXXX")
         trap 'rm -rf -- "$work"' EXIT
-        "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" -o "$work/program"
+        "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" -o "$work/program"
         "$work/program"
         ;;
 esac

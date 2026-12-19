@@ -372,3 +372,32 @@ bad timing, reordered samples, wrong flags and failed processes.
 Fresh timings are expected to vary. The initial twelve-case baseline
 and its target evaluation remain unchanged; the new cohort has its
 own table in [results](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads).
+
+## Explicit LLVM unroll scheduling
+
+The same 15 boundary workloads can be compared in five matched modes:
+C++, direct unchecked, default graph unchecked, and two explicit graph
+unroll schedules. `none` disables ordinary LLVM loop unrolling; `late`
+also runs LLVM's unroll pass after the default optimization pipeline.
+The controls apply only to optimized graph native compilation; they
+never select a default based on extent. In particular, some short
+arrays become much slower even though another shape benefits.
+
+```sh
+python3 bench/boundary_bench.py source 33 2048 > /tmp/loop.ax
+./axiom run /tmp/loop.ax -O3 --via-ir --ir-cprop --ir-dse --ir-unroll=late
+./axiom asm /tmp/loop.ax -O3 --via-ir --ir-unroll=none
+python3 bench/unroll_bench.py --compiler build/release/axc --output /tmp/unroll-bench.json
+```
+
+The launcher uses checked execution. The recorder uses unchecked
+compilation, with the same explicitly specified flags for all paired
+graph modes and one pinned CPU. Each full output must match the
+independent oracle. The [archive](../metrics/verification/unroll-bench.json)
+records the binary/source hashes, individual raw timing lines,
+and complete assembly and optimized LLVM IR for length 32. The
+[replay](../scripts/unroll_evidence.py) extracts static scalar and packed
+adds between timer calls. Compare the observed distributions in
+[the results](../metrics/RESULTS.md#explicit-llvm-unroll-scheduling-experiment)
+rather than assuming packed adds always improve execution. Neither
+alternative is a new Axiom optimization pass.

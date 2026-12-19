@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import statistics
 from graph_runtime_evidence import require, sha
+from historical_parallel import matches
 from measure_compiled_parallel import EXTENTS, WORKERS, ROUNDS, TRIALS, FLAGS, SOURCES, source, expected
 
 
@@ -20,7 +21,7 @@ def compiled_parallel_table(rows):
             'wrong compiled parallel protocol')
     require(re.fullmatch(r'[0-9a-f]{40}',h['revision']) and sha(h['compiler_sha256'])
             and '18.1.8' in h['compiler_version']
-            and h['source_hashes']=={p:digest(Path(p).read_bytes()) for p in SOURCES},
+            and matches(h, 'timing', SOURCES),
             'wrong compiled parallel provenance')
     host=h['host'];cpus=host['affinity']
     require(2<=len(cpus)<=8 and cpus==sorted(set(cpus)) and cpus==host['available_cpus'][:8]

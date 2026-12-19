@@ -381,11 +381,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (15 ms)
-[----------] 1 test from Constants (15 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (17 ms)
+[----------] 1 test from Constants (17 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (15 ms total)
+[==========] 1 test from 1 test suite ran. (17 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1206,9 +1206,9 @@ type8.ax PASS
 type9.ax PASS
 
 -- Testing: 41 tests, 2 workers --
-Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
+Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96
 
-Testing Time: 14.95s
+Testing Time: 12.83s
 
 Total Discovered Tests: 41
   Passed: 41 (100.00%)
@@ -1569,7 +1569,7 @@ PASS 56 distinct generated programs across 5 native modes; exact full outputs an
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.882s
+Ran 10 tests in 0.868s
 
 OK
 
@@ -1579,19 +1579,27 @@ Constant propagation graph and native comparisons PASS
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 3.552s
+Ran 13 tests in 3.283s
+
+OK
+
+PASS explicit unroll policies, checked and unchecked numerical cases, strict FP, trap and launcher
+
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.150s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.091s
+Ran 14 tests in 0.085s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.136s
+Ran 14 tests in 0.122s
 
 OK
 

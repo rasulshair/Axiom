@@ -30,6 +30,7 @@ from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
+from unroll_evidence import validate as validate_unroll
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -622,6 +623,36 @@ def report():
         cells = [f"{v['median']:.3f} ({v['low']:.3f}–{v['high']:.3f})"
                  for v in row['times'].values()]
         lines.append(f"|{row['n']}|{row['repeats']}|" + '|'.join(cells) + f'|{ratio:.3f}×|')
+    unroll_record = read('verification/unroll-bench.json')
+    unroll, codegen = validate_unroll(unroll_record, ROOT)
+    prior_record = read('verification/boundary-bench.json')
+    for prior, current in zip(prior_record['cases'], unroll_record['cases']):
+        require(prior['n'] == current['n'] and
+                prior['binaries']['direct-unchecked'] == current['binaries']['direct'] and
+                prior['binaries']['graph-unchecked'] == current['binaries']['default'],
+                'unroll study changed an established default executable')
+    lines += ['', '## Explicit LLVM unroll scheduling experiment', '',
+              'The [paired trials and raw emitted IR/assembly](verification/unroll-bench.json) repeat the '
+              'same 15 boundary workloads, rather than adding distinct cases. All '
+              '600 process outputs (75 warmups, 525 measured) matched the independent oracle. '
+              'The alternatives disable LLVM’s ordinary pipeline unrolling; late additionally runs '
+              'LLVM’s unroll pass after the default pipeline. These are LLVM scheduling experiments, '
+              'not handwritten Axiom optimization passes. The default paths are unchanged. '
+              'Results are highly shape-dependent; neither policy is an automatic profitability rule.',
+              '', '|Length|Direct/C++|Default graph/C++|None/default|Late/default|Late/C++|',
+              '|---:|---:|---:|---:|---:|---:|']
+    for row in unroll:
+        t = {mode: v['median'] for mode, v in row['times'].items()}
+        ratios = (t['direct']/t['cpp'], t['default']/t['cpp'], t['none']/t['default'],
+                  t['late']/t['default'], t['late']/t['cpp'])
+        lines.append(f"|{row['n']}|" + '|'.join(f'{v:.3f}×' for v in ratios) + '|')
+    lines += ['', 'Static add instructions between the timer calls at n=32 (not dynamic counts):',
+              '', '|Mode|Scalar adds|Packed adds|', '|---|---:|---:|']
+    for mode, counts in codegen.items():
+        lines.append(f"|{mode}|{counts['scalar']}|{counts['packed']}|")
+    lines += ['', 'Packed instructions alone are not evidence of speedup. Raw timings, ranges, '
+              'full-output digests and assembly are retained; the shared host and small timing intervals '
+              'limit inference. [Reproduction](../bench/README.md#explicit-llvm-unroll-scheduling).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

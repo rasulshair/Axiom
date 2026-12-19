@@ -583,6 +583,11 @@ class CompiledParallelEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'wrong compiled parallel provenance'):
             metrics.compiled_parallel_table(self.rows)
 
+    def test_changed_measured_parent(self):
+        self.rows[0]['revision'] = '0' * 40
+        with self.assertRaisesRegex(ValueError, 'wrong compiled parallel provenance'):
+            metrics.compiled_parallel_table(self.rows)
+
     def test_wrong_output(self):
         self.rows[-1]['output_sha256'] = '0' * 64
         with self.assertRaisesRegex(ValueError, 'wrong compiled parallel output or executable'):
@@ -627,6 +632,14 @@ class CompiledRaceEvidence(unittest.TestCase):
 
     def test_complete(self):
         self.assertEqual(self.validate(), (4, 257 + 3 * 8193))
+
+    def test_changed_historical_source(self):
+        path = self.folder / 'header.json'
+        header = json.loads(path.read_text())
+        header['source_hashes']['src/driver/main.cpp'] = '0' * 64
+        path.write_text(json.dumps(header))
+        with self.assertRaisesRegex(ValueError, 'wrong compiled race provenance'):
+            self.validate()
 
     def test_missing_case(self):
         self.case.unlink()

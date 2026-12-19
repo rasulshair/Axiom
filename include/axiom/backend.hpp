@@ -6,8 +6,10 @@ class TargetMachine;
 } // namespace llvm
 namespace ax {
 enum class Output : std::uint8_t { Executable, Object, Assembly, IR };
+enum class UnrollPolicy : std::uint8_t { Default, None, Late };
 struct Options {
   int level = 0;
+  UnrollPolicy unroll = UnrollPolicy::Default;
   unsigned parallelWorkers = 0;
   bool noInline = false, unchecked = false, native = false, avx2 = false, remarks = false,
        timing = false, viaIR = false, irDSE = false, irCProp = false;

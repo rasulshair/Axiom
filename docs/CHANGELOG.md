@@ -2,6 +2,8 @@
 
 ## Unreleased · December 19, 2026
 
+- Add opt-in LLVM loop scheduling for controlled numerical comparisons; preserve default code generation and report regressions alongside improvements.
+
 - Add matched repeated SAXPY boundary measurements across four languages, checked and unchecked native paths, and full-output replay against the accepted compiler and an independent oracle.
 
 ## Unreleased · December 18, 2026

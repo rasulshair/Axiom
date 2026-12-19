@@ -318,3 +318,11 @@ are investigation of the short-loop code generation, more comparable
 workloads, broader independent generated comparisons and fuzz evidence
 targeted at real risk, followed by a clean release audit. This report is provisional and should be revised as
 new evidence lands. No final release or external adoption is claimed.
+
+An additional [paired schedule experiment](../metrics/RESULTS.md#explicit-llvm-unroll-scheduling-experiment)
+on the same boundary cases distinguishes two LLVM unroll schedules from
+Axiom's handwritten passes. The complete static code at length 32
+shows packed versus scalar arithmetic, but its latency does not
+improve with late unrolling. Other shapes improve or regress. This
+negative result rules out a blanket scheduling change; it does not
+identify a universal cause or profitability policy.

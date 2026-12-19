@@ -709,6 +709,47 @@ and 92.77% branches. Formatting and static analysis passed; all 48
 accepted direct-path executable hashes matched. No compiler implementation
 changed in this measurement checkpoint.
 
+## Experimental LLVM loop schedule (December 19 Pacific)
+
+The boundary benchmark checkpoint was published at
+[32d71c9](https://github.com/rasulshair/Axiom/commit/32d71c9d4ec843c7eb0d36a63be00fe4b4490532).
+All four hosted jobs passed in both [push CI](https://github.com/rasulshair/Axiom/actions/runs/50476993135) and [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50476997375) at that exact revision.
+The opt-in `--ir-unroll=none|late` switch is restricted to optimized
+native graph compilation. It changes LLVM scheduling, not the Axiom
+language or handwritten scalar passes. The [paired archive](../metrics/verification/unroll-bench.json)
+contains 600 full-output-checked processes (75 warmups, 525 measured) on
+the same 15 shapes and complete emitted IR/assembly at n=32. The
+default graph emitted 216 scalar adds and no packed adds in the timed
+region; late unrolling emitted 64 packed adds and no scalar adds.
+These are static counts. Late/default medians were 0.693× at n=33
+and 0.655× at n=2048, but 8.773× at n=7 and 3.576× at n=9;
+n=32 itself did not improve (1.039×). The evidence does not justify
+a new default policy. The checked and unchecked native tests exercise
+all 15 shapes, strictly ordered floating-point cancellation, signed
+zero, unchanged trap status and diagnostics, and launcher argument
+validation; 10 further tests validate the archived evidence. All 48
+[accepted direct-path binary digests](../metrics/verification/unroll-baseline-digests.log)
+matched the reference, and all 30
+[default direct/graph boundary digests](../metrics/verification/unroll-default-digests.log)
+matched the prior measured binaries. The [fresh test-disabled quick start](../metrics/verification/unroll-quickstart.log)
+passed edited examples and relocated native installation in the Debian
+toolchain environment, including all 33 values of the editable boundary
+program. Both explicit schedules passed the existing four-worker
+example. These are verified workflows, not evidence of independent
+adoption. All 110 groups passed in each of five
+[local configurations](../metrics/verification/matrix.json) and the
+[coverage build](../metrics/coverage-tests.log); ASan/UBSan passed with
+local leak detection disabled. Compiler line coverage is 96.47% and
+branch coverage 92.83%. Formatting and static analysis passed.
+Historical parallel timing and race evidence initially failed replay
+because the validators compared old compiler-source hashes to the
+new compiler. A [separate provenance pin](../metrics/verification/compiled-parallel-provenance.json)
+was verified against every recorded source at measured revision
+[ac57c96](https://github.com/rasulshair/Axiom/commit/ac57c965a4b407dfbcff06399201c1ade8acf6e1).
+Replay now requires the exact historical source set and identities,
+including the recorded parent. The old timings and race outcomes
+were not rerun or claimed for the new compiler.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -720,10 +761,10 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: investigate the short-loop
-31–33-element repeated SAXPY regressions using emitted LLVM IR and
-assembly, including unrolling and loop versioning, followed by paired
-verified measurements if an independently justified improvement is found.
+Keep all experimental paths opt-in. Next: investigate loop-versioning and
+code-size tradeoffs in the 31–33-element repeated SAXPY regressions;
+compare a preserved default graph against explicit scheduling experiments.
+Do not infer profitability from instruction counts alone.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.

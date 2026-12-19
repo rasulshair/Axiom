@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from graph_runtime_evidence import require, sha
+from historical_parallel import matches
 from verify_compiled_parallel import CASES, FLAGS, SOURCES, program, callback
 
 
@@ -21,7 +22,7 @@ def validate_codegen_race(folder):
             and '18.1.8' in h['compiler_version'] and '18.1.8' in h['clang'] and
             h['flags']==FLAGS and h['settings']=={'TSAN_OPTIONS':'halt_on_error=1'} and
             h['cases']==[list(c) for c in CASES] and
-            h['source_hashes']=={p:digest(Path(p).read_bytes()) for p in SOURCES},
+            matches(h, 'race', SOURCES),
             'wrong compiled race provenance')
     total=0
     for n,w,level in CASES:

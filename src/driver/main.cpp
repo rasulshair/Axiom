@@ -35,6 +35,15 @@ struct Driver {
         if (error != std::errc{} || end != count.data() + count.size() ||
             !opts.parallelWorkers || opts.parallelWorkers > 32)
           throw std::invalid_argument("expected worker count from 1 through 32");
+      } else if (a.starts_with("--ir-unroll=")) {
+        if (opts.unroll != ax::UnrollPolicy::Default)
+          throw std::invalid_argument("choose only one --ir-unroll policy");
+        if (a == "--ir-unroll=none")
+          opts.unroll = ax::UnrollPolicy::None;
+        else if (a == "--ir-unroll=late")
+          opts.unroll = ax::UnrollPolicy::Late;
+        else
+          throw std::invalid_argument("expected --ir-unroll=none or --ir-unroll=late");
       } else if (a.size() == 3 && a.starts_with("-O") && a[2] >= '0' && a[2] <= '3')
         opts.level = a[2] - '0';
       else if (a == "--dump-tokens" || a == "--dump-ast" || a == "--dump-typed" ||
@@ -87,6 +96,10 @@ struct Driver {
     if (opts.parallelWorkers && (!opts.viaIR || check || !dump.empty()))
       throw std::invalid_argument(
           "--parallel-workers requires native compilation with --via-ir");
+    if (opts.unroll != ax::UnrollPolicy::Default &&
+        (!opts.viaIR || !opts.level || check || !dump.empty()))
+      throw std::invalid_argument(
+          "--ir-unroll requires optimized native compilation with --via-ir");
     // Checks and dumps stop before code generation and never open an output.
     if (check || !dump.empty())
       return true;
@@ -191,6 +204,7 @@ int main(int argc, char **argv) {
                    "  --dump-ir | --dump-liveness | --dump-parallel | --via-ir "
                    "(experimental IR)\n  "
                    "--parallel-workers N with --via-ir (experimental, 1..32)\n  "
+                   "--ir-unroll=none|late with --via-ir and -O1..3 (experimental)\n  "
                    "--ir-dse | --ir-cprop with --via-ir or --dump-ir\n  "
                    "--dump-opt | "
                    "--[no-]fold | "
