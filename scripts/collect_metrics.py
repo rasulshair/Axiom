@@ -244,6 +244,8 @@ def report():
     race_cases, race_elements = validate_codegen_race(METRICS / 'verification/compiled-parallel-race')
     playground = read('verification/playground-browser.json')
     validate_playground(playground,(METRICS/'verification/playground-browser.log').read_bytes())
+    playground_unroll = read('verification/playground-unroll-browser.json')
+    validate_playground(playground_unroll,(METRICS/'verification/playground-unroll-browser.log').read_bytes())
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
@@ -586,6 +588,10 @@ def report():
               'loopback Host/Origin/session boundary, bounded process output and time, and rejection of '
               'execution requests. This is a local technical workflow test, not independent adoption, '
               'a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. '
+              f'The [updated browser record](verification/playground-unroll-browser.json), Chromium {playground_unroll["browser"]}, '
+              'rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary '
+              'assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; '
+              'stale output is cleared. The same local network/viewport and page-error checks passed. '
               '[Reproduce](../docs/PLAYGROUND.md).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '

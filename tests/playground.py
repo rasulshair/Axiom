@@ -61,6 +61,25 @@ class InspectorTests(unittest.TestCase):
         for mode in ('check','liveness','parallel'):
             self.assertTrue(self.inspect(mode=mode)['ok'])
 
+    def test_unroll_policy_is_explicit_and_restricted(self):
+        from bench.boundary_bench import source
+        program = source(32, 2048)
+        base = dict(source=program, mode='llvm', route='graph', level=3, passes='both')
+        results = {}
+        for policy in ('default','none','late'):
+            result = self.adapter.inspect(dict(base, unroll=policy))
+            self.assertTrue(result['ok'], result['error'])
+            self.assertIn('define', result['output'])
+            results[policy] = result['output']
+        self.assertNotEqual(results['default'], results['late'])
+        self.assertEqual(self.adapter.inspect(base)['output'], results['default'])
+        for policy in ('--unchecked', 'bogus', None, ['late']):
+            with self.assertRaises(RequestError):
+                self.adapter.inspect(dict(base, unroll=policy))
+        for patch in ({'mode':'graph'}, {'mode':'check'}, {'route':'direct','passes':'none'}, {'level':0}):
+            with self.assertRaises(RequestError):
+                self.adapter.inspect(dict(base, **patch, unroll='late'))
+
     def test_bad_source_and_location(self):
         r = self.inspect('fn main()->i64 { return true; }')
         self.assertFalse(r['ok'])
@@ -142,6 +161,18 @@ class ServerTests(unittest.TestCase):
             with self.assertRaises(HTTPError) as failure:
                 self.request(path)
             self.assertEqual(failure.exception.code,404)
+
+    def test_explicit_schedule_over_http(self):
+        good = dict(source=SOURCE, mode='asm', passes='none', route='graph', level=3, unroll='late')
+        with self.post(good) as response:
+            result = json.load(response)
+            self.assertTrue(result['ok'])
+            self.assertIn('main', result['output'])
+        for invalid in (dict(good,unroll='--unchecked'),dict(good,route='direct'),
+                        dict(good,mode='parallel'),dict(good,level=0)):
+            with self.assertRaises(HTTPError) as failure:
+                self.post(invalid)
+            self.assertEqual(failure.exception.code,400)
 
     def test_only_same_origin_with_token_and_bounded_commands(self):
         good = dict(source=SOURCE, mode='graph', passes='none', route='graph', level=0)

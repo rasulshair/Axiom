@@ -21,6 +21,7 @@ MAX_OUTPUT = 2 * 1024 * 1024
 TIMEOUT = 15
 MODES = {'check': '--check', 'graph': '--dump-ir', 'liveness': '--dump-liveness',
          'parallel': '--dump-parallel', 'llvm': '--emit-llvm', 'asm': '--emit-asm'}
+UNROLL = {'default': (), 'none': ('--ir-unroll=none',), 'late': ('--ir-unroll=late',)}
 PASSES = {'none': (), 'cprop': ('--ir-cprop',), 'dse': ('--ir-dse',),
           'both': ('--ir-cprop', '--ir-dse')}
 ASSET_TYPES = {'/': ('index.html', 'text/html; charset=utf-8'),
@@ -123,9 +124,11 @@ class Inspector:
             raise ValueError('compiler not executable; run ./axiom check examples/mean.ax first')
 
     def inspect(self, payload):
-        if not isinstance(payload, dict) or set(payload) != {'source','mode','passes','route','level'}:
+        required = {'source','mode','passes','route','level'}
+        if not isinstance(payload, dict) or set(payload) not in (required, required | {'unroll'}):
             raise RequestError('invalid inspection request')
         source,mode,passes,route,level = (payload[k] for k in ('source','mode','passes','route','level'))
+        unroll = payload.get('unroll', 'default')
         if not isinstance(source,str) or '\x00' in source:
             raise RequestError('source must be text without NUL bytes')
         try:
@@ -140,6 +143,10 @@ class Inspector:
             raise RequestError('unknown compiler route or level')
         if passes != 'none' and (mode not in ('graph','llvm','asm') or mode != 'graph' and route != 'graph'):
             raise RequestError('selected scalar passes require the typed graph')
+        if not isinstance(unroll, str) or unroll not in UNROLL:
+            raise RequestError('unsupported LLVM loop schedule')
+        if unroll != 'default' and (mode not in ('llvm','asm') or route != 'graph' or level == 0):
+            raise RequestError('loop schedule requires optimized graph LLVM IR or assembly')
         with tempfile.TemporaryDirectory(prefix='axiom-playground-') as folder:
             path = Path(folder)/'playground.ax'
             path.write_text(source, encoding='utf-8')
@@ -149,6 +156,7 @@ class Inspector:
                 if route == 'graph':
                     args.append('--via-ir')
             args.extend(PASSES[passes])
+            args.extend(UNROLL[unroll])
             try:
                 rc, output, error = bounded_run(args, folder)
             except (OSError, TimeoutError, ValueError, subprocess.TimeoutExpired) as exc:

@@ -14,30 +14,54 @@ SOURCES = ('playground/__init__.py','playground/server.py','playground/index.htm
            'playground/style.css','playground/app.js','tests/playground_browser.py',
            'tests/playground.py','scripts/record_playground.py',
            'examples/mean.ax','examples/parallel.ax','examples/fit.ax')
+SOURCES_V2 = (*SOURCES, 'tests/playground_unroll_browser.py', 'bench/boundary_bench.py')
 PASS_LINES = (
     'PASS real graph edges, drawn canvas, instruction-to-source navigation',
     'PASS editable source, before/after Axiom passes, direct and graph LLVM, assembly',
     'PASS diagnostic source mapping and recovery after malformed input',
     'PASS 390 px responsive layout; no page errors or external requests',
 )
+UNROLL_LINES = (
+    'PASS exact default, late LLVM and disabled-ordinary assembly; stale output cleared',
+    'PASS incompatible controls reset to default, valid source check',
+    'PASS 390 px layout; no page errors or external requests',
+)
+
 
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
-def validate_browser_output(raw):
+def validate_browser_output(raw, schema=1):
     lines = raw.decode('utf-8').splitlines()
-    if not lines or not re.fullmatch(r'Browser: \d+\.\d+\.\d+\.\d+',lines[0]) or tuple(lines[1:]) != PASS_LINES:
+    first = 1 + len(PASS_LINES)
+    if not lines or not re.fullmatch(r'Browser: \d+\.\d+\.\d+\.\d+', lines[0]) or tuple(lines[1:first]) != PASS_LINES:
         raise ValueError('incomplete or unexpected browser workflow output')
+    if schema == 1 and len(lines) != first:
+        raise ValueError('unexpected historical browser workflow output')
+    if schema == 2 and (len(lines) <= first or lines[first] != lines[0] or
+                        tuple(lines[first+1:]) != UNROLL_LINES):
+        raise ValueError('incomplete unroll browser workflow output')
     return lines[0].removeprefix('Browser: ')
 
+
 def validate_playground(record, raw):
-    if (record.get('schema') != 1 or type(record.get('returncode')) is not int or
-        record['returncode'] != 0 or record.get('browser') != validate_browser_output(raw) or
+    schema = record.get('schema')
+    if (type(schema) is not int or schema not in (1, 2) or type(record.get('returncode')) is not int or
+        record['returncode'] != 0 or record.get('browser') != validate_browser_output(raw, schema) or
         record.get('log_sha256') != digest(raw) or not record.get('utc') or
         not re.fullmatch(r'[0-9a-f]{40}',record.get('revision','')) or
-        not re.fullmatch(r'[0-9a-f]{64}',record.get('compiler_sha256','')) or
-        record.get('source_hashes') != {p:digest((ROOT/p).read_bytes()) for p in SOURCES}):
+        not re.fullmatch(r'[0-9a-f]{64}',record.get('compiler_sha256',''))):
         raise ValueError('wrong local playground browser evidence')
+    if schema == 1:
+        pin = json.loads((ROOT/'metrics/verification/playground-browser-provenance.json').read_text())
+        if (pin['measured_revision'] != '7ce0e9c6b8dc8a7957b2f558b8b6c4eb14092519' or
+            pin['recorded_parent'] != 'ac57c965a4b407dfbcff06399201c1ade8acf6e1' or
+            record['revision'] != pin['recorded_parent'] or set(pin['source_hashes']) != set(SOURCES) or
+            record.get('source_hashes') != pin['source_hashes']):
+            raise ValueError('wrong local playground browser evidence')
+    elif record.get('source_hashes') != {p:digest((ROOT/p).read_bytes()) for p in SOURCES_V2}:
+        raise ValueError('wrong local playground browser evidence')
+
 
 def record(compiler, output, chromium, screenshots):
     compiler = compiler.resolve()
@@ -54,15 +78,24 @@ def record(compiler, output, chromium, screenshots):
         sys.stdout.buffer.write(proc.stdout)
         sys.stderr.buffer.write(proc.stderr)
         raise RuntimeError('browser workflow failed; no successful evidence saved')
-    browser = validate_browser_output(proc.stdout)
-    info = dict(schema=1,utc=datetime.now(timezone.utc).isoformat(),
+    args = [sys.executable, str(ROOT/'tests/playground_unroll_browser.py'), str(compiler)]
+    if chromium:
+        args.extend(['--chromium', chromium])
+    other = subprocess.run(args, capture_output=True, timeout=120, cwd=ROOT)
+    if other.returncode or other.stderr:
+        sys.stdout.buffer.write(other.stdout)
+        sys.stderr.buffer.write(other.stderr)
+        raise RuntimeError('unroll browser workflow failed; no successful evidence saved')
+    raw = proc.stdout + other.stdout
+    browser = validate_browser_output(raw, 2)
+    info = dict(schema=2,utc=datetime.now(timezone.utc).isoformat(),
                 revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
                 compiler_sha256=digest(compiler.read_bytes()),browser=browser,returncode=proc.returncode,
-                log_sha256=digest(proc.stdout),source_hashes={p:digest((ROOT/p).read_bytes()) for p in SOURCES})
-    validate_playground(info,proc.stdout)
-    log.write_bytes(proc.stdout)
+                log_sha256=digest(raw),source_hashes={p:digest((ROOT/p).read_bytes()) for p in SOURCES_V2})
+    validate_playground(info,raw)
+    log.write_bytes(raw)
     output.write_text(json.dumps(info,indent=2)+'\n')
-    sys.stdout.buffer.write(proc.stdout)
+    sys.stdout.buffer.write(raw)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)

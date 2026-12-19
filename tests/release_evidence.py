@@ -694,6 +694,34 @@ class PlaygroundEvidence(unittest.TestCase):
             metrics.validate_playground(self.record,self.raw)
 
 
+class PlaygroundUnrollEvidence(unittest.TestCase):
+    def setUp(self):
+        folder = ROOT / 'metrics/verification'
+        self.record = json.loads((folder / 'playground-unroll-browser.json').read_text())
+        self.raw = (folder / 'playground-unroll-browser.log').read_bytes()
+
+    def test_complete(self):
+        metrics.validate_playground(self.record, self.raw)
+
+    def test_missing_unroll_workflow(self):
+        raw = b''.join(self.raw.splitlines(keepends=True)[:-1])
+        self.record['log_sha256'] = hashlib.sha256(raw).hexdigest()
+        with self.assertRaisesRegex(ValueError,'incomplete unroll browser workflow output'):
+            metrics.validate_playground(self.record, raw)
+
+    def test_tampered_source_hash(self):
+        self.record['source_hashes']['playground/app.js'] = '0'*64
+        with self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
+            metrics.validate_playground(self.record,self.raw)
+
+    def test_bad_schema(self):
+        for schema in (3, True):
+            with self.subTest(schema=schema):
+                self.record['schema'] = schema
+                with self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
+                    metrics.validate_playground(self.record,self.raw)
+
+
 class GeneratedParallelEvidence(unittest.TestCase):
     def setUp(self):
         self.rows = [json.loads(line) for line in

@@ -30,6 +30,9 @@
         </select></div>
         <div><label for="route">LLVM route</label><select id="route"><option value="graph">Typed graph</option><option value="direct">Direct</option></select></div>
         <div><label for="level">LLVM level</label><select id="level"><option value="0">O0</option><option value="1">O1</option><option value="2">O2</option><option value="3">O3</option></select></div>
+        <div><label for="unroll">LLVM unrolling (experimental)</label><select id="unroll">
+          <option value="default">Default</option><option value="none">Disable ordinary</option><option value="late">Late unrolling</option>
+        </select></div>
         <button id="inspect" type="button" disabled>Inspect</button>
       </div>
       <div class="result-scroll">

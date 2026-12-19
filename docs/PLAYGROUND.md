@@ -38,6 +38,24 @@ compilations, not a simulated animated trace. Liveness and parallel
 candidates are read-only reports on the unoptimized graph. The viewer
 does not select a parallel worker count.
 
+For an inspectable short-loop scheduling experiment, generate the source
+from the same independently checked workload:
+
+```sh
+python3 bench/boundary_bench.py source 32 2048
+```
+
+Copy the printed program into the source editor. Choose **LLVM IR** or
+**Native assembly**, **Typed graph**, and **O3**. Switch **LLVM unrolling
+(experimental)** between Default, Disable ordinary, and Late unrolling,
+then inspect again. These options run independent compilations using
+the real LLVM pipeline, not a simulated visualization. The selector is
+disabled and resets to default in direct, unoptimized or non-native
+views. Packed arithmetic does not guarantee faster execution; see the
+[paired trial evidence](../metrics/RESULTS.md#explicit-llvm-unroll-scheduling-experiment).
+The viewer continues to inspect only: save trusted source to a local
+file and run it separately if desired.
+
 To see a useful pass example, replace the source with
 `fn main()->i64{let mut x=1;x=2;return x;}`.
 Inspect before passes and then with both passes. Compare the retained
@@ -54,7 +72,7 @@ The Python standard-library server listens only on IPv4 loopback. It
 serves a fixed set of static assets and example sources. The inspection
 endpoint requires the exact loopback Host and Origin and an unguessable
 per-session token. It accepts UTF-8 text, an allowlisted inspection mode,
-pass selection and LLVM level only; no file paths, shell commands or
+pass selection, LLVM level and allowlisted unroll policy only; no file paths, shell commands or
 execution endpoint. The server writes source to a temporary local file,
 runs the selected compiler without a shell or native-link request, and
 removes the file. Input is limited to 64 KiB, compiler output to 2 MiB
@@ -80,4 +98,9 @@ both LLVM paths, assembly, error recovery and a narrow viewport. A
 separate [CLI smoke run](../metrics/verification/playground-local.log)
 started the server from a test-disabled checkout and stopped it cleanly.
 For reproduction, see [development verification](DEVELOPMENT.md#local-inspection-playground-verification).
+The [new real-browser workflow](../metrics/verification/playground-unroll-browser.log)
+rechecks the established controls and verifies exact emitted IR/assembly,
+stale-output invalidation, disabled/reset behavior, narrow layout
+and no external requests or page errors. The original record is pinned
+to its [measured source revision](../metrics/verification/playground-browser-provenance.json).
 No independent user adoption has been established.

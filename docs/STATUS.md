@@ -750,6 +750,35 @@ Replay now requires the exact historical source set and identities,
 including the recorded parent. The old timings and race outcomes
 were not rerun or claimed for the new compiler.
 
+## Local loop-schedule inspection (December 19 Pacific)
+
+The unroll scheduling change was published at
+[922ebc8](https://github.com/rasulshair/Axiom/commit/922ebc8d6004b8b00f0a2a37c30db40af659f0e1).
+All four jobs passed in both [push CI](https://github.com/rasulshair/Axiom/actions/runs/50478040595) and [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50478045897) at that exact revision.
+The [local viewer](PLAYGROUND.md) now exposes the same explicit policy
+for optimized graph LLVM IR and assembly, never execution. Incompatible
+mode, level and route changes disable the control and reset it to
+default. The server admits only the three enumerated values and
+continues to reject arbitrary flags, paths and execution. Old requests
+without the field use the default. Twelve real adapter/HTTP tests
+passed. The [updated Chromium workflow](../metrics/verification/playground-unroll-browser.log)
+rechecked existing graph/diagnostic functionality and compared the
+rendered raw LLVM IR and assembly exactly to the corresponding local
+compiler adapter outputs. Stale results, reset behavior and narrow
+layout passed without page errors or external requests. The original
+browser evidence is pinned to its measured source tree
+[7ce0e9c](https://github.com/rasulshair/Axiom/commit/7ce0e9c6b8dc8a7957b2f558b8b6c4eb14092519).
+A [fresh test-disabled checkout smoke run](../metrics/verification/playground-unroll-local.log)
+started the local server, inspected LLVM with the explicit policy, and stopped cleanly.
+No external deployment or independent user feedback. All 110 groups
+passed in each of five [local configurations](../metrics/verification/matrix.json)
+and the coverage build; final [focused adapter checks](../metrics/verification/playground-unroll-adapters.log)
+passed in all six configurations. ASan/UBSan passed with local leak
+detection disabled, 96.47% compiler source lines and 92.83% branches
+covered; formatting and static analysis passed. The compiler binary
+hash is identical to the previously measured unroll study. This viewer
+change adds no benchmark workloads or fuzz executions.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is

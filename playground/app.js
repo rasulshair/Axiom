@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const source = $("source"), mode = $("mode"), passes = $("passes"), route = $("route"), level = $("level");
+const source = $("source"), mode = $("mode"), passes = $("passes"), route = $("route"), level = $("level"), unroll = $("unroll");
 const token = document.querySelector('meta[name="axiom-session"]').content;
 let examples = {}, functions = [], current = null, revision = 0, ready = false, pending = false;
 const encoder = new TextEncoder();
@@ -34,6 +34,8 @@ function syncControls() {
   const llvm = mode.value === "llvm" || mode.value === "asm";
   route.disabled = !llvm;
   level.disabled = !llvm;
+  unroll.disabled = !llvm || route.value !== "graph" || level.value === "0";
+  if (unroll.disabled) unroll.value = "default";
   passes.disabled = mode.value !== "graph" && (!llvm || route.value !== "graph");
 }
 function clear(message = "Source or options changed; inspect again.") {
@@ -148,7 +150,7 @@ async function inspect() {
     const response = await fetch("/api/inspect", {
       method:"POST", headers:{"Content-Type":"application/json","X-Axiom-Token":token},
       body:JSON.stringify({source:source.value,mode:mode.value,passes:passes.disabled?"none":passes.value,
-                           route:route.value,level:Number(level.value)})
+                           route:route.value,level:Number(level.value),unroll:unroll.value})
     });
     const result = await response.json();
     if (started !== revision) return;
@@ -162,7 +164,7 @@ async function inspect() {
 }
 source.addEventListener("input", () => { syncSize(); clear(); });
 for (const event of ["click","keyup","select"]) source.addEventListener(event,syncSize);
-for (const control of [mode,passes,route,level]) control.addEventListener("change",() => {syncControls(); clear();});
+for (const control of [mode,passes,route,level,unroll]) control.addEventListener("change",() => {syncControls(); clear();});
 $("example").addEventListener("change",loadExample);
 $("reset").addEventListener("click",loadExample);
 $("inspect").addEventListener("click",inspect);
