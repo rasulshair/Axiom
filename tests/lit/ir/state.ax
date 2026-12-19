@@ -1,0 +1,43 @@
+fn update(x: i64, y: i64) -> i64 {
+    let mut total = x;
+    total = total + y;
+    return total;
+}
+fn main() -> i64 {
+    let mut n = 4;
+    let previous = n;
+    let mut take = true;
+    let mut amount = 0.5;
+    if take {
+        n = n + 2;
+        let mut n = n * 3;
+        print(n);
+        amount = amount + (n as f64);
+        take = !take;
+    } else {
+        n = 0;
+    }
+    print(previous);
+    print(n);
+    print(take);
+    print(amount);
+    return 0;
+}
+// RUN: %axc --dump-ir %s | %check %s
+// RUN: %axc --via-ir --emit-llvm -O0 %s | %check %s --check-prefix=LLVM
+// CHECK: fn update -> i64
+// CHECK-NEXT: %0: i64 = param
+// CHECK-NEXT: %1: i64 = param
+// CHECK-NEXT: %2: i64 = slot %0
+// CHECK-NEXT: %3: i64 = load %2
+// CHECK-NEXT: %4: i64 = add %3, %1
+// CHECK-NEXT: store %2, %4
+// CHECK-NEXT: %6: i64 = load %2
+// CHECK-NEXT: ret %6
+// LLVM-LABEL: define internal i64 @ax.update
+// LLVM: alloca i64
+// LLVM: store i64
+// LLVM: load i64
+// LLVM: add i64
+// LLVM: store i64
+// LLVM: load i64

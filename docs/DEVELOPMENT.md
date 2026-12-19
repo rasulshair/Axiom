@@ -48,11 +48,50 @@ Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated L
 
 ## Reproducing the reports
 
-Run `bash tests/reproduce.sh HEAD` with Git, Python 3 and tokei with JSON support. The script extracts a clean Git snapshot, regenerates the reports twice from the saved trials and compares SHA-256 digests across both passes and against the eight tracked outputs. A mismatch between passes indicates unstable generation. A mismatch only against the archive indicates stale output or a changed toolchain. It never runs benchmarks or changes working-tree measurements. Pass a different revision to check older inputs. Compare runs using the same tokei version because language recognition can change.
+Run `bash tests/reproduce.sh HEAD` with Git, Python 3 and tokei with JSON support. The script extracts a clean Git snapshot, regenerates the reports twice from the saved trials and compares SHA-256 digests across both passes and against the nine tracked outputs (eight in earlier revisions). A mismatch between passes indicates unstable generation. A mismatch only against the archive indicates stale output or a changed toolchain. It never runs benchmarks or changes working-tree measurements. Pass a different revision to check older inputs. Compare runs using the same tokei version because language recognition can change.
 
 The [evidence tests](../tests/release_evidence.py) run during replay, after the local matrix has been recorded. They damage temporary copies of the logs and verify that inconsistent counts, failed stages and sanitizer or analysis findings stop report generation. These tests run outside CTest because the verification script replaces the matrix incrementally while it runs CTest.
 
 A parallel scan can return file records in different orders. Sorting JSON keys alone leaves arrays untouched. [The normalizer](../scripts/order_loc.py) sorts both per-language reports and child lists by path, including the copies in the total. It preserves file statistics and repeated entries. The scan replaces the previous inventory only after the entire pipeline succeeds. [The CTest regression](../tests/inventory.py) forces opposite orders and a scanner failure, so it can exercise these cases without relying on thread timing or a system tokei installation.
+
+### Distinct test identities
+
+The [selected identity inventory](../metrics/test-inventory.json) is regenerated
+by `python3 scripts/test_inventory.py` and included in report replay. It uses
+the actual passing release group and detail logs, matches unit names to
+definitions, and validates generated native archives against their input and
+oracle generators. The token fingerprint ignores comments and the four
+whitespace characters accepted by the lexer while retaining token boundaries
+and invalid characters. Axiom source identities shared by a golden case and
+several execution routes appear once with multiple evidence observations.
+Unit identities use their suite and test name. The primary category is only
+a deterministic grouping, not a coverage claim. The inventory retains source,
+available expected-result and release log digests; it does not infer source
+identity from a bare timing or a CTest count. Some groups lack per-case
+evidence and are deliberately excluded. Different token sequences are not
+proof of different semantics; review the represented behavior rather than
+optimizing for the count. Benchmark and fuzz workloads, repeat flag runs and
+repeat configurations do not inflate the inventory.
+
+### Rectangular floating-point correctness
+
+`ctest --test-dir build/release -R 'ir_matvec_fp|matvec_fp_evidence' --output-on-failure`
+runs the generated small rectangular kernels and validates the archived full
+outputs, respectively. To record a new comparison including the independently
+built accepted compiler, run:
+
+```sh
+python3 tests/ir_matvec_fp.py build/release/axc \
+  --reference /path/to/accepted/build/release/axc --evidence /tmp/matvec-fp.json
+```
+
+The independent Python model evaluates multiplication and addition separately
+and visits each element in increasing shared-dimension order. Hexadecimal
+binary64 identities preserve signed zero; infinities are distinguished and
+NaN payload/sign are deliberately unspecified. The archive validator rejects
+changed expectations, absent compiler modes, failed runs and source changes.
+A deliberately reversed compiled reduction must fail the same oracle. This
+is correctness evidence, not performance or additional fuzz evidence.
 
 ## Minimal Ubuntu installation check
 
@@ -75,3 +114,424 @@ python3 scripts/collect_metrics.py
 Each run gets a fresh writable corpus and a UTC timestamp in its filenames. Keep the matching JSON and compressed log together. The frontend adds the padded minimum integer and three overflow cases to the three original seeds. The [December 16 record](../metrics/fuzz-frontend-20261216.json) lists the files and exact compiler revision. That run used the same seven inputs in a single read-only seed directory. Its external symbolizer was unavailable, which limits symbolic stack traces. The fuzzer completed with no sanitizer error.
 
 The [collector](../scripts/collect_metrics.py) compares final counts, seed and target with the metadata. It hashes the decompressed bytes so recompressing a log cannot add executions. A failure or partial record blocks regeneration. Retain failing inputs for reduction as required by the [specification](SPEC.md). Keep interrupted attempts separate from complete campaigns.
+
+## Generated Boolean programs
+
+Mutating text can produce syntax errors before control flow is checked. The [logic target](../tests/fuzz/logic.cpp) takes up to 128 bytes and builds a well-typed condition with at most eight levels of generator recursion. Each choice contributes a fragment of source and an independently computed Boolean answer. Some fragments hide an integer division by zero behind a short-circuit operator.
+
+```sh
+cmake --preset fuzz
+cmake --build --preset fuzz --target fuzz_logic
+scripts/fuzz.sh logic 600
+python3 tests/campaigns.py
+```
+
+The target lexes, parses and type checks a program with an early return. It lowers the function using the same verifier as `--dump-ir`. A bounded walker follows only the chosen path. A reachable division, failed lowering or different return value aborts the run. The [unit tests](../tests/unit/ir.cpp) exercise the harness without requiring libFuzzer. This comparison covers the forward graph. The [native comparison](../tests/ir_logic.py) checks the reference compiler separately.
+
+The script writes three binary seeds to a fresh directory. Keep them separate from the source corpus. Replay a saved input with `build/fuzz/fuzz_logic path/to/input`. Record the metadata and compressed log once per completed run. The [results](../metrics/RESULTS.md#fuzz-campaigns) separate generated executions from source fuzzing. An execution need not represent a distinct program.
+
+## Native test output paths
+
+The [Clang debug pull request check](https://github.com/rasulshair/Axiom/actions/runs/49788026183/job/153388091473) at `6bd26d6` failed in Python while opening a previously executed binary for writing. The intended test was whether failed compilation preserves an existing file. The [native comparison](../tests/ir_native.py) now assigns each link a fresh path and creates the marker separately. This avoids Linux `ETXTBSY` without retries or ignoring an execution failure. Run `python3 tests/ir_native.py build/debug/axc tests/lit/ir/native.ax` to exercise all comparisons and the preservation check.
+
+## Comparing native scalar paths
+
+Build the reference in a separate directory. The following commands use the accepted compiler and the release build from the current checkout.
+
+```sh
+scratch=$(mktemp -d)
+mkdir "$scratch/reference"
+git archive d0daefdde1502682b19a494c4e697a227745a6b8 | tar xf - -C "$scratch/reference"
+(cd "$scratch/reference" && cmake --preset release && cmake --build --preset release --target axc)
+cmake --preset release
+cmake --build --preset release --target axc
+python3 tests/ir_native.py build/release/axc tests/lit/ir/native.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/observations.jsonl"
+diff -u metrics/verification/scalar-paths.jsonl "$scratch/observations.jsonl"
+```
+
+The [comparison](../tests/ir_native.py) checks expected exit status, stdout and stderr at O0 and O3. It fails on a discrepancy and records the input hash, including for generated variants that share a filename. The [archive](../metrics/verification/scalar-paths.jsonl) contains one row per input, mode and compiler path. Count distinct hashes when examining input diversity. The graph runs with dead store elimination off and on. The CTest run compares the current paths with the expected answers without requiring the historical checkout.
+
+The [report validator](../scripts/graph_evidence.py) regenerates the input texts without compiling them. It checks the complete set of input hashes, compiler routes and optimization levels, plus each recorded outcome against the native test's independent expected answer. It also checks phase sample counts, source hashes and consistency of instruction counts across identical modules. If a fixture changes, rerun its comparison and refresh the affected archive before updating reports. Replaying saved observations checks internal consistency. Rebuilding and executing the programs is a separate check.
+
+## Generated control flow
+
+The [path checker](../tests/fuzz/flow_oracle.hpp) builds a scalar program from at most 16 bytes. Each byte selects a complete statement, including branches, loops, shadowed bindings, assignments, returns and potentially trapping operations. The target analyzes the resulting graph without executing the generated native code.
+
+```sh
+cmake --preset fuzz
+cmake --build --preset fuzz --target fuzz_flow
+scripts/fuzz.sh flow 600
+python3 tests/campaigns.py
+```
+
+The compiler computes live slots backwards. The independent check starts at a block boundary or just after a write, then searches forward for a read. A declaration, another write to the same slot or a return stops that path. Visiting each instruction at most once per search bounds the work in cycles. Both sides of a branch remain possible, including branches that could be simplified later. The two methods must agree about each slot at each block boundary and the full set of dead stores.
+
+After elimination, every surviving operation must retain its type, source position, literal and branch targets. The checker computes each expected operand by subtracting the number of earlier removed writes. The revised graph must also pass the ordinary verifier. This tests structural correctness, with the [native comparisons](#comparing-native-scalar-paths) checking observable behavior separately.
+
+The [unit suite](../tests/unit/liveness.cpp) runs fixed examples without libFuzzer. To check sensitivity in a disposable copy, change the worklist condition in [liveness.cpp](../src/ir/liveness.cpp) from `!queued[pred]` to `pred < block && !queued[pred]`. Rebuild the release unit target and run `build/release/unit --gtest_filter=Liveness.CompareForwardPathsWithBackwardFacts`. Omitting loop predecessors caused the checker to abort in this experiment. The unmodified test passed. The deliberately faulty variant is excluded from compiler defect and fuzz counts.
+
+## Cross-block constant propagation
+
+The [constant tests](../tests/ir_constants.py) check the exact graph locations
+and number of load replacements, then compile the same programs on five
+current routes at O0 and O3. To capture a native comparison against the
+accepted reference in a separate checkout, run:
+
+```sh
+python3 tests/ir_constants.py build/release/axc \
+  --reference /path/to/accepted/build/release/axc > /tmp/constant-paths.jsonl
+python3 scripts/compare_constants.py > /tmp/constant-phases.json
+```
+
+The reference is the [accepted source revision](ACCEPTANCE.md).
+The recorded outcomes include the source hash, flags, route, exit status,
+stdout and stderr. The report checks that every outcome matches the
+independent expected answer. The compiler measurements pin a core, warm each
+setting and rotate the order of six measured rounds per input and level.
+They disable AST folding and DCE. LLVM's O0 and O2 output is measured
+separately with neither scalar pass, constant propagation, dead store
+elimination and both. The graphs are checked independently of native output.
+The [analysis rationale](DESIGN.md#constants-across-scalar-blocks) documents
+limitations of the conservative fact representation.
+
+## Bounded graph execution
+
+The [execution oracle](../tests/fuzz/execute_oracle.hpp) interprets verified
+integer and Boolean graphs without LLVM or native execution. It records the
+visited block sequence, exact printed values, return value, trap location or
+exhaustion of a 128-block budget. Both operands of a checked division are
+evaluated before detecting zero and signed overflow. Unsigned arithmetic
+preserves i64 wrapping. The bound counts block entries, so removing a store
+does not change the comparison limit.
+
+The [fixed cases](../tests/unit/execute.cpp) check the interpreter separately
+against wrapping, signed remainder, division traps, early returns, short circuits
+and a bounded infinite loop. A deliberately altered literal in an otherwise
+valid graph must give a different execution. The generated comparison constructs
+a well-typed program from up to 16 bytes selecting 32 statements. It compares
+the unmodified graph with constant propagation, dead store elimination and
+both in compiler order. Every candidate must pass the verifier.
+
+```sh
+cmake --preset fuzz
+cmake --build --preset fuzz --target fuzz_execute
+scripts/fuzz.sh execute 600
+python3 tests/campaigns.py
+```
+
+Three binary seeds start a fresh corpus. Replay a saved generated input using
+`build/fuzz/fuzz_execute path/to/input`. These are graph executions; they
+do not test native code or floating-point behavior. A budget exhaustion
+compares only the bounded prefix, not eventual termination. Native behavior
+is independently checked by [the scalar path tests](../tests/ir_constants.py).
+
+
+## Comparing scalar calls
+
+Use the accepted compiler built as in [the scalar comparison](#comparing-native-scalar-paths).
+
+```sh
+python3 tests/ir_calls.py build/release/axc tests/lit/ir/calls.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/calls.jsonl"
+diff -u metrics/verification/call-paths.jsonl "$scratch/calls.jsonl"
+```
+
+The [archive](../metrics/verification/call-paths.jsonl) records exact
+stdout, stderr and exit status for every input, optimization level and
+route. The test includes mutual recursion, argument and callee traps, calls
+whose results are discarded, floating-point returns and short circuits.
+Report replay reconstructs the expected answers and checks that no route
+is missing. The [quick-start check](../tests/quickstart.sh) also edits a
+call argument in a clean minimal build.
+
+## Comparing math built-ins
+
+Use the same accepted compiler and release build as in the native scalar
+comparison.
+
+```sh
+python3 tests/ir_builtins.py build/release/axc tests/lit/ir/numerics.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/builtins.jsonl"
+diff -u metrics/verification/builtin-paths.jsonl "$scratch/builtins.jsonl"
+```
+
+The expected values include integer minimum absolute value, NaN comparison,
+floating-point min/max and a trap in a discarded assignment. The script
+also inspects the graph and O0 LLVM output to confirm that both unused
+clock reads remain. The raw clock readings are not archived as timing
+data. The minimal workflow edits the magnitude example and checks the
+predicted result.
+
+## Comparing scalar procedures
+
+With the same release and accepted reference builds:
+
+```sh
+python3 tests/ir_procedures.py build/release/axc tests/lit/ir/procedures.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/procedures.jsonl"
+diff -u metrics/verification/procedure-paths.jsonl "$scratch/procedures.jsonl"
+```
+
+The [archive](../metrics/verification/procedure-paths.jsonl) includes implicit
+returns, explicit returns on both arms, a loop that returns from its enclosing
+procedure, a recursive countdown and a division in an unused expression.
+The call, math and procedure tests share a native comparison runner that
+uses a fresh output path for every link. Their saved expected answers and
+input hashes remain distinct.
+
+## Comparing array kernels
+
+Use the accepted reference executable built as in the native scalar
+comparison. The array fixture includes a dot product, non-square
+transpose, per-iteration zeroing, heap scopes and early return. The script
+also runs the line fit, aliasing and forwarding cases, and index traps
+with observable index and right-hand-side expressions.
+
+```sh
+python3 tests/ir_arrays.py build/release/axc tests/lit/ir/array_kernel.ax \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/arrays.jsonl"
+diff -u metrics/verification/array-paths.jsonl "$scratch/arrays.jsonl"
+```
+
+The checked comparison records one row per source hash, mode and route.
+The positive cases are also exercised with no inlining and explicit
+unchecked O3 compilation, with both passes enabled versus the direct
+backend. Those additional runs are not part of the archived count.
+These are correctness checks, not numerical performance measurements.
+
+The fixture additionally emits native object files and relinks them with the actual
+C runtime and [GNU link wrappers](../tests/array_lifetime.c). These verify
+four heap allocations, peak nesting two, reverse-order deallocation and
+zero live allocations at successful exit in both O0 and O3. This is a
+targeted ownership check, not a general leak detector. The independent
+C++ differential test also runs all examples and the six benchmark
+families through five graph configurations, including checked and explicit
+unchecked modes. The usual direct comparison remains unchanged.
+
+The source diagnostic suite also invokes the graph driver on every invalid
+syntax and type fixture, checks identical diagnostics and ensures an existing
+output file remains unchanged. These are additional route checks on the same
+negative inputs, not additional distinct tests. Discarding a valid local or
+borrowed array reference does not load an element or extend ownership.
+
+## Generated array programs
+
+```sh
+cmake --preset fuzz
+cmake --build build/fuzz --target fuzz_array
+bash scripts/fuzz.sh array 900
+```
+
+Each input of at most 16 bytes describes a bounded fixed-shape array program.
+The [generator and independent model](../tests/fuzz/array_oracle.hpp) build
+expected values and exact floating-point bit traces independently of the IR
+builder. They cover checked array indices, zero initialization, writes,
+signed zero, scalar snapshots, nested scopes and loops, early return, and the
+first out-of-bounds index, extent and location. The interpreter then compares
+all four combinations of scalar passes. It does not execute native code, and
+the generated programs do not exercise parameter forwarding or LLVM alias
+attributes; the native suites cover those separately. Seed-corpus replay after
+compiler changes is a regression check, excluded from cumulative campaign totals.
+The archived campaign records compiler source hashes and the independently
+matching published compiler revision, alongside the test-only oracle hashes.
+
+Replay the preserved corpus, excluding this run from campaign totals:
+
+```sh
+mkdir -p build/array-corpus-replay
+tar xzf metrics/verification/array-corpus.tar.gz -C build/array-corpus-replay
+build/fuzz/fuzz_array build/array-corpus-replay -runs=0 -max_len=16 -timeout=10 -print_final_stats=1
+```
+
+The report validator checks the archive digest, safe member names and the
+actual seeds/hashes, and compares the file inventory with the replay log.
+
+## Matrix tiling regression and report replay
+
+```sh
+ctest --test-dir build/release -R '^ir_tiling$' --output-on-failure
+python3 tests/ir_tiling.py build/release/axc build/release/matmul_oracle
+```
+
+To compare against the accepted v1.0 path, build its pinned archive separately
+and pass `--reference /path/to/reference/build/release/axc` to the test. The
+[correctness record](../metrics/verification/tiling-correctness.json) pins both
+compiler hashes, C++ oracle, generator and the raw log. The
+[release-evidence suite](../tests/release_evidence.py) rejects missing or
+reordered trials, changed source/binary/output digests, impossible timing and
+corrupted correctness logs. The timing report also independently derives the
+expected ordinary matrix digest from the input residue periods. This checks
+record consistency without rerunning the performance experiment; it is not
+a claim that replayed numbers were newly measured.
+
+### Row/k-block comparison
+
+```sh
+ctest --test-dir build/release -R '^ir_row_blocks$' --output-on-failure
+python3 tests/ir_row_blocks.py build/release/axc build/release/matmul_oracle
+```
+
+The [raw timing and mnemonic traces](../metrics/verification/row-blocks-runtime)
+are checked against the generator, independent exact ordinary-matrix digest,
+expected round positions, compiler and flags. The [correctness
+log](../metrics/verification/row-blocks-correctness.log) includes comparisons
+against the accepted reference and checks small partial tiles on both paths.
+To reproduce full code generation, run the [benchmark](../bench/README.md#keeping-the-full-width-inner-loop)
+with the exact compiler, flags and host. The complete hot-kernel IR and
+assembly are identified by SHA-256 in the public record; the report derives
+counts from the retained mnemonic traces, not estimates.
+
+## Standalone bounded runtime
+
+On the supported Linux toolchain, ordinary test builds exercise the separate
+C11 team library. Neither the compiler nor an emitted Axiom program links
+it. To exercise only the runtime test in an existing build:
+
+```sh
+ctest --test-dir build/release -R '^parallel_runtime$' --output-on-failure
+```
+
+To build the prototype without any test dependencies:
+
+```sh
+cmake -S . -B build/parallel-only -G Ninja -DBUILD_TESTING=OFF -DAX_PARALLEL_RUNTIME=ON
+cmake --build build/parallel-only --target axiom_parallel_rt
+```
+
+The local [standalone verifier](../scripts/verify_parallel.py) uses Clang 18,
+GCC 13, LLVM coverage tools and GNU linker wrapping. It checks normal execution,
+ASan/UBSan (leak detection off), TSan and runtime-only source coverage;
+failed verification never promotes a partial set of raw records.
+
+```sh
+python3 scripts/verify_parallel.py
+python3 tests/release_evidence.py ParallelEvidence
+```
+
+See [the design contract](DESIGN.md#bounded-worker-team-prototype). The library
+is an experimental C API, not a new Axiom language feature or a public API
+stability promise. The compiler's checked default execution has not changed.
+
+### Numerical dispatch smoke and measurement
+
+```sh
+ctest --test-dir build/release -R '^parallel_(runtime|dispatch)$' --output-on-failure
+python3 tests/release_evidence.py DispatchEvidence
+python3 bench/measure_parallel.py /tmp/parallel-dispatch.jsonl
+```
+
+The smoke test executes the actual callback with small scalar-reference
+cases and rejects invalid CLI arguments; it asserts values, not speed.
+The evidence validator rejects wrong protocol, reordered or missing records,
+changed source, fallback recorded as requested workers, incorrect checksum
+even when the raw output agrees, and impossible elapsed times. The
+[method](../bench/README.md#bounded-runtime-dispatch) describes timing and
+the limitations of this shared-host experiment.
+
+### Loop legality inspection
+
+```sh
+ctest --test-dir build/release -R 'ParallelProof|^parallel_proof$' --output-on-failure
+./axiom parallel examples/parallel.ax
+```
+
+The internal proof is read-only and verifies the complete typed graph
+before classification. The unit cases exercise distinct owned and borrowed
+arrays, same-array and forwarded aliasing, constant/dynamic/shifted bounds,
+scalar recurrences, trap and effect candidates, malformed graphs, and
+unsupported control flow. The CLI test runs the editable example through
+direct and experimental serial paths, inspects the exact rejection
+messages and source locations, and ensures the inspector does not replace
+an existing output file. It rejects an invalid source without printing a
+partial plan. The separate [C++ example reference](../bench/cpp/parallel_example_reference.cpp)
+independently evaluates the example with a closed-form arithmetic progression.
+The historical timed benchmark reference remains byte-identical.
+
+## Opt-in compiled parallel verification
+
+Use the existing LLVM 18 build environment. The separate runtime is built
+automatically in test builds. The explicit install option places its
+archive alongside the matching compiler:
+
+```sh
+cmake -S . -B build/parallel -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTING=OFF -DAX_PARALLEL_RUNTIME=ON
+cmake --build build/parallel --target axc
+cmake --install build/parallel --prefix "$HOME/.local/axiom-parallel"
+"$HOME/.local/axiom-parallel/bin/axc" examples/parallel.ax --via-ir \
+  --parallel-workers 4 -O3 -o /tmp/axiom-parallel-example
+/tmp/axiom-parallel-example
+```
+
+The expected output is `20`, `204`. The installed compiler can be
+relocated with both matching archives. The ordinary minimal install still
+omits the parallel archive and gives an actionable error if requested
+native code actually needs it.
+
+```sh
+ctest --test-dir build/release -R '^parallel_codegen$' --output-on-failure
+python3 scripts/verify_compiled_parallel.py build/release/axc /tmp/axiom-codegen-race
+python3 bench/measure_compiled_parallel.py build/release/axc /tmp/axiom-native-parallel.jsonl /tmp/axiom-native-stdout
+```
+
+Use new output paths; the evidence tools refuse overwriting prior records.
+The race check explicitly marks the emitted IR for TSan and verifies
+instrumentation inside the callback before running exact output tests.
+This is separate from ordinary ASan/UBSan compiler testing. The benchmark
+pins available CPUs, compares requested worker counts with the same
+serial graph, and checks every element outside the timer. See the
+[protocol](../bench/README.md#compiled-parallel-kernels). No automatic
+profitability or new language semantics are enabled.
+
+## Local inspection playground verification
+
+The normal CTest group requires only Python's standard library and a
+real compiler. It tests modes, typed CFG structure, invalid code and
+arguments, local HTTP requests, and subprocess bounds.
+
+```sh
+ctest --test-dir build/release -R '^playground$' --output-on-failure
+```
+
+The separate optional [browser workflow](../tests/playground_browser.py)
+requires Playwright and a local compatible Chromium. Run it with an
+existing local browser installation, or let Playwright find its installed
+Chromium. There is no browser dependency for the compiler or everyday viewer.
+
+```sh
+python3 scripts/record_playground.py build/release/axc /tmp/axiom-playground.json \
+  --chromium /path/to/chromium --screenshots /tmp/axiom-playground-screens
+```
+
+Choose unused output paths. The recorder saves the actual browser log,
+source/test hashes and compiler binary digest only after the real workflow
+passes. Replay checks the raw log and exact source identity. Browser testing
+is separate from C++ coverage. See [trust boundary and usage](PLAYGROUND.md).
+
+## Generated native parallel differential
+
+The [deterministic generator](../tests/parallel_generated.py) produces
+56 distinct numerical source programs covering independent two-output
+and overwrite kernels, small/nonmultiple extents, the heap boundary,
+same-array and forwarded aliases, shifted reads, dynamic (including
+zero) bounds, ordered reductions and checked index failure. It compares
+complete native output to an independent integer-arithmetic oracle
+that explicitly preserves unary-negated zero. For trapped programs it
+derives the expected source column, diagnostic and exit code directly,
+rather than assuming that agreement with the baseline is sufficient.
+It also checks whether the kernel was actually outlined in the emitted
+O0 graph-route module against each expected legality class.
+
+```sh
+ctest --test-dir build/release -R '^parallel_generated$' --output-on-failure
+python3 tests/parallel_generated.py build/release/axc \
+  --record /tmp/axiom-parallel-generated.jsonl --raw-dir /tmp/axiom-parallel-generated
+```
+
+Use unused raw and record paths. Each recorded mode stores actual
+stdout/stderr digests and exit code; the optional raw directory retains
+the exact sources, outlined LLVM and full outputs. Replay regenerates
+the source and independent expected outputs/diagnostics and rejects
+missing or changed observations. Repeated modes are not counted as
+new generated programs, timed benchmark cases or fuzz executions.

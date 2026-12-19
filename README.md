@@ -2,7 +2,7 @@
 
 Axiom compiles numerical loops and fixed-shape arrays to native x86-64 Linux executables. Change a loop, run it with bounds checks, then inspect the LLVM IR and assembly. The compiler is written in C++20 with LLVM 18 and is in development.
 
-[Project status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Language specification](docs/SPEC.md) · [Grammar](docs/GRAMMAR.md) · [Development guide](docs/DEVELOPMENT.md) · [Verification results](metrics/RESULTS.md)
+[Project status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Language specification](docs/SPEC.md) · [Grammar](docs/GRAMMAR.md) · [Development guide](docs/DEVELOPMENT.md) · [Verification results](metrics/RESULTS.md) · [Working technical report](docs/PAPER.md)
 
 ## Quick start
 
@@ -19,6 +19,16 @@ cd Axiom
 The first run builds the compiler in `build/quickstart`. Later runs reuse that build. The launcher runs native code locally, so use programs you trust.
 
 The example fits a straight line to five measurements. It prints three lines, `2` for the slope, `1` for the intercept and `11` for the predicted value at x = 5. Change `predict(samples, 5.0)` to `predict(samples, 6.0)` and run it again. The prediction becomes `13`. Replace the five sample values to fit your own equally spaced readings.
+
+The [rectangular matrix-vector example](examples/matvec.ax) multiplies a 3×4 matrix by a four-element vector:
+
+```bash
+./axiom run examples/matvec.ax
+./axiom run examples/matvec.ax -O3 --via-ir --ir-slp
+./axiom asm examples/matvec.ax -O3 --via-ir --ir-slp
+```
+
+Expect `6`, `14`, and `22`. Change `x[1]` from `0.0` to `3.0` to get `12`, `32`, and `52`. The experimental SLP flag enables LLVM's vectorization pass for optimized graph code; it is not a language requirement or guaranteed speedup. Remove the flags to run the verified default backend.
 
 ### Install locally (optional)
 
@@ -44,6 +54,20 @@ An empty diff means the output matches. Add `$prefix/bin` to your PATH to use `a
 ```
 
 After the first build, a successful `check` prints nothing when the build is up to date. To see a shape diagnostic, change only the declaration of `samples` from `[f64; 5]` to `[f64; 4]` and run `check` again. The compiler points to the call and reports `expected [f64; 5], got [f64; 4]`. Restore the original shape before running the program.
+
+For a read-only look at why numerical loops are or are not candidates for parallel execution, run
+`./axiom parallel examples/parallel.ax`. It does not generate parallel code.
+To explicitly try the narrow experimental native path (default execution
+remains serial):
+
+```sh
+./axiom run examples/parallel.ax -O3 --via-ir --parallel-workers=4
+```
+
+Expect `20` and `204` on separate lines. The worker count includes the
+caller; uncertain loops remain serial. [Inspect the generated code](docs/IR.md#running-independent-kernels-with-an-explicit-worker-count).
+Small kernels may be slower.
+See the [editable example and graph trace](docs/IR.md#inspecting-independent-loops).
 
 If a build fails or a result looks wrong, [report a problem](https://github.com/rasulshair/Axiom/issues/new?template=problem.yml) with the smallest input that reproduces it. Use synthetic data in public reports.
 
@@ -87,9 +111,33 @@ build/dot
 
 The example prints `30`. Keep the runtime archive next to `axc` and a C linker driver on PATH. Use `--help` to list flags. Choose an output with `-o path`. Omitting it uses `a.out` for executables or `a.o` for objects. An empty argument is an error. Checked indexing is the default. Use `--unchecked` only after validating the indices and selecting O2 or O3.
 
+## Local playground
+
+For an editable source viewer that shows the real compiler's typed IR,
+control-flow edges, scalar passes, LLVM IR and assembly:
+
+```sh
+./axiom check examples/mean.ax
+python3 -m playground.server
+```
+
+Open **http://127.0.0.1:8765** locally. Choose an example, edit the source,
+select a view, and click **Inspect**. Clicking an instruction or diagnostic
+selects its source location. The viewer never runs compiled programs;
+use `./axiom run` separately. See the [walkthrough and limitations](docs/PLAYGROUND.md).
+
 ## Inspect compilation
 
-After the quick start, try `build/quickstart/axc --dump-ir tests/lit/ir/scale.ax` to trace a multiplication from its source location to its operands. The [experimental typed dump](docs/IR.md) covers straight-line scalar arithmetic. Native code still uses the direct LLVM backend.
+For a small numerical example, try `./axiom run examples/mean.ax`. It prints the count, updated mean and whether the mean exceeds 5. The [walkthrough](docs/IR.md#updating-a-running-mean) explains how to change the reading and inspect the calculation.
+
+```sh
+./axiom graph examples/mean.ax
+./axiom run examples/mean.ax --via-ir
+./axiom ir examples/mean.ax --via-ir -O0
+./axiom asm examples/mean.ax --via-ir -O3
+```
+
+The graph command prints the typed operations before optimization. Use `./axiom live tests/lit/ir/liveness.ax` to [inspect live slots and possible traps](docs/IR.md#inspecting-live-scalar-slots). The other commands compile through those operations when given `--via-ir`. Remove the option to compare with direct lowering. Try `./axiom graph tests/lit/ir/scale.ax` to trace a multiplication from its source location to its operands. The [experimental typed dump](docs/IR.md) covers scalar operations, control flow, calls and [fixed-shape arrays](docs/IR.md#inspecting-a-numerical-array-kernel). Native code uses the direct LLVM backend by default. [Run the line fit through the graph](docs/IR.md#inspecting-a-numerical-array-kernel) with the experimental `--via-ir` option.
 
 ```bash
 build/release/axc examples/dot.ax --dump-typed

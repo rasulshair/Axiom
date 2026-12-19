@@ -1,0 +1,869 @@
+{
+  "schema": 1,
+  "utc": "2026-12-19T11:52:13.470850+00:00",
+  "revision": "16a9fe48b670106379a48d39464f3c72b5290fc4",
+  "accepted": "d0daefdde1502682b19a494c4e697a227745a6b8",
+  "compiler_sha256": "ade36a49cda70d4b094b2d614612b7345f0a762ebda18f6ac16c0c0489226df1",
+  "reference_sha256": "8559f76c91984e585401f1ea33890514897ab3002215d2ee9b84eb20682c3c05",
+  "generator_sha256": "cc9e580d5d7843699ec7307b7de5be54dff5c9af4f64079a61775262e245f647",
+  "cases": [
+    {
+      "rows": 3,
+      "cols": 1,
+      "pattern": "rounding",
+      "column": false,
+      "source_sha256": "249bf25628a912e0aab4995e81c39e27678d14a7c08f7fe5d65203833c966b1b",
+      "expected": [
+        "0x0.0p+0",
+        "-0x0.0p+0",
+        "0x0.0p+0"
+      ],
+      "modes": {
+        "direct-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "direct-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "direct-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-o0": {
+          "flags": [
+            "-O0",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-unchecked": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--unchecked"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-none": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=none"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-late": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=late"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "accepted-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "rows": 3,
+      "cols": 1,
+      "pattern": "rounding",
+      "column": true,
+      "source_sha256": "263577ba5e561f6a5f5a47fa9897260d81cd1eb83a293d6b25608f46a365fc63",
+      "expected": [
+        "0x0.0p+0",
+        "-0x0.0p+0",
+        "0x0.0p+0"
+      ],
+      "modes": {
+        "direct-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "direct-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "direct-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-o0": {
+          "flags": [
+            "-O0",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-unchecked": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--unchecked"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-none": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=none"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-late": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=late"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        },
+        "accepted-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "0\n-0\n0\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "rows": 7,
+      "cols": 4,
+      "pattern": "special",
+      "column": false,
+      "source_sha256": "b31efb2fa3df2a0d897ee523dbe958140b91888fe81dce5f977254f348aa02cb",
+      "expected": [
+        "0x1.0000000000000p+0",
+        "-0x0.0p+0",
+        "0x0.0p+0",
+        "inf",
+        "-inf",
+        "nan",
+        "nan"
+      ],
+      "modes": {
+        "direct-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\n-nan\n",
+          "stderr": ""
+        },
+        "direct-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "direct-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-o0": {
+          "flags": [
+            "-O0",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\n-nan\n",
+          "stderr": ""
+        },
+        "graph-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp-unchecked": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--unchecked"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp-none": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=none"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp-late": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=late"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "accepted-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\n-nan\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "rows": 7,
+      "cols": 4,
+      "pattern": "special",
+      "column": true,
+      "source_sha256": "6570e257a2df4833443c2aafa691707dc9a2589138475793097918df10d5551a",
+      "expected": [
+        "0x1.0000000000000p+0",
+        "-0x0.0p+0",
+        "0x0.0p+0",
+        "inf",
+        "-inf",
+        "nan",
+        "nan"
+      ],
+      "modes": {
+        "direct-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\n-nan\n",
+          "stderr": ""
+        },
+        "direct-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "direct-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-o0": {
+          "flags": [
+            "-O0",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\n-nan\n",
+          "stderr": ""
+        },
+        "graph-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp-unchecked": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--unchecked"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp-none": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=none"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "graph-slp-late": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=late"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\nnan\n",
+          "stderr": ""
+        },
+        "accepted-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "1\n-0\n0\ninf\n-inf\n-nan\n-nan\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "rows": 5,
+      "cols": 9,
+      "pattern": "tail",
+      "column": false,
+      "source_sha256": "7a8ae9e636b8061fd03cb882a39c4264f54ca17c947264533e637c3de25b1938",
+      "expected": [
+        "0x1.8000000000000p+1",
+        "-0x1.5af1d78b58c40p+66",
+        "0x0.0p+0",
+        "0x1.5af1d78b58c40p+66",
+        "0x0.0p+0"
+      ],
+      "modes": {
+        "direct-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "direct-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "direct-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-o0": {
+          "flags": [
+            "-O0",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-unchecked": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--unchecked"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-none": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=none"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-late": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=late"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "accepted-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "rows": 5,
+      "cols": 9,
+      "pattern": "tail",
+      "column": true,
+      "source_sha256": "f23e6a5dbabdb7e5f92c1a68fc8eae6e8704a46be4488834f84b48bb0fc319f8",
+      "expected": [
+        "0x1.8000000000000p+1",
+        "-0x1.5af1d78b58c40p+66",
+        "0x0.0p+0",
+        "0x1.5af1d78b58c40p+66",
+        "0x0.0p+0"
+      ],
+      "modes": {
+        "direct-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "direct-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "direct-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-o0": {
+          "flags": [
+            "-O0",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-o3": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-native": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "-march=native",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-unchecked": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--unchecked"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-none": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=none"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "graph-slp-late": {
+          "flags": [
+            "-O3",
+            "--no-inline",
+            "--via-ir",
+            "--ir-cprop",
+            "--ir-dse",
+            "--ir-slp",
+            "--ir-unroll=late"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        },
+        "accepted-o0": {
+          "flags": [
+            "-O0"
+          ],
+          "returncode": 0,
+          "stdout": "3\n-1e+20\n0\n1e+20\n0\n",
+          "stderr": ""
+        }
+      }
+    }
+  ]
+}

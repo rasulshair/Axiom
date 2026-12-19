@@ -17,11 +17,17 @@ namespace ax {
 namespace {
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
-bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d) {
+bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d, bool parallel) {
   auto exe = llvm::sys::fs::getMainExecutable("axc", nullptr);
   fs::path runtime = fs::path(exe).parent_path() / "libaxiom_rt.a";
   if (!fs::exists(runtime)) {
     d.error({}, "missing runtime next to axc");
+    return false;
+  }
+  fs::path parallelRuntime = runtime.parent_path() / "libaxiom_parallel_rt.a";
+  if (parallel && !fs::exists(parallelRuntime)) {
+    d.error({}, "missing experimental parallel runtime next to axc; build with "
+                "AX_PARALLEL_RUNTIME=ON");
     return false;
   }
   auto compiler = llvm::sys::findProgramByName(AX_LINKER);
@@ -32,6 +38,10 @@ bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d) {
   auto output = fs::absolute(o.output).string();
   llvm::SmallVector<llvm::StringRef, 10> args = {*compiler, object, runtime.native(),
                                                  "-lm",     "-o",   output};
+  if (parallel) {
+    args.push_back(parallelRuntime.native());
+    args.push_back("-pthread");
+  }
 #ifdef AX_SANITIZED
   args.push_back("-fsanitize=address,undefined");
 #endif
@@ -128,7 +138,8 @@ bool compile(const Program &p, const Options &o, Diagnostics &d) {
   llvm::Module module(o.input, ctx);
   module.setTargetTriple(triple);
   module.setDataLayout(machine->createDataLayout());
-  lower(module, p, o);
+  if (!lower(module, p, o, d))
+    return false;
   if (!verify(module, d))
     return false;
   tick("irgen");
@@ -150,7 +161,7 @@ bool compile(const Program &p, const Options &o, Diagnostics &d) {
   if (!write(module, *machine, o, tmp, d))
     return false;
   tick("emit");
-  bool ok = linkRuntime(tmp, o, d);
+  bool ok = linkRuntime(tmp, o, d, module.getFunction("ax_team_create") != nullptr);
   tick("link");
   return ok;
 }

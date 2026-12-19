@@ -36,27 +36,55 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 30 CTest entries. The release configuration ran 206 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 118 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|19|
-|lit|25|
+|unit|86|
+|lit|41|
 |negative|86|
-|differential|55|
-|examples|15|
+|differential|70|
+|graph_differential|70|
+|examples|24|
 |driver|1|
 |inventory|1|
 |version|1|
 |install_local|1|
 |trials|1|
 |campaigns|1|
+|ir_constants|1|
 
-Coverage of src/ reached 96.06% of lines and 93.33% of branches. Clang-tidy reported 0 actionable project diagnostics across 11 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.49% of lines and 92.91% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
 The sanitizer matrix completed without an ASan or UBSan report. Check the [recorded options](verification/matrix.json) for local settings. Leak detection was disabled for the original local sandbox. Hosted CI uses its own settings.
+
+## Distinct test identities
+
+The [selected identity inventory](test-inventory.json) records 361 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
+
+|Primary category|Selected identities|
+|---|---:|
+|alias|1|
+|array|4|
+|builtin|3|
+|call|5|
+|constant|15|
+|example|8|
+|golden|41|
+|matvec-fp|6|
+|negative|86|
+|parallel-generated|56|
+|procedure|4|
+|row-blocks|10|
+|scalar|7|
+|simd|9|
+|tiling|20|
+|unit|86|
+
+[Inventory method and replay](../docs/DEVELOPMENT.md#distinct-test-identities).
 
 ## Fuzz campaigns
 
@@ -65,33 +93,42 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 |[lexer](fuzz-lexer.json)|[gzip](fuzz-lexer.log.gz)|601.1|599.7|7,431,358|367|0|
 |[parser](fuzz-parser.json)|[gzip](fuzz-parser.log.gz)|1801.1|1795.8|4,332,677|1347|0|
 |[frontend](fuzz-frontend.json)|[gzip](fuzz-frontend.log.gz)|901.1|899.3|3,376,496|1553|0|
+|[array-20261217T112106Z](fuzz-array-20261217T112106Z.json)|[gzip](fuzz-array-20261217T112106Z.log.gz)|901.4|898.1|253,106|813|0|
+|[execute-20261217T102844Z](fuzz-execute-20261217T102844Z.json)|[gzip](fuzz-execute-20261217T102844Z.log.gz)|601.1|599.4|228,124|745|0|
+|[execute-20261217T105050Z](fuzz-execute-20261217T105050Z.json)|[gzip](fuzz-execute-20261217T105050Z.log.gz)|601.1|598.6|206,577|770|0|
+|[flow-20261216T115912Z](fuzz-flow-20261216T115912Z.json)|[gzip](fuzz-flow-20261216T115912Z.log.gz)|601.1|599.2|169,667|467|0|
 |[frontend-20261216](fuzz-frontend-20261216.json)|[gzip](fuzz-frontend-20261216.log.gz)|601.1|598.1|2,694,625|1453|0|
+|[logic-20261216T111813Z](fuzz-logic-20261216T111813Z.json)|[gzip](fuzz-logic-20261216T111813Z.log.gz)|601.1|598.7|831,947|320|0|
 
-17,835,156 executions in approximately 1.081 CPU-hours. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
+19,524,577 executions in approximately 1.996 CPU-hours. Source inputs accounted for 17,835,156 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, and [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
-The [defect register](../docs/BUGS.md) contains 4 confirmed compiler defect(s) and 4 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. The [replay log](verification/array-corpus-replay.log.gz) records 814 executions with the current graph frontend and sanitizer-instrumented interpreter. Those replay executions are deliberately excluded from the campaign total. [Replay provenance](verification/array-corpus-replay.json).
+
+
+The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) and 5 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 ## Code inventory
 
-2,007 C++ code lines across src/ and include/. Tests have 780 lines recognized by tokei and 267 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 58 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,537 C++ code lines across src/ and include/. Tests have 5497 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|481|
-|include|159|
-|runtime|35|
-|scripts|540|
+|bench|2122|
+|include|233|
+|playground|551|
+|runtime|200|
+|scripts|3177|
 |src/ast|36|
-|src/backend|210|
+|src/backend|230|
 |src/diag|21|
-|src/driver|162|
-|src/ir|217|
-|src/irgen|403|
+|src/driver|225|
+|src/ir|1245|
+|src/irgen|748|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|780|
+|tests|5497|
 
 ## Compilation
 
@@ -135,3 +172,675 @@ Folding reduced instruction counts by 3.48% on average before LLVM optimization.
 |bench/kernels/saxpy.ax|123|123|0.00%|123|0.00%|
 |bench/kernels/stencil.ax|272|268|1.47%|268|0.00%|
 |bench/kernels/sum.ax|73|73|0.00%|73|0.00%|
+
+## Experimental scalar graphs
+
+The [native comparison](verification/scalar-paths.jsonl) contains 112 observations of 14 distinct input hashes. Each input ran at O0 and O3 through the accepted reference, the direct backend and the graph with dead store elimination off and on. Replay checks each status and output against the expected answer. [Reproduction](../docs/DEVELOPMENT.md#comparing-native-scalar-paths)
+
+Each column compares dead store elimination off → on. Times are medians across six invocations. The compiler measurements add no runtime benchmark cases. [Phase samples](verification/dead-stores.json) · [Method](../bench/README.md#scalar-dead-store-comparison)
+
+|Input|Axiom instructions|LLVM O0|LLVM O2|O2 IR generation (µs)|
+|---|---:|---:|---:|---:|
+|[dead_store](../tests/lit/ir/dead_store.ax)|32 → 29|32 → 29|4 → 4|293.8 → 281.3|
+|[liveness](../tests/lit/ir/liveness.ax)|40 → 39|44 → 43|2 → 2|281.1 → 301.5|
+|[loops](../tests/lit/ir/loops.ax)|104 → 103|112 → 111|8 → 8|282.9 → 300.0|
+|[state](../tests/lit/ir/state.ax)|48 → 48|48 → 48|6 → 6|294.3 → 336.0|
+
+## Scalar constant propagation
+
+The [native comparison](verification/constant-paths.jsonl) records 192 outcomes for 16 distinct input hashes, two levels and six routes. The routes use the accepted reference, direct lowering, or the scalar graph with each pass combination. Every output and trap must match the independently specified answer. These counts are separate from the earlier scalar comparisons; repeated routes do not count as distinct tests.
+
+The [phase samples](verification/constant-phases.json) isolate scalar passes with AST folding and DCE disabled. O0 and O2 use identical initial graphs. Times are medians of six measured invocations. The table describes compiler work and LLVM instruction counts; it does not establish native runtime speedups.
+
+|Input|Pass|Graph loads|Graph stores|LLVM O0 instructions|LLVM O2 instructions|O2 IR generation (µs)|
+|---|---|---:|---:|---:|---:|---:|
+|[constant_slots](../tests/lit/ir/constant_slots.ax)|off|2|3|24|4|225.8|
+|[constant_slots](../tests/lit/ir/constant_slots.ax)|cprop|1|3|23|4|273.8|
+|[constant_slots](../tests/lit/ir/constant_slots.ax)|dse|2|3|24|4|280.7|
+|[constant_slots](../tests/lit/ir/constant_slots.ax)|both|1|1|21|4|246.4|
+|[dead_store](../tests/lit/ir/dead_store.ax)|off|3|6|32|4|215.1|
+|[dead_store](../tests/lit/ir/dead_store.ax)|cprop|1|6|30|4|264.9|
+|[dead_store](../tests/lit/ir/dead_store.ax)|dse|3|3|29|4|269.3|
+|[dead_store](../tests/lit/ir/dead_store.ax)|both|1|1|25|4|309.7|
+|[loops](../tests/lit/ir/loops.ax)|off|13|8|112|8|279.0|
+|[loops](../tests/lit/ir/loops.ax)|cprop|12|8|111|8|347.0|
+|[loops](../tests/lit/ir/loops.ax)|dse|13|7|111|8|316.1|
+|[loops](../tests/lit/ir/loops.ax)|both|12|7|110|8|356.7|
+|[state](../tests/lit/ir/state.ax)|off|13|5|48|6|288.8|
+|[state](../tests/lit/ir/state.ax)|cprop|8|5|43|6|286.9|
+|[state](../tests/lit/ir/state.ax)|dse|13|5|48|6|264.0|
+|[state](../tests/lit/ir/state.ax)|both|8|5|43|6|294.0|
+
+## Scalar calls
+
+The [call comparison](verification/call-paths.jsonl) records 72 outcomes for 6 distinct source hashes, two optimization levels and six routes. It checks forward and recursive calls, evaluation order, preserved effects, signed zero, NaN comparisons and trap locations. These are correctness results, not performance cases.
+
+## Constant analysis scaling
+
+The [scaling records](verification/constant-scale.json) compare dumps of generated sequential branches before and after filtering facts at block boundaries. Every optimized dump must be byte-identical across the two implementations. Times and peak resident set sizes are medians of five child processes pinned to one core; one warmup per setting is excluded. These are compiler measurements, not numerical runtime comparisons. Shared-host conditions limit generalization.
+
+|Branches|Baseline cprop ms|Candidate cprop ms|No cprop ms|Baseline cprop KiB|Candidate cprop KiB|No cprop KiB|
+|---:|---:|---:|---:|---:|---:|---:|
+|100|11.24|9.90|9.28|50,028|48,880|48,748|
+|300|32.17|13.45|12.45|59,828|49,148|49,104|
+|600|104.44|19.95|15.64|92,400|50,152|49,960|
+|1000|297.74|32.56|23.08|169,908|52,496|52,316|
+
+## Scalar math built-ins
+
+The [built-in comparison](verification/builtin-paths.jsonl) records 48 outcomes for 4 distinct input hashes, two levels and six routes. It checks scalar math, NaN handling, signed zero, trapping arguments and clock reads that must remain after dead-store elimination. Clock values are not compared or timed; the numerical example checks monotonic order. These are correctness results.
+
+## Scalar procedures
+
+The [procedure comparison](verification/procedure-paths.jsonl) records 60 outcomes for 5 distinct inputs, two levels and six routes. It checks implicit and explicit void returns, recursion, return expressions with effects, discarded trapping expressions and empty procedures. These are correctness results.
+
+## Fixed-array graph comparison
+
+The [array comparison](verification/array-paths.jsonl) records 96 outcomes for 8 distinct inputs, two levels and six routes. It covers numerical kernels, allocation lifetimes, aliases and ordered bounds traps. The separate positive unchecked checks are excluded from the recorded count. These are correctness results, not timings.
+
+## Numerical runtime on the experimental graph
+
+The [paired raw observations](verification/graph-runtime.jsonl.gz) use [6e5126c](https://github.com/rasulshair/Axiom/commit/6e5126c616adaa7ad6ab090ed7248bd0aa9848a5) and 7 measured rounds after one warmup per mode. The flags and input, compiler and binary digests are in the archive. The independent C++ checksum matched every native run. Ratios above 1 indicate a slower graph run. Checked and explicit unchecked results are kept separate. See the [protocol](../bench/README.md#experimental-graph-runtime-comparison). This shared-host experiment revisits the existing twelve benchmark cases and does not enlarge the case count. No pass is enabled by default.
+
+|Kernel|Extent|C++ ms|Direct checked ms|Graph checked / direct|Both passes checked / direct|Direct unchecked ms|Graph unchecked / direct|Both passes unchecked / direct|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|matmul|128|0.3188|0.1582|2.497×|2.285×|0.1584|1.928×|2.058×|
+|matmul|256|2.4336|1.4037|1.994×|1.719×|1.4737|1.643×|1.626×|
+|matmul|512|19.2770|15.5352|1.285×|1.294×|17.0616|1.225×|1.170×|
+|matmul|1,024|167.6927|167.8346|0.930×|0.957×|157.6667|0.990×|0.978×|
+|dot|1,000,000|1.1334|0.8478|1.018×|1.005×|0.8574|1.007×|0.994×|
+|dot|10,000,000|11.8348|9.3247|1.011×|1.010×|9.0867|1.030×|0.997×|
+|saxpy|1,000,000|0.4725|0.4473|1.102×|1.127×|0.5422|0.850×|0.835×|
+|saxpy|10,000,000|8.3150|8.4451|0.998×|0.968×|8.1668|1.062×|1.081×|
+|sum|10,000,000|8.9631|8.7219|1.013×|1.016×|8.7479|1.002×|1.038×|
+|max|10,000,000|11.3706|11.4730|1.013×|0.996×|11.3856|1.023×|1.021×|
+|stencil|512|1.0052|0.9623|0.934×|0.992×|0.8913|0.999×|0.987×|
+|stencil|1,024|6.2162|6.5904|0.858×|0.904×|6.0140|1.057×|1.000×|
+
+## Verified graph array alias information
+
+The [native observations](verification/alias-paths.jsonl) contain 24 outcomes from 2 input hashes, including repeated and recursively forwarded references. The graph emits LLVM noalias attributes only for closed-program callees whose statically present call sites prove disjoint array arguments. This is an Axiom analysis; LLVM performs the subsequent vectorization.
+
+## Paired alias proof runtime
+
+The [raw observations](verification/alias-runtime.jsonl.gz) compare compilers whose recorded source inventories differ only in graph lowering. The before compiler uses [e5a66d7](https://github.com/rasulshair/Axiom/commit/e5a66d711064d226115acddd9f4e60295384a439). All 300 measured processes and 60 warmups matched independent C++ checksums, revisiting the same twelve cases. Ratios above 1 are slower. Both beneficial and adverse changes are retained; these shared-host timings do not establish a universal speedup. [Method](../bench/README.md#paired-graph-alias-comparison).
+
+|Kernel|Extent|Checked before ms|Checked after / before|Unchecked before ms|Unchecked after / before|
+|---|---:|---:|---:|---:|---:|
+|matmul|128|0.3800|0.497×|0.3380|0.548×|
+|matmul|256|2.7343|0.549×|2.7119|0.528×|
+|matmul|512|26.9242|0.614×|25.5038|0.840×|
+|matmul|1,024|168.4466|1.073×|161.0527|1.165×|
+|dot|1,000,000|0.8885|0.962×|0.9108|0.951×|
+|dot|10,000,000|9.5512|1.000×|9.3214|1.021×|
+|saxpy|1,000,000|0.6868|0.985×|0.9741|0.533×|
+|saxpy|10,000,000|8.4300|1.106×|9.3269|0.985×|
+|sum|10,000,000|11.2266|0.899×|10.4161|1.017×|
+|max|10,000,000|12.0125|0.983×|11.9099|0.995×|
+|stencil|512|0.9529|1.068×|0.9369|1.005×|
+|stencil|1,024|9.7380|0.548×|4.8019|1.077×|
+
+## Hot kernel code generation
+
+The [recorded LLVM IR, remarks and assembly](verification/alias-codegen.json.gz) use the same compiler digests with inlining disabled for inspection, unlike the timed builds. The counts describe static instructions, not executed operations. LLVM selects the vector width; the compiler adds no forced vectorization hints on this path. A dash means no successful hot-loop vectorization remark. The ordered dot-product reduction remains scalar.
+
+|Kernel|Bounds|Noalias params before → after|Pointer-order comparisons before → after|LLVM hot-loop width before → after|Packed FP arithmetic instructions before → after|
+|---|---|---:|---:|---:|---:|
+|matmul 128|checked|0 → 3|2 → 0|8 → 8|32 → 128|
+|matmul 128|unchecked|0 → 3|2 → 0|8 → 8|32 → 128|
+|dot 1,000,000|checked|0 → 2|0 → 0|— → —|0 → 0|
+|dot 1,000,000|unchecked|0 → 2|0 → 0|— → —|0 → 0|
+|saxpy 1,000,000|checked|0 → 2|2 → 0|8 → 8|80 → 80|
+|saxpy 1,000,000|unchecked|0 → 2|2 → 0|8 → 8|80 → 80|
+|stencil 512|checked|0 → 2|2 → 0|8 → 8|96 → 96|
+|stencil 512|unchecked|0 → 2|2 → 0|8 → 8|96 → 96|
+
+## SIMD boundaries and ordered reductions
+
+The [native results and hot kernel evidence](verification/simd-paths.jsonl.gz) contain 80 outcomes from 10 distinct source extents and eight routes, including the [accepted reference compiler](https://github.com/rasulshair/Axiom/commit/d0daefdde1502682b19a494c4e697a227745a6b8). The independent model compares every printed element, rather than only a checksum. It checks short and partial-vector loops, odd matrix row strides, a partially updated row, overlapping and disjoint arrays with loop-carried dependencies, and cancellation-sensitive sums. The 65-column graph inspection verifies four-lane AVX2 LLVM remarks, 8-byte-aligned vector loads/stores, packed YMM instructions, conservative overlapping-reference attributes and a non-reassociated scalar sum. This is a code-generation and correctness test; no new runtime benchmark case or speedup is counted.
+
+## Explicit matrix tiling experiment
+
+The [raw paired samples](verification/tiling-runtime) use the compiler at [ab7d4e0](https://github.com/rasulshair/Axiom/commit/ab7d4e08e5207b39a27c9e05bc60cc21c2de5d7c). Each shape and tile configuration uses identical data and ordered additions on both source variants. The C++ i-j-k oracle and an independent periodic integer model agree with the binary64 output digest of every process; the separate [correctness suite](../tests/ir_tiling.py) records 140 [native comparisons](verification/tiling-correctness.log), including the accepted reference, and tests nonzero output initialization and cancellation-sensitive inputs. One warmup and eight paired observations per route and variant were recorded on a pinned core. Only kernel time is compared; printing every output element occurs outside that timer. Ratios above 1 are slower. These are source transformations, not Axiom compiler optimizations or a new timed C++ baseline. The original twelve-case baseline inventory is unchanged. [Method and replay](../bench/README.md#explicit-matrix-tiling).
+
+|Extent|Tile|Route|Untiled kernel ms (median; min–max)|Tiled kernel ms (median; min–max)|Tiled / untiled|
+|---:|---:|---|---:|---:|---:|
+|128|16|direct-checked|0.1929; 0.1581–0.4537|0.3939; 0.3826–0.5445|2.042×|
+|128|16|direct-unchecked|0.1717; 0.1582–0.2800|0.4153; 0.3726–0.9263|2.418×|
+|128|16|graph-checked|0.1664; 0.1581–0.2137|0.3845; 0.3818–0.4357|2.310×|
+|128|16|graph-unchecked|0.1586; 0.1577–0.1914|0.4033; 0.3711–0.4504|2.543×|
+|128|32|direct-checked|0.1584; 0.1581–0.2514|0.4276; 0.3729–0.4578|2.701×|
+|128|32|direct-unchecked|0.1585; 0.1579–0.2791|0.3794; 0.3651–0.4323|2.394×|
+|128|32|graph-checked|0.1583; 0.1579–0.2243|0.3820; 0.3755–0.4562|2.413×|
+|128|32|graph-unchecked|0.1618; 0.1579–0.2495|0.3702; 0.3668–0.4534|2.289×|
+|130|32|direct-checked|0.2632; 0.2524–0.4494|0.4292; 0.4264–0.4889|1.631×|
+|130|32|direct-unchecked|0.2532; 0.2514–2.2403|0.4666; 0.4268–0.5101|1.843×|
+|130|32|graph-checked|0.2766; 0.2529–7.1567|0.4386; 0.4272–0.4645|1.586×|
+|130|32|graph-unchecked|0.2631; 0.2525–0.3235|0.4347; 0.4270–0.7741|1.652×|
+|256|32|direct-checked|1.3980; 1.3173–2.7887|3.4249; 3.2654–3.9888|2.450×|
+|256|32|direct-unchecked|1.3548; 1.2646–1.7524|3.4226; 3.0824–3.8265|2.526×|
+|256|32|graph-checked|1.4930; 1.3005–1.8976|3.3680; 3.2181–3.7208|2.256×|
+|256|32|graph-unchecked|1.3852; 1.2546–1.6547|3.3396; 3.1816–3.7942|2.411×|
+|259|32|direct-checked|1.5890; 1.3909–2.3811|5.6489; 5.4487–6.7734|3.555×|
+|259|32|direct-unchecked|1.6219; 1.3606–1.7012|3.7941; 3.6477–4.4882|2.339×|
+|259|32|graph-checked|1.5324; 1.3859–16.8214|5.8168; 5.2394–8.2931|3.796×|
+|259|32|graph-unchecked|1.5148; 1.3951–1.7182|4.3659; 3.7720–6.0385|2.882×|
+|512|32|direct-checked|17.5955; 16.7691–25.1913|31.9538; 29.6967–39.3905|1.816×|
+|512|32|direct-unchecked|16.4949; 15.4144–18.4709|31.6882; 29.1894–32.6079|1.921×|
+|512|32|graph-checked|15.7367; 14.8969–18.6972|32.1783; 29.4383–42.4669|2.045×|
+|512|32|graph-unchecked|17.5487; 15.2564–19.8146|31.5944; 30.0860–36.0429|1.800×|
+|515|64|direct-checked|15.4892; 13.8017–17.6832|29.2411; 27.4651–33.5673|1.888×|
+|515|64|direct-unchecked|15.6489; 14.2666–17.6903|17.4164; 16.1791–20.5343|1.113×|
+|515|64|graph-checked|16.0159; 13.9873–18.8982|30.0186; 27.8868–36.7962|1.874×|
+|515|64|graph-unchecked|16.7316; 14.2792–19.6791|17.3909; 16.6727–19.2975|1.039×|
+
+## Full-width inner loop experiment
+
+The [follow-up records](verification/row-blocks-runtime) repeat the same compiler, data and graph flags while comparing untiled, three-axis and i/k-blocked kernels. The latter keeps the full-width inner j loop. All 70 [small native comparisons](verification/row-blocks-correctness.log) matched both independent arithmetic models, including the accepted reference. The timing experiment records six rotated measured samples and one warmup per mode. Every matrix output matched exactly. All ratios compare medians with the untiled mode on the same route. The smaller row/k ratios are not universal speedup claims; the adverse case remains. The baseline case count is unchanged.
+
+|Extent|Tile|Route|Untiled ms|3-axis / untiled|Row/k / untiled|Row/k ms (min–max)|
+|---:|---:|---|---:|---:|---:|---:|
+|128|32|graph-checked|0.1661|2.845×|0.865×|0.1437 (0.1427–0.2125)|
+|128|32|graph-unchecked|0.1593|2.754×|0.907×|0.1445 (0.1430–0.4305)|
+|259|32|graph-checked|1.6262|3.957×|0.923×|1.5014 (1.3946–1.8416)|
+|259|32|graph-unchecked|1.5410|2.993×|1.014×|1.5624 (1.3861–3.1211)|
+|515|64|graph-checked|20.9195|1.503×|0.732×|15.3053 (14.4369–16.8399)|
+|515|64|graph-unchecked|16.4316|1.135×|0.972×|15.9703 (13.8209–18.0552)|
+
+### Hot-kernel code generation
+
+The same records retain full LLVM remarks, emitted arithmetic mnemonic traces and full hot-function hashes. Widths describe successful LLVM loop-vectorization remarks; a dash means no successful remark. The instruction counts are static, not dynamic. FP reorder means LLVM reported a failed attempt to prove safe floating-point reordering; it is not a change to language semantics. At 128/32, the three-axis kernel has no packed add/multiply instructions, while full-width j has eight-lane remarks and packed arithmetic. This observation does not independently establish cache misses or a general profitability model. [Method](../bench/README.md#keeping-the-full-width-inner-loop).
+
+|Extent|Tile|Route|Variant|LLVM vector widths|Packed add/mul|Scalar add/mul|FP reorder remark|
+|---:|---:|---|---|---:|---:|---:|---|
+|128|32|graph-checked|untiled|8|128|0|no|
+|128|32|graph-checked|three-axis|—|0|256|yes|
+|128|32|graph-checked|row-k|8|512|0|no|
+|128|32|graph-unchecked|untiled|8|128|0|no|
+|128|32|graph-unchecked|three-axis|—|0|256|yes|
+|128|32|graph-unchecked|row-k|8|512|0|no|
+|259|32|graph-checked|untiled|8|128|12|no|
+|259|32|graph-checked|three-axis|8|72|18|no|
+|259|32|graph-checked|row-k|8|1216|114|no|
+|259|32|graph-unchecked|untiled|8|128|12|no|
+|259|32|graph-unchecked|three-axis|—|0|2722|yes|
+|259|32|graph-unchecked|row-k|8|1216|114|no|
+|515|64|graph-checked|untiled|8|128|6|no|
+|515|64|graph-checked|three-axis|8|72|18|no|
+|515|64|graph-checked|row-k|8|1408|66|no|
+|515|64|graph-unchecked|untiled|8|128|6|no|
+|515|64|graph-unchecked|three-axis|8|1152|162|yes|
+|515|64|graph-unchecked|row-k|8|1408|66|no|
+
+## Bounded runtime prototype
+
+The separate C11 worker-team library was initially tested without compiler integration. The [standalone verification record](verification/parallel-runtime.json) pins the source and test hashes, build flags and outcomes of Clang ASan/UBSan, GCC release, Clang TSan and instrumented coverage runs. The [runtime tests](../tests/parallel_runtime.c) cover exact range partitioning, overlapping and reentrant dispatch, repeated reuse, independent teams, overflow-sized ranges and injected setup failures. The worker count includes the caller. Unsuccessful setup rolls back and selects serial execution before any callback executes.
+
+|Runtime-only coverage|Covered|Total|Percent|
+|---|---:|---:|---:|
+|lines|132|134|98.51%|
+|branches|54|56|96.43%|
+
+Coverage is measured only for the standalone runtime translation unit and is not combined with compiler coverage. ASan leak detection was disabled locally; TSan did not report a race in the exercised workloads. This is not proof of a parallelizing compiler, general thread safety or improved numerical performance. [Design and constraints](../docs/DESIGN.md#bounded-worker-team-prototype).
+
+### Creation and reused numerical dispatch
+
+A [standalone C benchmark](../bench/cpp/parallel_dispatch.c) uses the runtime at [f2ff019](https://github.com/rasulshair/Axiom/commit/f2ff0195441f87bfca547a0248dcbed2a61d14ed). Each callback writes one disjoint interval of a fixed input pair, computing a[i]+2*b[i] without reassociation or reduction. All outputs are checked outside each timer, and overwritten with a sentinel before the next dispatch. The pinned [raw records](verification/parallel-dispatch.jsonl) include creation, first dispatch, five reused dispatches and teardown in every process, plus host, flags, source and binary hashes. Four rotated process rounds were recorded with one, two, four and eight workers on the same eight-logical-CPU mask. Creation does not include waiting for each worker to start; the first dispatch may include that delay. Ratios compare the median reused dispatch with serial on the same extent, including synchronization. Small ranges regress sharply; the million-element case benefits from reuse on this host, with substantial dispersion and no monotonic benefit from eight workers. No Axiom compiler kernel was parallelized in this standalone experiment and these are not additional multi-language benchmark cases. A separate [TSan smoke run](verification/parallel-dispatch-tsan.json) passed the nine small full-output cases and eight invalid arguments with no race diagnostics. [Reproduce](../bench/README.md#bounded-runtime-dispatch).
+
+|Extent|Workers|Create μs|First dispatch μs|Reused μs (min–max)|Reused / serial|Destroy μs|
+|---:|---:|---:|---:|---:|---:|---:|
+|1,024|1|0.060|0.310|0.200 (0.190–0.221)|1.000×|0.045|
+|1,024|2|38.677|57.069|18.002 (13.019–88.671)|90.007×|28.892|
+|1,024|4|92.050|54.406|36.989 (28.031–160.447)|184.947×|177.489|
+|1,024|8|302.106|137.983|107.599 (67.239–327.343)|537.995×|628.432|
+|1,000,000|1|0.070|1031.111|729.687 (576.651–1101.836)|1.000×|0.040|
+|1,000,000|2|94.655|712.481|457.270 (335.314–1287.680)|0.627×|85.066|
+|1,000,000|4|209.549|555.669|318.240 (158.164–839.608)|0.436×|120.032|
+|1,000,000|8|328.174|655.264|411.322 (213.605–1297.214)|0.564×|574.117|
+
+## Read-only independent-loop legality analysis
+
+The [typed-graph analysis](../src/ir/parallel.cpp) identifies narrow canonical constant-bounded loops without changing the graph or emitting a parallel callback. It requires a single body block, exact induction indices, disjoint read/write references and a small nontrapping arithmetic subset. Unproved aliases, recurrences, observable effects, unsupported control flow and loop-defined SSA values escaping the loop are rejected. The [unit tests](../tests/unit/parallel.cpp) include verified graph counterexamples, and the [CLI test](../tests/parallel_proof.py) exercises inspection and serial native outputs. [Fresh quick-start output](verification/parallel-proof-quickstart.log) records the editable example.
+
+|Analysis source coverage|Covered|Total|Percent|
+|---|---:|---:|---:|
+|lines|202|211|95.73%|
+|branches|188|226|83.19%|
+
+Coverage is included in the compiler-wide scope, not the separate runtime figure. The inspector does not select workers or imply that a candidate is fast. [Design](../docs/DESIGN.md#read-only-independent-loop-legality-analysis).
+
+## Opt-in compiled independent kernels
+
+The [native lowering](../src/irgen/lower.cpp) outlines only an exact verified candidate when explicitly requested through the graph path. Worker count one retains the ordinary serial graph. The caller owns a single synchronous team and passes it through internal calls; the default compiler path is unchanged. In the [compiled kernel experiment](../bench/measure_compiled_parallel.py), the source computes out[i]=a[i]+2*b[i] with the same optimization flags and inputs for every requested worker count. Source timing excludes allocation, initialization, team setup, output verification and teardown; first dispatch can include workers waking. Four rotated rounds, each with one first and five reused calls, compare requested counts on the same pinned CPU mask. Every call checks every output, the final full vector must match an independent periodic oracle, and raw stdout hashes are replayed from those expected bytes plus actual saved timing lines. The runtime can silently fall back to serial after setup failure; actual worker count was not instrumented in this compiled experiment. Ratios are therefore for requested counts, not a guarantee of concurrency. The observed small-range overhead and nonmonotonic large-range results do not justify an automatic threshold or a general speedup.
+[Raw records](verification/compiled-parallel.jsonl); [method](../bench/README.md#compiled-parallel-kernels).
+
+|Extent|Requested workers|First dispatch μs|Reused μs (min–max)|Reused / serial|
+|---:|---:|---:|---:|---:|
+|1,024|1|0.346|0.225 (0.210–0.281)|1.000×|
+|1,024|2|48.401|18.362 (12.899–61.330)|81.428×|
+|1,024|4|56.868|36.179 (23.896–260.935)|160.437×|
+|1,024|8|66.828|63.644 (39.749–309.757)|282.235×|
+|1,000,000|1|852.803|713.578 (546.596–1264.365)|1.000×|
+|1,000,000|2|539.011|339.366 (289.978–482.672)|0.476×|
+|1,000,000|4|524.774|299.827 (189.820–1737.533)|0.420×|
+|1,000,000|8|761.478|342.435 (188.288–473.959)|0.480×|
+
+A separate [race verification](verification/compiled-parallel-race) marked all emitted function definitions for Clang ThreadSanitizer, confirmed memory-access instrumentation within the outlined callback, then compiled and executed 4 cases with 24,836 element outputs checked exactly. No sanitizer diagnostics were recorded. This verifies those instrumented workloads, not general race freedom or a production-build sanitizer claim. No additional comparable multi-language cases are counted. [Design](../docs/DESIGN.md#explicit-native-parallel-lowering).
+
+## Local compiler inspection workflow
+
+The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. [Reproduce](../docs/PLAYGROUND.md).
+
+## Generated native parallel differential checks
+
+The [deterministic generator](../tests/parallel_generated.py) executed 56 distinct source programs in 5 native modes (direct O3, serial graph, requested-four-worker O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent expectation: 20 outlined kernels and 36 rejected kernels. All full output bytes, including negative zero, matched the independently constructed arithmetic oracle. The 6 trapping cases also matched exact source location, diagnostic and exit code for every mode. The programs cover multiple outputs, repeated stores, nonmultiple lengths, heap-sized arrays, repeated and forwarded aliases, shifted access, dynamic bounds and ordered reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr digests. Repeated modes do not count as distinct programs; these are not timed cases or additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).
+
+## Matched repeated SAXPY boundary workloads
+
+The [original December 19 exploratory cohort](verification/boundary-bench.json) adds 15 distinct repeated f64 SAXPY workloads to the 12 historical cases. These are separate from the original single-call timings. Each shape is run with the accepted compiler for correctness, then with six modes in rotated order, one warmup and seven measured samples per mode on a single pinned logical CPU. The full signed output of every process is compared byte-for-byte with an integer oracle. 11 of 15 new unchecked direct medians met the 1.3× C++ target (range 0.940–3.658×). Initialization, allocation and output printing are outside kernel timing; process timing includes them. NumPy uses a preallocated temporary and two array passes. The shared-host observations include regressions; the experiment does not isolate cache misses, allocation latency or the effect of any individual optimization. [Method and reproduction](../bench/README.md#matched-repeated-saxpy-boundary-workloads).
+
+Kernel median in microseconds for all repetitions (min–max in parentheses). Individual kernel and process samples, flags, output digests and toolchain are archived.
+
+|Length|Repeats|C++|Axiom checked|Axiom unchecked|Graph unchecked|Python|NumPy|Direct/C++|
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|7|8192|6.700 (6.690–6.710)|7.251 (7.231–7.471)|7.271 (7.251–7.391)|7.211 (7.210–7.241)|2223.058 (2182.448–2491.213)|7264.382 (7074.206–11332.059)|1.085×|
+|8|8192|6.690 (6.680–6.691)|8.382 (8.323–8.502)|8.372 (8.353–8.383)|8.332 (8.293–8.432)|2403.700 (2308.618–2641.148)|7041.186 (6927.615–7474.929)|1.251×|
+|9|8192|6.690 (6.680–28.432)|9.515 (9.454–9.625)|9.494 (9.464–9.564)|9.444 (9.415–9.524)|2920.809 (2711.594–3952.854)|7143.399 (6850.889–7363.171)|1.419×|
+|31|2048|2.604 (2.544–2.804)|8.403 (8.373–8.603)|8.383 (8.363–8.412)|8.372 (8.333–8.593)|2074.264 (2016.728–2678.975)|1794.873 (1752.159–1899.542)|3.219×|
+|32|2048|2.294 (2.263–2.524)|8.413 (8.373–38.668)|8.392 (8.363–8.543)|8.422 (8.393–8.643)|2039.341 (2000.163–3433.211)|1834.383 (1767.502–2237.951)|3.658×|
+|33|2048|2.584 (2.543–2.814)|9.174 (9.144–9.304)|9.124 (9.054–9.424)|9.194 (9.053–9.284)|2201.175 (2058.841–2718.475)|1889.977 (1752.119–2182.438)|3.531×|
+|2047|128|33.981 (33.961–34.302)|27.611 (27.031–60.711)|33.721 (26.860–130.147)|27.592 (26.900–60.452)|10039.692 (9804.718–10566.526)|239.922 (211.379–568.587)|0.992×|
+|2048|128|26.409 (26.330–26.560)|21.722 (21.573–103.156)|31.938 (21.562–32.900)|21.792 (21.563–32.969)|10377.000 (9789.274–10911.034)|233.692 (207.853–249.536)|1.209×|
+|2049|128|26.310 (26.120–26.360)|26.520 (26.229–32.198)|26.981 (26.350–101.503)|32.569 (26.240–54.532)|10185.612 (10123.057–13159.121)|235.284 (210.457–247.953)|1.026×|
+|8191|32|41.723 (41.463–42.094)|40.010 (37.346–55.944)|39.209 (37.356–43.876)|42.454 (37.507–58.248)|10348.737 (9943.418–10884.154)|120.732 (117.617–150.647)|0.940×|
+|8192|32|36.515 (36.425–36.595)|36.726 (35.563–43.566)|42.685 (35.574–116.806)|41.733 (35.563–71.778)|10449.289 (10177.000–13871.674)|118.929 (118.138–152.990)|1.169×|
+|8193|32|36.515 (36.395–41.222)|41.893 (41.632–42.655)|42.074 (41.573–114.442)|41.783 (41.643–146.921)|12213.958 (10938.105–43644.755)|121.182 (119.741–196.536)|1.152×|
+|32767|8|46.149 (44.918–47.762)|45.899 (45.389–46.200)|46.360 (45.358–54.772)|45.488 (45.018–48.102)|10617.643 (10350.411–11689.948)|116.986 (107.723–133.782)|1.005×|
+|32768|8|43.846 (43.535–55.163)|46.179 (44.717–47.472)|46.640 (45.008–49.074)|46.460 (45.298–65.959)|10360.107 (10109.027–14476.888)|113.451 (110.717–117.387)|1.064×|
+|32769|8|44.436 (43.225–45.348)|44.928 (44.447–46.200)|45.538 (44.908–84.497)|45.208 (44.587–108.032)|10561.600 (10100.996–16704.363)|139.000 (111.749–219.982)|1.025×|
+
+## Full-protocol SAXPY boundary remeasurement
+
+The [separate Hyperfine archive](verification/boundary-hyperfine.json) remeasures the same 15 inputs and six modes. Each mode has one warmup and ten measured runs, with mode order rotated by shape and complete visible host metadata. All 990 full outputs (90 warmups, 900 measured) and 15 accepted-reference outputs matched the independent oracle. All 60 native binary hashes matched the earlier paired cohort. The earlier measurements remain exploratory; their history is not rewritten and no shapes are added twice.
+11 of 15 unchecked direct kernel medians met 1.3× C++ (range 0.805–3.704×). The shared host, grouped samples and tiny kernels do not establish hardware causality.
+
+|Length|Direct/C++|Checked/C++|Graph/C++|Python/direct|NumPy/direct|
+|---:|---:|---:|---:|---:|---:|
+|7|1.085×|1.085×|1.081×|316.455×|993.314×|
+|8|1.251×|1.251×|1.249×|302.677×|876.651×|
+|9|1.418×|1.421×|1.415×|296.764×|792.955×|
+|31|3.284×|3.274×|3.284×|241.820×|217.487×|
+|32|3.704×|3.686×|3.693×|249.714×|216.516×|
+|33|3.557×|3.562×|3.574×|233.132×|197.169×|
+|2047|0.805×|0.964×|0.805×|371.475×|8.195×|
+|2048|0.822×|1.016×|1.232×|469.927×|11.137×|
+|2049|1.003×|1.102×|1.211×|408.915×|9.522×|
+|8191|0.974×|1.031×|1.034×|283.186×|3.205×|
+|8192|0.989×|1.159×|1.080×|292.564×|3.616×|
+|8193|1.140×|1.143×|1.141×|254.353×|3.158×|
+|32767|1.002×|0.996×|0.996×|251.222×|2.619×|
+|32768|1.050×|1.052×|1.038×|251.020×|2.448×|
+|32769|1.035×|1.050×|1.026×|251.929×|2.549×|
+
+Kernel times in microseconds; wrapper-inclusive process times in milliseconds. Raw samples are retained separately.
+
+|Length|Mode|Kernel median|Kernel min|Kernel SD|Process median|Process min|Process SD|
+|---:|---|---:|---:|---:|---:|---:|---:|
+|7|cpp|6.7000|6.6900|0.0391|2.2266|1.9333|0.1820|
+|7|direct-checked|7.2710|7.2310|0.0361|1.4107|1.1264|0.2393|
+|7|direct-unchecked|7.2710|7.2310|7.5167|1.2915|1.1303|0.2815|
+|7|graph-unchecked|7.2410|7.2110|0.0262|1.2582|1.1207|0.2169|
+|7|python|2300.9415|2127.0650|410.0657|13.8350|12.5426|3.6980|
+|7|numpy|7222.3835|6888.0500|407.5910|74.0605|70.8512|2.1036|
+|8|direct-checked|8.3720|8.3620|11.0802|1.6501|1.1844|0.2363|
+|8|direct-unchecked|8.3725|8.3420|0.0578|1.3091|1.2183|0.5104|
+|8|graph-unchecked|8.3575|8.3120|29.3551|1.2647|1.1003|0.6251|
+|8|python|2534.1640|2332.3550|776.3548|13.6412|13.0066|0.7180|
+|8|numpy|7339.7610|7002.6530|309.8413|73.2237|66.7843|5.7212|
+|8|cpp|6.6900|6.6800|0.0135|1.8532|1.6988|0.1645|
+|9|direct-unchecked|9.4845|9.4340|0.0280|1.2208|1.1338|0.1308|
+|9|graph-unchecked|9.4645|9.4250|0.0498|1.4469|1.1170|0.2232|
+|9|python|2814.6565|2592.7470|347.5848|13.6680|13.0758|0.3648|
+|9|numpy|7520.7775|6947.8190|1303.9705|75.9941|71.4976|23.0225|
+|9|cpp|6.6900|6.6800|0.1614|1.9455|1.7839|0.7765|
+|9|direct-checked|9.5040|9.4540|0.0240|1.2073|1.1109|0.1604|
+|31|graph-unchecked|8.3875|8.3530|0.0200|1.2005|1.1020|0.0738|
+|31|python|2028.2615|1917.2600|111.7406|12.3540|11.8029|0.5321|
+|31|numpy|1824.1740|1741.6450|130.5577|67.7638|64.3909|5.0791|
+|31|cpp|2.5540|2.5540|0.0047|1.8670|1.7031|1.0463|
+|31|direct-checked|8.3620|8.3420|0.0224|1.1661|1.1048|0.0644|
+|31|direct-unchecked|8.3875|8.3220|6.2612|1.2856|1.1172|0.1664|
+|32|python|2103.2200|1993.5540|69.6830|12.7715|11.8139|0.6520|
+|32|numpy|1823.6085|1753.3320|339.5926|69.0046|63.5909|83.8295|
+|32|cpp|2.2740|2.2640|0.0077|1.8914|1.7266|0.2041|
+|32|direct-checked|8.3825|8.3620|0.0904|1.1799|1.0970|0.1326|
+|32|direct-unchecked|8.4225|8.3830|0.0613|1.1857|1.0885|0.1591|
+|32|graph-unchecked|8.3970|8.3430|0.0369|1.2774|1.1126|0.1598|
+|33|numpy|1787.1385|1710.3670|74.4828|64.7097|60.8107|9.1167|
+|33|cpp|2.5485|2.5430|7.5679|1.8279|1.7006|0.2052|
+|33|direct-checked|9.0780|9.0440|0.0334|1.3395|1.1275|0.1834|
+|33|direct-unchecked|9.0640|9.0230|0.0275|1.1927|1.1134|0.1741|
+|33|graph-unchecked|9.1080|9.0540|0.0774|1.2462|1.1647|0.1591|
+|33|python|2113.1095|2058.9020|95.9483|11.9243|11.6069|0.2405|
+|2047|cpp|34.0160|33.9610|5.6032|2.1964|2.1300|0.6950|
+|2047|direct-checked|32.7790|26.8700|2.8916|1.5226|1.4176|0.1441|
+|2047|direct-unchecked|27.3965|26.7910|2.9360|1.4883|1.4125|0.5573|
+|2047|graph-unchecked|27.3660|26.8100|3.3171|1.4544|1.4131|0.0568|
+|2047|python|10177.1055|9880.8990|766.7863|21.6227|21.2520|1.0320|
+|2047|numpy|224.5085|208.1030|22.7643|64.0663|62.6321|3.8435|
+|2048|direct-checked|26.8150|21.5820|5.4679|1.7459|1.5921|0.1126|
+|2048|direct-unchecked|21.6925|21.5530|4.3648|1.4389|1.3677|0.2024|
+|2048|graph-unchecked|32.5035|21.7130|8.6370|1.4498|1.3764|0.0557|
+|2048|python|10193.8855|9716.8030|369.7474|21.3428|20.3364|0.7523|
+|2048|numpy|241.5790|208.7840|107.3023|73.0437|65.2485|29.9805|
+|2048|cpp|26.3850|26.3400|5.6150|2.3175|2.1883|0.1442|
+|2049|direct-unchecked|26.3895|26.0700|51.3415|1.8295|1.4920|0.1888|
+|2049|graph-unchecked|31.8430|26.1790|3.0332|1.4804|1.4199|0.0764|
+|2049|python|10791.0510|9937.7440|1074.4780|24.6361|22.5446|1.8766|
+|2049|numpy|251.2885|208.9640|81.7299|75.0187|68.7861|28.5362|
+|2049|cpp|26.2995|26.1390|0.0924|2.4583|2.1058|0.7125|
+|2049|direct-checked|28.9935|26.2200|24.5887|1.5331|1.4031|0.3352|
+|8191|graph-unchecked|42.9700|37.4670|6.9048|2.4588|2.1849|1.3380|
+|8191|python|11457.8605|10521.6640|947.9418|27.6114|25.5098|1.6361|
+|8191|numpy|129.6700|121.1630|23.5362|77.7235|70.5507|5.9003|
+|8191|cpp|41.5525|41.2420|0.1455|5.1712|3.2101|1.0285|
+|8191|direct-checked|42.8245|37.1660|2.9269|2.2247|2.1381|0.6271|
+|8191|direct-unchecked|40.4605|37.0060|2.8649|2.1566|2.1220|0.7431|
+|8192|python|10542.3900|10259.4890|805.4187|25.8871|24.6241|1.0543|
+|8192|numpy|130.3115|119.9910|57.0180|65.3197|62.3759|25.5843|
+|8192|cpp|36.4500|36.3650|13.2700|3.3961|3.1768|0.1228|
+|8192|direct-checked|42.2290|36.5050|12.9212|2.4145|2.1531|1.6924|
+|8192|direct-unchecked|36.0345|35.5530|3.2878|2.2494|2.1305|0.1085|
+|8192|graph-unchecked|39.3835|35.5730|9.9865|2.3246|2.1486|0.1579|
+|8193|numpy|131.3625|117.5470|28.7770|72.3984|62.5197|42.3790|
+|8193|cpp|36.4950|36.4250|0.0600|3.2759|3.2040|0.1338|
+|8193|direct-checked|41.7080|41.3430|1.1777|2.3581|2.2085|0.1149|
+|8193|direct-unchecked|41.5925|41.1720|642.4883|2.5255|2.1249|1.4769|
+|8193|graph-unchecked|41.6525|41.3720|5.7175|2.2833|2.0944|0.8907|
+|8193|python|10579.1805|10201.6710|347.1740|24.7213|23.7238|0.7718|
+|32767|cpp|45.0430|44.4770|1.8201|7.5886|7.0417|1.8219|
+|32767|direct-checked|44.8775|44.1970|6.5566|4.9413|4.7302|0.2202|
+|32767|direct-unchecked|45.1180|44.1360|0.5389|5.3551|4.8539|0.2338|
+|32767|graph-unchecked|44.8430|43.9460|11.8520|5.1488|4.7495|0.3170|
+|32767|python|11334.6245|10459.4000|392.8232|34.5926|32.7456|1.0431|
+|32767|numpy|118.1480|108.6430|48.7826|75.4856|72.8145|52.7732|
+|32768|direct-checked|45.9595|44.8880|2.7993|5.6985|5.1420|0.5310|
+|32768|direct-unchecked|45.8690|44.2170|14.7509|5.4235|4.8765|0.3882|
+|32768|graph-unchecked|45.3635|44.2870|1.0553|5.2573|4.9435|0.4827|
+|32768|python|11514.0245|10498.7000|1157.4978|35.2737|33.5238|1.5690|
+|32768|numpy|112.2645|108.3940|13.7940|72.6328|69.6810|2.5815|
+|32768|cpp|43.7005|42.7240|38.3033|7.3967|6.9073|0.4438|
+|32769|direct-unchecked|44.9730|43.9960|15.8001|4.9810|4.8461|0.1684|
+|32769|graph-unchecked|44.5670|44.2360|50.0240|5.1431|4.8846|0.1521|
+|32769|python|11330.0225|10432.5900|1510.3555|34.4175|32.4186|1.9038|
+|32769|numpy|114.6175|110.1460|45.0226|84.2882|74.2240|8.8047|
+|32769|cpp|43.4505|43.1150|18.7004|7.8636|7.1212|0.5605|
+|32769|direct-checked|45.6190|44.3570|2.8167|4.8843|4.7389|0.1162|
+
+[Method and replay](../bench/README.md#full-protocol-saxpy-boundary-remeasurement).
+
+## Explicit LLVM unroll scheduling experiment
+
+The [paired trials and raw emitted IR/assembly](verification/unroll-bench.json) repeat the same 15 boundary workloads, rather than adding distinct cases. All 600 process outputs (75 warmups, 525 measured) matched the independent oracle. The alternatives disable LLVM’s ordinary pipeline unrolling; late additionally runs LLVM’s unroll pass after the default pipeline. These are LLVM scheduling experiments, not handwritten Axiom optimization passes. The default paths are unchanged. Results are highly shape-dependent; neither policy is an automatic profitability rule.
+
+|Length|Direct/C++|Default graph/C++|None/default|Late/default|Late/C++|
+|---:|---:|---:|---:|---:|---:|
+|7|1.090×|1.082×|8.425×|8.773×|9.496×|
+|8|1.253×|1.253×|0.798×|0.798×|1.000×|
+|9|1.415×|1.413×|8.134×|3.576×|5.054×|
+|31|3.270×|3.266×|1.250×|1.005×|3.281×|
+|32|3.695×|3.708×|1.906×|1.039×|3.854×|
+|33|3.550×|3.550×|1.055×|0.693×|2.460×|
+|2047|0.969×|0.968×|1.029×|0.998×|0.966×|
+|2048|1.208×|1.249×|1.015×|0.655×|0.818×|
+|2049|1.002×|1.005×|1.011×|1.007×|1.012×|
+|8191|1.044×|0.934×|1.098×|1.125×|1.051×|
+|8192|1.001×|1.003×|1.006×|0.973×|0.976×|
+|8193|1.140×|1.132×|0.980×|1.014×|1.148×|
+|32767|0.986×|0.992×|0.993×|0.985×|0.977×|
+|32768|1.031×|1.032×|0.993×|0.983×|1.014×|
+|32769|1.033×|1.034×|0.994×|0.987×|1.021×|
+
+Static add instructions between the timer calls at n=32 (not dynamic counts):
+
+|Mode|Scalar adds|Packed adds|
+|---|---:|---:|
+|cpp|0|256|
+|direct|216|0|
+|default|216|0|
+|none|0|1|
+|late|0|64|
+
+Packed instructions alone are not evidence of speedup. Raw timings, ranges, full-output digests and assembly are retained; the shared host and small timing intervals limit inference. [Reproduction](../bench/README.md#explicit-llvm-unroll-scheduling).
+
+## C++ container control and executable code size
+
+The [storage-control archive](verification/storage-bench.json) repeats the same 15 workloads with automatic-duration C++ array objects as a control against C++ vectors. All 600 full-output checks passed (75 warmups, 525 measured) and all 60 repeated executable hashes matched the preceding study. Both C++ variants are compiled with the same flags, with setup/output outside the timer. The optimizer may remove or transform automatic storage, so source-level container choice does not prove the physical allocation or isolate its causal effect. No new distinct benchmark cases are counted.
+
+|Length|C++ array/vector|Direct/vector|Default graph/vector|Late/vector|
+|---:|---:|---:|---:|---:|
+|7|1.100×|1.084×|1.091×|9.493×|
+|8|1.267×|1.247×|1.244×|1.000×|
+|9|1.421×|1.415×|1.415×|8.292×|
+|31|1.007×|3.285×|3.270×|3.808×|
+|32|1.000×|3.688×|3.710×|3.864×|
+|33|0.996×|3.557×|3.553×|2.039×|
+|2047|1.004×|0.966×|0.976×|0.963×|
+|2048|1.246×|1.209×|1.047×|0.824×|
+|2049|1.210×|1.216×|1.220×|1.210×|
+|8191|0.992×|1.030×|0.944×|1.035×|
+|8192|1.172×|1.161×|1.004×|1.002×|
+|8193|1.172×|1.140×|1.143×|1.140×|
+|32767|0.914×|1.007×|0.987×|0.975×|
+|32768|0.872×|1.016×|1.023×|1.005×|
+|32769|1.004×|1.034×|1.041×|1.014×|
+
+Whole executable .text section size (bytes), not hot-loop dynamic instruction counts:
+
+|Length|C++ vector|C++ array|Direct|Default graph|Late|
+|---:|---:|---:|---:|---:|---:|
+|7|1919|2543|2377|2377|2121|
+|8|1899|1980|1753|1753|1561|
+|9|2536|2201|1913|1913|2361|
+|31|3022|2761|2665|2665|3337|
+|32|2414|2265|2681|2681|2777|
+|33|2766|2569|2809|2809|3113|
+|2047|6286|7081|7241|7241|7241|
+|2048|4687|5290|5449|5449|5449|
+|2049|4751|5354|5513|5513|5513|
+|8191|5006|5593|5753|5753|5753|
+|8192|4687|5290|5449|5449|5449|
+|8193|4735|5354|5945|5945|6281|
+|32767|18734|22185|19897|19897|7049|
+|32768|15630|20265|17929|17929|6985|
+|32769|15918|20553|17129|17129|6281|
+
+Static adds between timer calls at n=32, independently recomputed from archived assembly:
+
+|Mode|Scalar|Packed|
+|---|---:|---:|
+|cpp-vector|0|256|
+|cpp-array|0|256|
+|direct|216|0|
+|graph|216|0|
+|late|0|64|
+
+The C++ array and vector medians are similar around 31–33 even though the default graph is slower. The packed form persists in both C++ variants. Smaller code in a large workload does not imply faster execution. These shared-host results constrain but do not establish a causal explanation or a profitability heuristic. [Reproduction](../bench/README.md#c-container-control-and-executable-code-size).
+
+## Explicit LLVM SLP comparison
+
+The [SLP archive](verification/slp-bench.json) repeats the 15 boundary cases with the default C++ and graph executables, the explicit late unroll alternative, and SLP off/on under the default and late schedules. All 45 repeated reference executable hashes matched the prior study. All 600 observations checked every output element (75 warmups, 525 measured). SLP uses LLVM’s existing superword-level parallelism pass, not an Axiom-written pass. No new benchmark workload is counted.
+
+|Length|Default graph / C++|SLP / default graph|Late / default graph|SLP + late / default graph|
+|---:|---:|---:|---:|---:|
+|7|1.081×|1.006×|8.384×|8.376×|
+|8|1.249×|1.001×|0.801×|0.800×|
+|9|1.412×|1.003×|5.873×|3.578×|
+|31|3.296×|0.642×|1.010×|0.986×|
+|32|3.690×|0.352×|1.043×|1.045×|
+|33|3.559×|0.354×|0.707×|0.694×|
+|2047|0.973×|0.986×|1.018×|0.827×|
+|2048|1.247×|0.978×|0.970×|0.970×|
+|2049|1.238×|1.000×|1.000×|0.986×|
+|8191|0.912×|1.052×|1.050×|1.107×|
+|8192|1.185×|0.847×|0.972×|0.850×|
+|8193|1.140×|0.999×|1.003×|0.998×|
+|32767|0.999×|1.004×|0.975×|0.965×|
+|32768|1.024×|0.995×|0.986×|0.971×|
+|32769|1.025×|0.978×|0.965×|0.951×|
+
+Static add instructions between timer calls at n=32:
+
+|Mode|Scalar|Packed|
+|---|---:|---:|
+|cpp|0|256|
+|default|216|0|
+|slp|0|256|
+|late|0|64|
+|slp-late|0|64|
+
+The new switch remains experimental; the interaction with loop unrolling and the different shapes can be unfavorable. Shared-host results do not establish a general profitability rule. [Reproduction](../bench/README.md#explicit-llvm-slp-comparison).
+
+## Ordered rectangular floating-point correctness
+
+6 distinct generated input texts across row and column loop orders, 66 native observations including the accepted compiler. Direct and graph code, baseline/native targets, explicit SLP and alternate unroll schedules were matched against an independent sequential binary64 model. Output is compared exactly (including zero sign); NaN sign and payload are not asserted. No timings are recorded.
+The single-column case distinguishes a fused multiply-add from separately rounded arithmetic. Other cases exercise cancellation, odd strides, infinities and NaNs. The test compiles a deliberately reversed reduction and requires the oracle to reject its result.
+[Raw outputs](verification/matvec-fp.json) · [Test](../tests/ir_matvec_fp.py) · [Archive checks](../tests/matvec_fp_checks.py).
+
+## Rectangular matrix-vector accumulation
+
+The [rectangular cohort](verification/matvec-bench.json) adds 9 distinct matrix-vector workloads. C++ and Axiom row and column loop orders use the same row-major storage and preserve increasing k operation order per output. The Python scalar follows the row order, while NumPy uses its library matmul then adds the dot to y, equivalent for these exact bounded integer-valued f64 inputs only. This library comparison is not a claim of general floating-point equivalence. Every output element matched the independent integer oracle, with one accepted-reference run and one warmup plus ten Hyperfine measured runs per mode per shape. All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.
+
+Across the original and extended suites there are 36 comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier 15 seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.
+
+9 of 9 direct unchecked row medians met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. Row and column loop orders are alternate implementations of each case, not additional cases.
+
+|Rows×cols|Direct row / C++ row|Graph checked row / C++ row|Graph row / C++ row|SLP row / graph row|
+|---|---:|---:|---:|---:|
+|3×7|0.726×|0.726×|0.726×|1.000×|
+|3×8|0.760×|0.760×|0.760×|1.000×|
+|3×9|0.787×|0.787×|0.787×|1.000×|
+|31×33|0.986×|0.997×|0.995×|0.999×|
+|33×31|0.187×|0.163×|0.198×|0.892×|
+|64×127|0.998×|0.998×|1.089×|0.917×|
+|64×128|1.061×|0.997×|1.022×|0.980×|
+|64×129|0.997×|1.000×|1.000×|1.142×|
+|128×64|0.815×|0.820×|0.820×|1.000×|
+
+|Rows×cols|C++ column / row|Graph column / row|SLP column / graph column|Graph checked column / C++ column|Python / C++ row|NumPy / C++ row|
+|---|---:|---:|---:|---:|---:|---:|
+|3×7|1.000×|1.001×|1.000×|0.725×|221.039×|210.201×|
+|3×8|1.000×|1.001×|1.117×|0.763×|211.379×|180.553×|
+|3×9|1.000×|1.000×|0.999×|0.787×|207.507×|164.089×|
+|31×33|1.029×|0.637×|1.308×|0.615×|195.918×|4.146×|
+|33×31|1.088×|3.183×|1.558×|0.580×|190.208×|4.166×|
+|64×127|0.640×|0.549×|1.000×|0.935×|123.849×|0.583×|
+|64×128|1.767×|1.645×|1.052×|1.035×|118.625×|0.559×|
+|64×129|0.639×|0.594×|1.000×|1.009×|119.765×|0.564×|
+|128×64|1.236×|1.486×|1.002×|0.986×|154.335×|0.686×|
+
+Kernel and complete-process dispersion (ms). Each cell is median / sample stddev / minimum.
+
+|Rows×cols|Mode|Kernel|Process (Hyperfine)|
+|---|---|---:|---:|
+|3×7|cpp-row|0.046615 / 0.000027 / 0.046590|1.998356 / 0.140711 / 1.796807|
+|3×7|cpp-column|0.046610 / 0.017473 / 0.046600|1.762816 / 0.072442 / 1.694613|
+|3×7|direct-row|0.033826 / 0.031089 / 0.033771|1.378772 / 0.217315 / 1.129442|
+|3×7|graph-row-checked|0.033840 / 0.080853 / 0.033781|1.134089 / 0.112140 / 1.104103|
+|3×7|graph-row|0.033821 / 0.000805 / 0.033761|1.208121 / 0.084503 / 1.109110|
+|3×7|graph-row-slp|0.033836 / 0.017638 / 0.033811|1.252117 / 0.120451 / 1.135241|
+|3×7|graph-column-checked|0.033811 / 0.000073 / 0.033781|1.166573 / 0.175117 / 1.119367|
+|3×7|graph-column|0.033841 / 0.011281 / 0.033800|1.241596 / 0.075072 / 1.157905|
+|3×7|graph-column-slp|0.033841 / 0.000064 / 0.033801|1.198230 / 0.115614 / 1.111885|
+|3×7|python|10.303727 / 0.322429 / 10.067200|21.980103 / 0.317040 / 21.470996|
+|3×7|numpy|9.798516 / 0.427190 / 9.570773|70.255882 / 11.262363 / 68.636392|
+|3×8|cpp-column|0.053260 / 0.005301 / 0.053250|1.971777 / 0.284516 / 1.772601|
+|3×8|direct-row|0.040496 / 0.007579 / 0.040451|1.232653 / 0.115047 / 1.123813|
+|3×8|graph-row-checked|0.040476 / 0.006696 / 0.040431|1.284020 / 0.219724 / 1.153178|
+|3×8|graph-row|0.040491 / 0.050993 / 0.040451|1.304241 / 0.116797 / 1.194971|
+|3×8|graph-row-slp|0.040501 / 0.000021 / 0.040471|1.177660 / 0.364403 / 1.120078|
+|3×8|graph-column-checked|0.040657 / 0.012611 / 0.040511|1.267109 / 0.118135 / 1.169212|
+|3×8|graph-column|0.040517 / 0.027263 / 0.040491|1.436465 / 0.545273 / 1.188011|
+|3×8|graph-column-slp|0.045263 / 0.000776 / 0.044397|1.797158 / 0.721387 / 1.364106|
+|3×8|python|11.261195 / 0.178720 / 10.946186|21.544507 / 0.483995 / 20.979545|
+|3×8|numpy|9.618986 / 0.307210 / 9.432786|72.239722 / 2.901303 / 67.967544|
+|3×8|cpp-row|0.053275 / 0.000171 / 0.053250|1.768240 / 0.079134 / 1.729216|
+|3×9|direct-row|0.047171 / 0.007599 / 0.047141|1.155151 / 0.100986 / 1.122631|
+|3×9|graph-row-checked|0.047161 / 0.005678 / 0.047131|1.173999 / 0.155335 / 1.140559|
+|3×9|graph-row|0.047171 / 0.005979 / 0.047151|1.171275 / 0.055523 / 1.123693|
+|3×9|graph-row-slp|0.047161 / 0.005739 / 0.047132|1.151836 / 0.054555 / 1.122431|
+|3×9|graph-column-checked|0.047161 / 0.000030 / 0.047091|1.131990 / 0.052638 / 1.116242|
+|3×9|graph-column|0.047191 / 0.008690 / 0.047161|1.232096 / 0.089781 / 1.141440|
+|3×9|graph-column-slp|0.047141 / 0.000816 / 0.047071|1.205387 / 0.094043 / 1.125736|
+|3×9|python|12.431923 / 3.152113 / 12.056477|23.699235 / 14.081432 / 21.995422|
+|3×9|numpy|9.830718 / 0.210504 / 9.497932|75.937048 / 6.749240 / 71.569021|
+|3×9|cpp-row|0.059911 / 0.013765 / 0.059901|1.831866 / 0.090128 / 1.754083|
+|3×9|cpp-column|0.059911 / 0.080102 / 0.059910|1.899422 / 0.355895 / 1.765570|
+|31×33|graph-row-checked|0.084802 / 0.049402 / 0.083296|1.376520 / 0.132667 / 1.260249|
+|31×33|graph-row|0.084617 / 0.026297 / 0.084047|1.311411 / 0.102080 / 1.175021|
+|31×33|graph-row-slp|0.084527 / 0.000803 / 0.083726|1.325237 / 0.092097 / 1.210835|
+|31×33|graph-column-checked|0.053786 / 0.015875 / 0.053691|1.211230 / 0.250680 / 1.168150|
+|31×33|graph-column|0.053871 / 0.012738 / 0.053691|1.267044 / 0.103579 / 1.154489|
+|31×33|graph-column-slp|0.070466 / 0.005985 / 0.070116|1.244331 / 0.089596 / 1.153598|
+|31×33|python|16.657535 / 5.649010 / 15.920559|28.521021 / 5.940922 / 26.926654|
+|31×33|numpy|0.352506 / 0.040937 / 0.331159|64.502824 / 2.215504 / 61.414981|
+|31×33|cpp-row|0.085023 / 0.022904 / 0.084027|1.797303 / 0.104608 / 1.751529|
+|31×33|cpp-column|0.087462 / 0.019497 / 0.087161|1.913032 / 0.108002 / 1.751840|
+|31×33|direct-row|0.083796 / 0.024617 / 0.083045|1.250610 / 0.163382 / 1.177355|
+|33×31|graph-row|0.016831 / 0.001516 / 0.013801|1.513116 / 0.083195 / 1.411917|
+|33×31|graph-row-slp|0.015008 / 0.001488 / 0.012188|1.189046 / 0.113202 / 1.108981|
+|33×31|graph-column-checked|0.053581 / 0.006507 / 0.053401|1.160889 / 0.112520 / 1.129672|
+|33×31|graph-column|0.053571 / 0.005656 / 0.053481|1.227044 / 0.254683 / 1.145946|
+|33×31|graph-column-slp|0.083456 / 0.006131 / 0.082995|1.177359 / 0.096601 / 1.158005|
+|33×31|python|16.155066 / 0.525124 / 15.703610|27.279367 / 1.307552 / 26.609823|
+|33×31|numpy|0.353798 / 0.041654 / 0.333512|64.563403 / 2.939850 / 59.483064|
+|33×31|cpp-row|0.084934 / 0.005267 / 0.083956|1.898566 / 0.701290 / 1.794254|
+|33×31|cpp-column|0.092399 / 0.031678 / 0.092089|2.035727 / 0.342944 / 1.774894|
+|33×31|direct-row|0.015879 / 0.020113 / 0.012740|1.326063 / 1.050044 / 1.241961|
+|33×31|graph-row-checked|0.013881 / 0.001661 / 0.013670|1.192752 / 0.078312 / 1.096322|
+|64×127|graph-row-slp|0.141088 / 0.018584 / 0.139600|1.500666 / 0.200427 / 1.288842|
+|64×127|graph-column-checked|0.084513 / 0.001529 / 0.084438|1.402734 / 0.232691 / 1.226709|
+|64×127|graph-column|0.084532 / 0.006794 / 0.084397|1.445063 / 0.162325 / 1.224805|
+|64×127|graph-column-slp|0.084537 / 0.049045 / 0.084437|1.359288 / 0.414317 / 1.234760|
+|64×127|python|17.500183 / 4.209212 / 16.156994|31.529070 / 4.576199 / 28.711440|
+|64×127|numpy|0.082414 / 0.016786 / 0.079590|63.735947 / 25.984555 / 61.556738|
+|64×127|cpp-row|0.141303 / 0.005783 / 0.141153|2.373662 / 0.253772 / 1.855876|
+|64×127|cpp-column|0.090371 / 0.000121 / 0.090196|2.054130 / 0.243237 / 1.845311|
+|64×127|direct-row|0.141018 / 0.038627 / 0.140943|1.383570 / 0.169685 / 1.335782|
+|64×127|graph-row-checked|0.141067 / 0.035017 / 0.140882|1.343695 / 0.092277 / 1.261311|
+|64×127|graph-row|0.153857 / 0.078514 / 0.140983|1.365358 / 0.160430 / 1.292497|
+|64×128|graph-column-checked|0.260914 / 0.074289 / 0.236566|1.815200 / 0.214859 / 1.366790|
+|64×128|graph-column|0.240012 / 0.017041 / 0.237387|1.534568 / 0.416983 / 1.397657|
+|64×128|graph-column-slp|0.252535 / 0.059423 / 0.237218|1.653607 / 0.209772 / 1.363775|
+|64×128|python|16.932573 / 0.500834 / 16.382319|28.125867 / 0.652780 / 26.989865|
+|64×128|numpy|0.079780 / 0.070898 / 0.077326|62.366363 / 35.944768 / 60.780488|
+|64×128|cpp-row|0.142740 / 0.021982 / 0.142665|2.104962 / 0.136723 / 1.888887|
+|64×128|cpp-column|0.252200 / 0.006330 / 0.249646|2.017641 / 0.086413 / 1.954476|
+|64×128|direct-row|0.151504 / 0.032204 / 0.142375|1.403275 / 0.111936 / 1.348222|
+|64×128|graph-row-checked|0.142364 / 0.033820 / 0.142224|1.379414 / 0.118991 / 1.256224|
+|64×128|graph-row|0.145884 / 0.037320 / 0.142285|1.443731 / 0.301117 / 1.267841|
+|64×128|graph-row-slp|0.142905 / 0.015694 / 0.142344|1.332609 / 0.187703 / 1.254841|
+|64×129|graph-column|0.085900 / 0.012763 / 0.085809|1.315412 / 0.083491 / 1.224054|
+|64×129|graph-column-slp|0.085915 / 0.006834 / 0.085809|1.335287 / 0.156934 / 1.216914|
+|64×129|python|17.317058 / 1.988647 / 16.423777|29.585785 / 13.266012 / 28.744482|
+|64×129|numpy|0.081503 / 0.001474 / 0.079029|66.030437 / 5.146336 / 62.376634|
+|64×129|cpp-row|0.144592 / 0.069895 / 0.144468|2.109534 / 0.160616 / 1.866393|
+|64×129|cpp-column|0.092449 / 0.033345 / 0.092349|2.035803 / 0.066731 / 1.965462|
+|64×129|direct-row|0.144212 / 0.056107 / 0.144067|1.366334 / 0.092469 / 1.315763|
+|64×129|graph-row-checked|0.144613 / 0.034643 / 0.144428|1.506556 / 0.240698 / 1.366208|
+|64×129|graph-row|0.144658 / 0.041222 / 0.144498|1.415258 / 0.099576 / 1.327230|
+|64×129|graph-row-slp|0.165129 / 0.018782 / 0.144487|1.357536 / 0.112731 / 1.297426|
+|64×129|graph-column-checked|0.093326 / 0.047199 / 0.085839|1.387576 / 0.114903 / 1.223894|
+|128×64|graph-column-slp|0.147387 / 0.025807 / 0.146942|1.486235 / 0.107676 / 1.310265|
+|128×64|python|18.637071 / 2.825094 / 16.877773|32.106347 / 8.544901 / 29.667658|
+|128×64|numpy|0.082835 / 0.018071 / 0.077627|65.652285 / 3.694441 / 62.974739|
+|128×64|cpp-row|0.120757 / 0.045093 / 0.120482|2.106600 / 0.222057 / 1.883278|
+|128×64|cpp-column|0.149210 / 0.016230 / 0.148834|2.051151 / 0.137066 / 1.844890|
+|128×64|direct-row|0.098414 / 0.072421 / 0.097858|1.351902 / 0.114702 / 1.254871|
+|128×64|graph-row-checked|0.099079 / 0.017294 / 0.098409|1.375673 / 0.166098 / 1.223093|
+|128×64|graph-row|0.098994 / 0.037436 / 0.098468|1.363640 / 0.151008 / 1.231366|
+|128×64|graph-row-slp|0.098994 / 0.018680 / 0.098438|1.327386 / 0.125968 / 1.222372|
+|128×64|graph-column-checked|0.147167 / 0.029907 / 0.146822|1.368117 / 0.098158 / 1.280560|
+|128×64|graph-column|0.147136 / 0.039781 / 0.147031|1.444662 / 0.126057 / 1.269954|
+
+Initialization and full output are outside the kernel timer. All raw warmups, measured samples, process times, flags, oracle hashes and compiler identities are retained; loop order and SLP remain experimental alternatives, not an automatic policy. Shared-host data include short timer intervals. [Reproduction](../bench/README.md#rectangular-matrix-vector-accumulation).

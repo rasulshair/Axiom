@@ -16,6 +16,32 @@ ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT / 'bench'))
 from run_bench import validated_rows
+sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'tests'))
+from graph_runtime_evidence import graph_runtime_table
+from alias_evidence import alias_runtime_table, alias_codegen_table
+from array_evidence import validate_array_replay
+from simd_evidence import simd_results
+from tiling_evidence import read_tiling_rows, tiling_table, validate_tiling_correctness
+from parallel_evidence import validate_parallel
+from dispatch_evidence import dispatch_table, validate_dispatch_race
+from compiled_parallel_evidence import compiled_parallel_table
+from codegen_race_evidence import validate_codegen_race
+from record_playground import validate_playground
+from parallel_generated_evidence import validate_parallel_generated
+from boundary_evidence import validate as validate_boundary
+from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
+from unroll_evidence import validate as validate_unroll
+from storage_evidence import validate as validate_storage
+from slp_evidence import validate as validate_slp
+from matvec_evidence import validate as validate_matvec
+from test_inventory import inventory as build_test_inventory
+from matvec_fp_evidence import validate as validate_matvec_fp
+from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
+from graph_evidence import (scalar_pass_table, validate_scalar_paths,
+                            constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
+                            validate_builtin_paths, validate_procedure_paths, validate_array_paths,
+                            validate_alias_paths)
 
 METRICS = Path('metrics')
 
@@ -77,8 +103,9 @@ def defect_counts():
 def fuzz_campaigns(folder=METRICS):
     samples = {}
     digests = set()
-    targets = ('lexer', 'parser', 'frontend')
-    original = [folder / f'fuzz-{target}.json' for target in targets]
+    required = ('lexer', 'parser', 'frontend')
+    generated = {'logic': 128, 'flow': 16, 'execute': 16, 'array': 16}
+    original = [folder / f'fuzz-{target}.json' for target in required]
     additional = sorted(set(folder.glob('fuzz-*.json')) - set(original))
     for path in original + additional:
         name = path.stem.removeprefix('fuzz-')
@@ -92,11 +119,28 @@ def fuzz_campaigns(folder=METRICS):
         totals = re.findall(r'^stat::number_of_executed_units:\s*(\d+)$', log, re.M)
         done = re.findall(r'^Done (\d+) runs in \d+ second\(s\)$', log, re.M)
         seeds = re.findall(r'^INFO: Seed: (\d+)$', log, re.M)
-        require(target in targets and run['command'][0] == f'build/fuzz/fuzz_{target}'
+        if target in generated:
+            seed_count = 5 if target == 'array' else 3
+            lengths = [flag for flag in run['command'] if flag.startswith('-max_len=')]
+            require(lengths == [f'-max_len={generated[target]}']
+                    and run['command'][1] == f'build/corpus-{name}'
+                    and 'tests/fuzz/corpus' not in run['command']
+                    and run.get('seed') is not None
+                    and re.search(rf'^INFO:\s+{seed_count} files found in ' + re.escape(run['command'][1]) + r'$', log, re.M),
+                    f'inconsistent generated inputs for {name}')
+        require(target in (*required, *generated) and run['command'][0] == f'build/fuzz/fuzz_{target}'
                 and len(seeds) == 1 and int(seeds[0]) == run.get('seed', int(seeds[0]))
                 and done == totals == [str(run['executions'])] and run['executions'] > 0
                 and run['returncode'] == 0 and 'ERROR:' not in log and 'runtime error:' not in log,
                 f'incomplete or inconsistent {name} campaign')
+        if target == 'array':
+            require(run.get('compiler_revision') and re.fullmatch(r'[0-9a-f]{40}', run['compiler_revision'])
+                    and re.fullmatch(r'[0-9a-f]{64}', run['binary_sha256'])
+                    and len(run['seeds']) == 5 and all(
+                        re.fullmatch(r'(?:[0-9a-f]{2}){1,16}', seed) for seed in run['seeds'].values())
+                    and run['crash_artifacts'] == []
+                    and all(re.fullmatch(r'[0-9a-f]{64}', digest) for digest in run['source_sha256'].values()),
+                    f'inconsistent array provenance for {name}')
         samples[name] = run
     return samples
 
@@ -112,14 +156,17 @@ def change(before, after):
     return 100 * (before - after) / before if before else 0
 
 
-CHECK_GROUPS = ('unit', 'lit', 'negative', 'differential', 'examples', 'driver',
-                'inventory', 'version', 'install_local', 'trials', 'campaigns')
+CHECK_GROUPS = ('unit', 'lit', 'negative', 'differential', 'graph_differential', 'examples', 'driver',
+                'inventory', 'version', 'install_local', 'trials', 'campaigns', 'ir_constants')
 
 
 def validate_builds(matrix, quality):
     """Check the raw CTest summaries before using the release counts for all builds."""
+    modes = ('release', 'debug', 'gccrelease', 'gccdebug', 'asan')
+    for mode in modes:
+        require(mode in matrix, f'missing configuration {mode} in verification matrix')
     release = matrix['release']
-    for mode in ('release', 'debug', 'gccrelease', 'gccdebug', 'asan'):
+    for mode in modes:
         result = matrix[mode]
         commands = result['commands']
         stages = [step['command'][:2] for step in commands]
@@ -144,14 +191,96 @@ def report():
     quality = read('analysis.json')
     validate_builds(matrix, quality)
     release = matrix['release']
-    coverage = read('coverage.json')['data'][0]['totals']
+    coverage_data = read('coverage.json')['data'][0]
+    coverage = coverage_data['totals']
+    proof_coverage = next(item['summary'] for item in coverage_data['files']
+                          if item['filename'] == 'src/ir/parallel.cpp')
     ir = read('ir.json')
+    observations = [json.loads(line) for line in
+                    (METRICS / 'verification/scalar-paths.jsonl').read_text().splitlines()]
+    programs = validate_scalar_paths(observations)
+    scalar_table = scalar_pass_table(read('verification/dead-stores.json'))
+    constants = [json.loads(line) for line in
+                 (METRICS / 'verification/constant-paths.jsonl').read_text().splitlines()]
+    constant_programs = validate_constant_paths(constants)
+    constant_table = constant_pass_table(read('verification/constant-phases.json'))
+    calls = [json.loads(line) for line in
+             (METRICS / 'verification/call-paths.jsonl').read_text().splitlines()]
+    call_programs = validate_call_paths(calls)
+    scale_table = constant_scale_table(read('verification/constant-scale.json'))
+    builtins = [json.loads(line) for line in
+                (METRICS / 'verification/builtin-paths.jsonl').read_text().splitlines()]
+    builtin_programs = validate_builtin_paths(builtins)
+    procedures = [json.loads(line) for line in
+                  (METRICS / 'verification/procedure-paths.jsonl').read_text().splitlines()]
+    procedure_programs = validate_procedure_paths(procedures)
+    arrays = [json.loads(line) for line in
+              (METRICS / 'verification/array-paths.jsonl').read_text().splitlines()]
+    array_programs = validate_array_paths(arrays)
+    graph_runtime = [json.loads(line) for line in
+                     gzip.decompress((METRICS / 'verification/graph-runtime.jsonl.gz').read_bytes()).splitlines()]
+    graph_runtime_header, graph_runtime_rows = graph_runtime_table(graph_runtime)
+    alias_paths = [json.loads(line) for line in
+                   (METRICS / 'verification/alias-paths.jsonl').read_text().splitlines()]
+    alias_programs = validate_alias_paths(alias_paths)
+    alias_runtime = [json.loads(line) for line in
+                     gzip.decompress((METRICS / 'verification/alias-runtime.jsonl.gz').read_bytes()).splitlines()]
+    alias_header, alias_rows = alias_runtime_table(alias_runtime)
+    alias_codegen = json.loads(gzip.decompress((METRICS / 'verification/alias-codegen.json.gz').read_bytes()))
+    codegen_rows = alias_codegen_table(alias_codegen, alias_header)
+    simd_rows = [json.loads(line) for line in
+                 gzip.decompress((METRICS / 'verification/simd-paths.jsonl.gz').read_bytes()).splitlines()]
+    simd_programs, simd_observations = simd_results(simd_rows)
+    tiling_rows = read_tiling_rows(METRICS / 'verification/tiling-runtime')
+    tiling_header, tiling_results = tiling_table(tiling_rows)
+    tiling_observations = validate_tiling_correctness(
+        read('verification/tiling-correctness.json'),
+        (METRICS / 'verification/tiling-correctness.log').read_bytes(), tiling_header)
+    row_header, row_timing, row_codegen = row_blocks_tables(read_row_blocks(METRICS / 'verification/row-blocks-runtime'))
+    row_observations = validate_row_blocks_correctness(
+        read('verification/row-blocks-correctness.json'),
+        (METRICS / 'verification/row-blocks-correctness.log').read_bytes(), row_header)
+    parallel = validate_parallel(read('verification/parallel-runtime.json'), METRICS / 'verification')
+    dispatch_header, dispatch_results = dispatch_table(
+        [json.loads(line) for line in (METRICS / 'verification/parallel-dispatch.jsonl').read_text().splitlines()])
+    validate_dispatch_race(read('verification/parallel-dispatch-tsan.json'),
+                          (METRICS / 'verification/parallel-dispatch-tsan.log').read_bytes())
+    compiled_header, compiled_results = compiled_parallel_table(
+        [json.loads(line) for line in (METRICS / 'verification/compiled-parallel.jsonl').read_text().splitlines()])
+    race_cases, race_elements = validate_codegen_race(METRICS / 'verification/compiled-parallel-race')
+    playground = read('verification/playground-browser.json')
+    validate_playground(playground,(METRICS/'verification/playground-browser.log').read_bytes())
+    playground_unroll = read('verification/playground-unroll-browser.json')
+    validate_playground(playground_unroll,(METRICS/'verification/playground-unroll-browser.log').read_bytes())
+    generated_native = validate_parallel_generated(
+        [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
+    boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
+    boundary_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in boundary]
+    full_boundary_record=read('verification/boundary-hyperfine.json')
+    full_boundary=validate_boundary_hyperfine(full_boundary_record,ROOT)
+    paired_boundary_record=read('verification/boundary-bench.json')
+    for paired,full in zip(paired_boundary_record['cases'],full_boundary_record['cases']):
+        require(paired['n']==full['n'] and paired['repeats']==full['repeats'] and
+                paired['binaries']==full['binaries'],'boundary remeasurement changed an executable')
+    full_boundary_ratios=[r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in full_boundary]
+
+    matvec = validate_matvec(read('verification/matvec-bench.json'), ROOT)
+    matvec_ratios = [r['times']['direct-row']['median']/r['times']['cpp-row']['median'] for r in matvec]
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
     inv = inventory()
     cpu = sum(t['cpu_seconds'] for t in fuzz.values()) / 3600
+    replay_files, replay_runs = validate_array_replay(fuzz['array-20261217T112106Z'],
+        read('verification/array-corpus-replay.json'),
+        (METRICS / 'verification/array-corpus.tar.gz').read_bytes(),
+        gzip.decompress((METRICS / 'verification/array-corpus-replay.log.gz').read_bytes()))
     executions = sum(t['executions'] for t in fuzz.values())
+    logic = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'logic')
+    flow = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'flow')
+    execute = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'execute')
+    array_runs = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'array')
+    source_inputs = executions - logic - flow - execute - array_runs
     crashes = {f for t in fuzz.values() for f in t['crash_artifacts']}
     ratios = [item['ratio'] for item in rows]
     passed = sum(r <= 1.3 for r in ratios)
@@ -163,10 +292,20 @@ def report():
     line = coverage['lines']['percent']
     branch = coverage['branches']['percent']
     median = statistics.median(ratios)
-    write('summary.json', dict(source=inv['source'], checks=release['checks'], line_coverage=line,
+    identities = build_test_inventory(ROOT)
+    write('test-inventory.json', identities)
+    write('summary.json', dict(distinct_test_identities=identities['unique_test_identities'], source=inv['source'], checks=release['checks'], line_coverage=line,
           branch_coverage=branch, fuzz_executions=executions, fuzz_cpu_hours=cpu, crash_files=len(crashes),
+          source_fuzz_executions=source_inputs, logic_fuzz_executions=logic, flow_fuzz_executions=flow,
+          execute_fuzz_executions=execute, array_fuzz_executions=array_runs,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
-          within_target=passed, cases=len(rows), median_ratio=median))
+          within_target=passed, cases=len(rows), median_ratio=median,
+          boundary_cases=len(boundary), matvec_cases=len(matvec), comparable_cases=len(rows)+len(boundary)+len(matvec),
+          full_hyperfine_protocol_cases=len(rows)+len(matvec)+len(full_boundary), exploratory_only_cases=0,
+          historical_exploratory_pairs=len(boundary),
+          matvec_within_target=sum(r <= 1.3 for r in matvec_ratios),
+          boundary_within_target=sum(r <= 1.3 for r in full_boundary_ratios),
+          boundary_exploratory_within_target=sum(r <= 1.3 for r in boundary_ratios)))
     lines = ['# Axiom verification results', '',
              f'**{passed} of {len(rows)} cases** met the 1.3× C++ kernel time target. '
              f'The median of the per-case ratios was {median:.3f}×. '
@@ -204,7 +343,7 @@ def report():
               f"The release configuration ran {release['checks']} checks. Example and differential checks include multiple flag combinations and do not count distinct programs.",
               '', '|Group|Checks|', '|---|---:|']
     for group in CHECK_GROUPS:
-        if group in ('inventory', 'install_local', 'trials', 'campaigns') and group not in release:  # Older matrices.
+        if group in ('inventory', 'install_local', 'trials', 'campaigns', 'ir_constants') and group not in release:  # Older matrices.
             continue
         lines.append(f'|{group}|{release[group]}|')
     lines += ['', f"Coverage of src/ reached {line:.2f}% of lines and {branch:.2f}% of branches. "
@@ -214,6 +353,13 @@ def report():
               'The sanitizer matrix completed without an ASan or UBSan report. '
               'Check the [recorded options](verification/matrix.json) for local settings. '
               'Leak detection was disabled for the original local sandbox. Hosted CI uses its own settings.',
+              '', '## Distinct test identities', '',
+              f"The [selected identity inventory](test-inventory.json) records {identities['unique_test_identities']} unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.",
+              'Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.',
+              '', '|Primary category|Selected identities|', '|---|---:|']
+    for category, count in identities['categories'].items():
+        lines.append(f'|{category}|{count}|')
+    lines += ['', '[Inventory method and replay](../docs/DEVELOPMENT.md#distinct-test-identities).',
               '', '## Fuzz campaigns', '',
               '|Target|Log|Seconds|CPU seconds|Executions|Saved files|Exit|',
               '|---|---|---:|---:|---:|---:|---:|']
@@ -221,10 +367,21 @@ def report():
         lines.append(f"|[{name}](fuzz-{name}.json)|[gzip](fuzz-{name}.log.gz)|{f['seconds']:.1f}|{f['cpu_seconds']:.1f}|"
                      f"{f['executions']:,}|{f['corpus_files']}|{f['returncode']}|")
     lines += ['', f"{executions:,} executions in approximately {cpu:.3f} CPU-hours. "
+              f"Source inputs accounted for {source_inputs:,} executions, "
+              f"[generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for {logic:,}, "
+              f"[generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for {flow:,}, "
+              f"[bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for {execute:,}, and "
+              f"[generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for {array_runs:,}. "
+              "Execution counts include repeated inputs. "
               f"Unique crash artifacts recorded across the campaigns numbered {len(crashes)}. "
               'Each archived log covers the compiler at that milestone. '
               'The metadata records any reconstruction of rounded measurements. '
-              'Saved files count the corpus on disk at exit, which can differ from the live queue.',
+               'Saved files count the corpus on disk at exit, which can differ from the live queue.',
+              '', f'The [saved array corpus](verification/array-corpus.tar.gz) contains {replay_files} files. '
+              f'The [replay log](verification/array-corpus-replay.log.gz) records {replay_runs} executions '
+              'with the current graph frontend and sanitizer-instrumented interpreter. Those replay '
+              'executions are deliberately excluded from the campaign total. '
+              '[Replay provenance](verification/array-corpus-replay.json).', '' ,
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
               f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
@@ -257,6 +414,401 @@ def report():
     for name, v in ab.items():
         x, y, z = v['raw'], v['folded'], v['both']
         lines.append(f'|{name}|{x}|{y}|{change(x, y):.2f}%|{z}|{change(y, z):.2f}%|')
+    lines += ['', '## Experimental scalar graphs', '',
+              f'The [native comparison](verification/scalar-paths.jsonl) contains {len(observations)} observations '
+              f'of {programs} distinct input hashes. Each input ran at O0 and O3 through the accepted reference, '
+              'the direct backend and the graph with dead store elimination off and on. '
+              'Replay checks each status and output against the expected answer. '
+              '[Reproduction](../docs/DEVELOPMENT.md#comparing-native-scalar-paths)', '',
+              'Each column compares dead store elimination off → on. Times are medians across six invocations. '
+              'The compiler measurements add no runtime benchmark cases. '
+              '[Phase samples](verification/dead-stores.json) · '
+              '[Method](../bench/README.md#scalar-dead-store-comparison)', '', *scalar_table]
+    lines += ['', '## Scalar constant propagation', '',
+              f'The [native comparison](verification/constant-paths.jsonl) records {len(constants)} outcomes '
+              f'for {constant_programs} distinct input hashes, two levels and six routes. '
+              'The routes use the accepted reference, direct lowering, or the scalar graph with each pass combination. '
+              'Every output and trap must match the independently specified answer. '
+              'These counts are separate from the earlier scalar comparisons; repeated routes do not count as distinct tests.', '',
+              'The [phase samples](verification/constant-phases.json) isolate scalar passes with AST folding and DCE disabled. '
+              'O0 and O2 use identical initial graphs. Times are medians of six measured invocations. '
+              'The table describes compiler work and LLVM instruction counts; it does not establish native runtime speedups.', '',
+              *constant_table]
+    lines += ['', '## Scalar calls', '',
+              f'The [call comparison](verification/call-paths.jsonl) records {len(calls)} outcomes '
+              f'for {call_programs} distinct source hashes, two optimization levels and six routes. '
+              'It checks forward and recursive calls, evaluation order, preserved effects, signed zero, '
+              'NaN comparisons and trap locations. These are correctness results, not performance cases.']
+    lines += ['', '## Constant analysis scaling', '',
+              'The [scaling records](verification/constant-scale.json) compare dumps of generated '
+              'sequential branches before and after filtering facts at block boundaries. '
+              'Every optimized dump must be byte-identical across the two implementations. '
+              'Times and peak resident set sizes are medians of five child processes pinned to one core; '
+              'one warmup per setting is excluded. These are compiler measurements, not numerical '
+              'runtime comparisons. Shared-host conditions limit generalization.', '', *scale_table]
+    lines += ['', '## Scalar math built-ins', '',
+              f'The [built-in comparison](verification/builtin-paths.jsonl) records {len(builtins)} outcomes '
+              f'for {builtin_programs} distinct input hashes, two levels and six routes. '
+              'It checks scalar math, NaN handling, signed zero, trapping arguments and clock reads '
+              'that must remain after dead-store elimination. Clock values are not compared or timed; '
+              'the numerical example checks monotonic order. These are correctness results.']
+    lines += ['', '## Scalar procedures', '',
+              f'The [procedure comparison](verification/procedure-paths.jsonl) records {len(procedures)} outcomes '
+              f'for {procedure_programs} distinct inputs, two levels and six routes. It checks implicit and '
+              'explicit void returns, recursion, return expressions with effects, discarded trapping '
+              'expressions and empty procedures. These are correctness results.']
+    lines += ['', '## Fixed-array graph comparison', '',
+              f'The [array comparison](verification/array-paths.jsonl) records {len(arrays)} outcomes '
+              f'for {array_programs} distinct inputs, two levels and six routes. It covers numerical '
+              'kernels, allocation lifetimes, aliases and ordered bounds traps. '
+              'The separate positive unchecked checks are excluded from the recorded count. '
+              'These are correctness results, not timings.']
+    measured = graph_runtime_header['revision']
+    lines += ['', '## Numerical runtime on the experimental graph', '',
+              f'The [paired raw observations](verification/graph-runtime.jsonl.gz) use '
+              f'[{measured[:7]}](https://github.com/rasulshair/Axiom/commit/{measured}) '
+              f'and {graph_runtime_header["samples"]} measured rounds after one warmup per mode. '
+              'The flags and input, compiler and binary digests are in the archive. '
+              'The independent C++ checksum matched every native run. '
+              'Ratios above 1 indicate a slower graph run. Checked and explicit unchecked results '
+              'are kept separate. See the [protocol](../bench/README.md#experimental-graph-runtime-comparison). '
+              'This shared-host experiment revisits the existing twelve benchmark cases and '
+              'does not enlarge the case count. No pass is enabled by default.', '',
+              *graph_runtime_rows]
+    lines += ['', '## Verified graph array alias information', '',
+              f'The [native observations](verification/alias-paths.jsonl) contain {len(alias_paths)} outcomes '
+              f'from {alias_programs} input hashes, including repeated and recursively forwarded references. '
+              'The graph emits LLVM noalias attributes only for closed-program callees whose statically present call sites '
+              'prove disjoint array arguments. This is an Axiom analysis; LLVM performs the subsequent vectorization.',
+              '', '## Paired alias proof runtime', '',
+              'The [raw observations](verification/alias-runtime.jsonl.gz) compare compilers whose recorded '
+              'source inventories differ only in graph lowering. The before compiler uses '
+              '[e5a66d7](https://github.com/rasulshair/Axiom/commit/e5a66d711064d226115acddd9f4e60295384a439). '
+              'All 300 measured processes and 60 warmups matched independent C++ checksums, revisiting the '
+              'same twelve cases. Ratios above 1 are slower. Both beneficial and adverse changes are retained; '
+              'these shared-host timings do not establish a universal speedup. '
+              '[Method](../bench/README.md#paired-graph-alias-comparison).', '', *alias_rows,
+              '', '## Hot kernel code generation', '',
+              'The [recorded LLVM IR, remarks and assembly](verification/alias-codegen.json.gz) '
+              'use the same compiler digests with inlining disabled for inspection, unlike the timed builds. '
+              'The counts describe static instructions, not executed operations. LLVM selects the vector width; '
+              'the compiler adds no forced vectorization hints on this path. A dash means no successful hot-loop '
+              'vectorization remark. The ordered dot-product reduction remains scalar.', '', *codegen_rows]
+    lines += ['', '## SIMD boundaries and ordered reductions', '',
+              f'The [native results and hot kernel evidence](verification/simd-paths.jsonl.gz) contain '
+              f'{simd_observations} outcomes from {simd_programs} distinct source extents and eight routes, including '
+              'the [accepted reference compiler](https://github.com/rasulshair/Axiom/commit/d0daefdde1502682b19a494c4e697a227745a6b8). '
+              'The independent model compares every printed element, rather than only a checksum. '
+              'It checks short and partial-vector loops, odd matrix row strides, a partially updated row, '
+              'overlapping and disjoint arrays with loop-carried dependencies, and cancellation-sensitive sums. '
+              'The 65-column graph inspection verifies four-lane AVX2 LLVM remarks, 8-byte-aligned vector '
+              'loads/stores, packed YMM instructions, conservative overlapping-reference attributes and '
+              'a non-reassociated scalar sum. This is a code-generation and correctness test; '
+              'no new runtime benchmark case or speedup is counted.']
+    lines += ['', '## Explicit matrix tiling experiment', '',
+              'The [raw paired samples](verification/tiling-runtime) use the compiler at '
+              f'[{tiling_header["revision"][:7]}](https://github.com/rasulshair/Axiom/commit/{tiling_header["revision"]}). '
+              'Each shape and tile configuration uses identical data and ordered additions on both source variants. '
+              'The C++ i-j-k oracle and an independent periodic integer model agree with the binary64 output digest '
+              'of every process; the separate [correctness suite](../tests/ir_tiling.py) records '
+              f'{tiling_observations} [native comparisons](verification/tiling-correctness.log), including the accepted '
+              'reference, and tests nonzero output initialization '
+              'and cancellation-sensitive inputs. One warmup and eight paired observations per route and variant '
+              'were recorded on a pinned core. Only kernel time is compared; printing every output element occurs '
+              'outside that timer. Ratios above 1 are slower. These are source transformations, not Axiom compiler '
+              'optimizations or a new timed C++ baseline. The original twelve-case baseline inventory is unchanged. '
+              '[Method and replay](../bench/README.md#explicit-matrix-tiling).', '', *tiling_results]
+    lines += ['', '## Full-width inner loop experiment', '',
+              'The [follow-up records](verification/row-blocks-runtime) repeat the same compiler, data and graph flags '
+              'while comparing untiled, three-axis and i/k-blocked kernels. The latter keeps the full-width inner j loop. '
+              f'All {row_observations} [small native comparisons](verification/row-blocks-correctness.log) '
+              'matched both independent arithmetic models, including the accepted reference. The timing experiment '
+              'records six rotated measured samples and one warmup per mode. Every matrix output matched exactly. '
+              'All ratios compare medians with the untiled mode on the same route. The smaller row/k ratios are not '
+              'universal speedup claims; the adverse case remains. The baseline case count is unchanged.', '', *row_timing,
+              '', '### Hot-kernel code generation', '',
+              'The same records retain full LLVM remarks, emitted arithmetic mnemonic traces and full hot-function '
+              'hashes. Widths describe successful LLVM loop-vectorization remarks; a dash means no successful remark. '
+              'The instruction counts are static, not dynamic. FP reorder means LLVM reported a failed attempt to '
+              'prove safe floating-point reordering; it is not a change to language semantics. At 128/32, the three-axis '
+              'kernel has no packed add/multiply instructions, while full-width j has eight-lane remarks and packed '
+              'arithmetic. This observation does not independently establish cache misses or a general profitability '
+              'model. [Method](../bench/README.md#keeping-the-full-width-inner-loop).', '', *row_codegen]
+    lines += ['', '## Bounded runtime prototype', '',
+              'The separate C11 worker-team library was initially tested without compiler integration. '
+              'The [standalone verification record](verification/parallel-runtime.json) pins the source and '
+              'test hashes, build flags and outcomes of Clang ASan/UBSan, GCC release, Clang TSan and '
+              'instrumented coverage runs. The [runtime tests](../tests/parallel_runtime.c) cover exact '
+              'range partitioning, overlapping and reentrant dispatch, repeated reuse, independent teams, '
+              'overflow-sized ranges and injected setup failures. The worker count includes the caller. '
+              'Unsuccessful setup rolls back and selects serial execution before any callback executes.',
+              '', '|Runtime-only coverage|Covered|Total|Percent|', '|---|---:|---:|---:|',
+              *[f"|{kind}|{parallel[kind]['covered']}|{parallel[kind]['count']}|{parallel[kind]['percent']:.2f}%|"
+                for kind in ('lines', 'branches')],
+              '', 'Coverage is measured only for the standalone runtime translation unit and is not '
+              'combined with compiler coverage. ASan leak detection was disabled locally; TSan did not '
+              'report a race in the exercised workloads. This is not proof of a parallelizing compiler, '
+              'general thread safety or improved numerical performance. '
+              '[Design and constraints](../docs/DESIGN.md#bounded-worker-team-prototype).']
+    lines += ['', '### Creation and reused numerical dispatch', '',
+              'A [standalone C benchmark](../bench/cpp/parallel_dispatch.c) uses the runtime at '
+              f'[{dispatch_header["revision"][:7]}](https://github.com/rasulshair/Axiom/commit/{dispatch_header["revision"]}). '
+              'Each callback writes one disjoint interval of a fixed input pair, computing a[i]+2*b[i] '
+              'without reassociation or reduction. All outputs are checked outside each timer, and overwritten '
+              'with a sentinel before the next dispatch. The pinned [raw records](verification/parallel-dispatch.jsonl) '
+              'include creation, first dispatch, five reused dispatches and teardown in every process, plus host, '
+              'flags, source and binary hashes. Four rotated process rounds were recorded with one, two, four '
+              'and eight workers on the same eight-logical-CPU mask. Creation does not include waiting for '
+              'each worker to start; the first dispatch may include that delay. Ratios compare the median '
+              'reused dispatch with serial on the same extent, including synchronization. Small ranges '
+              'regress sharply; the million-element case benefits from reuse on this host, with substantial '
+              'dispersion and no monotonic benefit from eight workers. No Axiom compiler kernel was parallelized in this standalone experiment '
+              'and these are not additional multi-language benchmark cases. '
+              'A separate [TSan smoke run](verification/parallel-dispatch-tsan.json) passed the nine small '
+              'full-output cases and eight invalid arguments with no race diagnostics. '
+              '[Reproduce](../bench/README.md#bounded-runtime-dispatch).', '', *dispatch_results]
+    lines += ['', '## Read-only independent-loop legality analysis', '',
+              'The [typed-graph analysis](../src/ir/parallel.cpp) identifies narrow canonical '
+              'constant-bounded loops without changing the graph or emitting a parallel callback. '
+              'It requires a single body block, exact induction indices, disjoint read/write references '
+              'and a small nontrapping arithmetic subset. Unproved aliases, recurrences, observable effects, '
+              'unsupported control flow and loop-defined SSA values escaping the loop are rejected. '
+              'The [unit tests](../tests/unit/parallel.cpp) include verified graph counterexamples, '
+              'and the [CLI test](../tests/parallel_proof.py) exercises inspection and serial native outputs. '
+              '[Fresh quick-start output](verification/parallel-proof-quickstart.log) records the editable example.',
+              '', '|Analysis source coverage|Covered|Total|Percent|', '|---|---:|---:|---:|',
+              *[f"|{kind}|{proof_coverage[kind]['covered']}|{proof_coverage[kind]['count']}|{proof_coverage[kind]['percent']:.2f}%|"
+                for kind in ('lines', 'branches')],
+              '', 'Coverage is included in the compiler-wide scope, not the separate runtime figure. '
+              'The inspector does not select workers or imply that a candidate is fast. '
+              '[Design](../docs/DESIGN.md#read-only-independent-loop-legality-analysis).']
+    lines += ['', '## Opt-in compiled independent kernels', '',
+              'The [native lowering](../src/irgen/lower.cpp) outlines only an exact verified candidate when '
+              'explicitly requested through the graph path. Worker count one retains the ordinary serial graph. '
+              'The caller owns a single synchronous team and passes it through internal calls; the default '
+              'compiler path is unchanged. In the [compiled kernel experiment](../bench/measure_compiled_parallel.py), '
+              'the source computes out[i]=a[i]+2*b[i] with the same optimization flags and inputs for every '
+              'requested worker count. Source timing excludes allocation, initialization, team setup, output '
+              'verification and teardown; first dispatch can include workers waking. Four rotated rounds, '
+              'each with one first and five reused calls, compare requested counts on the same pinned CPU mask. '
+              'Every call checks every output, the final full vector must match an independent periodic oracle, '
+              'and raw stdout hashes are replayed from those expected bytes plus actual saved timing lines. '
+              'The runtime can silently fall back to serial after setup failure; actual worker count was not '
+              'instrumented in this compiled experiment. Ratios are therefore for requested counts, not '
+              'a guarantee of concurrency. The observed small-range overhead and nonmonotonic large-range '
+              'results do not justify an automatic threshold or a general speedup.',
+              '[Raw records](verification/compiled-parallel.jsonl); '
+              '[method](../bench/README.md#compiled-parallel-kernels).', '',
+              *[row.replace('|Workers|', '|Requested workers|') for row in compiled_results],
+              '', f'A separate [race verification](verification/compiled-parallel-race) marked all emitted '
+              f'function definitions for Clang ThreadSanitizer, confirmed memory-access instrumentation within '
+              f'the outlined callback, then compiled and executed {race_cases} cases with {race_elements:,} '
+              'element outputs checked exactly. No sanitizer diagnostics were recorded. This verifies those '
+              'instrumented workloads, not general race freedom or a production-build sanitizer claim. '
+              'No additional comparable multi-language cases are counted. '
+              '[Design](../docs/DESIGN.md#explicit-native-parallel-lowering).']
+    lines += ['', '## Local compiler inspection workflow', '',
+              f'The [browser record](verification/playground-browser.json) pins exact viewer/test sources, '
+              f'the local compiler binary and Chromium {playground["browser"]}. The '
+              '[raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered '
+              'arrows, instruction and diagnostic locations, edited source, before/after scalar passes, '
+              'both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors '
+              'were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the '
+              'loopback Host/Origin/session boundary, bounded process output and time, and rejection of '
+              'execution requests. This is a local technical workflow test, not independent adoption, '
+              'a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. '
+              f'The [updated browser record](verification/playground-unroll-browser.json), Chromium {playground_unroll["browser"]}, '
+              'rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary '
+              'assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; '
+              'stale output is cleared. The same local network/viewport and page-error checks passed. '
+              '[Reproduce](../docs/PLAYGROUND.md).']
+    lines += ['', '## Generated native parallel differential checks', '',
+              f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
+              f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '
+              'O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent '
+              f'expectation: {generated_native[2]} outlined kernels and '
+              f'{generated_native[0]-generated_native[2]} rejected kernels. All full output bytes, '
+              'including negative zero, matched the independently constructed arithmetic oracle. '
+              f'The {generated_native[3]} trapping cases also matched exact source location, diagnostic and exit code '
+              'for every mode. The programs cover multiple outputs, repeated stores, nonmultiple lengths, '
+              'heap-sized arrays, repeated and forwarded aliases, shifted access, dynamic bounds and ordered '
+              'reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler '
+              'hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr '
+              'digests. Repeated modes do not count as distinct programs; these are not timed cases or '
+              'additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).']
+    lines += ['', '## Matched repeated SAXPY boundary workloads', '',
+              f'The [original December 19 exploratory cohort](verification/boundary-bench.json) adds {len(boundary)} distinct '
+              f'repeated f64 SAXPY workloads to the {len(rows)} historical cases. These are separate from '
+              'the original single-call timings. Each shape is run with the accepted compiler for '
+              'correctness, then with six modes in rotated order, one warmup and seven measured samples '
+              'per mode on a single pinned logical CPU. The full signed output of every process is '
+              'compared byte-for-byte with an integer oracle. '
+              f'{sum(r <= 1.3 for r in boundary_ratios)} of {len(boundary)} new unchecked direct medians '
+              f'met the 1.3× C++ target (range {min(boundary_ratios):.3f}–{max(boundary_ratios):.3f}×). '
+              'Initialization, allocation and output printing are outside kernel timing; process timing '
+              'includes them. NumPy uses a preallocated temporary and two array passes. '
+              'The shared-host observations include regressions; the experiment does not isolate cache '
+              'misses, allocation latency or the effect of any individual optimization. '
+              '[Method and reproduction](../bench/README.md#matched-repeated-saxpy-boundary-workloads).',
+              '', 'Kernel median in microseconds for all repetitions (min–max in parentheses). '
+              'Individual kernel and process samples, flags, output digests and toolchain are archived.',
+              '', '|Length|Repeats|C++|Axiom checked|Axiom unchecked|Graph unchecked|Python|NumPy|Direct/C++|',
+              '|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for row, ratio in zip(boundary, boundary_ratios):
+        cells = [f"{v['median']:.3f} ({v['low']:.3f}–{v['high']:.3f})"
+                 for v in row['times'].values()]
+        lines.append(f"|{row['n']}|{row['repeats']}|" + '|'.join(cells) + f'|{ratio:.3f}×|')
+    lines += ['', '## Full-protocol SAXPY boundary remeasurement', '',
+              'The [separate Hyperfine archive](verification/boundary-hyperfine.json) remeasures the same 15 inputs and six modes. Each mode has one warmup and ten measured runs, with mode order rotated by shape and complete visible host metadata. All 990 full outputs (90 warmups, 900 measured) and 15 accepted-reference outputs matched the independent oracle. All 60 native binary hashes matched the earlier paired cohort. The earlier measurements remain exploratory; their history is not rewritten and no shapes are added twice.',
+              f'{sum(r <= 1.3 for r in full_boundary_ratios)} of {len(full_boundary)} unchecked direct kernel medians met 1.3× C++ (range {min(full_boundary_ratios):.3f}–{max(full_boundary_ratios):.3f}×). The shared host, grouped samples and tiny kernels do not establish hardware causality.',
+              '', '|Length|Direct/C++|Checked/C++|Graph/C++|Python/direct|NumPy/direct|',
+              '|---:|---:|---:|---:|---:|---:|']
+    for row,ratio in zip(full_boundary,full_boundary_ratios):
+        m={k:v['median'] for k,v in row['times'].items()}
+        lines.append(f"|{row['n']}|{ratio:.3f}×|{m['direct-checked']/m['cpp']:.3f}×|{m['graph-unchecked']/m['cpp']:.3f}×|{m['python']/m['direct-unchecked']:.3f}×|{m['numpy']/m['direct-unchecked']:.3f}×|")
+    lines += ['', 'Kernel times in microseconds; wrapper-inclusive process times in milliseconds. Raw samples are retained separately.',
+              '', '|Length|Mode|Kernel median|Kernel min|Kernel SD|Process median|Process min|Process SD|',
+              '|---:|---|---:|---:|---:|---:|---:|---:|']
+    for row in full_boundary:
+        for mode,stats in row['times'].items():
+            lines.append(f"|{row['n']}|{mode}|{stats['median']*1e6:.4f}|{stats['low']*1e6:.4f}|{stats['stddev']*1e6:.4f}|{stats['process_ms']:.4f}|{stats['process_min_ms']:.4f}|{stats['process_stddev_ms']:.4f}|")
+    lines += ['', '[Method and replay](../bench/README.md#full-protocol-saxpy-boundary-remeasurement).']
+    unroll_record = read('verification/unroll-bench.json')
+    unroll, codegen = validate_unroll(unroll_record, ROOT)
+    prior_record = read('verification/boundary-bench.json')
+    for prior, current in zip(prior_record['cases'], unroll_record['cases']):
+        require(prior['n'] == current['n'] and
+                prior['binaries']['direct-unchecked'] == current['binaries']['direct'] and
+                prior['binaries']['graph-unchecked'] == current['binaries']['default'],
+                'unroll study changed an established default executable')
+    lines += ['', '## Explicit LLVM unroll scheduling experiment', '',
+              'The [paired trials and raw emitted IR/assembly](verification/unroll-bench.json) repeat the '
+              'same 15 boundary workloads, rather than adding distinct cases. All '
+              '600 process outputs (75 warmups, 525 measured) matched the independent oracle. '
+              'The alternatives disable LLVM’s ordinary pipeline unrolling; late additionally runs '
+              'LLVM’s unroll pass after the default pipeline. These are LLVM scheduling experiments, '
+              'not handwritten Axiom optimization passes. The default paths are unchanged. '
+              'Results are highly shape-dependent; neither policy is an automatic profitability rule.',
+              '', '|Length|Direct/C++|Default graph/C++|None/default|Late/default|Late/C++|',
+              '|---:|---:|---:|---:|---:|---:|']
+    for row in unroll:
+        t = {mode: v['median'] for mode, v in row['times'].items()}
+        ratios = (t['direct']/t['cpp'], t['default']/t['cpp'], t['none']/t['default'],
+                  t['late']/t['default'], t['late']/t['cpp'])
+        lines.append(f"|{row['n']}|" + '|'.join(f'{v:.3f}×' for v in ratios) + '|')
+    lines += ['', 'Static add instructions between the timer calls at n=32 (not dynamic counts):',
+              '', '|Mode|Scalar adds|Packed adds|', '|---|---:|---:|']
+    for mode, counts in codegen.items():
+        lines.append(f"|{mode}|{counts['scalar']}|{counts['packed']}|")
+    lines += ['', 'Packed instructions alone are not evidence of speedup. Raw timings, ranges, '
+              'full-output digests and assembly are retained; the shared host and small timing intervals '
+              'limit inference. [Reproduction](../bench/README.md#explicit-llvm-unroll-scheduling).']
+    storage_record = read('verification/storage-bench.json')
+    storage, storage_counts = validate_storage(storage_record, ROOT)
+    for prior, current in zip(unroll_record['cases'], storage_record['cases']):
+        require(prior['n'] == current['n'] and all(
+            prior['binaries'][a] == current['artifacts'][b]['binary_sha256']
+            for a,b in (('cpp','cpp-vector'),('direct','direct'),('default','graph'),('late','late'))),
+            'storage control changed a repeated executable')
+    lines += ['', '## C++ container control and executable code size', '',
+              'The [storage-control archive](verification/storage-bench.json) repeats the same 15 workloads '
+              'with automatic-duration C++ array objects as a control against C++ vectors. All 600 full-output '
+              'checks passed (75 warmups, 525 measured) and all 60 repeated executable hashes matched the '
+              'preceding study. Both C++ variants are compiled with the same flags, with setup/output outside '
+              'the timer. The optimizer may remove or transform automatic storage, so source-level container '
+              'choice does not prove the physical allocation or isolate its causal effect. No new distinct '
+              'benchmark cases are counted.', '',
+              '|Length|C++ array/vector|Direct/vector|Default graph/vector|Late/vector|',
+              '|---:|---:|---:|---:|---:|']
+    for row in storage:
+        med = {m:v['median'] for m,v in row['times'].items()}
+        lines.append(f"|{row['n']}|" + '|'.join(f"{med[m]/med['cpp-vector']:.3f}×" for m in
+                     ('cpp-array','direct','graph','late')) + '|')
+    lines += ['', 'Whole executable .text section size (bytes), not hot-loop dynamic instruction counts:', '',
+              '|Length|C++ vector|C++ array|Direct|Default graph|Late|',
+              '|---:|---:|---:|---:|---:|---:|']
+    for row in storage:
+        lines.append(f"|{row['n']}|" + '|'.join(str(v) for v in row['sizes'].values()) + '|')
+    lines += ['', 'Static adds between timer calls at n=32, independently recomputed from archived assembly:', '',
+              '|Mode|Scalar|Packed|', '|---|---:|---:|']
+    for mode, counts in storage_counts.items():
+        lines.append(f"|{mode}|{counts['scalar']}|{counts['packed']}|")
+    lines += ['', 'The C++ array and vector medians are similar around 31–33 even though the default graph '
+              'is slower. The packed form persists in both C++ variants. Smaller code in a large workload '
+              'does not imply faster execution. These shared-host results constrain but do not establish '
+              'a causal explanation or a profitability heuristic. '
+              '[Reproduction](../bench/README.md#c-container-control-and-executable-code-size).']
+    slp_record = read('verification/slp-bench.json')
+    slp, slp_counts = validate_slp(slp_record, ROOT)
+    for prior, current in zip(unroll_record['cases'], slp_record['cases']):
+        require(prior['n'] == current['n'] and all(prior['binaries'][mode] == current['binaries'][mode]
+                                                  for mode in ('cpp','default','late')),
+                'SLP study changed a reference executable')
+    lines += ['', '## Explicit LLVM SLP comparison', '',
+              'The [SLP archive](verification/slp-bench.json) repeats the 15 boundary cases with the '
+              'default C++ and graph executables, the explicit late unroll alternative, and SLP off/on '
+              'under the default and late schedules. All 45 repeated reference executable hashes matched '
+              'the prior study. All 600 observations checked every output element (75 warmups, 525 measured). '
+              'SLP uses LLVM’s existing superword-level parallelism pass, not an Axiom-written pass. '
+              'No new benchmark workload is counted.', '',
+              '|Length|Default graph / C++|SLP / default graph|Late / default graph|SLP + late / default graph|',
+              '|---:|---:|---:|---:|---:|']
+    for row in slp:
+        med = {m:v['median'] for m,v in row['times'].items()}
+        ratios = [med['default']/med['cpp'], *(med[m]/med['default'] for m in ('slp','late','slp-late'))]
+        lines.append(f"|{row['n']}|" + '|'.join(f'{ratio:.3f}×' for ratio in ratios) + '|')
+    lines += ['', 'Static add instructions between timer calls at n=32:', '',
+              '|Mode|Scalar|Packed|', '|---|---:|---:|']
+    for mode, counts in slp_counts.items():
+        lines.append(f"|{mode}|{counts['scalar']}|{counts['packed']}|")
+    lines += ['', 'The new switch remains experimental; the interaction with loop unrolling and the '
+              'different shapes can be unfavorable. Shared-host results do not establish a general '
+              'profitability rule. [Reproduction](../bench/README.md#explicit-llvm-slp-comparison).']
+    fp_count,fp_observations=validate_matvec_fp(read('verification/matvec-fp.json'))
+    lines += ['', '## Ordered rectangular floating-point correctness', '',
+              f'{fp_count} distinct generated input texts across row and column loop orders, {fp_observations} native observations including the accepted compiler. Direct and graph code, baseline/native targets, explicit SLP and alternate unroll schedules were matched against an independent sequential binary64 model. Output is compared exactly (including zero sign); NaN sign and payload are not asserted. No timings are recorded.',
+              'The single-column case distinguishes a fused multiply-add from separately rounded arithmetic. Other cases exercise cancellation, odd strides, infinities and NaNs. The test compiles a deliberately reversed reduction and requires the oracle to reject its result.',
+              '[Raw outputs](verification/matvec-fp.json) · [Test](../tests/ir_matvec_fp.py) · [Archive checks](../tests/matvec_fp_checks.py).']
+    lines += ['', '## Rectangular matrix-vector accumulation', '',
+              f'The [rectangular cohort](verification/matvec-bench.json) adds {len(matvec)} distinct '
+              'matrix-vector workloads. C++ and Axiom row and column loop orders use the same '
+              'row-major storage and preserve increasing k operation order per output. The Python '
+              'scalar follows the row order, while NumPy uses its library matmul then adds the dot '
+              'to y, equivalent for these exact bounded integer-valued f64 inputs only. '
+              'This library comparison is not a claim of general floating-point equivalence. '
+              'Every output element matched the independent integer oracle, with one accepted-reference '
+              'run and one warmup plus ten Hyperfine measured runs per mode per shape. '
+              'All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.', '',
+              f'Across the original and extended suites there are {len(rows)+len(boundary)+len(matvec)} comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier {len(boundary)} seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.', '',
+              f'{sum(r <= 1.3 for r in matvec_ratios)} of {len(matvec)} direct unchecked row medians '
+              f'met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. '
+              'Row and column loop orders are alternate implementations of each case, not additional cases.', '',
+              '|Rows×cols|Direct row / C++ row|Graph checked row / C++ row|Graph row / C++ row|SLP row / graph row|',
+              '|---|---:|---:|---:|---:|']
+    for row in matvec:
+        med = {m:v['median'] for m,v in row['times'].items()}
+        ratios = [med[m]/med['cpp-row'] for m in ('direct-row','graph-row-checked','graph-row')]+[med['graph-row-slp']/med['graph-row']]
+        lines.append(f"|{row['rows']}×{row['cols']}|" + '|'.join(f'{v:.3f}×' for v in ratios) + '|')
+    lines += ['', '|Rows×cols|C++ column / row|Graph column / row|SLP column / graph column|Graph checked column / C++ column|Python / C++ row|NumPy / C++ row|',
+              '|---|---:|---:|---:|---:|---:|---:|']
+    for row in matvec:
+        med = {m:v['median'] for m,v in row['times'].items()}
+        ratios = [med[a]/med[b] for a,b in (('cpp-column','cpp-row'),('graph-column','graph-row'),
+                  ('graph-column-slp','graph-column'),('graph-column-checked','cpp-column'),
+                  ('python','cpp-row'),('numpy','cpp-row'))]
+        lines.append(f"|{row['rows']}×{row['cols']}|" + '|'.join(f'{v:.3f}×' for v in ratios) + '|')
+    lines += ['', 'Kernel and complete-process dispersion (ms). Each cell is median / sample stddev / minimum.', '',
+              '|Rows×cols|Mode|Kernel|Process (Hyperfine)|', '|---|---|---:|---:|']
+    for row in matvec:
+        for mode,t in row['times'].items():
+            kernel = ' / '.join(f"{t[key]*1e3:.6f}" for key in ('median','stddev','low'))
+            process = ' / '.join(f"{t[key]:.6f}" for key in ('process_ms','process_stddev_ms','process_min_ms'))
+            lines.append(f"|{row['rows']}×{row['cols']}|{mode}|{kernel}|{process}|")
+    lines += ['', 'Initialization and full output are outside the kernel timer. All raw '
+              'warmups, measured samples, process times, flags, oracle hashes and compiler '
+              'identities are retained; loop order and SLP remain experimental alternatives, '
+              'not an automatic policy. Shared-host data include short timer intervals. '
+              '[Reproduction](../bench/README.md#rectangular-matrix-vector-accumulation).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

@@ -1,0 +1,1 @@
+PASS worker bounds, exact partition, repeated dispatch, overflow-sized ranges, independent teams, rejected reentry/overlap, partial setup rollback, allocation/condition fallback and teardown

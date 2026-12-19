@@ -39,3 +39,473 @@ Before replacing either benchmark table, the report stage reads every expected t
 The [regression suite](../tests/benchmark_reports.py) changes copies of real samples in temporary directories. It checks that a bad trial leaves earlier tables intact and that the unchanged archive reproduces both tables byte for byte. Run it with `python3 tests/benchmark_reports.py`.
 
 The generator also checks the recorded hyperfine command against each case, including the requested Python or NumPy implementation. A checksum alone cannot tell which implementation produced an equal value. CPU model, SIMD flags, operating system and tool versions must agree across the run. Each native measurement must use the same logical core as its C++ counterpart. Other stages may use different pinned cores. Matching metadata cannot prove physical machine identity or an idle host.
+
+## Scalar dead store comparison
+
+From the repository root with the release build and LLVM 18 tools available, run the [measurement script](../scripts/compare_dse.py).
+
+```sh
+python3 scripts/compare_dse.py > build/dead-stores.json
+```
+
+The [raw samples](../metrics/verification/dead-stores.json) record the compiler hash, source hashes, host and timings in nanoseconds. The experiment disables AST folding and dead-code elimination and uses `--via-ir` throughout. Compare the graph with and without `--ir-dse` and count the LLVM instructions at O0 and O2. For these fixtures each indented non-comment LLVM instruction occupies one line. Each module must assemble, and its hash must stay constant across repetitions. A slot initializer also emits a store in LLVM.
+
+The [generated table](../metrics/RESULTS.md#experimental-scalar-graphs) compares the instruction counts and phase timing with the pass disabled and enabled. Run `python3 bench/run_bench.py --stage report` to rebuild it from the archived records.
+
+One pinned core ran one warmup per setting followed by six pairs, alternating which option ran first. Divide the median of `irgen_ns` by 1,000 for microseconds. That phase includes target initialization, lowering and initial LLVM verification. It does not isolate the time spent inside the pass. The raw records also include LLVM phase and full invocation times. The initial three-input run reproduced the instruction counts before adding the mutable-locals control. Only the four-input run is tabulated.
+
+At O2 the paired LLVM module hashes matched in all four cases. The median IR generation time increased in three cases on this shared host. These small samples show no reason to enable the pass by default. This experiment measures compiler behavior. It adds no runtime benchmark cases.
+
+## Cross-block constant comparison
+
+Run `python3 scripts/compare_constants.py` with the release compiler built.
+The script holds the source and compiler fixed, records the compiler and source
+hashes, pins a core and rotates the four combinations of scalar passes after
+warming each one. AST folding and DCE are disabled in the measured native
+compilations, and both LLVM O0 and O2 are captured. Compare the load count
+and store count in the Axiom graph, the LLVM instruction count and the
+recorded IR-generation timings. These are compile-time and structural
+measurements. They do not add numerical runtime benchmark cases.
+
+The [raw records](../metrics/verification/constant-phases.json) and the
+[results table](../metrics/RESULTS.md#scalar-constant-propagation) report the
+measured comparison. A reduction at O0 can disappear after LLVM promotes
+scalar storage at O2. Check that distinction before claiming any benefit.
+
+## Constant analysis scaling
+
+The [generator](../scripts/compare_constant_scale.py) creates four sizes
+of a function with sequential branches, repeated loads and one mutable
+slot. Both branch arms write the same constant. The number of possible
+future reads per block is small even when the function is large.
+
+Build the recorded pre-change and candidate sources with the release
+preset. Run:
+
+```sh
+python3 scripts/compare_constant_scale.py /path/to/baseline/axc build/release/axc \
+  --cpu 0 > /tmp/constant-scale.json
+```
+
+Use a CPU allowed by the current affinity. Each size and setting gets one
+warmup and five measured child processes in rotated order. The Linux
+`wait4` result gives peak RSS in KiB. Wall time includes launch, parsing,
+verification, analysis, textual graph output and process exit. Every
+optimized graph must have the same SHA-256 with both implementations,
+and raw candidate graphs provide a comparison without the pass. Keep
+the [recorded samples](../metrics/verification/constant-scale.json),
+CPU, compiler digests and source revision. Compare distributions rather
+than expecting identical timings on another machine. This experiment
+does not measure numerical kernel runtime or add runtime benchmark cases.
+
+## Experimental graph runtime comparison
+
+The array graph first supports all existing numerical examples and benchmark
+kernels at [6e5126c](https://github.com/rasulshair/Axiom/commit/6e5126c616adaa7ad6ab090ed7248bd0aa9848a5).
+Build that revision in a separate checkout. The current measurement driver
+can be copied into its `bench/` directory, then run from the exact checkout
+with the matching release binary and runtime:
+
+```sh
+python3 bench/compare_graph_runtime.py --core 0 > /tmp/graph-runtime.jsonl
+```
+
+Use an allowed logical CPU. The experiment uses the same twelve extents as the
+initial suite and the same C++ algorithm. It runs O3 native direct and graph
+lowering, the graph with both scalar passes, and each graph/direct setting
+with bounds checked or explicitly unchecked. It warms each of seven modes
+once, then rotates the seven modes across seven measured rounds on one pinned
+core. Every sample records the native checksum, internal kernel time,
+external process wall time, input digest, binary digest, order and flags.
+The report rejects incomplete rounds, mismatching inputs, changed checksums
+or binaries, and invalid timing. The [compressed archive](../metrics/verification/graph-runtime.jsonl.gz)
+contains 84 warmups and 588 measured processes. The [generated table](../metrics/RESULTS.md#numerical-runtime-on-the-experimental-graph)
+uses medians. The run took place on a shared AMD EPYC VM while independent
+fuzz work was active; it is an observation, not an idle-hardware guarantee.
+
+The initial graph has no array no-alias attributes or forced vectorization
+hints, unlike direct lowering. Checked matrix multiplication at extent 128
+was about 2.5 times slower in the raw graph path than direct lowering; the
+unchecked ratio at that extent was about 1.9. The remaining data includes
+both slower and faster observations, and the large matrix case is close to
+parity. These measurements motivate examining alias information and emitted
+assembly rather than enabling the graph path automatically. They do not
+establish why the difference occurs. Repeated modes and samples do not add
+benchmark cases.
+
+## Paired graph alias comparison
+
+Build the before compiler from e5a66d7 and the candidate with the graph alias
+proof, using the same release toolchain. Run from the candidate checkout:
+
+```sh
+python3 bench/compare_graph_alias.py /path/before/build/release/axc build/release/axc --before-source /path/before --core 0 > /tmp/alias-runtime.jsonl
+python3 scripts/compare_alias_codegen.py /path/before/build/release/axc build/release/axc > /tmp/alias-codegen.json
+```
+
+Choose an available CPU core. The paired protocol tests the same twelve shapes,
+with five rotated measured rounds and one warmup per mode. The five modes are
+independent C++, checked and unchecked graphs before/after the proof, with both
+scalar passes enabled. All outputs must match C++. The raw source inventories
+differ only in graph lowering. The code-generation inspection uses the same
+compiler digests but disables inlining to isolate the kernel, preserves exact
+kernel IR and assembly with hashes and full optimization remarks, and is not
+a timing run. Ratios are shared-host observations, not a universal speedup.
+The workload count remains twelve.
+
+## Explicit matrix tiling
+
+Generate an editable 3-by-3 matrix product with a partial final tile:
+
+```sh
+python3 bench/compare_tiling.py source --extent 3 --tile 2 --tiled > /tmp/tiled.ax
+./axiom run /tmp/tiled.ax -O3 --via-ir --ir-cprop --ir-dse
+./axiom ir /tmp/tiled.ax -O3 --via-ir --ir-cprop --ir-dse
+```
+
+The first printed value is a kernel duration (seconds, not a fixed expected
+value). The next nine values in row-major order are `5 8 6 17 29 21 1 8 15`.
+Omit `--tiled` to generate the untiled loop with identical inputs and output
+shape. The `--pattern cancellation` option initializes the output to 3 and
+uses large cancelling terms. The [regression suite](../tests/ir_tiling.py)
+checks all printed elements against both a Python model and independent C++
+i-j-k arithmetic. It exercises single-element matrices, tiles of width one,
+partial tiles, exact multiples and a tile larger than the matrix. Deliberately
+dropping a k contribution or reversing the reduction is rejected by the model.
+
+Reproduce the paired timing experiment on an otherwise idle Linux host:
+
+```sh
+cmake --preset release
+cmake --build --preset release
+python3 bench/compare_tiling.py measure build/release/axc > /tmp/tiling-runtime.jsonl
+```
+
+The generator holds the original i-k-j operation order for each element and
+clamps all three tile ends. Only the source loop structure changes. For each
+of seven extent/tile settings, it compiles checked and unchecked direct and
+opt-in graph variants at identical `-O3 -march=native --no-inline` settings;
+the graph runs also enable both scalar passes. Each of eight modes executes
+one warmup and eight measured samples, rotating order within each round.
+The single-core C++ oracle independently computes every element using i-j-k
+with contraction disabled; it is not a timed baseline. All timed processes
+emit the complete matrix outside the timed interval. The runner validates its
+binary64 digest, including the sign of zero. This extra output makes process
+wall time inappropriate for comparison with the original checksum-only
+suite. Wall time is retained only to audit internal timer validity.
+
+The [raw data](../metrics/verification/tiling-runtime) records source,
+compiler and executable identities, host, flags, rotation, output digests,
+all warmups and raw samples. The recorded compiler was
+[`ab7d4e0`](https://github.com/rasulshair/Axiom/commit/ab7d4e08e5207b39a27c9e05bc60cc21c2de5d7c).
+The [report](../metrics/RESULTS.md#explicit-matrix-tiling-experiment) includes
+all 28 paired medians and ranges. On the shared pinned host, every tiled
+median was slower (1.039–3.796 times the untiled median); there is no measured
+benefit here and the independent C++ reference is not a performance sample.
+The experiment revisits three baseline extents and adds three nonmultiple
+extents for the paired Axiom comparison, with two tile sizes at extent 128.
+Changing tile size or route does not create a new workload. The original
+12-case multi-language benchmark inventory is unchanged. See the
+[design rationale](../docs/DESIGN.md#explicit-tiling-and-its-legality-boundary).
+
+## Keeping the full-width inner loop
+
+The [second experiment](row_blocks.py) compares untiled, three-axis tiling
+and i/k blocking with no j tiling. This isolates a change to the inner trip
+count without changing the increasing-k accumulation order. It uses the
+same generator, initialized data, compiler and graph flags. The [native
+regression](../tests/ir_row_blocks.py) covers the same five small shapes and
+two input patterns, including cancellation and partial k blocks. The C++
+reference agrees with the Python model and every route. The original
+compiler and default source remain unchanged.
+
+```sh
+python3 bench/row_blocks.py build/release/axc > /tmp/row-blocks-raw.jsonl
+```
+
+To inspect an editable 3-by-3 partial row/k tile instead of running timings:
+
+```sh
+PYTHONPATH=bench python3 -c 'from row_blocks import row_source; print(row_source(3,2,"ordinary","row-k"),end="")' > /tmp/row-k.ax
+./axiom run /tmp/row-k.ax -O3 --via-ir --ir-cprop --ir-dse
+./axiom asm /tmp/row-k.ax -O3 --via-ir
+```
+
+The expected nine matrix entries are the same as the previous example,
+following the duration line: `5 8 6 17 29 21 1 8 15`.
+
+The runner emits the complete hot-kernel IR, optimization remarks and
+assembly in the raw JSONL as well as the output-checked timings. The saved
+[plaintext records](../metrics/verification/row-blocks-runtime) preserve
+each timing sample, full remarks, the exact packed/scalar add and multiply
+mnemonic sequence and digests of the complete emitted hot functions. This
+projection is reproducible with `public_records` in the
+[validator](../scripts/row_blocks_evidence.py); a raw compiler function can
+be large. Static code counts do not represent dynamic instructions retired.
+The six modes (three variants × checked/unchecked) use one warmup and six
+rotated measurement rounds at each of three extents: 128, 259 and 515.
+The [results](../metrics/RESULTS.md#full-width-inner-loop-experiment) retain
+the full comparisons, including an adverse case. These are shared-host
+observations; the test neither establishes a cache-miss mechanism nor
+permits automatically tiling general borrowed arrays.
+
+## Bounded runtime dispatch
+
+This is a standalone C experiment, not an Axiom-language benchmark. It
+builds the separate worker library and an elementwise numerical callback at
+Clang 18 `-O3 -ffp-contract=off`. On Linux, the harness uses up to eight
+available logical CPUs as a common affinity mask, inherited by every worker.
+It records the actual mask, reported topology, CPU flags, RAM and compiler
+version. Run on an otherwise quiet machine:
+
+```sh
+python3 bench/measure_parallel.py /tmp/parallel-dispatch.jsonl
+```
+
+The output file must not already exist. Each process initializes two
+arrays, separately measures team creation, the first dispatch, five reused
+dispatches, and destruction; printing, allocation and elementwise checking
+are outside these timers. The first dispatch can include the cost of threads
+actually reaching their wait loops. Every result is checked against the
+independent expected value, then replaced by a negative sentinel. A Python
+periodic checksum provides a second check. An unexpected setup fallback
+invalidates the requested worker-count measurement. The known-small and
+million-element extents expose overhead and available parallel work; four
+process rounds rotate the worker counts. The serial version uses the same
+callback but no team allocation or synchronization.
+
+The [record](../metrics/verification/parallel-dispatch.jsonl) is a single
+shared-host experiment, not a throughput guarantee. The [report](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch)
+retains setup, first dispatch, steady-state min/median/max and teardown.
+A speed benefit for a reused team does not establish one-shot benefit,
+automatic profitability or language-level legality. The numerical workload
+does not change the baseline benchmark inventory. See the
+[standalone runtime design](../docs/DESIGN.md#bounded-worker-team-prototype).
+
+## Compiled parallel kernels
+
+The [compiled benchmark](measure_compiled_parallel.py) generates a
+one-dimensional source function computing `out[i] = a[i]+2.0*b[i]`.
+It compiles all requested worker counts using the same graph, O3 and
+no-inline flags. It checks that the outlined call occurs only for the
+multi-worker path. Build the release compiler with its matching runtime,
+then run with new output and raw-output paths:
+
+```sh
+python3 bench/measure_compiled_parallel.py build/release/axc /tmp/compiled-parallel.jsonl /tmp/compiled-parallel-raw
+```
+
+The experiment uses 1,024 and 1,000,000 elements, up to eight pinned
+logical CPUs, four rotated process rounds, one first and five reused
+calls per process. Timing brackets only the kernel call in Axiom source;
+allocation, team setup, output reset and verification are excluded.
+All elements are checked after every timed call, and the final printed
+vector must match an independent periodic oracle. The collector saves
+each actual stdout and stores its hash plus the actual timing lines in
+the [public structured records](../metrics/verification/compiled-parallel.jsonl).
+The report validator reconstructs and hashes the expected output bytes,
+checks each raw time and verified checksum, and requires all observations.
+Actual thread count after possible serial fallback is not instrumented;
+table labels describe requested counts. First dispatch includes any
+remaining worker wakeup. No additional multi-language benchmark cases
+are counted. [Results](../metrics/RESULTS.md#opt-in-compiled-independent-kernels).
+
+## Matched repeated SAXPY boundary workloads
+
+The separate December 19 cohort measures a repeated update
+`b[i] = 3*a[i] + b[i]` with signed, exactly representable f64 inputs.
+It tests lengths immediately below, at and above 8 and 32 (SIMD tails
+and short loops), 2048 (32 KiB total for two arrays), 8192 (64 KiB
+per-array allocation boundary), and 32768 (512 KiB total working set).
+These are controlled working-set sizes, not measured cache-capacity
+or cache-miss thresholds. All three sizes in a triplet use the same
+number of repetitions. Mutating the output on each repetition prevents
+discarding the work as identical stores. C++ uses compile-time extents,
+the same arithmetic order, `-O3 -march=native -ffp-contract=off`;
+Axiom uses the direct checked/unchecked and opt-in graph unchecked
+routes. Scalar Python uses lists of floats and NumPy uses float64 arrays
+with preallocated scratch storage for separate multiplication and
+addition. NumPy therefore moves additional data. There is no claim of
+identical allocation mechanisms or generated instructions.
+
+The closed-form integer oracle independently computes each final
+element. Output comparison is exact and checks all elements after
+every process, including warmups and the untimed correctness run on
+the accepted v1.0 compiler. All timed children use the same logical
+CPU and single-thread library environment variables. Each shape has
+one warmup and seven measured rotated rounds per mode. Initialization
+and output are outside kernel time. Process time includes startup,
+initialization and output, so it is not a kernel-only measure.
+Small triplets time many updates rather than a single call, and may
+expose timer resolution, loop overhead or unrolling effects. The
+archived raw record pins the compiler/reference, sources, flags,
+machine, times and complete output hashes. Replay reconstructs the
+expected stdout from each raw timing line and every output value.
+Repeated modes and trials never add new cases.
+
+Generate an editable nine-element case and inspect or execute it:
+
+```sh
+python3 bench/boundary_bench.py source 9 2 > /tmp/boundary.ax
+./axiom run /tmp/boundary.ax -O3 --via-ir --ir-cprop --ir-dse
+./axiom asm /tmp/boundary.ax -O3
+```
+
+The first printed number is the measured duration in seconds. The
+nine subsequent elements are `-20 -13 -6 1 8 10 17 -18 -11`.
+
+Build the accepted revision in a separate worktree at
+`d0daefdde1502682b19a494c4e697a227745a6b8` and the measured development
+revision (see the record). With Clang 18, Python and NumPy installed,
+choose an available logical CPU and run:
+
+```sh
+python3 bench/boundary_bench.py record --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --core 0 \
+  --output /tmp/boundary-bench.json
+python3 tests/boundary_checks.py
+```
+
+Record to a fresh location. The tests replay the tracked evidence
+without needing NumPy and reject missing cases, changed outputs,
+bad timing, reordered samples, wrong flags and failed processes.
+Fresh timings are expected to vary. The initial twelve-case baseline
+and its target evaluation remain unchanged; the new cohort has its
+own table in [results](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads).
+
+## Full-protocol SAXPY boundary remeasurement
+
+The earlier paired seven-run study is exploratory, because the specification
+requires ten Hyperfine runs and complete host provenance. The separate
+[remeasurement](../metrics/verification/boundary-hyperfine.json) uses the same
+15 shapes and six modes, one warmup and ten timed process runs/mode, a common
+capture wrapper and a pinned core. Mode order is rotated by shape. Every
+output is checked in full; per-iteration output hashes and raw timing samples
+are saved, together with visible CPU count, RAM, OS, SIMD, LLVM and thread
+settings. Kernel intervals exclude setup/output, while process timings include
+the capture wrapper. All 60 native binaries matched the earlier measurements.
+The old archive remains unchanged; these are not 15 additional cases.
+
+```sh
+python3 bench/boundary_hyperfine.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --output /tmp/boundary-hyperfine.json
+python3 tests/boundary_hyperfine_checks.py
+```
+
+Install Hyperfine and NumPy before running. Keep other workloads off the
+measurement core and use an idle host for cross-machine comparisons.
+[Results](../metrics/RESULTS.md#full-protocol-saxpy-boundary-remeasurement).
+
+## Explicit LLVM unroll scheduling
+
+The same 15 boundary workloads can be compared in five matched modes:
+C++, direct unchecked, default graph unchecked, and two explicit graph
+unroll schedules. `none` disables ordinary LLVM loop unrolling; `late`
+also runs LLVM's unroll pass after the default optimization pipeline.
+The controls apply only to optimized graph native compilation; they
+never select a default based on extent. In particular, some short
+arrays become much slower even though another shape benefits.
+
+```sh
+python3 bench/boundary_bench.py source 33 2048 > /tmp/loop.ax
+./axiom run /tmp/loop.ax -O3 --via-ir --ir-cprop --ir-dse --ir-unroll=late
+./axiom asm /tmp/loop.ax -O3 --via-ir --ir-unroll=none
+python3 bench/unroll_bench.py --compiler build/release/axc --output /tmp/unroll-bench.json
+```
+
+The launcher uses checked execution. The recorder uses unchecked
+compilation, with the same explicitly specified flags for all paired
+graph modes and one pinned CPU. Each full output must match the
+independent oracle. The [archive](../metrics/verification/unroll-bench.json)
+records the binary/source hashes, individual raw timing lines,
+and complete assembly and optimized LLVM IR for length 32. The
+[replay](../scripts/unroll_evidence.py) extracts static scalar and packed
+adds between timer calls. Compare the observed distributions in
+[the results](../metrics/RESULTS.md#explicit-llvm-unroll-scheduling-experiment)
+rather than assuming packed adds always improve execution. Neither
+alternative is a new Axiom optimization pass.
+
+## C++ container control and executable code size
+
+The [original C++ source](cpp/boundary_saxpy.cpp) uses vectors. The
+[automatic-duration control](cpp/boundary_array_saxpy.cpp) uses
+`std::array<double, EXTENT>` objects with the same initialization,
+arithmetic and output, under identical compile flags. LLVM may
+eliminate or transform storage, so this is not a direct measurement
+of allocation latency. Both exclude initialization and output from
+the kernel timer.
+
+```sh
+python3 bench/storage_bench.py --compiler build/release/axc --output /tmp/storage-bench.json
+```
+
+The five paired modes revisit the exact same 15 shapes. The recorder
+retains every complete-output digest, raw timing and wall time, the
+GNU `size -A` report for each emitted executable, and full LLVM IR
+and assembly for the length-32 case. The [validator](../scripts/storage_evidence.py)
+recomputes .text size, static arithmetic counts and timing medians.
+The [report](../metrics/RESULTS.md#c-container-control-and-executable-code-size)
+compares the shape-dependent results without adding distinct benchmark
+cases. Whole executable text size is not hot-loop size; neither
+packed instructions nor smaller text alone establishes a speedup.
+
+## Explicit LLVM SLP comparison
+
+The opt-in `--ir-slp` is evaluated separately from loop unroll scheduling
+using the exact 15 prior repeated SAXPY inputs. The C++ reference and
+three graph alternatives are supplemented by SLP with late unroll;
+all inputs, independent full-output oracle, pinned single-core rotation,
+seven measured rounds and one warmup are unchanged. SLP changes LLVM
+pipeline tuning, not floating-point semantics, and no extra workloads
+are counted. To make a new archive on your machine (not overwrite the
+historical evidence):
+
+```sh
+cmake --preset release
+cmake --build build/release
+python3 bench/slp_bench.py --compiler build/release/axc --output /tmp/slp-new.json
+python3 tests/slp_checks.py
+```
+
+The checks replay the checked-in archive. The new measurement archive
+contains its own host, compiler and source digests, per-sample timing and
+output hashes and actual length-32 IR and assembly. The report compares
+three unchanged executable references against the preceding archive.
+See [Results](../metrics/RESULTS.md#explicit-llvm-slp-comparison).
+
+## Rectangular matrix-vector accumulation
+
+Nine shapes cover short inner reductions around eight lanes, swapped odd
+rectangular shapes, and matrix storage below/at/above 64 KiB. All modes
+accumulate `y[i] += A[i,k] * x[k]` into the same initialized vector.
+The row and column loop orders each preserve increasing k for every y[i]
+and use the same row-major input storage. C++ uses strict FP contraction
+settings, Axiom retains the language's ordered arithmetic, and Python
+scalar follows row order. NumPy computes the library dot product into a
+preallocated scratch vector before adding it to y. That different
+arithmetic order is exactly equivalent for the selected bounded integer
+f64 inputs, not in general. Output initialization and printing occur
+outside the timer; every output is checked against an independent
+integer oracle. Hyperfine takes one warmup and ten measured runs per
+mode and shape, pinned to one logical core. Mode order rotates across
+shapes; trials within a mode are grouped. A small shell capture wrapper
+is included in the end-to-end timing, and writes distinct stdout/stderr
+files using the Hyperfine iteration ID; the internal kernel timer does
+not include that wrapper. The raw archive includes every exit, time and
+validated output digest, CPU/core count, visible RAM, SIMD, OS and LLVM
+version. A repeated shape with a different traversal or compiler
+policy counts as one workload.
+
+```sh
+python3 bench/matvec_bench.py --compiler build/release/axc \
+  --reference ../accepted/build/release/axc --output /tmp/matvec-new.json
+python3 tests/matvec_checks.py
+```
+
+Build `../accepted` from the accepted [reference revision](../docs/ACCEPTANCE.md)
+with matching runtime and toolchain. The runner rejects a wrong reference
+revision. Record a new archive rather than overwrite the historical record.
+The checks replay the tracked evidence. Full output hashes, host and
+individual kernel/process timings are retained in the
+[archive](../metrics/verification/matvec-bench.json); see the
+[results](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation).

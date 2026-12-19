@@ -1,0 +1,30 @@
+fn choose(x: bool, y: bool) -> bool { return x && !y; }
+fn main() -> i64 {
+    let neg = -3;
+    let gain = (neg as f64) * -1.5;
+    let nan = 0.0 / 0.0;
+    if !(gain >= 4.5 && gain <= 4.5) { return 1; }
+    if nan == nan || nan < gain || nan > gain { return 2; }
+    if !(nan != nan) || (-0.0 != 0.0) { return 3; }
+    if !(-1.5 + 3.5 - 1.0 == 1.0) { return 8; }
+    if neg >= 0 || neg > 0 || 0 <= neg { return 9; }
+    if neg * 2 + 1 - neg != -2 { return 4; }
+    if -9223372036854775808 - 1 != 9223372036854775807 { return 5; }
+    if neg < 0 && 9 / neg == -3 && 7 % neg == 1 {
+        if false && 1 / 0 == 0 { return 6; }
+        if true || 1 / 0 == 0 { return 0; }
+    }
+    return 7;
+}
+// RUN: %axc --via-ir --emit-llvm -O0 %s | %check %s
+// RUN: python3 %S/../../ir_native.py %axc %s
+// CHECK-LABEL: define internal i1 @ax.choose
+// CHECK: br i1
+// CHECK: phi i1
+// CHECK-LABEL: define internal i64 @ax.main
+// CHECK: sitofp
+// CHECK: fcmp une
+// CHECK: phi i1 [ %{{[0-9]+}}, %ok ]
+// CHECK: call void @ax_bad_div
+// CHECK: sdiv i64
+// CHECK: srem i64

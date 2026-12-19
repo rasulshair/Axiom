@@ -1,0 +1,46 @@
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    let mut total = 0.0;
+    for i in 0..3 { total = total + a[i] * b[i]; }
+    return total;
+}
+fn transpose(a: [f64; 2, 3], target: mut [f64; 3, 2]) {
+    for i in 0..2 { for j in 0..3 { target[j,i] = a[i,j]; } }
+}
+fn heap(n: i64) -> f64 {
+    let mut a: [f64; 8193];
+    a[8192] = 7.0;
+    for i in 0..n {
+        let mut b: [f64; 8193];
+        print(b[8192]);
+        b[8192] = a[8192] + 1.0;
+        if i == 1 { return b[8192]; }
+    }
+    return a[8192];
+}
+fn main() -> i64 {
+    let mut a: [f64; 3];
+    let mut b: [f64; 3];
+    for i in 0..3 {
+        a[i] = (i + 1) as f64;
+        b[i] = 2.0;
+        let mut small: [f64; 1];
+        print(small[0]);
+        small[0] = 1.0;
+    }
+    print(dot(a, b));
+    let mut matrix: [f64; 2, 3];
+    let mut transposed: [f64; 3, 2];
+    matrix[1,2] = 16.0;
+    transpose(matrix, transposed);
+    print(transposed[2,1]);
+    print(transposed[1,0]);
+    print(heap(3));
+    print(heap(0));
+    return 0;
+}
+// RUN: python3 %S/../../ir_arrays.py %axc %s
+// RUN: %axc --dump-ir %s | %check %s --check-prefix=GRAPH
+// GRAPH: array_local
+// GRAPH: check_index
+// GRAPH: array_store
+// GRAPH: array_end

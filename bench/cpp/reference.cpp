@@ -20,6 +20,16 @@ int example(const std::string &name) {
     const double slope = (5 * sxy - sx * sy) / (5 * sxx - sx * sx);
     const double intercept = (sy - slope * sx) / 5;
     std::cout << slope << '\n' << intercept << '\n' << intercept + 5 * slope << '\n';
+  } else if (name == "mean") {
+    // Recompute from individual readings instead of using the update formula.
+    constexpr double readings[] = {2, 4, 6, 10};
+    double total = 0;
+    for (double x : readings)
+      total += x;
+    const double average = total / std::size(readings);
+    std::cout << std::size(readings) << '\n'
+              << average << '\n'
+              << std::boolalpha << (average > 5.0) << '\n';
   } else if (name == "dot") {
     double sum = 0;
     for (int i = 1; i <= 4; i++)

@@ -1,0 +1,13 @@
+LLVM version:
+18.1.8
+Tuning query source:
+#include <iostream>
+#include <llvm/Passes/PassBuilder.h>
+int main() {
+  llvm::PipelineTuningOptions t;
+  std::cout << t.LoopInterleaving << ' ' << t.LoopVectorization << ' ' << t.SLPVectorization
+            << ' ' << t.LoopUnrolling << '\n';
+}
+Compile: clang++-18 tuning.cpp $(llvm-config-18 --cxxflags --ldflags --system-libs --libs passes) -o tuning
+LoopInterleaving LoopVectorization SLPVectorization LoopUnrolling
+1 1 0 1

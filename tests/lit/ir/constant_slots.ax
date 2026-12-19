@@ -1,0 +1,27 @@
+// The value of scale agrees on both arms, even when choose is false.
+// Within the loop, the value of the index changes but scale is invariant.
+fn main() -> i64 {
+    let choose = true;
+    let mut scale = 1.0;
+    if choose {
+        scale = 2.0;
+    } else {
+        scale = 2.0;
+    }
+    for i in 0..3 {
+        print(scale * (i as f64));
+    }
+    return 0;
+}
+// RUN: %axc %s --dump-ir | %check %s --check-prefix=RAW
+// RUN: %axc %s --dump-ir --ir-cprop | %check %s --check-prefix=FOLD
+// RUN: %axc %s --via-ir --ir-cprop --ir-dse -O0 -o %t && %t | %check %s --check-prefix=OUTPUT
+// RAW: %[[S:[0-9]+]]: f64 = slot
+// RAW: load %[[S]]
+// FOLD: %[[S:[0-9]+]]: f64 = slot
+// FOLD: goto bb
+// FOLD-NOT: load %[[S]]
+// FOLD: f64 = const 2.0 @12:
+// OUTPUT: 0
+// OUTPUT-NEXT: 2
+// OUTPUT-NEXT: 4

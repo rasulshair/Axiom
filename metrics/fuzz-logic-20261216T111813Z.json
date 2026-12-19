@@ -1,0 +1,28 @@
+{
+  "command": [
+    "build/fuzz/fuzz_logic",
+    "build/corpus-logic-20261216T111813Z",
+    "-max_total_time=600",
+    "-max_len=128",
+    "-timeout=10",
+    "-print_final_stats=1",
+    "-artifact_prefix=tests/fuzz/corpus/regress/"
+  ],
+  "seed": 2645551420,
+  "ubsan": "halt_on_error=1:print_stacktrace=1",
+  "returncode": 0,
+  "seconds": 601.0598766739995,
+  "cpu_seconds": 598.7039219999999,
+  "executions": 831947,
+  "corpus_files": 320,
+  "asan": "halt_on_error=1:detect_leaks=0",
+  "crash_artifacts": [],
+  "base_revision": "38f6a1cdb5e92aa88c4dc3e1652610fc55b606b9",
+  "source_sha256": {
+    "tests/fuzz/logic.cpp": "324cd5fdc3ea65f03545e2b4a7728522aafe126285e6c311295cb33f46efb5f5",
+    "src/ir/ir.cpp": "02b19fb0082122146f0df9f715ffb61b2f0686410943fe5d9a90abe1dc4e1777",
+    "include/axiom/ir.hpp": "8e17a5a53fe9efed8a6512c3aec4ee7a7062704c6bb09c1ca3b00250b7311b3a",
+    "scripts/fuzz.sh": "0b86df642f54401696dd5a2dca3a95b8359431af19cf5eadf11bb0b5169648a9"
+  },
+  "provenance": "Built with the logic target and verified graph API added to the base revision. The separate unit test target acquired the harness later. The recorded source hashes identify the measured changes to the fuzzer and compiler."
+}

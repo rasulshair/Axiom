@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "revision": "ab7d4e08e5207b39a27c9e05bc60cc21c2de5d7c",
+  "reference_revision": "d0daefdde1502682b19a494c4e697a227745a6b8",
+  "compiler_sha256": "b9eff2c25adf024fdb063976bd9ccd01a24003dfc117443c16cdec5f4d98d856",
+  "reference_sha256": "c3f3c906da6315d7c56db7a7fd256ec6f60fe3a28fb14d1e0a8fc9786f9b6fd0",
+  "oracle_binary_sha256": "14e7fe832759ece64c6e020bb15a810f8a01cefec266c84d932817a6bc5b87d5",
+  "generator_sha256": "2728dfeeee7a6a4b29a12c8910a4101d3c1bcf294df4e531080fc4111fdf99c2",
+  "oracle_source_sha256": "da384cad238f12a81b5571fc5d8b34cd905d285e8fb4a8c8e9beb528f902dd75",
+  "test_sha256": "e3f19bae94b20470293dd81edb789cc723c8030e03df31c4483e747e2b51e751",
+  "log_sha256": "e5fcd3ad342f4c40d55c4d03637436b006f61ff21788b57da11c43728537cb57"
+}

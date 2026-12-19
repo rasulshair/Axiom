@@ -1,0 +1,31 @@
+{
+  "command": [
+    "build/fuzz/fuzz_flow",
+    "build/corpus-flow-20261216T115912Z",
+    "-max_total_time=600",
+    "-max_len=16",
+    "-timeout=10",
+    "-print_final_stats=1",
+    "-artifact_prefix=tests/fuzz/corpus/regress/"
+  ],
+  "seed": 1090675131,
+  "ubsan": "halt_on_error=1:print_stacktrace=1",
+  "returncode": 0,
+  "seconds": 601.115190132,
+  "cpu_seconds": 599.191852,
+  "executions": 169667,
+  "corpus_files": 467,
+  "asan": "halt_on_error=1:detect_leaks=0",
+  "crash_artifacts": [],
+  "base_revision": "bd337b72075c7b98a322bb6f5120808a96aaf292",
+  "source_sha256": {
+    "tests/fuzz/flow.cpp": "d966cb41568e9a55858d27b93824b93d4eac3af94fba38abf2eb52c21691c30e",
+    "tests/fuzz/flow_oracle.hpp": "510f1a82cb9233afa7257f5ce0b6a354fbe338b43b1f62ecd356dabb65d39dff",
+    "scripts/fuzz.sh": "1846c66ccd63224c96a884a4bc8373b225af89ed93e01b9df8318f7c5d395e65",
+    "src/ir/liveness.cpp": "b0a90b89685e828c93117a206011c3615c006ba1458f7013325ae1558e24d135",
+    "CMakeLists.txt": "4280e4e8e835163f750cfde4e18fbaeaee7e8bc1efe9a29a1d00e7455b81f49f"
+  },
+  "binary_sha256": "3b726ad4ecb70463dc22076ac92be7b53bebe0c2e870b6750b9cdb7ce7fe5c90",
+  "toolchain": "Debian clang version 18.1.8 (18+b1)",
+  "provenance": "Clang fuzz preset with the flow target and generator added to the base revision. Compiler sources and headers were unchanged. The independent test executes the verifier and pass, without running the generated native program."
+}

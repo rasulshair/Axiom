@@ -1,0 +1,31 @@
+// A 3-4-5 vector magnitude and a symmetric clipping function.
+fn magnitude(x:f64, y:f64) -> f64 { return sqrt(x*x + y*y); }
+fn clip(x:f64, limit:f64) -> f64 { return min(max(x, -limit), limit); }
+fn main() -> i64 {
+    print(magnitude(3.0, 4.0));
+    print(clip(8.0, 2.0));
+    print(clip(-8.0, 2.0));
+    print(abs(-7));
+    print(min(-9, 2));
+    print(max(-9, 2));
+    let before = clock();
+    let after = clock();
+    print(after >= before);
+    return 0;
+}
+// RUN: %axc %s --dump-ir | %check %s --check-prefix=GRAPH
+// RUN: %axc %s --via-ir --emit-llvm -O0 | %check %s --check-prefix=LLVM
+// RUN: python3 %S/../../ir_builtins.py %axc %s
+// GRAPH: = sqrt
+// GRAPH: = max
+// GRAPH: = min
+// GRAPH: = abs
+// GRAPH: = min
+// GRAPH: = max
+// GRAPH: = clock
+// GRAPH: = clock
+// LLVM: call double @llvm.sqrt.f64
+// LLVM: call double @llvm.maxnum.f64
+// LLVM: call double @llvm.minnum.f64
+// LLVM: call double @ax_clock()
+// LLVM: call double @ax_clock()

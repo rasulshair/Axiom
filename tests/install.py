@@ -27,4 +27,12 @@ with tempfile.TemporaryDirectory(prefix='axiom install ') as tmp:
         raise AssertionError('installed fit example produced incorrect output')
     if b'define ' not in run(axc, example, '--emit-llvm'):
         raise AssertionError('installed compiler did not emit IR')
-    print('Relocated compiler, runtime and example PASS')
+    matvec = moved / 'share/axiom/examples/matvec.ax'
+    matvec_expected = matvec.with_suffix('.out').read_bytes()
+    for flags in (['-O2'], ['-O3','--via-ir','--ir-slp']):
+        result = work / 'my matvec'
+        run(axc, matvec, *flags, '-o', result)
+        if run(result) != matvec_expected:
+            raise AssertionError('installed rectangular matvec example produced incorrect output')
+        result.unlink()
+    print('Relocated compiler, runtime, fit and rectangular matvec examples PASS')

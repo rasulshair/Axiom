@@ -1,7 +1,10 @@
 #include "axiom/backend.hpp"
 #include "axiom/ir.hpp"
+#include "axiom/liveness.hpp"
 #include "axiom/opt.hpp"
+#include "axiom/parallel.hpp"
 #include "axiom/sema.hpp"
+#include <charconv>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -23,11 +26,40 @@ struct Driver {
         if (i + 1 == argc || argv[i + 1][0] == '\0')
           throw std::invalid_argument("expected a nonempty path after -o");
         opts.output = argv[++i];
+      } else if (a == "--parallel-workers") {
+        if (opts.parallelWorkers || i + 1 == argc)
+          throw std::invalid_argument("expected one worker count from 1 through 32");
+        std::string_view count = argv[++i];
+        auto [end, error] = std::from_chars(count.data(), count.data() + count.size(),
+                                            opts.parallelWorkers);
+        if (error != std::errc{} || end != count.data() + count.size() ||
+            !opts.parallelWorkers || opts.parallelWorkers > 32)
+          throw std::invalid_argument("expected worker count from 1 through 32");
+      } else if (a == "--ir-slp") {
+        if (opts.irSLP)
+          throw std::invalid_argument("duplicate --ir-slp");
+        opts.irSLP = true;
+      } else if (a.starts_with("--ir-unroll=")) {
+        if (opts.unroll != ax::UnrollPolicy::Default)
+          throw std::invalid_argument("choose only one --ir-unroll policy");
+        if (a == "--ir-unroll=none")
+          opts.unroll = ax::UnrollPolicy::None;
+        else if (a == "--ir-unroll=late")
+          opts.unroll = ax::UnrollPolicy::Late;
+        else
+          throw std::invalid_argument("expected --ir-unroll=none or --ir-unroll=late");
       } else if (a.size() == 3 && a.starts_with("-O") && a[2] >= '0' && a[2] <= '3')
         opts.level = a[2] - '0';
       else if (a == "--dump-tokens" || a == "--dump-ast" || a == "--dump-typed" ||
-               a == "--dump-opt" || a == "--dump-ir")
+               a == "--dump-opt" || a == "--dump-ir" || a == "--dump-liveness" ||
+               a == "--dump-parallel")
         dump = a;
+      else if (a == "--ir-dse")
+        opts.irDSE = true;
+      else if (a == "--ir-cprop")
+        opts.irCProp = true;
+      else if (a == "--via-ir")
+        opts.viaIR = true;
       else if (a == "--emit-llvm")
         opts.emit = ax::Output::IR;
       else if (a == "--emit-asm")
@@ -59,6 +91,22 @@ struct Driver {
     }
     if (opts.input.empty())
       return false;
+    if (opts.irDSE && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
+      throw std::invalid_argument(
+          "--ir-dse requires --dump-ir or native compilation with --via-ir");
+    if (opts.irCProp && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
+      throw std::invalid_argument(
+          "--ir-cprop requires --dump-ir or native compilation with --via-ir");
+    if (opts.parallelWorkers && (!opts.viaIR || check || !dump.empty()))
+      throw std::invalid_argument(
+          "--parallel-workers requires native compilation with --via-ir");
+    if (opts.unroll != ax::UnrollPolicy::Default &&
+        (!opts.viaIR || !opts.level || check || !dump.empty()))
+      throw std::invalid_argument(
+          "--ir-unroll requires optimized native compilation with --via-ir");
+    if (opts.irSLP && (!opts.viaIR || opts.level < 2 || check || !dump.empty()))
+      throw std::invalid_argument(
+          "--ir-slp requires native compilation with --via-ir and -O2 or -O3");
     // Checks and dumps stop before code generation and never open an output.
     if (check || !dump.empty())
       return true;
@@ -114,8 +162,16 @@ struct Driver {
     tick("sema");
     if (d.failed())
       return error();
+    if (dump == "--dump-parallel") {
+      ax::ir::dumpParallel(std::cout, p, d);
+      return d.failed() ? error() : 0;
+    }
+    if (dump == "--dump-liveness") {
+      ax::ir::dumpLiveness(std::cout, p, d);
+      return d.failed() ? error() : 0;
+    }
     if (dump == "--dump-ir") {
-      ax::ir::dump(std::cout, p, d);
+      ax::ir::dump(std::cout, p, d, opts.irDSE, opts.irCProp);
       return d.failed() ? error() : 0;
     }
     if (dump == "--dump-typed") {
@@ -152,7 +208,14 @@ int main(int argc, char **argv) {
       std::clog << "Usage: axc file.ax [-o path] [-O0|-O1|-O2|-O3] [-march=native|-mavx2] "
                    "[--remarks] [--no-inline]\n"
                    "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
-                   "  --dump-ir (experimental scalar IR)\n  --dump-opt | --[no-]fold | "
+                   "  --dump-ir | --dump-liveness | --dump-parallel | --via-ir "
+                   "(experimental IR)\n  "
+                   "--parallel-workers N with --via-ir (experimental, 1..32)\n  "
+                   "--ir-unroll=none|late with --via-ir and -O1..3 (experimental)\n  "
+                   "--ir-slp with --via-ir and -O2..3 (experimental)\n  "
+                   "--ir-dse | --ir-cprop with --via-ir or --dump-ir\n  "
+                   "--dump-opt | "
+                   "--[no-]fold | "
                    "--[no-]dce\n  --emit-llvm | --emit-asm | "
                    "-c | --time-passes | --unchecked\n";
       return help ? 0 : 1;

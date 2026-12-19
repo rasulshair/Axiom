@@ -1,0 +1,54 @@
+release
+Internal ctest changing into directory: ./build/release
+Test project ./build/release
+    Start 101: playground
+1/1 Test #101: playground .......................   Passed    1.07 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.08 sec
+debug
+Internal ctest changing into directory: ./build/debug
+Test project ./build/debug
+    Start 101: playground
+1/1 Test #101: playground .......................   Passed    1.18 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.18 sec
+gccrelease
+Internal ctest changing into directory: ./build/gccrelease
+Test project ./build/gccrelease
+    Start 101: playground
+1/1 Test #101: playground .......................   Passed    1.08 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.08 sec
+gccdebug
+Internal ctest changing into directory: ./build/gccdebug
+Test project ./build/gccdebug
+    Start 101: playground
+1/1 Test #101: playground .......................   Passed    1.27 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.28 sec
+asan
+Internal ctest changing into directory: ./build/asan
+Test project ./build/asan
+    Start 101: playground
+1/1 Test #101: playground .......................   Passed    0.85 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.85 sec
+coverage
+Internal ctest changing into directory: ./build/coverage
+Test project ./build/coverage
+    Start 101: playground
+1/1 Test #101: playground .......................   Passed    1.16 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.16 sec
