@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 111 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 113 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 111 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.47% of lines and 92.83% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.49% of lines and 92.91% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -83,26 +83,26 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,527 C++ code lines across src/ and include/. Tests have 4979 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,537 C++ code lines across src/ and include/. Tests have 5125 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|1752|
+|bench|1829|
 |include|233|
 |playground|551|
 |runtime|200|
-|scripts|2623|
+|scripts|2699|
 |src/ast|36|
-|src/backend|228|
+|src/backend|230|
 |src/diag|21|
-|src/driver|217|
+|src/driver|225|
 |src/ir|1245|
 |src/irgen|748|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|4979|
+|tests|5125|
 
 ## Compilation
 
@@ -520,3 +520,37 @@ Static adds between timer calls at n=32, independently recomputed from archived 
 |late|0|64|
 
 The C++ array and vector medians are similar around 31–33 even though the default graph is slower. The packed form persists in both C++ variants. Smaller code in a large workload does not imply faster execution. These shared-host results constrain but do not establish a causal explanation or a profitability heuristic. [Reproduction](../bench/README.md#c-container-control-and-executable-code-size).
+
+## Explicit LLVM SLP comparison
+
+The [SLP archive](verification/slp-bench.json) repeats the 15 boundary cases with the default C++ and graph executables, the explicit late unroll alternative, and SLP off/on under the default and late schedules. All 45 repeated reference executable hashes matched the prior study. All 600 observations checked every output element (75 warmups, 525 measured). SLP uses LLVM’s existing superword-level parallelism pass, not an Axiom-written pass. No new benchmark workload is counted.
+
+|Length|Default graph / C++|SLP / default graph|Late / default graph|SLP + late / default graph|
+|---:|---:|---:|---:|---:|
+|7|1.081×|1.006×|8.384×|8.376×|
+|8|1.249×|1.001×|0.801×|0.800×|
+|9|1.412×|1.003×|5.873×|3.578×|
+|31|3.296×|0.642×|1.010×|0.986×|
+|32|3.690×|0.352×|1.043×|1.045×|
+|33|3.559×|0.354×|0.707×|0.694×|
+|2047|0.973×|0.986×|1.018×|0.827×|
+|2048|1.247×|0.978×|0.970×|0.970×|
+|2049|1.238×|1.000×|1.000×|0.986×|
+|8191|0.912×|1.052×|1.050×|1.107×|
+|8192|1.185×|0.847×|0.972×|0.850×|
+|8193|1.140×|0.999×|1.003×|0.998×|
+|32767|0.999×|1.004×|0.975×|0.965×|
+|32768|1.024×|0.995×|0.986×|0.971×|
+|32769|1.025×|0.978×|0.965×|0.951×|
+
+Static add instructions between timer calls at n=32:
+
+|Mode|Scalar|Packed|
+|---|---:|---:|
+|cpp|0|256|
+|default|216|0|
+|slp|0|256|
+|late|0|64|
+|slp-late|0|64|
+
+The new switch remains experimental; the interaction with loop unrolling and the different shapes can be unfavorable. Shared-host results do not establish a general profitability rule. [Reproduction](../bench/README.md#explicit-llvm-slp-comparison).

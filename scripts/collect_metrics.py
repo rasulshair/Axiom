@@ -32,6 +32,7 @@ from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from unroll_evidence import validate as validate_unroll
 from storage_evidence import validate as validate_storage
+from slp_evidence import validate as validate_slp
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -695,6 +696,32 @@ def report():
               'does not imply faster execution. These shared-host results constrain but do not establish '
               'a causal explanation or a profitability heuristic. '
               '[Reproduction](../bench/README.md#c-container-control-and-executable-code-size).']
+    slp_record = read('verification/slp-bench.json')
+    slp, slp_counts = validate_slp(slp_record, ROOT)
+    for prior, current in zip(unroll_record['cases'], slp_record['cases']):
+        require(prior['n'] == current['n'] and all(prior['binaries'][mode] == current['binaries'][mode]
+                                                  for mode in ('cpp','default','late')),
+                'SLP study changed a reference executable')
+    lines += ['', '## Explicit LLVM SLP comparison', '',
+              'The [SLP archive](verification/slp-bench.json) repeats the 15 boundary cases with the '
+              'default C++ and graph executables, the explicit late unroll alternative, and SLP off/on '
+              'under the default and late schedules. All 45 repeated reference executable hashes matched '
+              'the prior study. All 600 observations checked every output element (75 warmups, 525 measured). '
+              'SLP uses LLVM’s existing superword-level parallelism pass, not an Axiom-written pass. '
+              'No new benchmark workload is counted.', '',
+              '|Length|Default graph / C++|SLP / default graph|Late / default graph|SLP + late / default graph|',
+              '|---:|---:|---:|---:|---:|']
+    for row in slp:
+        med = {m:v['median'] for m,v in row['times'].items()}
+        ratios = [med['default']/med['cpp'], *(med[m]/med['default'] for m in ('slp','late','slp-late'))]
+        lines.append(f"|{row['n']}|" + '|'.join(f'{ratio:.3f}×' for ratio in ratios) + '|')
+    lines += ['', 'Static add instructions between timer calls at n=32:', '',
+              '|Mode|Scalar|Packed|', '|---|---:|---:|']
+    for mode, counts in slp_counts.items():
+        lines.append(f"|{mode}|{counts['scalar']}|{counts['packed']}|")
+    lines += ['', 'The new switch remains experimental; the interaction with loop unrolling and the '
+              'different shapes can be unfavorable. Shared-host results do not establish a general '
+              'profitability rule. [Reproduction](../bench/README.md#explicit-llvm-slp-comparison).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

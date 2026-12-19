@@ -35,6 +35,10 @@ struct Driver {
         if (error != std::errc{} || end != count.data() + count.size() ||
             !opts.parallelWorkers || opts.parallelWorkers > 32)
           throw std::invalid_argument("expected worker count from 1 through 32");
+      } else if (a == "--ir-slp") {
+        if (opts.irSLP)
+          throw std::invalid_argument("duplicate --ir-slp");
+        opts.irSLP = true;
       } else if (a.starts_with("--ir-unroll=")) {
         if (opts.unroll != ax::UnrollPolicy::Default)
           throw std::invalid_argument("choose only one --ir-unroll policy");
@@ -100,6 +104,9 @@ struct Driver {
         (!opts.viaIR || !opts.level || check || !dump.empty()))
       throw std::invalid_argument(
           "--ir-unroll requires optimized native compilation with --via-ir");
+    if (opts.irSLP && (!opts.viaIR || opts.level < 2 || check || !dump.empty()))
+      throw std::invalid_argument(
+          "--ir-slp requires native compilation with --via-ir and -O2 or -O3");
     // Checks and dumps stop before code generation and never open an output.
     if (check || !dump.empty())
       return true;
@@ -205,6 +212,7 @@ int main(int argc, char **argv) {
                    "(experimental IR)\n  "
                    "--parallel-workers N with --via-ir (experimental, 1..32)\n  "
                    "--ir-unroll=none|late with --via-ir and -O1..3 (experimental)\n  "
+                   "--ir-slp with --via-ir and -O2..3 (experimental)\n  "
                    "--ir-dse | --ir-cprop with --via-ir or --dump-ir\n  "
                    "--dump-opt | "
                    "--[no-]fold | "

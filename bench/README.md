@@ -425,3 +425,27 @@ The [report](../metrics/RESULTS.md#c-container-control-and-executable-code-size)
 compares the shape-dependent results without adding distinct benchmark
 cases. Whole executable text size is not hot-loop size; neither
 packed instructions nor smaller text alone establishes a speedup.
+
+## Explicit LLVM SLP comparison
+
+The opt-in `--ir-slp` is evaluated separately from loop unroll scheduling
+using the exact 15 prior repeated SAXPY inputs. The C++ reference and
+three graph alternatives are supplemented by SLP with late unroll;
+all inputs, independent full-output oracle, pinned single-core rotation,
+seven measured rounds and one warmup are unchanged. SLP changes LLVM
+pipeline tuning, not floating-point semantics, and no extra workloads
+are counted. To make a new archive on your machine (not overwrite the
+historical evidence):
+
+```sh
+cmake --preset release
+cmake --build build/release
+python3 bench/slp_bench.py --compiler build/release/axc --output /tmp/slp-new.json
+python3 tests/slp_checks.py
+```
+
+The checks replay the checked-in archive. The new measurement archive
+contains its own host, compiler and source digests, per-sample timing and
+output hashes and actual length-32 IR and assembly. The report compares
+three unchanged executable references against the preceding archive.
+See [Results](../metrics/RESULTS.md#explicit-llvm-slp-comparison).

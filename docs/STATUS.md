@@ -808,6 +808,49 @@ disabled, 96.47% source lines and 92.83% branches covered; formatting
 and static analysis passed. No compiler source or default policy
 changed, and no new distinct benchmark cases were counted.
 
+## Explicit LLVM SLP experiment (December 19 Pacific)
+
+The container-control checkpoint was published at
+[c0e7434](https://github.com/rasulshair/Axiom/commit/c0e74344dfbabe31464036671d8b595ede3e782d).
+A linked LLVM 18 tuning query confirmed SLP disabled while loop
+vectorization and ordinary loop unrolling were enabled. The new
+`--ir-slp` flag opts into LLVM SLP for graph native code at O2/O3; it
+is rejected for direct compilation, O0/O1, checks and graph dumps.
+The default graph and direct path remain unchanged. The flag combines
+with explicit unroll schedules but does not change ordered FP,
+bounds, alias or parallel-loop semantics. The
+[native checks](../tests/ir_slp.py) compare all elements at 15 shapes
+at O2/O3 with checked and unchecked compilation, ordered cancellation,
+signed zero, exact trap outputs, fixed-target packed instruction
+inspection, existing SIMD dependence and 56 generated parallel oracles,
+and launcher combinations. The already-existing oracle inputs are not
+counted again toward the distinct test goal.
+
+The [production comparison](../metrics/verification/slp-bench.json)
+checked all 600 full outputs (75 warmups, 525 measured); all 45
+repeated C++/default graph/late executable hashes matched the prior
+study. At n=31/32/33 SLP medians were 0.642×/0.352×/0.354× default
+and 2.117×/1.299×/1.260× C++ respectively. Default graph at n=32
+emitted 216 scalar adds and zero packed adds between timer calls;
+SLP emitted zero scalar and 256 packed adds, like the C++ reference.
+Combining SLP with late unroll did not replicate the SLP-only gain
+at n=32 (1.045× default); some other small shapes regressed. Shared
+host and very short timers make these comparisons noisy. The earlier
+private prototype is excluded. No general profitability policy is
+selected and no new distinct workload is counted. Eleven focused
+[archive checks](../tests/slp_checks.py) passed. All 48 direct native
+benchmark executable pairs matched the accepted compiler. A fresh
+test-disabled checkout ran the editable mean example (4, 5.5, true)
+and generated both LLVM and assembly using the new switch. All
+113 CTest groups passed across five local configurations and coverage;
+ASan/UBSan passed with leak detection disabled locally. Compiler
+coverage reached 96.49% of lines and 92.91% of branches, with formatting
+and static analysis passing. The container-control checkpoint passed all four hosted jobs in both
+[push](https://github.com/rasulshair/Axiom/actions/runs/50480315179) and
+[PR](https://github.com/rasulshair/Axiom/actions/runs/50480318910) CI. See
+[Design](DESIGN.md#explicit-llvm-slp-experiment) and
+[Results](../metrics/RESULTS.md#explicit-llvm-slp-comparison).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -819,10 +862,10 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: investigate LLVM's scalar
-replacement and vectorization order for the 31–33-element repeated
-SAXPY regressions, using the matched C++ automatic-duration control
-and verified default graph. Do not infer profitability from static counts.
+Keep all experimental paths opt-in. Next: test transfer of the explicit
+SLP policy to a separate meaningful numerical workload family with
+rectangular/odd-stride shapes, independent full-output reference and
+checked/unchecked graph modes. Do not infer profitability from static counts.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.

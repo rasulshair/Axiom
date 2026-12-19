@@ -335,3 +335,15 @@ remains slower. Thus the source-level choice of container alone does
 not explain the short-loop result. Whole-executable text sizes and
 the emitted length-32 LLVM IR and assembly are retained; no
 allocation-latency or causal conclusion is claimed.
+
+### Explicit SLP experiment
+
+The [paired SLP evaluation](../metrics/RESULTS.md#explicit-llvm-slp-comparison)
+controls LLVM's default and late unroll schedules while explicitly enabling
+SLP. At length 32 the scalar instruction count in the timed region falls
+from 216 to zero and the packed static count rises to 256, matching the
+C++ reference. The median on this host was 0.352× default graph. Combining
+SLP and late unroll did not produce the same gain. Length 31 remains slower
+than C++ despite improvement over the graph. These are exact-output checked
+observations on the same workloads, not new cases or an Axiom-authored
+vectorization pass; no general automatic tuning policy follows from them.

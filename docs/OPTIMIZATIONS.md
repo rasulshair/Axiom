@@ -10,6 +10,7 @@
 |Bounds checks|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|Compare the checked IR with --unchecked at O2 or O3.|
 |Loop hints|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|The compiler can attach vectorization metadata to counted loops that store per index.|
 |Inlining, scalar promotion, vectorization, instruction combining and related passes|LLVM-configured in [pipeline.cpp](../src/backend/pipeline.cpp)|Use --remarks and --emit-llvm at O1 through O3. The optimization level controls which LLVM passes run.|
+|Explicit SLP and unroll schedules|LLVM-configured in [pipeline.cpp](../src/backend/pipeline.cpp)|Compare `--ir-slp` at O2/O3 and `--ir-unroll=none` or `late` on the optimized graph route. [SLP study](../metrics/RESULTS.md#explicit-llvm-slp-comparison).|
 |Instruction selection, scheduling and register allocation|LLVM-configured in [backend.cpp](../src/backend/backend.cpp)|Compare --emit-asm with the default target, -mavx2 and -march=native.|
 
 ## Correctness limits

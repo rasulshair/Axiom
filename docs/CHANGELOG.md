@@ -2,6 +2,8 @@
 
 ## Unreleased · December 19, 2026
 
+- Add graph-only opt-in LLVM SLP vectorization at O2/O3, with separate loop-schedule controls, numerical differential checks and paired evidence.
+
 - Compare automatic-duration C++ array objects against vector storage and retain executable code-size evidence for the existing boundary workloads.
 
 - Expose explicit LLVM unroll scheduling in the local inspection viewer, with invalid combinations disabled and no native execution endpoint.

@@ -420,3 +420,18 @@ changing the default: packed arithmetic at length 32 did not yield a
 speedup; length 33 improved while lengths 7 and 9 regressed. See
 [results](../metrics/RESULTS.md#explicit-llvm-unroll-scheduling-experiment)
 and [native checks](../tests/ir_unroll.py).
+
+## Explicit LLVM SLP experiment
+
+A [linked query](../metrics/verification/llvm18-tuning.log) shows LLVM
+18's standalone `PipelineTuningOptions` defaults SLP vectorization to
+off, distinct from loop vectorization (on). The `--ir-slp` flag opts
+into LLVM's superword-level parallelism (SLP) on the graph route at O2
+or O3. SLP groups independent scalar operations after other LLVM
+transformations; it is not a new Axiom pass or permission to reassociate
+floating-point operations. The parser rejects direct compilation,
+analysis modes and O0/O1. The existing default stays unchanged, and
+`--ir-unroll` may be selected independently: their interaction matters.
+See the [paired experiment](../metrics/RESULTS.md#explicit-llvm-slp-comparison)
+and the [native differential checks](../tests/ir_slp.py). No automatic
+profitability rule is selected.

@@ -49,6 +49,10 @@ void optimize(llvm::Module &m, llvm::TargetMachine &tm, const Options &o) {
   // Keep the default LLVM schedule for both established compilation paths.
   if (o.unroll != UnrollPolicy::Default)
     tuning.LoopUnrolling = false;
+  // LLVM 18 defaults SLP off for this standalone pipeline. Explicitly
+  // enable it only for the opt-in graph experiment.
+  if (o.irSLP)
+    tuning.SLPVectorization = true;
   llvm::PassBuilder pb(&tm, tuning);
   pb.registerModuleAnalyses(modules);
   pb.registerCGSCCAnalyses(callGraph);

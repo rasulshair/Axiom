@@ -366,3 +366,20 @@ any work begins. This narrow experimental path is not automatic
 parallelization, arbitrary-thread APIs, or a guarantee of speed.
 See the [design](DESIGN.md#explicit-native-parallel-lowering) and
 [measured comparison](../metrics/RESULTS.md#opt-in-compiled-independent-kernels).
+
+## Inspecting explicit SLP vectorization
+
+`--ir-slp` enables LLVM's SLP vectorizer for the experimental graph route
+at O2/O3. The default is unchanged; the flag is not a language feature.
+Compare emitted LLVM and assembly before using the switch for a numerical
+workload. It can improve some shapes and regress others, and is orthogonal
+to the explicit unroll option.
+
+```sh
+./axiom run examples/mean.ax --via-ir -O3 --ir-slp
+./axiom ir examples/mean.ax --via-ir -O3 --ir-slp
+./axiom asm examples/mean.ax --via-ir -O3 --ir-slp --ir-unroll=late
+```
+
+[Design](DESIGN.md#explicit-llvm-slp-experiment) ·
+[Measured comparison](../metrics/RESULTS.md#explicit-llvm-slp-comparison).
