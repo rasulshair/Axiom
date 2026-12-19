@@ -326,3 +326,12 @@ shows packed versus scalar arithmetic, but its latency does not
 improve with late unrolling. Other shapes improve or regress. This
 negative result rules out a blanket scheduling change; it does not
 identify a universal cause or profitability policy.
+
+The [container control](../metrics/RESULTS.md#c-container-control-and-executable-code-size)
+revisits the same shapes using both C++ vectors and automatic-duration
+std::array objects. Around lengths 31–33 both C++ variants retain
+packed arithmetic and have similar medians; the default Axiom path
+remains slower. Thus the source-level choice of container alone does
+not explain the short-loop result. Whole-executable text sizes and
+the emitted length-32 LLVM IR and assembly are retained; no
+allocation-latency or causal conclusion is claimed.

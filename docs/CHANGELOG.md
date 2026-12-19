@@ -2,6 +2,8 @@
 
 ## Unreleased · December 19, 2026
 
+- Compare automatic-duration C++ array objects against vector storage and retain executable code-size evidence for the existing boundary workloads.
+
 - Expose explicit LLVM unroll scheduling in the local inspection viewer, with invalid combinations disabled and no native execution endpoint.
 
 - Add opt-in LLVM loop scheduling for controlled numerical comparisons; preserve default code generation and report regressions alongside improvements.

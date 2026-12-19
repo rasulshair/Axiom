@@ -401,3 +401,27 @@ adds between timer calls. Compare the observed distributions in
 [the results](../metrics/RESULTS.md#explicit-llvm-unroll-scheduling-experiment)
 rather than assuming packed adds always improve execution. Neither
 alternative is a new Axiom optimization pass.
+
+## C++ container control and executable code size
+
+The [original C++ source](cpp/boundary_saxpy.cpp) uses vectors. The
+[automatic-duration control](cpp/boundary_array_saxpy.cpp) uses
+`std::array<double, EXTENT>` objects with the same initialization,
+arithmetic and output, under identical compile flags. LLVM may
+eliminate or transform storage, so this is not a direct measurement
+of allocation latency. Both exclude initialization and output from
+the kernel timer.
+
+```sh
+python3 bench/storage_bench.py --compiler build/release/axc --output /tmp/storage-bench.json
+```
+
+The five paired modes revisit the exact same 15 shapes. The recorder
+retains every complete-output digest, raw timing and wall time, the
+GNU `size -A` report for each emitted executable, and full LLVM IR
+and assembly for the length-32 case. The [validator](../scripts/storage_evidence.py)
+recomputes .text size, static arithmetic counts and timing medians.
+The [report](../metrics/RESULTS.md#c-container-control-and-executable-code-size)
+compares the shape-dependent results without adding distinct benchmark
+cases. Whole executable text size is not hot-loop size; neither
+packed instructions nor smaller text alone establishes a speedup.

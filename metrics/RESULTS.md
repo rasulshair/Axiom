@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 110 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 111 CTest entries. The release configuration ran 371 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -83,15 +83,15 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,527 C++ code lines across src/ and include/. Tests have 4931 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,527 C++ code lines across src/ and include/. Tests have 4979 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|1648|
+|bench|1752|
 |include|233|
 |playground|551|
 |runtime|200|
-|scripts|2530|
+|scripts|2623|
 |src/ast|36|
 |src/backend|228|
 |src/diag|21|
@@ -102,7 +102,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|4931|
+|tests|4979|
 
 ## Compilation
 
@@ -466,3 +466,57 @@ Static add instructions between the timer calls at n=32 (not dynamic counts):
 |late|0|64|
 
 Packed instructions alone are not evidence of speedup. Raw timings, ranges, full-output digests and assembly are retained; the shared host and small timing intervals limit inference. [Reproduction](../bench/README.md#explicit-llvm-unroll-scheduling).
+
+## C++ container control and executable code size
+
+The [storage-control archive](verification/storage-bench.json) repeats the same 15 workloads with automatic-duration C++ array objects as a control against C++ vectors. All 600 full-output checks passed (75 warmups, 525 measured) and all 60 repeated executable hashes matched the preceding study. Both C++ variants are compiled with the same flags, with setup/output outside the timer. The optimizer may remove or transform automatic storage, so source-level container choice does not prove the physical allocation or isolate its causal effect. No new distinct benchmark cases are counted.
+
+|Length|C++ array/vector|Direct/vector|Default graph/vector|Late/vector|
+|---:|---:|---:|---:|---:|
+|7|1.100×|1.084×|1.091×|9.493×|
+|8|1.267×|1.247×|1.244×|1.000×|
+|9|1.421×|1.415×|1.415×|8.292×|
+|31|1.007×|3.285×|3.270×|3.808×|
+|32|1.000×|3.688×|3.710×|3.864×|
+|33|0.996×|3.557×|3.553×|2.039×|
+|2047|1.004×|0.966×|0.976×|0.963×|
+|2048|1.246×|1.209×|1.047×|0.824×|
+|2049|1.210×|1.216×|1.220×|1.210×|
+|8191|0.992×|1.030×|0.944×|1.035×|
+|8192|1.172×|1.161×|1.004×|1.002×|
+|8193|1.172×|1.140×|1.143×|1.140×|
+|32767|0.914×|1.007×|0.987×|0.975×|
+|32768|0.872×|1.016×|1.023×|1.005×|
+|32769|1.004×|1.034×|1.041×|1.014×|
+
+Whole executable .text section size (bytes), not hot-loop dynamic instruction counts:
+
+|Length|C++ vector|C++ array|Direct|Default graph|Late|
+|---:|---:|---:|---:|---:|---:|
+|7|1919|2543|2377|2377|2121|
+|8|1899|1980|1753|1753|1561|
+|9|2536|2201|1913|1913|2361|
+|31|3022|2761|2665|2665|3337|
+|32|2414|2265|2681|2681|2777|
+|33|2766|2569|2809|2809|3113|
+|2047|6286|7081|7241|7241|7241|
+|2048|4687|5290|5449|5449|5449|
+|2049|4751|5354|5513|5513|5513|
+|8191|5006|5593|5753|5753|5753|
+|8192|4687|5290|5449|5449|5449|
+|8193|4735|5354|5945|5945|6281|
+|32767|18734|22185|19897|19897|7049|
+|32768|15630|20265|17929|17929|6985|
+|32769|15918|20553|17129|17129|6281|
+
+Static adds between timer calls at n=32, independently recomputed from archived assembly:
+
+|Mode|Scalar|Packed|
+|---|---:|---:|
+|cpp-vector|0|256|
+|cpp-array|0|256|
+|direct|216|0|
+|graph|216|0|
+|late|0|64|
+
+The C++ array and vector medians are similar around 31–33 even though the default graph is slower. The packed form persists in both C++ variants. Smaller code in a large workload does not imply faster execution. These shared-host results constrain but do not establish a causal explanation or a profitability heuristic. [Reproduction](../bench/README.md#c-container-control-and-executable-code-size).

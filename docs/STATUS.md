@@ -779,6 +779,35 @@ covered; formatting and static analysis passed. The compiler binary
 hash is identical to the previously measured unroll study. This viewer
 change adds no benchmark workloads or fuzz executions.
 
+## C++ container control and code-size evidence (December 19 Pacific)
+
+The local viewer change was published at
+[5dd90b7](https://github.com/rasulshair/Axiom/commit/5dd90b762b2160b586ea7aca86d1e3525f13941f).
+To test whether C++ container choice alone explained the short-loop
+regression, a [matched control](../metrics/verification/storage-bench.json)
+compares C++ std::array objects, C++ vectors, direct Axiom, default
+graph and explicit late unroll on the same 15 workloads. All 600
+full-output observations checked against the independent oracle
+(75 warmups, 525 measured); all 60 repeated executable hashes match
+the preceding study. An earlier seven-shape preflight is excluded.
+For n=31,32,33 C++ array/vector medians were 1.007×, 1.000×,
+0.996×, while default graph/vector was 3.270×, 3.710×, 3.553×.
+Both C++ variants retained 256 static packed adds at n=32; default
+graph retained 216 scalar adds. The whole .text section is measured
+separately, not assumed to be hot-loop size: late unrolling at n=32767
+had 7049 bytes vs 19897 default but similar measured latency.
+These are shared-host observations, not an allocation latency measurement
+or proof of causation. [Eleven archive checks](../tests/storage_checks.py)
+reject missing trials, changed flags, outputs, section sizes and code.
+The preceding playground commit passed all four hosted jobs on both its
+[push run](https://github.com/rasulshair/Axiom/actions/runs/50479188554)
+and [PR run](https://github.com/rasulshair/Axiom/actions/runs/50479194734).
+All 111 CTest groups passed in each of five local configurations and
+the coverage build. ASan/UBSan passed with local leak detection
+disabled, 96.47% source lines and 92.83% branches covered; formatting
+and static analysis passed. No compiler source or default policy
+changed, and no new distinct benchmark cases were counted.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -790,10 +819,10 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: investigate loop-versioning and
-code-size tradeoffs in the 31–33-element repeated SAXPY regressions;
-compare a preserved default graph against explicit scheduling experiments.
-Do not infer profitability from instruction counts alone.
+Keep all experimental paths opt-in. Next: investigate LLVM's scalar
+replacement and vectorization order for the 31–33-element repeated
+SAXPY regressions, using the matched C++ automatic-duration control
+and verified default graph. Do not infer profitability from static counts.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.

@@ -31,6 +31,7 @@ from record_playground import validate_playground
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from unroll_evidence import validate as validate_unroll
+from storage_evidence import validate as validate_storage
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -659,6 +660,41 @@ def report():
     lines += ['', 'Packed instructions alone are not evidence of speedup. Raw timings, ranges, '
               'full-output digests and assembly are retained; the shared host and small timing intervals '
               'limit inference. [Reproduction](../bench/README.md#explicit-llvm-unroll-scheduling).']
+    storage_record = read('verification/storage-bench.json')
+    storage, storage_counts = validate_storage(storage_record, ROOT)
+    for prior, current in zip(unroll_record['cases'], storage_record['cases']):
+        require(prior['n'] == current['n'] and all(
+            prior['binaries'][a] == current['artifacts'][b]['binary_sha256']
+            for a,b in (('cpp','cpp-vector'),('direct','direct'),('default','graph'),('late','late'))),
+            'storage control changed a repeated executable')
+    lines += ['', '## C++ container control and executable code size', '',
+              'The [storage-control archive](verification/storage-bench.json) repeats the same 15 workloads '
+              'with automatic-duration C++ array objects as a control against C++ vectors. All 600 full-output '
+              'checks passed (75 warmups, 525 measured) and all 60 repeated executable hashes matched the '
+              'preceding study. Both C++ variants are compiled with the same flags, with setup/output outside '
+              'the timer. The optimizer may remove or transform automatic storage, so source-level container '
+              'choice does not prove the physical allocation or isolate its causal effect. No new distinct '
+              'benchmark cases are counted.', '',
+              '|Length|C++ array/vector|Direct/vector|Default graph/vector|Late/vector|',
+              '|---:|---:|---:|---:|---:|']
+    for row in storage:
+        med = {m:v['median'] for m,v in row['times'].items()}
+        lines.append(f"|{row['n']}|" + '|'.join(f"{med[m]/med['cpp-vector']:.3f}×" for m in
+                     ('cpp-array','direct','graph','late')) + '|')
+    lines += ['', 'Whole executable .text section size (bytes), not hot-loop dynamic instruction counts:', '',
+              '|Length|C++ vector|C++ array|Direct|Default graph|Late|',
+              '|---:|---:|---:|---:|---:|---:|']
+    for row in storage:
+        lines.append(f"|{row['n']}|" + '|'.join(str(v) for v in row['sizes'].values()) + '|')
+    lines += ['', 'Static adds between timer calls at n=32, independently recomputed from archived assembly:', '',
+              '|Mode|Scalar|Packed|', '|---|---:|---:|']
+    for mode, counts in storage_counts.items():
+        lines.append(f"|{mode}|{counts['scalar']}|{counts['packed']}|")
+    lines += ['', 'The C++ array and vector medians are similar around 31–33 even though the default graph '
+              'is slower. The packed form persists in both C++ variants. Smaller code in a large workload '
+              'does not imply faster execution. These shared-host results constrain but do not establish '
+              'a causal explanation or a profitability heuristic. '
+              '[Reproduction](../bench/README.md#c-container-control-and-executable-code-size).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'
