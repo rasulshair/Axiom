@@ -109,15 +109,15 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,537 C++ code lines across src/ and include/. Tests have 5800 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,537 C++ code lines across src/ and include/. Tests have 5889 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|2358|
+|bench|2622|
 |include|233|
 |playground|563|
 |runtime|200|
-|scripts|3317|
+|scripts|3398|
 |src/ast|36|
 |src/backend|230|
 |src/diag|21|
@@ -128,7 +128,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|5800|
+|tests|5889|
 
 ## Compilation
 
@@ -711,7 +711,7 @@ The single-column case distinguishes a fused multiply-add from separately rounde
 
 The [rectangular cohort](verification/matvec-bench.json) adds 9 distinct matrix-vector workloads. C++ and Axiom row and column loop orders use the same row-major storage and preserve increasing k operation order per output. The Python scalar follows the row order, while NumPy uses its library matmul then adds the dot to y, equivalent for these exact bounded integer-valued f64 inputs only. This library comparison is not a claim of general floating-point equivalence. Every output element matched the independent integer oracle, with one accepted-reference run and one warmup plus ten Hyperfine measured runs per mode per shape. All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.
 
-Across the original and extended suites there are 45 comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier 15 seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.
+Across the original and extended suites there are 54 comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier 15 seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.
 
 9 of 9 direct unchecked row medians met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. Row and column loop orders are alternate implementations of each case, not additional cases.
 
@@ -976,3 +976,133 @@ Static arithmetic instructions between the timer calls for lengths 32 and 33. Th
 [Raw assembly](verification/dot-codegen.json).
 
 These shared-host measurements compare specific implementations and input shapes, with short kernel intervals, process overhead and possible host noise. They do not justify automatic enabling of a graph scheduling option. [Reproduction](../bench/README.md#repeated-ordered-dot-products).
+
+## Repeated five-point stencils
+
+The [stencil cohort](verification/stencil-bench.json) adds 9 distinct interior widths with 256 interior rows, 990 full outputs including warmups, and 9 accepted-reference executions. Physical extents include a one-cell fixed halo. The ten double-buffered steps use the existing weighted stencil (center 4, each neighbor 1, divide by 8). The independent exact integer recurrence tracks numerators over powers of eight and checks every final cell, including fixed nonzero boundaries. The binary64 bound covers every product, partial sum and scaled output. C++, scalar Python and NumPy compute the same dyadic operation; NumPy is not a general reference for arbitrary floating-point inputs. Initialization and complete-output printing are outside the kernel timer, but included in the process measurement. 9 of 9 direct unchecked binaries match the accepted reference bytes. 9 of 9 direct unchecked kernel medians met the 1.3× C++ target.
+
+|Interior width|Direct / C++|Graph / C++|SLP / graph|No unroll / graph|Late unroll / graph|
+|---:|---:|---:|---:|---:|---:|
+|7|0.900×|0.897×|0.999×|0.212×|0.214×|
+|8|0.872×|0.874×|1.003×|0.199×|0.159×|
+|9|0.876×|0.876×|1.000×|0.326×|0.145×|
+|31|1.058×|1.054×|0.999×|1.003×|0.991×|
+|32|1.079×|1.101×|0.999×|0.973×|0.982×|
+|33|1.022×|1.043×|0.988×|0.975×|0.980×|
+|127|1.026×|1.014×|1.004×|0.990×|1.008×|
+|128|1.060×|1.047×|0.996×|1.000×|0.996×|
+|129|0.976×|1.142×|0.881×|0.856×|0.861×|
+
+Kernel and complete-process dispersion (ms). Each cell is median / sample stddev / minimum.
+
+|Interior width|Mode|Kernel|Process (Hyperfine)|
+|---:|---|---:|---:|
+|7|cpp|0.035799 / 0.015741 / 0.035704|2.341451 / 0.136617 / 1.988464|
+|7|direct-checked|0.032283 / 0.006317 / 0.032138|1.874572 / 0.297576 / 1.646981|
+|7|direct-unchecked|0.032209 / 0.047158 / 0.031988|1.810497 / 0.241333 / 1.566689|
+|7|graph-checked|0.032239 / 0.010482 / 0.032118|1.692303 / 0.271907 / 1.568461|
+|7|graph-unchecked|0.032119 / 0.025266 / 0.031918|1.666770 / 0.107788 / 1.596424|
+|7|graph-slp|0.032088 / 0.001253 / 0.031988|1.696465 / 0.337747 / 1.567751|
+|7|graph-none|0.006795 / 0.000139 / 0.006560|1.747181 / 0.191340 / 1.625068|
+|7|graph-late|0.006870 / 0.000793 / 0.006559|1.916261 / 0.311740 / 1.647040|
+|7|python|2.315782 / 0.700752 / 2.113713|15.014786 / 1.040826 / 13.819781|
+|7|numpy|0.222951 / 0.025627 / 0.201374|74.663213 / 8.299035 / 65.033902|
+|8|direct-checked|0.035914 / 0.033700 / 0.035804|1.832589 / 0.076506 / 1.740981|
+|8|direct-unchecked|0.035849 / 0.000083 / 0.035774|1.886501 / 0.144197 / 1.736285|
+|8|graph-checked|0.035974 / 0.084904 / 0.035794|1.955680 / 0.207830 / 1.725118|
+|8|graph-unchecked|0.035924 / 0.016339 / 0.035814|1.849651 / 0.111817 / 1.667602|
+|8|graph-slp|0.036014 / 0.003154 / 0.035784|1.834217 / 0.495281 / 1.626900|
+|8|graph-none|0.007151 / 0.000820 / 0.007091|1.680330 / 0.087526 / 1.578357|
+|8|graph-late|0.005713 / 0.000623 / 0.005589|1.798674 / 0.192889 / 1.620440|
+|8|python|2.675939 / 0.317836 / 2.407085|16.536853 / 0.659265 / 15.438489|
+|8|numpy|0.316752 / 0.084516 / 0.230036|79.063975 / 15.789730 / 69.937968|
+|8|cpp|0.041117 / 0.003374 / 0.041032|2.034119 / 0.542898 / 1.935515|
+|9|direct-unchecked|0.040556 / 0.011796 / 0.040331|1.922385 / 0.669970 / 1.736956|
+|9|graph-checked|0.040311 / 0.000141 / 0.040241|1.873797 / 0.155675 / 1.703075|
+|9|graph-unchecked|0.040531 / 0.040090 / 0.040311|1.942525 / 0.256883 / 1.692549|
+|9|graph-slp|0.040536 / 0.030479 / 0.040270|2.085576 / 0.249208 / 1.859630|
+|9|graph-none|0.013195 / 0.000227 / 0.013030|1.940167 / 0.195409 / 1.699990|
+|9|graph-late|0.005874 / 0.000110 / 0.005699|1.953697 / 0.121611 / 1.744567|
+|9|python|3.009371 / 0.422402 / 2.686325|17.211641 / 0.953158 / 15.265267|
+|9|numpy|0.258294 / 0.108513 / 0.237257|80.215835 / 8.563558 / 62.998798|
+|9|cpp|0.046280 / 0.081454 / 0.046109|2.116167 / 0.269111 / 1.945169|
+|9|direct-checked|0.040551 / 0.078808 / 0.040311|2.488017 / 0.859914 / 1.857327|
+|31|graph-checked|0.025484 / 0.000327 / 0.025078|3.258342 / 0.597998 / 2.976833|
+|31|graph-unchecked|0.025383 / 0.006329 / 0.025058|2.936517 / 0.086420 / 2.863162|
+|31|graph-slp|0.025348 / 0.000267 / 0.025128|3.001245 / 0.096299 / 2.929131|
+|31|graph-none|0.025458 / 0.000373 / 0.025127|3.125146 / 0.590372 / 2.958565|
+|31|graph-late|0.025148 / 0.000222 / 0.024878|2.984319 / 0.088086 / 2.797903|
+|31|python|9.128962 / 0.284202 / 8.946183|27.920276 / 2.434309 / 25.632400|
+|31|numpy|0.391685 / 0.061764 / 0.366252|71.808012 / 34.830316 / 68.863702|
+|31|cpp|0.024081 / 0.001917 / 0.023816|2.328537 / 0.435682 / 2.165662|
+|31|direct-checked|0.025429 / 0.000303 / 0.025088|2.971581 / 0.210787 / 2.744473|
+|31|direct-unchecked|0.025484 / 0.000600 / 0.025218|3.583567 / 1.548260 / 2.806857|
+|32|graph-unchecked|0.026520 / 0.000514 / 0.025809|3.121456 / 0.162693 / 2.960318|
+|32|graph-slp|0.026500 / 0.000410 / 0.025889|3.186139 / 0.268649 / 2.922881|
+|32|graph-none|0.025794 / 0.000627 / 0.025328|3.179953 / 0.157827 / 2.991395|
+|32|graph-late|0.026045 / 0.000328 / 0.025278|3.503005 / 0.313265 / 3.082933|
+|32|python|9.832963 / 1.588165 / 9.429050|28.497139 / 2.160425 / 27.846394|
+|32|numpy|0.428431 / 0.157579 / 0.387894|79.514055 / 15.184363 / 69.455604|
+|32|cpp|0.024097 / 0.000291 / 0.023756|2.292853 / 0.750970 / 2.169707|
+|32|direct-checked|0.026460 / 0.000468 / 0.025689|3.060760 / 0.875154 / 2.884243|
+|32|direct-unchecked|0.025989 / 0.000463 / 0.025578|2.979267 / 0.201861 / 2.888059|
+|32|graph-checked|0.026460 / 0.016618 / 0.025889|2.947965 / 0.420329 / 2.851355|
+|33|graph-slp|0.026620 / 0.000325 / 0.026049|3.275808 / 0.232416 / 2.983192|
+|33|graph-none|0.026270 / 0.000239 / 0.025849|3.362985 / 0.345477 / 2.982131|
+|33|graph-late|0.026385 / 0.001045 / 0.025969|3.048887 / 0.285476 / 2.815510|
+|33|python|10.116435 / 1.015259 / 9.539585|27.894851 / 2.190425 / 26.988381|
+|33|numpy|0.459818 / 0.286948 / 0.427474|79.412436 / 11.479416 / 71.257716|
+|33|cpp|0.025813 / 0.000311 / 0.025369|2.290825 / 0.147449 / 2.213673|
+|33|direct-checked|0.026385 / 0.009647 / 0.025929|3.081365 / 1.116068 / 2.831974|
+|33|direct-unchecked|0.026390 / 0.000421 / 0.026069|2.959267 / 0.134330 / 2.853417|
+|33|graph-checked|0.026706 / 0.009514 / 0.026330|3.541393 / 1.357675 / 3.020189|
+|33|graph-unchecked|0.026936 / 0.000245 / 0.026590|3.343966 / 0.239484 / 2.943592|
+|127|graph-none|0.106295 / 0.023982 / 0.104748|7.907644 / 0.636224 / 7.364290|
+|127|graph-late|0.108138 / 0.016731 / 0.105209|8.722365 / 1.759794 / 7.506664|
+|127|python|40.398580 / 7.664967 / 37.511698|73.856515 / 15.949399 / 70.715259|
+|127|numpy|2.114474 / 0.158980 / 1.934793|94.285635 / 4.732842 / 89.983977|
+|127|cpp|0.105880 / 0.016947 / 0.104527|3.580878 / 0.430982 / 3.420190|
+|127|direct-checked|0.106841 / 0.012659 / 0.104717|8.702470 / 1.953058 / 7.531712|
+|127|direct-unchecked|0.108619 / 0.024625 / 0.105479|8.326904 / 1.084840 / 7.632764|
+|127|graph-checked|0.107793 / 0.031834 / 0.105879|8.120914 / 4.127445 / 7.594677|
+|127|graph-unchecked|0.107326 / 0.030706 / 0.106090|8.592985 / 0.945817 / 7.938454|
+|127|graph-slp|0.107798 / 0.017703 / 0.106019|8.114408 / 0.820491 / 7.556149|
+|128|graph-late|0.098834 / 0.020617 / 0.097948|9.206604 / 22.124161 / 7.932214|
+|128|python|39.801345 / 3.838726 / 36.403049|77.308882 / 7.992027 / 68.476038|
+|128|numpy|1.201279 / 0.685963 / 1.139676|90.754457 / 6.586300 / 85.983052|
+|128|cpp|0.094848 / 0.010846 / 0.093932|3.868736 / 1.742491 / 3.580161|
+|128|direct-checked|0.100190 / 0.051203 / 0.098038|7.931940 / 0.238282 / 7.547616|
+|128|direct-unchecked|0.100577 / 0.010352 / 0.098999|8.000388 / 0.315566 / 7.595958|
+|128|graph-checked|0.099319 / 0.027188 / 0.098278|7.908123 / 0.243659 / 7.598713|
+|128|graph-unchecked|0.099279 / 0.016200 / 0.098398|7.783352 / 0.200773 / 7.545443|
+|128|graph-slp|0.098834 / 0.000968 / 0.097907|7.862500 / 0.365006 / 7.437401|
+|128|graph-none|0.099300 / 0.027744 / 0.097617|7.687401 / 0.250414 / 7.238220|
+|129|python|39.063626 / 1.852705 / 37.683342|71.262594 / 2.867334 / 67.953471|
+|129|numpy|1.272261 / 0.179784 / 1.162220|92.484921 / 18.082729 / 87.567646|
+|129|cpp|0.101763 / 0.036668 / 0.099259|4.370291 / 0.353262 / 3.972211|
+|129|direct-checked|0.102594 / 0.024779 / 0.099920|8.162592 / 2.162106 / 7.820898|
+|129|direct-unchecked|0.099285 / 0.000944 / 0.098418|7.668592 / 0.461441 / 7.444261|
+|129|graph-checked|0.101778 / 0.074770 / 0.098788|8.554963 / 0.468874 / 7.591271|
+|129|graph-unchecked|0.116210 / 0.018647 / 0.099891|8.120840 / 0.649599 / 7.659234|
+|129|graph-slp|0.102324 / 0.032923 / 0.099550|7.909576 / 1.203876 / 7.443799|
+|129|graph-none|0.099510 / 0.001700 / 0.097777|9.899220 / 18.688952 / 7.339062|
+|129|graph-late|0.100036 / 0.020105 / 0.098639|8.050333 / 0.362054 / 7.550680|
+
+Static code shape for the two captured widths: the outlined step body when called, otherwise the timed inlined window. Counts are static instructions, not dynamic executed operations.
+
+|Interior width|Mode|Static step calls in caller|Body instructions|Gather|Scatter|Packed adds|Packed multiplies|
+|---:|---|---:|---:|---:|---:|---:|---:|
+|8|direct-unchecked|10|681|136|32|128|64|
+|8|graph-unchecked|10|681|136|32|128|64|
+|8|graph-slp|10|681|136|32|128|64|
+|8|graph-none|0|29|0|0|8|4|
+|8|graph-late|0|263|0|0|128|64|
+|32|direct-unchecked|0|2285|0|0|1280|640|
+|32|graph-unchecked|0|2285|0|0|1280|640|
+|32|graph-slp|0|2285|0|0|1280|640|
+|32|graph-none|0|48|0|0|8|4|
+|32|graph-late|0|463|0|0|256|128|
+
+[Raw assembly](verification/stencil-codegen.json).
+
+Actual allocation placement can differ by language and size; output formatting affects process times, especially for wide fields. These are shared-host, pinned-core measurements of specific shapes and implementation choices, not hardware-cache measurements or a general profitability policy. [Reproduction](../bench/README.md#repeated-five-point-stencils).

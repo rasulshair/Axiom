@@ -37,6 +37,8 @@ from storage_evidence import validate as validate_storage
 from slp_evidence import validate as validate_slp
 from matvec_evidence import validate as validate_matvec
 from dot_evidence import validate as validate_dot, validate_codegen as validate_dot_codegen
+from stencil_evidence import validate as validate_stencil, validate_codegen as validate_stencil_codegen
+from stencil_bench import HEIGHT as STENCIL_HEIGHT
 from test_inventory import inventory as build_test_inventory
 from matvec_fp_evidence import validate as validate_matvec_fp
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
@@ -279,6 +281,14 @@ def report():
     dot_binary_matches = sum(c['reference']['binary_sha256']==c['binaries']['direct-unchecked']
                              for c in dot_record['cases'])
     dot_observations = sum(len(run['samples']) for c in dot_record['cases'] for run in c['mode_runs'])
+    stencil_record = read('verification/stencil-bench.json')
+    stencil = validate_stencil(stencil_record,ROOT)
+    stencil_codegen = validate_stencil_codegen(read('verification/stencil-codegen.json'),stencil_record,ROOT)
+    stencil_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in stencil]
+    stencil_binary_matches = sum(c['reference']['binary_sha256']==c['binaries']['direct-unchecked']
+                                 for c in stencil_record['cases'])
+    stencil_observations = sum(len(run['samples']) for c in stencil_record['cases'] for run in c['mode_runs'])
+
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
     rows = validate_trials()
@@ -313,12 +323,13 @@ def report():
           execute_fuzz_executions=execute, array_fuzz_executions=array_runs,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
           within_target=passed, cases=len(rows), median_ratio=median,
-          boundary_cases=len(boundary), matvec_cases=len(matvec), dot_cases=len(dot),
-          comparable_cases=len(rows)+len(boundary)+len(matvec)+len(dot),
-          full_hyperfine_protocol_cases=len(rows)+len(matvec)+len(full_boundary)+len(dot), exploratory_only_cases=0,
+          boundary_cases=len(boundary), matvec_cases=len(matvec), dot_cases=len(dot), stencil_cases=len(stencil),
+          comparable_cases=len(rows)+len(boundary)+len(matvec)+len(dot)+len(stencil),
+          full_hyperfine_protocol_cases=len(rows)+len(matvec)+len(full_boundary)+len(dot)+len(stencil), exploratory_only_cases=0,
           historical_exploratory_pairs=len(boundary),
           matvec_within_target=sum(r <= 1.3 for r in matvec_ratios),
           dot_within_target=sum(r <= 1.3 for r in dot_ratios),
+          stencil_within_target=sum(r <= 1.3 for r in stencil_ratios),
           boundary_within_target=sum(r <= 1.3 for r in full_boundary_ratios),
           boundary_exploratory_within_target=sum(r <= 1.3 for r in boundary_ratios)))
     lines = ['# Axiom verification results', '',
@@ -796,7 +807,7 @@ def report():
               'Every output element matched the independent integer oracle, with one accepted-reference '
               'run and one warmup plus ten Hyperfine measured runs per mode per shape. '
               'All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.', '',
-              f'Across the original and extended suites there are {len(rows)+len(boundary)+len(matvec)+len(dot)} comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier {len(boundary)} seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.', '',
+              f'Across the original and extended suites there are {len(rows)+len(boundary)+len(matvec)+len(dot)+len(stencil)} comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier {len(boundary)} seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.', '',
               f'{sum(r <= 1.3 for r in matvec_ratios)} of {len(matvec)} direct unchecked row medians '
               f'met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. '
               'Row and column loop orders are alternate implementations of each case, not additional cases.', '',
@@ -861,6 +872,44 @@ def report():
     lines += ['', 'These shared-host measurements compare specific implementations and input shapes, with short '
               'kernel intervals, process overhead and possible host noise. They do not justify automatic enabling '
               'of a graph scheduling option. [Reproduction](../bench/README.md#repeated-ordered-dot-products).']
+    lines += ['', '## Repeated five-point stencils', '',
+              f'The [stencil cohort](verification/stencil-bench.json) adds {len(stencil)} distinct interior widths '
+              f'with {STENCIL_HEIGHT} interior rows, {stencil_observations} full outputs including warmups, '
+              f'and {len(stencil)} accepted-reference executions. Physical extents include a one-cell fixed halo. '
+              'The ten double-buffered steps use the existing weighted stencil (center 4, each neighbor 1, divide by 8). '
+              'The independent exact integer recurrence tracks numerators over powers of eight and checks every final '
+              'cell, including fixed nonzero boundaries. The binary64 bound covers every product, partial sum and '
+              'scaled output. C++, scalar Python and NumPy compute the same dyadic operation; NumPy is not a general '
+              'reference for arbitrary floating-point inputs. Initialization and complete-output printing are outside '
+              'the kernel timer, but included in the process measurement. '
+              f'{stencil_binary_matches} of {len(stencil)} direct unchecked binaries match the accepted reference bytes. '
+              f'{sum(r <= 1.3 for r in stencil_ratios)} of {len(stencil)} direct unchecked kernel medians met the 1.3× C++ target.', '',
+              '|Interior width|Direct / C++|Graph / C++|SLP / graph|No unroll / graph|Late unroll / graph|',
+              '|---:|---:|---:|---:|---:|---:|']
+    for row in stencil:
+        t={m:v['median'] for m,v in row['times'].items()}
+        ratios=[t['direct-unchecked']/t['cpp'],t['graph-unchecked']/t['cpp'],
+                *(t[m]/t['graph-unchecked'] for m in ('graph-slp','graph-none','graph-late'))]
+        lines.append(f"|{row['n']}|" + '|'.join(f'{r:.3f}×' for r in ratios) + '|')
+    lines += ['', 'Kernel and complete-process dispersion (ms). Each cell is median / sample stddev / minimum.', '',
+              '|Interior width|Mode|Kernel|Process (Hyperfine)|', '|---:|---|---:|---:|']
+    for row in stencil:
+        for mode,t in row['times'].items():
+            kernel = ' / '.join(f"{t[key]*1e3:.6f}" for key in ('median','stddev','low'))
+            process = ' / '.join(f"{t[key]:.6f}" for key in ('process_ms','process_stddev_ms','process_min_ms'))
+            lines.append(f"|{row['n']}|{mode}|{kernel}|{process}|")
+    lines += ['', 'Static code shape for the two captured widths: the outlined step body when called, otherwise '
+              'the timed inlined window. Counts are static instructions, not dynamic executed operations.', '',
+              '|Interior width|Mode|Static step calls in caller|Body instructions|Gather|Scatter|Packed adds|Packed multiplies|',
+              '|---:|---|---:|---:|---:|---:|---:|---:|']
+    for row in stencil_codegen:
+        lines.append(f"|{row['n']}|{row['mode']}|{row['outlined_step_calls']}|{row['static_instructions']}|"
+                     f"{row['gather']}|{row['scatter']}|{row['packed_add']}|{row['packed_mul']}|")
+    lines += ['', '[Raw assembly](verification/stencil-codegen.json).']
+    lines += ['', 'Actual allocation placement can differ by language and size; output formatting affects process times, '
+              'especially for wide fields. These are shared-host, pinned-core measurements of specific shapes and '
+              'implementation choices, not hardware-cache measurements or a general profitability policy. '
+              '[Reproduction](../bench/README.md#repeated-five-point-stencils).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

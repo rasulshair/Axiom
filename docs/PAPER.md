@@ -308,8 +308,8 @@ The longer-term [roadmap](ROADMAP.md#quality-goals) has explicit open gaps:
 compiler source coverage meets the 95% target at the recorded snapshot,
 but the selected, deduplicated inventory documents 361 source/unit identities
 without establishing 1,000 semantically meaningful tests; 19,524,577 of 500
-million documented fuzz executions and 45 of 50 comparable benchmark cases
-are recorded. The additional [15 repeated SAXPY workloads](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads)
+million documented fuzz executions are recorded. The measured benchmark
+inventory now covers 54 comparable cases, exceeding the goal of 50. The additional [15 repeated SAXPY workloads](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads)
 are a separate matched cohort. Eleven direct unchecked medians met the 1.3×
 C++ goal; the remaining four include short-loop regressions. The two-array
 working-set experiment did not measure hardware cache misses or allocation
@@ -399,3 +399,23 @@ identical (1.002× SLP/default). These outcomes argue against using
 static packed instruction counts or a length threshold as a general
 profitability rule. They are shared-host measurements, not hardware
 counter evidence or a causal explanation of SAXPY.
+
+### Repeated five-point stencils
+
+The [matched stencil cohort](../metrics/RESULTS.md#repeated-five-point-stencils)
+covers nine interior widths, 256 interior rows and ten steps. It
+checks scaled exact binary64 outputs cell by cell, including fixed
+nonzero halo values. All 990 warmup and measured outputs and nine
+accepted-reference executions matched; all nine direct unchecked
+binary digests matched the accepted compiler. Direct unchecked kernel
+medians are 0.872–1.079× strict C++. At short widths 7–9, the opt-in
+late-unroll mode has 0.145–0.214× the default graph medians. At width 8,
+the default native path contains ten outlined step calls; the step body
+contains 136 static gather and 32 static scatter instructions.
+The none/late modes have no such instructions in their inlined timed
+windows. By width 32 the measured graph variants use contiguous packed
+operations and differences are much smaller. This comparison identifies
+candidate code shapes for further investigation, not a causal
+measurement or automatic scheduling policy. The inputs are exact
+dyadic values; precision-sensitive and exceptional-input stencil
+regressions remain an independent correctness prerequisite.

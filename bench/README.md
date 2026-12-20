@@ -545,3 +545,37 @@ retains the complete static native code for lengths 32 and 33.
 Static arithmetic counts between the timer calls are not counts of
 executed instructions or evidence of a causal speedup. The tests
 replay both tracked archives, not arbitrary new files.
+
+## Repeated five-point stencils
+
+The [stencil cohort](stencil_bench.py) varies the interior width around
+8, 32 and 128 with 256 interior rows, a fixed one-cell halo and ten steps.
+It uses the original five-point kernel: four times the center plus the
+four neighbors, multiplied by one eighth. Both buffers retain the same
+nonzero, asymmetric boundary. Each input starts with integer magnitudes
+at most six. The independent oracle evolves integer numerators over
+powers of eight; convex weights bound their magnitudes by six times
+the denominator. Thus the binary64 operations are exact for these
+cases. It compares the scaled final field cell by cell, including the
+halo and corners, against the accepted reference and every timed mode.
+
+Use an unused archive path and the matching verified reference build:
+
+```sh
+python3 bench/stencil_bench.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --output /tmp/stencil.json
+python3 bench/stencil_codegen.py --compiler build/release/axc \
+  --output /tmp/stencil-codegen.json
+python3 tests/stencil_checks.py
+```
+
+The [timing archive](../metrics/verification/stencil-bench.json) retains
+the same ten-run Hyperfine protocol and rotated mode order. Only the ten
+stencil steps are timed in the kernel measurement; setup and whole-field
+printing affect process measurements. Actual allocation placement can
+differ between fixed C++ arrays and Axiom above its heap threshold.
+The [assembly archive](../metrics/verification/stencil-codegen.json)
+retains the complete emitted native assembly for widths 8 and 32.
+The static counts distinguish outlined calls from inlined timed loops;
+they are not dynamic instruction counters or a proof of causation.
+The tests replay both tracked archives. See [results](../metrics/RESULTS.md#repeated-five-point-stencils).

@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'scripts'),str(ROOT/'bench')]
 from boundary_hyperfine_evidence import validate
 from dot_checks import Oracle as DotOracle, Evidence as DotEvidence
+from stencil_checks import Oracle as StencilOracle, Evidence as StencilEvidence
 
 class BoundaryHyperfine(unittest.TestCase):
     def setUp(self):

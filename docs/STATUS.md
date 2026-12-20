@@ -1002,20 +1002,48 @@ detection disabled. Coverage remains 96.49% line/92.91% branch;
 formatting and static analysis passed. See [results](../metrics/RESULTS.md#repeated-ordered-dot-products)
 and [raw code shape](../metrics/verification/dot-codegen.json).
 
+## Repeated five-point stencils (December 20 Pacific)
+
+The [previous dot checkpoint](https://github.com/rasulshair/Axiom/commit/5326eef5b90500ec3c504b9b14e1fb7216456927)
+is published. The [matched stencil cohort](../metrics/verification/stencil-bench.json)
+uses the unchanged compiler from that revision. Nine interior widths
+around 8, 32 and 128, 256 interior rows and ten double-buffered steps
+exercise neighboring loads, fixed nonzero edges and partial vectors.
+The exact integer-numerator oracle verifies every final cell, including
+the boundary. All 990 warmup/measured outputs and nine accepted-reference
+runs matched. All nine direct unchecked binary digests matched the
+accepted reference. All nine direct unchecked medians were within
+1.3× strict C++ (0.872–1.079×). With widths 7–9, opt-in late unrolling
+gave 0.145–0.214× the default graph kernel median. At width 8 the default
+graph calls an outlined step with 136 static gathers and 32 static
+scatters; the none/late modes inline contiguous packed arithmetic
+without gather/scatter instructions in the timed window. At width 32
+the captured modes already avoid gathers/scatters, and little timing
+difference appeared. These are static code-shape and shared-host
+timing observations, not dynamic counters or proof of causation.
+No policy is automatically enabled. Twelve [stencil evidence checks](../tests/stencil_checks.py)
+and all 29 combined boundary/dot/stencil checks passed. All 118 CTest
+groups passed in five local configurations and coverage; ASan/UBSan
+passed with local leak detection disabled. Coverage remains 96.49%
+line and 92.91% branch; formatting and static analysis passed. See
+[results](../metrics/RESULTS.md#repeated-five-point-stencils) and
+[raw assembly](../metrics/verification/stencil-codegen.json).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
 The extended targets remain open: 361 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
-executions, and the benchmark inventory has 45 of 50 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes and nine repeated dot lengths); all 45 have ten-run Hyperfine cohorts. The earlier exploratory trials are not distinct workloads.
+executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: add matched repeated stencil workloads that exercise neighbor
-loads and edge handling with an independent exact-output oracle; use
-the full ten-run protocol and compare direct and graph paths. Keep
+Keep all experimental paths opt-in. Next: add precision-sensitive stencil differential regressions
+with non-exact finite inputs, signed zeros, subnormals and exceptional
+values. Compare both paths and explicit unroll/SLP options against
+the accepted reference, preserving each cell and boundary. Keep
 investigating the SAXPY short-loop slowdowns separately.
 Do not choose an automatic SLP or unroll policy without reproducible
 profitability and correctness evidence. Do not infer profitability from
