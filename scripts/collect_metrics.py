@@ -45,6 +45,7 @@ from test_inventory import inventory as build_test_inventory
 from matvec_fp_evidence import validate as validate_matvec_fp
 from stencil_fp_evidence import validate as validate_stencil_fp
 from saxpy_runtime_evidence import validate as validate_saxpy_runtime
+from remarks_evidence import validate as validate_remarks
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -967,6 +968,22 @@ def report():
               'only varies compile-time knowledge, not the observed input values. '
               '[Reproduction](../bench/README.md#saxpy-initialization-sensitivity-control) · '
               '[Archive checks](../tests/saxpy_runtime_checks.py).']
+    remark_modes, remark_comparisons, remark_levels = validate_remarks(
+        json.loads((METRICS / 'verification/remarks-locations.json').read_text()), ROOT)
+    lines += ['', '## Source-located optimization remarks', '',
+              f'{remark_modes} focused modes (including an outlined worker), '
+              f'{remark_comparisons} baseline/candidate corpus comparisons, and '
+              f'{remark_levels} optimization-level comparisons were checked. '
+              'The focused SAXPY modes compare LLVM IR, assembly and native binary bytes with '
+              'remarks disabled/enabled and independently verify output. The worker case '
+              'compares LLVM IR and executes the generated callback. Corpus comparisons '
+              'verify identical emitted LLVM IR; level comparisons verify identical LLVM IR '
+              'with remarks off/on at O0–O3. A real pre-change compiler failed on the missing '
+              'initialization-loop anchor. Temporary line metadata is stripped before emission. '
+              'A source-unavailable remark is not an invented location. No new workload or '
+              'timing result is inferred. [Raw record](verification/remarks-locations.json) · '
+              '[Artifact test](../tests/remarks_locations.py) · '
+              '[Archive checks](../tests/remarks_evidence_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

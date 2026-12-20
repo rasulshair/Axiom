@@ -454,3 +454,22 @@ and static timer-window IR show that different schedules remain sensitive
 to setup and code shape. Preserve opt-in SLP/unroll, ordered floating-point
 operations and the accepted direct path until a general policy has broader
 evidence.
+
+
+### Source anchors for optimization remarks
+
+The LLVM loop-vectorization and SLP diagnostics identify the optimized
+function, but inlining can put several original loops inside one function.
+For the existing opt-in `--remarks` mode, emit temporary LLVM line-table
+metadata tied to frontend/graph locations, including the original loop
+for an outlined callback. Save and restore the builder location across
+nested direct lowering. The diagnostic handler reports basename, line and
+column if LLVM retains a location; otherwise it explicitly says unavailable.
+Custom instruction tags would require maintaining a separate provenance
+map through LLVM transformations and cannot reliably identify merged
+instructions. Temporary line metadata uses LLVM's own provenance and is
+stripped before emitting LLVM IR, assembly or native binaries. This is
+not an emitted debugging ABI, and missing remarks or locations do not
+prove that a loop was not optimized. The exact artifact comparisons and
+native output checks are recorded in
+[remarks-locations.json](../metrics/verification/remarks-locations.json).

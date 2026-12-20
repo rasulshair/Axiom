@@ -2,6 +2,8 @@
 
 ## Unreleased · December 20, 2026
 
+- Locate LLVM vectorization diagnostics in the original Axiom source, preserving emitted artifacts and explicitly reporting unavailable locations.
+
 - Compare constant and runtime-dependent SAXPY initialization on seven existing workload shapes, with strict C++, full output checks and captured LLVM code shape.
 
 - Preserve existing native executables after failed links by staging output before replacement; isolate and test real linker failures.

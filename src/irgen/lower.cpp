@@ -3,10 +3,14 @@
 #include "axiom/parallel.hpp"
 #include <algorithm>
 #include <charconv>
+#include <limits>
+#include <llvm/BinaryFormat/Dwarf.h>
+#include <llvm/IR/DIBuilder.h>
 #include <llvm/IR/IRBuilder.h>
 #include <llvm/IR/Intrinsics.h>
 #include <llvm/IR/Module.h>
 #include <llvm/IR/NoFolder.h>
+#include <llvm/Support/Path.h>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -30,6 +34,44 @@ class Lowering {
   Builder b;
   const Options &opts;
   llvm::Function *fn = nullptr;
+  // Line-table metadata exists only while optimization remarks are collected.
+  // It is not a debugger ABI and is stripped before artifacts are emitted.
+  std::unique_ptr<llvm::DIBuilder> debug;
+  llvm::DIFile *debugFile = nullptr;
+  llvm::DebugLoc location(Loc loc) const {
+    if (!debug || !fn->getSubprogram() || loc.line > std::numeric_limits<unsigned>::max() ||
+        loc.column > std::numeric_limits<uint16_t>::max())
+      return {};
+    return llvm::DebugLoc(llvm::DILocation::get(ctx, static_cast<unsigned>(loc.line),
+                                                static_cast<unsigned>(loc.column),
+                                                fn->getSubprogram()));
+  }
+  class SourceLocation {
+    Builder &builder;
+    llvm::DebugLoc saved;
+
+  public:
+    SourceLocation(Builder &b, const llvm::DebugLoc &loc)
+        : builder(b), saved(b.getCurrentDebugLocation()) {
+      builder.SetCurrentDebugLocation(loc);
+    }
+    ~SourceLocation() { builder.SetCurrentDebugLocation(saved); }
+  };
+  void beginDebugFunction(Loc loc) {
+    if (!debug)
+      return;
+    auto line = loc.line <= std::numeric_limits<unsigned>::max()
+                    ? static_cast<unsigned>(loc.line)
+                    : 0U;
+    auto *signature = debug->createSubroutineType(debug->getOrCreateTypeArray({}));
+    auto *scope = debug->createFunction(debugFile, fn->getName(), fn->getName(), debugFile,
+                                        line, signature, line, llvm::DINode::FlagZero,
+                                        llvm::DISubprogram::SPFlagDefinition |
+                                            llvm::DISubprogram::SPFlagOptimized);
+    fn->setSubprogram(scope);
+    b.SetCurrentDebugLocation(location(loc));
+  }
+
   bool hasParallel = false;
   std::vector<ir::ParallelLoop> parallelPlans;
   std::unordered_map<unsigned, Slot> slots;
@@ -215,6 +257,7 @@ class Lowering {
     return fp ? b.CreateFCmpOGE(l, r) : b.CreateICmpSGE(l, r);
   }
   Value *expr(const Node &n) {
+    SourceLocation source(b, location(n.loc));
     switch (n.tag) {
     case Tag::Name:
     case Tag::Index:
@@ -324,6 +367,7 @@ class Lowering {
     b.SetInsertPoint(end);
   }
   void statement(const Node &n) {
+    SourceLocation source(b, location(n.loc));
     switch (n.tag) {
     case Tag::Block: {
       size_t mark = active.size();
@@ -459,6 +503,7 @@ class Lowering {
                           const std::vector<size_t> &refs, llvm::ArrayType *contextType) {
     using ir::Op;
     auto saved = b.saveIP();
+    auto savedLoc = b.getCurrentDebugLocation();
     auto *owner = fn;
     fn = llvm::Function::Create(
         FunctionType::get(b.getVoidTy(), {b.getInt64Ty(), b.getInt64Ty(), b.getPtrTy()},
@@ -466,6 +511,7 @@ class Lowering {
         llvm::Function::InternalLinkage,
         "ax.parallel." + graph.name + "." + std::to_string(plan.header), mod);
     auto *callback = fn;
+    beginDebugFunction(graph.code[graph.starts[plan.header]].loc);
     auto *entry = block("entry"), *head = block("loop.cond"), *work = block("loop.body"),
          *done = block("loop.end");
     b.SetInsertPoint(entry);
@@ -489,6 +535,7 @@ class Lowering {
     values[h] = index;
     for (size_t i = body; i < exit - 4; ++i) {
       const auto &inst = graph.code[i];
+      SourceLocation source(b, location(inst.loc));
       switch (inst.op) {
       case Op::CheckIndex:
         // The proof has established 0<=index<count<=extent for every check.
@@ -517,6 +564,7 @@ class Lowering {
     b.CreateRetVoid();
     fn = owner;
     b.restoreIP(saved);
+    b.SetCurrentDebugLocation(savedLoc);
     return callback;
   }
 
@@ -544,6 +592,7 @@ class Lowering {
                    const std::unordered_set<std::string> &aliases) {
     using ir::Op;
     fn = mod.getFunction("ax." + graph.name);
+    beginDebugFunction(graph.loc);
     if (opts.noInline)
       fn->addFnAttr(llvm::Attribute::NoInline);
     std::vector<BasicBlock *> blocks;
@@ -555,6 +604,7 @@ class Lowering {
     std::vector<std::vector<std::pair<Value *, BasicBlock *>>> incoming(blocks.size());
     for (size_t id = 0; id < blocks.size(); ++id) {
       b.SetInsertPoint(blocks[id]);
+      b.SetCurrentDebugLocation(location(graph.code[graph.starts[id]].loc));
       if (hasParallel) {
         auto plan = std::ranges::find_if(parallelPlans, [&](const auto &p) {
           return p.function == graph.name && p.reason == ir::ParallelReason::Eligible &&
@@ -572,6 +622,7 @@ class Lowering {
       auto end = id + 1 < blocks.size() ? graph.starts[id + 1] : graph.code.size();
       for (size_t i = graph.starts[id]; i < end; ++i) {
         const auto &inst = graph.code[i];
+        b.SetCurrentDebugLocation(location(inst.loc));
         auto operand = [&] { return values[inst.operands[0]]; };
         switch (inst.op) {
         case Op::Param: {
@@ -686,6 +737,7 @@ class Lowering {
   }
   void define(const Function &f) {
     fn = mod.getFunction("ax." + f.name);
+    beginDebugFunction(f.loc);
     if (opts.noInline)
       fn->addFnAttr(llvm::Attribute::NoInline);
     slots.clear();
@@ -730,6 +782,14 @@ public:
         });
       }
     }
+    if (opts.remarks && opts.level) {
+      debug = std::make_unique<llvm::DIBuilder>(mod);
+      debugFile = debug->createFile(llvm::sys::path::filename(opts.input), "");
+      // Internal only: emitted artifacts do not carry debug sections or an
+      // on-disk Debug Info Version module flag.
+      debug->createCompileUnit(llvm::dwarf::DW_LANG_lo_user, debugFile, "Axiom", true, "",
+                               0, "", llvm::DICompileUnit::LineTablesOnly);
+    }
     for (const auto &f : p) {
       std::unordered_set<unsigned> parameters;
       for (const auto &param : f.params)
@@ -754,6 +814,9 @@ public:
     // The native C entry point returns int. Calls inside Axiom still return i64.
     fn = llvm::Function::Create(FunctionType::get(b.getInt32Ty(), false),
                                 llvm::Function::ExternalLinkage, "main", mod);
+    auto main = std::ranges::find_if(p, [](const auto &f) { return f.name == "main"; });
+    if (main != p.end())
+      beginDebugFunction(main->loc);
     b.SetInsertPoint(block("entry"));
     llvm::SmallVector<Value *, 1> args;
     if (hasParallel) {
@@ -767,6 +830,8 @@ public:
     if (hasParallel)
       runtime("ax_team_destroy", b.getVoidTy(), args);
     b.CreateRet(b.CreateTrunc(result, b.getInt32Ty()));
+    if (debug)
+      debug->finalize();
     return true;
   }
 };

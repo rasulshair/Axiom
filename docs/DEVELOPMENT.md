@@ -584,3 +584,19 @@ NaN payload or sign. The intentionally reordered native variant must
 fail the oracle. The archive checks replay the tracked raw evidence,
 not the new file in /tmp. The CTest group reruns the current compiler
 routes independently; the accepted-reference archive is retained.
+
+
+### Locate a vectorization remark
+
+```sh
+build/release/axc bench/kernels/saxpy.ax -O3 --via-ir --remarks --emit-llvm
+```
+
+Optimization remarks go to stderr; emitted IR stays on stdout. With
+optimization enabled, a diagnostic ends in `[source basename:line:column]`
+when LLVM retains its source location, or `[source unavailable]`
+otherwise. These are locations in the original Axiom source, not an
+assertion that a particular optimized instruction maps one-to-one to that
+source. Do not treat absence of a remark as proof of an optimization's
+absence. For exact artifact checks, run
+`ctest --test-dir build/release -R '^remarks_' --output-on-failure`.

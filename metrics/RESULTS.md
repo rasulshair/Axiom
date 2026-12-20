@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 121 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 123 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 121 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.51% of lines and 92.89% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.57% of lines and 92.74% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -110,7 +110,7 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,564 C++ code lines across src/ and include/. Tests have 6322 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,631 C++ code lines across src/ and include/. Tests have 6457 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -118,18 +118,18 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 |include|233|
 |playground|563|
 |runtime|200|
-|scripts|3607|
+|scripts|3711|
 |src/ast|36|
-|src/backend|257|
+|src/backend|265|
 |src/diag|21|
 |src/driver|225|
 |src/ir|1245|
-|src/irgen|748|
+|src/irgen|807|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|6322|
+|tests|6457|
 
 ## Compilation
 
@@ -1165,3 +1165,7 @@ Static LLVM IR operations in the textual window between the two timed clock call
 |2048|runtime|slp-late|0|64|512|128|64|
 
 In particular, constant-folding sensitivity does not imply an input-dependent profitability rule. Grouped shared-host samples and extremely short kernels limit causal conclusions; the runtime guard only varies compile-time knowledge, not the observed input values. [Reproduction](../bench/README.md#saxpy-initialization-sensitivity-control) · [Archive checks](../tests/saxpy_runtime_checks.py).
+
+## Source-located optimization remarks
+
+5 focused modes (including an outlined worker), 56 baseline/candidate corpus comparisons, and 24 optimization-level comparisons were checked. The focused SAXPY modes compare LLVM IR, assembly and native binary bytes with remarks disabled/enabled and independently verify output. The worker case compares LLVM IR and executes the generated callback. Corpus comparisons verify identical emitted LLVM IR; level comparisons verify identical LLVM IR with remarks off/on at O0–O3. A real pre-change compiler failed on the missing initialization-loop anchor. Temporary line metadata is stripped before emission. A source-unavailable remark is not an invented location. No new workload or timing result is inferred. [Raw record](verification/remarks-locations.json) · [Artifact test](../tests/remarks_locations.py) · [Archive checks](../tests/remarks_evidence_checks.py).

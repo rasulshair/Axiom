@@ -1111,6 +1111,31 @@ and coverage; ASan/UBSan passed with local leak detection disabled. Coverage
 was 96.51% source lines and 92.89% branches; formatting and static analysis
 passed.
 
+## Source-located vectorization remarks (December 20 Pacific)
+
+The existing vectorization diagnostics named the inlined caller, which did
+not distinguish a vectorized initialization loop from an ordered kernel.
+The real old compiler fails the new initialization-anchor regression.
+With `--remarks` and optimization enabled, AST and graph lowering now
+attach temporary source-line metadata; the callback takes its original loop
+location. The pass diagnostic includes a source basename, line and column
+or explicitly reports that no location survived. Strip the metadata before
+emitting artifacts; this is not debugger support.
+
+The [raw record](../metrics/verification/remarks-locations.json) captures five
+focused modes, 56 exact emitted IR comparisons against the pre-change
+compiler and 24 across O0–O3 with remarks on/off. The four focused native
+SAXPY paths also compare assembly and binary bytes and run the output
+oracle; the outlined worker emits the same IR and executes the expected
+output. At length 32, initialization vectorization is at line 7:9, ordered
+kernel arithmetic at 2:38 and late kernel vectorization at 2:9. An SLP
+diagnostic may have no surviving location. Seven focused archive checks
+passed. All 123 CTest groups passed across five configurations and
+coverage. ASan/UBSan passed with local leak detection disabled; source-line
+coverage was 96.57% and branch coverage 92.74%. Formatting and static
+analysis passed. A fresh test-disabled build passed the launcher and real
+loopback viewer smoke.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1124,9 +1149,9 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: validate a way to map vectorization
-remarks to particular source loops/IR blocks, and use it to distinguish the
-remaining length-31 SAXPY regression from vectorized initialization. Preserve
+Keep all experimental paths opt-in. Next: expose the source-located optimization remarks in the local inspector,
+without allowing native execution or claiming a source anchor when LLVM
+reports none. Then inspect the remaining length-31 SAXPY regression. Preserve
 ordered arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.
 Do not choose an automatic SLP or unroll policy without reproducible
