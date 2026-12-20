@@ -2,6 +2,7 @@
 #include <llvm/IR/DiagnosticInfo.h>
 #include <llvm/Passes/PassBuilder.h>
 #include <llvm/Target/TargetMachine.h>
+#include <llvm/Transforms/Scalar/LoopUnrollPass.h>
 namespace ax {
 namespace {
 class Remarks final : public llvm::DiagnosticHandler {
@@ -44,7 +45,15 @@ void optimize(llvm::Module &m, llvm::TargetMachine &tm, const Options &o) {
   llvm::FunctionAnalysisManager functions;
   llvm::CGSCCAnalysisManager callGraph;
   llvm::ModuleAnalysisManager modules;
-  llvm::PassBuilder pb(&tm);
+  llvm::PipelineTuningOptions tuning;
+  // Keep the default LLVM schedule for both established compilation paths.
+  if (o.unroll != UnrollPolicy::Default)
+    tuning.LoopUnrolling = false;
+  // LLVM 18 defaults SLP off for this standalone pipeline. Explicitly
+  // enable it only for the opt-in graph experiment.
+  if (o.irSLP)
+    tuning.SLPVectorization = true;
+  llvm::PassBuilder pb(&tm, tuning);
   pb.registerModuleAnalyses(modules);
   pb.registerCGSCCAnalyses(callGraph);
   pb.registerFunctionAnalyses(functions);
@@ -54,6 +63,11 @@ void optimize(llvm::Module &m, llvm::TargetMachine &tm, const Options &o) {
                : o.level == 2 ? llvm::OptimizationLevel::O2
                               : llvm::OptimizationLevel::O3;
   auto pipeline = pb.buildPerModuleDefaultPipeline(level);
+  // Explore unrolling after the existing vectorization pipeline, not a new
+  // Axiom optimization pass. Neither alternative changes the FP contract.
+  if (o.unroll == UnrollPolicy::Late)
+    pipeline.addPass(llvm::createModuleToFunctionPassAdaptor(
+        llvm::LoopUnrollPass(llvm::LoopUnrollOptions(o.level))));
   pipeline.run(m, modules);
 }
 } // namespace ax

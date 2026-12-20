@@ -1,0 +1,36 @@
+{
+  "measured_revision": "ac57c965a4b407dfbcff06399201c1ade8acf6e1",
+  "archives": {
+    "timing": {
+      "recorded_parent": "21cab86b4427a908230d9973e17d2f458671acc9",
+      "source_hashes": {
+        "src/irgen/lower.cpp": "a174087fd183397daac3c511da0ff8c8ce2113354018381511e4a5a867f30f3e",
+        "src/ir/parallel.cpp": "3bc882b00e28339887348c4e7dfdafcb51f0b557780073d53215297037797373",
+        "src/driver/main.cpp": "3401589aeee557682d1fb73d94da2a9ae0d4eb40a766d875db03ce8d47b5bbea",
+        "src/backend/backend.cpp": "cdbbcdb336af624385e8efc49f32d90c34b6a9d6302c1cf8e58df53d1019cb6f",
+        "include/axiom/backend.hpp": "2a39bf53f30c302f532c6d40e4fbf20a019309bdab880539020ecea17fdb8133",
+        "runtime/axiom_parallel.c": "465872a7dd87bf10fd4640d24fe418e4b56ae3dfa42eb7e4d1372e091bb50337",
+        "runtime/axiom_parallel.h": "9901025c3b228f6bbda8a279c5e9d35ba2e37ebcc73cdda0e013401a54b51ed5",
+        "runtime/axiom_rt.c": "aeca0dd21542d98832a3a5f9d85076241e2527ab97edc371ac8e83c03e6c0651",
+        "src/backend/pipeline.cpp": "0064c9fa21dc1045cbd0bd2be13dceb39f11dedc8cfcf14dffa9fbf0dcbe6a60",
+        "bench/measure_parallel.py": "b1f46ff4d3e02126bd472b99b0043ae215e31952118ced8e187f1cad1a62bec2",
+        "bench/measure_compiled_parallel.py": "58022d2e93f9539fb0718250264e970355bd9a0e024fa8b8cb94287c1185342e"
+      }
+    },
+    "race": {
+      "recorded_parent": "21cab86b4427a908230d9973e17d2f458671acc9",
+      "source_hashes": {
+        "src/irgen/lower.cpp": "a174087fd183397daac3c511da0ff8c8ce2113354018381511e4a5a867f30f3e",
+        "src/ir/parallel.cpp": "3bc882b00e28339887348c4e7dfdafcb51f0b557780073d53215297037797373",
+        "src/driver/main.cpp": "3401589aeee557682d1fb73d94da2a9ae0d4eb40a766d875db03ce8d47b5bbea",
+        "src/backend/backend.cpp": "cdbbcdb336af624385e8efc49f32d90c34b6a9d6302c1cf8e58df53d1019cb6f",
+        "include/axiom/backend.hpp": "2a39bf53f30c302f532c6d40e4fbf20a019309bdab880539020ecea17fdb8133",
+        "runtime/axiom_rt.c": "aeca0dd21542d98832a3a5f9d85076241e2527ab97edc371ac8e83c03e6c0651",
+        "runtime/axiom_parallel.c": "465872a7dd87bf10fd4640d24fe418e4b56ae3dfa42eb7e4d1372e091bb50337",
+        "runtime/axiom_parallel.h": "9901025c3b228f6bbda8a279c5e9d35ba2e37ebcc73cdda0e013401a54b51ed5",
+        "tests/parallel_codegen.py": "b7b1d2848ee75bb45a5cee1a4cb7cb544cb866efc9a16c396881506c42f61f6e",
+        "scripts/verify_compiled_parallel.py": "94a481c69f63b641d3fb88462a6659016e6c84d434f622ee7b160b6a54af6c25"
+      }
+    }
+  }
+}

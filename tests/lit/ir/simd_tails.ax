@@ -1,0 +1,59 @@
+fn multiply(a: [f64; 3, 5], b: [f64; 5, 17], c: mut [f64; 3, 17]) {
+    for i in 0..3 {
+        for k in 0..5 {
+            for j in 0..17 { c[i,j] = c[i,j] + a[i,k] * b[k,j]; }
+        }
+    }
+}
+fn scale(a: [f64; 3, 17], b: mut [f64; 3, 17], columns: i64) {
+    for i in 0..3 {
+        for j in 0..columns { b[i,j] = b[i,j] + 2.0*a[i,j]; }
+    }
+}
+fn shift(a: [f64; 17], b: mut [f64; 17]) {
+    for i in 1..17 { b[i] = a[i-1] + 1.0; }
+}
+fn ordered_sum(a: [f64; 17]) -> f64 {
+    let mut total = 0.0;
+    for i in 0..17 { total = total + a[i]; }
+    return total;
+}
+fn main() -> i64 {
+    let mut a: [f64; 3, 5];
+    let mut b: [f64; 5, 17];
+    let mut c: [f64; 3, 17];
+    for i in 0..3 {
+        for k in 0..5 { a[i,k] = ((i*5+k)%7-3) as f64; }
+    }
+    for k in 0..5 {
+        for j in 0..17 { b[k,j] = ((k*17+j)%11-5) as f64; }
+    }
+    multiply(a,b,c);
+    for i in 0..3 {
+        for j in 0..17 { print(c[i,j]); }
+    }
+    let mut d: [f64; 3, 17];
+    for i in 0..3 {
+        for j in 0..17 { d[i,j] = -7.0; }
+    }
+    scale(c,d,17);
+    scale(c,d,17-1);
+    for i in 0..3 {
+        for j in 0..17 { print(d[i,j]); }
+    }
+    let mut x: [f64; 17];
+    let mut y: [f64; 17];
+    for i in 0..17 { x[i]=(i*3-2) as f64; y[i]=(-9) as f64; }
+    shift(x,y);
+    for i in 0..17 { print(y[i]); }
+    shift(x,x);
+    for i in 0..17 { print(x[i]); }
+    for i in 0..17 {
+        if i%4 == 0 { x[i]=1.0e20; }
+        else if i%4 == 2 { x[i]=-1.0e20; }
+        else { x[i]=1.0; }
+    }
+    print(ordered_sum(x));
+    return 0;
+}
+// RUN: python3 %S/../../ir_simd.py %axc %s

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "compiler": "Debian clang version 18.1.8 (18+b1)",
+  "flags": [
+    "-std=c11",
+    "-g",
+    "-O1",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-ffp-contract=off",
+    "-pthread",
+    "-fsanitize=thread",
+    "-I",
+    "runtime"
+  ],
+  "settings": {
+    "TSAN_OPTIONS": "halt_on_error=1"
+  },
+  "returncode": 0,
+  "source_hashes": {
+    "runtime/axiom_parallel.c": "465872a7dd87bf10fd4640d24fe418e4b56ae3dfa42eb7e4d1372e091bb50337",
+    "runtime/axiom_parallel.h": "9901025c3b228f6bbda8a279c5e9d35ba2e37ebcc73cdda0e013401a54b51ed5",
+    "bench/cpp/parallel_dispatch.c": "f7cc56415244e7fef247e183a216a137f18d9b46b1cec11c9c7cbc866d097e94",
+    "bench/measure_parallel.py": "b1f46ff4d3e02126bd472b99b0043ae215e31952118ced8e187f1cad1a62bec2",
+    "tests/parallel_dispatch.py": "1c3e09bca0b242eebf8ed5a211a4cedbd615174c375bece4442d32d7eb3dc924"
+  },
+  "log_sha256": "ac75a6289264255beb2b6fc4819613fb37a4e8600261f319124f72ac1b0e598a"
+}

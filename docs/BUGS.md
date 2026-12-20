@@ -41,3 +41,25 @@ The grammar admits leading zeros in decimal integers. The checker ignores them o
 - Regression test: tests/driver.py
 
 The regression uses temporary files. It checks both existing outputs, all four emission modes and a symbolic link to the source. It also checks that a source named `a.out` can be inspected without writing to it.
+
+### BUG-005 — Experimental graph rejected discarded array references
+- Found by: test
+- Phase: irgen
+- Severity: rejects-valid
+- Minimal repro: `fn main()->i64 { let a:[f64;2]; a; return 0; }` with `--via-ir`
+- Root cause: The experimental statement builder accepted discarded scalar and void expressions only, even though the language admits a discarded array reference. The direct path already accepted it.
+- Fix: Treat the existing typed array-reference expression as an effect-free discard without loading an element or extending its lifetime. See `fix(ir): accept discarded array references and match source diagnostics`.
+- Regression test: tests/lit/ir/array.ax
+
+The graph remains experimental; this defect did not affect the accepted direct compiler. The test checks borrowed and locally owned references, verifies the first access occurs only at the actual element read, and compares native output. The invalid-source suite separately checks matching diagnostics and preserves an existing output file.
+
+### BUG-006 — Failed native linking deleted an existing executable
+- Found by: test
+- Phase: backend
+- Severity: data-loss
+- Minimal repro: Copy the compiler into a scratch directory, place a corrupt `libaxiom_rt.a` beside it, then compile a valid program with `-o` naming an existing file.
+- Root cause: The native linker wrote directly to the requested path and could remove the old file before rejecting an invalid runtime archive.
+- Fix: Link into a uniquely named temporary sibling, remove it on failure, and rename it onto the destination only after a successful link. Reject directories and other special paths; replace output symlinks as paths rather than following their targets.
+- Regression test: tests/native_link.py
+
+[Red/green evidence](../metrics/verification/native-link-regression.json) records the failing baseline and passing candidate test against real isolated linker invocations. The regression also checks missing runtimes, missing linker driver, temporary-file cleanup, and successful replacement. The rename is atomic on a supported local filesystem, not a crash-durability guarantee.

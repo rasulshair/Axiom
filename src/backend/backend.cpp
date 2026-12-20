@@ -17,11 +17,17 @@ namespace ax {
 namespace {
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
-bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d) {
+bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d, bool parallel) {
   auto exe = llvm::sys::fs::getMainExecutable("axc", nullptr);
   fs::path runtime = fs::path(exe).parent_path() / "libaxiom_rt.a";
   if (!fs::exists(runtime)) {
     d.error({}, "missing runtime next to axc");
+    return false;
+  }
+  fs::path parallelRuntime = runtime.parent_path() / "libaxiom_parallel_rt.a";
+  if (parallel && !fs::exists(parallelRuntime)) {
+    d.error({}, "missing experimental parallel runtime next to axc; build with "
+                "AX_PARALLEL_RUNTIME=ON");
     return false;
   }
   auto compiler = llvm::sys::findProgramByName(AX_LINKER);
@@ -29,9 +35,39 @@ bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d) {
     d.error({}, "cannot find C linker driver");
     return false;
   }
-  auto output = fs::absolute(o.output).string();
+  std::error_code ec;
+  const auto output = fs::absolute(o.output, ec);
+  if (ec) {
+    d.error({}, "cannot resolve native output: " + ec.message());
+    return false;
+  }
+  const auto status = fs::symlink_status(output, ec);
+  if (ec && ec != std::errc::no_such_file_or_directory) {
+    d.error({}, "cannot inspect native output: " + ec.message());
+    return false;
+  }
+  if (!ec && fs::exists(status) && !fs::is_regular_file(status) &&
+      !fs::is_symlink(status)) {
+    d.error({}, "native output must be a regular file or a replaceable path");
+    return false;
+  }
+  // A linker may unlink a pre-existing output before it discovers a bad
+  // object or archive. Link into a unique sibling and rename only after
+  // success (same filesystem). POSIX rename replaces a symlink as a path
+  // rather than following it to an unrelated file.
+  llvm::SmallString<128> linked;
+  const auto pattern = output.parent_path() / ".axiom-link-%%%%%%";
+  if (auto error = llvm::sys::fs::createUniqueFile(pattern.native(), linked)) {
+    d.error({}, "cannot create temporary executable: " + error.message());
+    return false;
+  }
+  llvm::FileRemover removeLinked(linked);
   llvm::SmallVector<llvm::StringRef, 10> args = {*compiler, object, runtime.native(),
-                                                 "-lm",     "-o",   output};
+                                                 "-lm",     "-o",   linked};
+  if (parallel) {
+    args.push_back(parallelRuntime.native());
+    args.push_back("-pthread");
+  }
 #ifdef AX_SANITIZED
   args.push_back("-fsanitize=address,undefined");
 #endif
@@ -40,6 +76,11 @@ bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d) {
     d.error({}, "native link failed");
     return false;
   }
+  if (auto error = llvm::sys::fs::rename(linked, output.native())) {
+    d.error({}, "cannot install native executable: " + error.message());
+    return false;
+  }
+  removeLinked.releaseFile();
   return true;
 }
 bool verify(llvm::Module &m, Diagnostics &d) {
@@ -128,7 +169,8 @@ bool compile(const Program &p, const Options &o, Diagnostics &d) {
   llvm::Module module(o.input, ctx);
   module.setTargetTriple(triple);
   module.setDataLayout(machine->createDataLayout());
-  lower(module, p, o);
+  if (!lower(module, p, o, d))
+    return false;
   if (!verify(module, d))
     return false;
   tick("irgen");
@@ -150,7 +192,7 @@ bool compile(const Program &p, const Options &o, Diagnostics &d) {
   if (!write(module, *machine, o, tmp, d))
     return false;
   tick("emit");
-  bool ok = linkRuntime(tmp, o, d);
+  bool ok = linkRuntime(tmp, o, d, module.getFunction("ax_team_create") != nullptr);
   tick("link");
   return ok;
 }

@@ -1,4 +1,576 @@
 Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.LocalElementwise
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.LocalElementwise
+[       OK ] ParallelProof.LocalElementwise (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.ElementwiseWithIndexCast
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.ElementwiseWithIndexCast
+[       OK ] ParallelProof.ElementwiseWithIndexCast (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.DistinctBorrowedArrays
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.DistinctBorrowedArrays
+[       OK ] ParallelProof.DistinctBorrowedArrays (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.RepeatedBorrowedReference
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.RepeatedBorrowedReference
+[       OK ] ParallelProof.RepeatedBorrowedReference (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.ForwardedUncertainReferences
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.ForwardedUncertainReferences
+[       OK ] ParallelProof.ForwardedUncertainReferences (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.ConstantOutputAndRangeBounds
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.ConstantOutputAndRangeBounds
+[       OK ] ParallelProof.ConstantOutputAndRangeBounds (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.DynamicBoundAndRank
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.DynamicBoundAndRank
+[       OK ] ParallelProof.DynamicBoundAndRank (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.ShiftedIndexAndTraps
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.ShiftedIndexAndTraps
+[       OK ] ParallelProof.ShiftedIndexAndTraps (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.RecurrencesAndEffects
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.RecurrencesAndEffects
+[       OK ] ParallelProof.RecurrencesAndEffects (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.UnsupportedControlFlow
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.UnsupportedControlFlow
+[       OK ] ParallelProof.UnsupportedControlFlow (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.EmptyWorkRejected
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.EmptyWorkRejected
+[       OK ] ParallelProof.EmptyWorkRejected (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.IndependentLoops
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.IndependentLoops
+[       OK ] ParallelProof.IndependentLoops (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.VerifiedGraphExposesHeaderSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.VerifiedGraphExposesHeaderSnapshot
+[       OK ] ParallelProof.VerifiedGraphExposesHeaderSnapshot (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.VerifiedUnknownOutsideScalarCapture
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.VerifiedUnknownOutsideScalarCapture
+[       OK ] ParallelProof.VerifiedUnknownOutsideScalarCapture (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.VerifiedNonunitBackEdge
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.VerifiedNonunitBackEdge
+[       OK ] ParallelProof.VerifiedNonunitBackEdge (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ParallelProof.MalformedGraph
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ParallelProof
+[ RUN      ] ParallelProof.MalformedGraph
+[       OK ] ParallelProof.MalformedGraph (0 ms)
+[----------] 1 test from ParallelProof (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ExecuteGraph.WrappingAndSignedRemainder
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ExecuteGraph
+[ RUN      ] ExecuteGraph.WrappingAndSignedRemainder
+[       OK ] ExecuteGraph.WrappingAndSignedRemainder (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ExecuteGraph.TrapsAfterPriorOutput
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ExecuteGraph
+[ RUN      ] ExecuteGraph.TrapsAfterPriorOutput
+[       OK ] ExecuteGraph.TrapsAfterPriorOutput (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ExecuteGraph.ShortCircuitAndEarlyReturn
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ExecuteGraph
+[ RUN      ] ExecuteGraph.ShortCircuitAndEarlyReturn
+[       OK ] ExecuteGraph.ShortCircuitAndEarlyReturn (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ExecuteGraph.LoopBudgetAndChangingState
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ExecuteGraph
+[ RUN      ] ExecuteGraph.LoopBudgetAndChangingState
+[       OK ] ExecuteGraph.LoopBudgetAndChangingState (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ExecuteGraph.DetectSemanticDifferenceInValidGraphs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ExecuteGraph
+[ RUN      ] ExecuteGraph.DetectSemanticDifferenceInValidGraphs
+[       OK ] ExecuteGraph.DetectSemanticDifferenceInValidGraphs (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ExecuteGraph.CompareAllPasses
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ExecuteGraph
+[ RUN      ] ExecuteGraph.CompareAllPasses
+[       OK ] ExecuteGraph.CompareAllPasses (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ExecuteArrays.IndependentSourceModel
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ExecuteArrays
+[ RUN      ] ExecuteArrays.IndependentSourceModel
+[       OK ] ExecuteArrays.IndependentSourceModel (0 ms)
+[----------] 1 test from ExecuteArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = ExecuteArrays.DetectArrayDataChange
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ExecuteArrays
+[ RUN      ] ExecuteArrays.DetectArrayDataChange
+[       OK ] ExecuteArrays.DetectArrayDataChange (0 ms)
+[----------] 1 test from ExecuteArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Constants.RejectInvalidGraph
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Constants
+[ RUN      ] Constants.RejectInvalidGraph
+[       OK ] Constants.RejectInvalidGraph (0 ms)
+[----------] 1 test from Constants (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Constants.ParameterAndReturnedArm
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Constants
+[ RUN      ] Constants.ParameterAndReturnedArm
+[       OK ] Constants.ParameterAndReturnedArm (0 ms)
+[----------] 1 test from Constants (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Constants.UnknownLogicalJoin
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Constants
+[ RUN      ] Constants.UnknownLogicalJoin
+[       OK ] Constants.UnknownLogicalJoin (0 ms)
+[----------] 1 test from Constants (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Constants.PreserveBareNegativeLiteralAndDoubleNegation
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Constants
+[ RUN      ] Constants.PreserveBareNegativeLiteralAndDoubleNegation
+[       OK ] Constants.PreserveBareNegativeLiteralAndDoubleNegation (0 ms)
+[----------] 1 test from Constants (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Constants.PreserveTextDistinctionAtJoins
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Constants
+[ RUN      ] Constants.PreserveTextDistinctionAtJoins
+[       OK ] Constants.PreserveTextDistinctionAtJoins (0 ms)
+[----------] 1 test from Constants (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Constants
+[ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (36 ms)
+[----------] 1 test from Constants (36 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (36 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Constants.KeepSnapshotAcrossBackEdge
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Constants
+[ RUN      ] Constants.KeepSnapshotAcrossBackEdge
+[       OK ] Constants.KeepSnapshotAcrossBackEdge (0 ms)
+[----------] 1 test from Constants (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.RejectUnreachableBlock
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.RejectUnreachableBlock
+[       OK ] Liveness.RejectUnreachableBlock (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.RewriteBeforeRead
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.RewriteBeforeRead
+[       OK ] Liveness.RewriteBeforeRead (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.BothArmsKillOldValue
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.BothArmsKillOldValue
+[       OK ] Liveness.BothArmsKillOldValue (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.BackEdgeCarriesOnlyReadOnNextIteration
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.BackEdgeCarriesOnlyReadOnNextIteration
+[       OK ] Liveness.BackEdgeCarriesOnlyReadOnNextIteration (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.TrapClassification
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.TrapClassification
+[       OK ] Liveness.TrapClassification (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.CallsConservativelyMayTrap
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.CallsConservativelyMayTrap
+[       OK ] Liveness.CallsConservativelyMayTrap (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.ClockReadSurvivesDeadStore
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.ClockReadSurvivesDeadStore
+[       OK ] Liveness.ClockReadSurvivesDeadStore (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.VoidCallsRemainPotentiallyTrapping
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.VoidCallsRemainPotentiallyTrapping
+[       OK ] Liveness.VoidCallsRemainPotentiallyTrapping (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.RejectUnsupportedWithoutPartialOutput
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.RejectUnsupportedWithoutPartialOutput
+[       OK ] Liveness.RejectUnsupportedWithoutPartialOutput (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = Liveness.CompareForwardPathsWithBackwardFacts
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Liveness
+[ RUN      ] Liveness.CompareForwardPathsWithBackwardFacts
+[       OK ] Liveness.CompareForwardPathsWithBackwardFacts (0 ms)
+[----------] 1 test from Liveness (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = DeadStores.RemapRemovedBlockHeadAndOperands
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DeadStores
+[ RUN      ] DeadStores.RemapRemovedBlockHeadAndOperands
+[       OK ] DeadStores.RemapRemovedBlockHeadAndOperands (0 ms)
+[----------] 1 test from DeadStores (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = DeadStores.KeepTrapAndLoopCarriedValue
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DeadStores
+[ RUN      ] DeadStores.KeepTrapAndLoopCarriedValue
+[       OK ] DeadStores.KeepTrapAndLoopCarriedValue (0 ms)
+[----------] 1 test from DeadStores (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = DeadStores.RejectInvalidInputBeforeRewriting
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DeadStores
+[ RUN      ] DeadStores.RejectInvalidInputBeforeRewriting
+[       OK ] DeadStores.RejectInvalidInputBeforeRewriting (0 ms)
+[----------] 1 test from DeadStores (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
 Note: Google Test filter = IR.DefinitionOrder
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
@@ -51,12 +623,12 @@ Note: Google Test filter = IR.Terminator
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
-Note: Google Test filter = IR.UnsupportedOperandsPreserveShortCircuit
+Note: Google Test filter = IR.ShortCircuitGuardsDivision
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 1 test from IR
-[ RUN      ] IR.UnsupportedOperandsPreserveShortCircuit
-[       OK ] IR.UnsupportedOperandsPreserveShortCircuit (0 ms)
+[ RUN      ] IR.ShortCircuitGuardsDivision
+[       OK ] IR.ShortCircuitGuardsDivision (0 ms)
 [----------] 1 test from IR (0 ms total)
 
 [----------] Global test environment tear-down
@@ -103,13 +675,312 @@ Note: Google Test filter = IR.ComparisonOperands
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
-Note: Google Test filter = IR.UnsupportedSourceForms
+Note: Google Test filter = IR.BranchTargets
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 1 test from IR
-[ RUN      ] IR.UnsupportedSourceForms
-[       OK ] IR.UnsupportedSourceForms (0 ms)
+[ RUN      ] IR.BranchTargets
+[       OK ] IR.BranchTargets (0 ms)
 [----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.BlockBoundaries
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.BlockBoundaries
+[       OK ] IR.BlockBoundaries (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.Dominance
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.Dominance
+[       OK ] IR.Dominance (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.JoinArguments
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.JoinArguments
+[       OK ] IR.JoinArguments (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.PlainContinuation
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.PlainContinuation
+[       OK ] IR.PlainContinuation (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.UnsupportedArmDoesNotPrintAPrefix
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.UnsupportedArmDoesNotPrintAPrefix
+[       OK ] IR.UnsupportedArmDoesNotPrintAPrefix (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.BackEdgeRequiresDominatingHeader
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.BackEdgeRequiresDominatingHeader
+[       OK ] IR.BackEdgeRequiresDominatingHeader (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.BackEdgeCannotBypassJoinArguments
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.BackEdgeCannotBypassJoinArguments
+[       OK ] IR.BackEdgeCannotBypassJoinArguments (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.SlotAndValueOperandsAreDistinct
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.SlotAndValueOperandsAreDistinct
+[       OK ] IR.SlotAndValueOperandsAreDistinct (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.PrintIsAnEffect
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.PrintIsAnEffect
+[       OK ] IR.PrintIsAnEffect (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.VerifiedGraphAccess
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.VerifiedGraphAccess
+[       OK ] IR.VerifiedGraphAccess (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IR.GeneratedLogicInputs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IR
+[ RUN      ] IR.GeneratedLogicInputs
+[       OK ] IR.GeneratedLogicInputs (0 ms)
+[----------] 1 test from IR (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRBuiltins.RejectInvalidSignatures
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRBuiltins
+[ RUN      ] IRBuiltins.RejectInvalidSignatures
+[       OK ] IRBuiltins.RejectInvalidSignatures (0 ms)
+[----------] 1 test from IRBuiltins (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.DiscardReferenceWithoutLoad
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.DiscardReferenceWithoutLoad
+[       OK ] IRArrays.DiscardReferenceWithoutLoad (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.VerifyCheckedShapeAndMutability
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.VerifyCheckedShapeAndMutability
+[       OK ] IRArrays.VerifyCheckedShapeAndMutability (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.RejectInconsistentOwnership
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.RejectInconsistentOwnership
+[       OK ] IRArrays.RejectInconsistentOwnership (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.RejectMismatchedJoinAndBackEdge
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.RejectMismatchedJoinAndBackEdge
+[       OK ] IRArrays.RejectMismatchedJoinAndBackEdge (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRArrays.VerifyReferenceArguments
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRArrays
+[ RUN      ] IRArrays.VerifyReferenceArguments
+[       OK ] IRArrays.VerifyReferenceArguments (0 ms)
+[----------] 1 test from IRArrays (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRCalls.VerifyCalleeAndSignature
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRCalls
+[ RUN      ] IRCalls.VerifyCalleeAndSignature
+[       OK ] IRCalls.VerifyCalleeAndSignature (0 ms)
+[----------] 1 test from IRCalls (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRCalls.RequireNativeEntrySignature
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRCalls
+[ RUN      ] IRCalls.RequireNativeEntrySignature
+[       OK ] IRCalls.RequireNativeEntrySignature (0 ms)
+[----------] 1 test from IRCalls (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRCalls.RejectDuplicateSymbols
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRCalls
+[ RUN      ] IRCalls.RejectDuplicateSymbols
+[       OK ] IRCalls.RejectDuplicateSymbols (0 ms)
+[----------] 1 test from IRCalls (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRCalls.PreserveGraphAndVerifyAfterPasses
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRCalls
+[ RUN      ] IRCalls.PreserveGraphAndVerifyAfterPasses
+[       OK ] IRCalls.PreserveGraphAndVerifyAfterPasses (0 ms)
+[----------] 1 test from IRCalls (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRProcedures.VoidCallAndReturnHaveNoValue
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRProcedures
+[ RUN      ] IRProcedures.VoidCallAndReturnHaveNoValue
+[       OK ] IRProcedures.VoidCallAndReturnHaveNoValue (0 ms)
+[----------] 1 test from IRProcedures (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+
+Running main() from ./googletest/src/gtest_main.cc
+Note: Google Test filter = IRProcedures.RejectValueOnVoidReturn
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IRProcedures
+[ RUN      ] IRProcedures.RejectValueOnVoidReturn
+[       OK ] IRProcedures.RejectValueOnVoidReturn (0 ms)
+[----------] 1 test from IRProcedures (0 ms total)
 
 [----------] Global test environment tear-down
 [==========] 1 test from 1 test suite ran. (0 ms total)
@@ -334,13 +1205,17 @@ type7.ax PASS
 type8.ax PASS
 type9.ax PASS
 
--- Testing: 25 tests, 2 workers --
-Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
+-- Testing: 41 tests, 2 workers --
+Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 0.71s
+Testing Time: 16.62s
 
-Total Discovered Tests: 25
-  Passed: 25 (100.00%)
+Total Discovered Tests: 41
+  Passed: 41 (100.00%)
+
+PASS worker bounds, exact partition, repeated dispatch, overflow-sized ranges, independent teams, rejected reentry/overlap, partial setup rollback, allocation/condition fallback and teardown
+
+PASS nine full-output dispatch cases and eight rejected argument cases
 
 branches.ax ['-O0'] PASS
 branches.ax ['-O3'] PASS
@@ -357,6 +1232,15 @@ fit.ax ['-O2', '--unchecked'] PASS
 matmul.ax ['-O0'] PASS
 matmul.ax ['-O3'] PASS
 matmul.ax ['-O2', '--unchecked'] PASS
+matvec.ax ['-O0'] PASS
+matvec.ax ['-O3'] PASS
+matvec.ax ['-O2', '--unchecked'] PASS
+mean.ax ['-O0'] PASS
+mean.ax ['-O3'] PASS
+mean.ax ['-O2', '--unchecked'] PASS
+parallel.ax ['-O0'] PASS
+parallel.ax ['-O3'] PASS
+parallel.ax ['-O2', '--unchecked'] PASS
 
 PASS examples branches -O0
 PASS examples branches -O1
@@ -383,6 +1267,21 @@ PASS examples matmul -O1
 PASS examples matmul -O2 --no-fold
 PASS examples matmul -O3 --no-dce
 PASS examples matmul -O3 --unchecked -march=native
+PASS examples matvec -O0
+PASS examples matvec -O1
+PASS examples matvec -O2 --no-fold
+PASS examples matvec -O3 --no-dce
+PASS examples matvec -O3 --unchecked -march=native
+PASS examples mean -O0
+PASS examples mean -O1
+PASS examples mean -O2 --no-fold
+PASS examples mean -O3 --no-dce
+PASS examples mean -O3 --unchecked -march=native
+PASS examples parallel -O0
+PASS examples parallel -O1
+PASS examples parallel -O2 --no-fold
+PASS examples parallel -O3 --no-dce
+PASS examples parallel -O3 --unchecked -march=native
 PASS bench/kernels dot -O0
 PASS bench/kernels dot -O1
 PASS bench/kernels dot -O2 --no-fold
@@ -414,7 +1313,79 @@ PASS bench/kernels sum -O2 --no-fold
 PASS bench/kernels sum -O3 --no-dce
 PASS bench/kernels sum -O3 --unchecked -march=native
 
+PASS examples branches -O0 --via-ir
+PASS examples branches -O0 --via-ir --ir-cprop
+PASS examples branches -O0 --via-ir --ir-dse
+PASS examples branches -O3 --via-ir --ir-cprop --ir-dse
+PASS examples branches -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples dot -O0 --via-ir
+PASS examples dot -O0 --via-ir --ir-cprop
+PASS examples dot -O0 --via-ir --ir-dse
+PASS examples dot -O3 --via-ir --ir-cprop --ir-dse
+PASS examples dot -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples factorial -O0 --via-ir
+PASS examples factorial -O0 --via-ir --ir-cprop
+PASS examples factorial -O0 --via-ir --ir-dse
+PASS examples factorial -O3 --via-ir --ir-cprop --ir-dse
+PASS examples factorial -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples fit -O0 --via-ir
+PASS examples fit -O0 --via-ir --ir-cprop
+PASS examples fit -O0 --via-ir --ir-dse
+PASS examples fit -O3 --via-ir --ir-cprop --ir-dse
+PASS examples fit -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples matmul -O0 --via-ir
+PASS examples matmul -O0 --via-ir --ir-cprop
+PASS examples matmul -O0 --via-ir --ir-dse
+PASS examples matmul -O3 --via-ir --ir-cprop --ir-dse
+PASS examples matmul -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples matvec -O0 --via-ir
+PASS examples matvec -O0 --via-ir --ir-cprop
+PASS examples matvec -O0 --via-ir --ir-dse
+PASS examples matvec -O3 --via-ir --ir-cprop --ir-dse
+PASS examples matvec -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples mean -O0 --via-ir
+PASS examples mean -O0 --via-ir --ir-cprop
+PASS examples mean -O0 --via-ir --ir-dse
+PASS examples mean -O3 --via-ir --ir-cprop --ir-dse
+PASS examples mean -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples parallel -O0 --via-ir
+PASS examples parallel -O0 --via-ir --ir-cprop
+PASS examples parallel -O0 --via-ir --ir-dse
+PASS examples parallel -O3 --via-ir --ir-cprop --ir-dse
+PASS examples parallel -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS bench/kernels dot -O0 --via-ir
+PASS bench/kernels dot -O0 --via-ir --ir-cprop
+PASS bench/kernels dot -O0 --via-ir --ir-dse
+PASS bench/kernels dot -O3 --via-ir --ir-cprop --ir-dse
+PASS bench/kernels dot -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS bench/kernels matmul -O0 --via-ir
+PASS bench/kernels matmul -O0 --via-ir --ir-cprop
+PASS bench/kernels matmul -O0 --via-ir --ir-dse
+PASS bench/kernels matmul -O3 --via-ir --ir-cprop --ir-dse
+PASS bench/kernels matmul -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS bench/kernels max -O0 --via-ir
+PASS bench/kernels max -O0 --via-ir --ir-cprop
+PASS bench/kernels max -O0 --via-ir --ir-dse
+PASS bench/kernels max -O3 --via-ir --ir-cprop --ir-dse
+PASS bench/kernels max -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS bench/kernels saxpy -O0 --via-ir
+PASS bench/kernels saxpy -O0 --via-ir --ir-cprop
+PASS bench/kernels saxpy -O0 --via-ir --ir-dse
+PASS bench/kernels saxpy -O3 --via-ir --ir-cprop --ir-dse
+PASS bench/kernels saxpy -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS bench/kernels stencil -O0 --via-ir
+PASS bench/kernels stencil -O0 --via-ir --ir-cprop
+PASS bench/kernels stencil -O0 --via-ir --ir-dse
+PASS bench/kernels stencil -O3 --via-ir --ir-cprop --ir-dse
+PASS bench/kernels stencil -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS bench/kernels sum -O0 --via-ir
+PASS bench/kernels sum -O0 --via-ir --ir-cprop
+PASS bench/kernels sum -O0 --via-ir --ir-dse
+PASS bench/kernels sum -O3 --via-ir --ir-cprop --ir-dse
+PASS bench/kernels sum -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+
 Driver modes and diagnostics PASS
+Native link failure isolation, output preservation and replacement PASS
 Checked trap a[0, 3] PASS
 Checked trap a[1, -1] PASS
 Checked trap a[2, 0] PASS
@@ -422,18 +1393,352 @@ Checked trap a[-1, 0] PASS
 Checked trap -9223372036854775808 % -1 PASS
 Checked trap 5 % 0 PASS
 
-........
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='direct-o0' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='graph-o0' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='direct-checked' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='direct-unchecked' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='graph-checked' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='graph-unchecked' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=True route='direct-o0' input=db05e8cbf8c3c53ac3335a7c03b6a21357657c912ae50d57e7d479db063bd28a output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=True route='graph-o0' input=db05e8cbf8c3c53ac3335a7c03b6a21357657c912ae50d57e7d479db063bd28a output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=True route='direct-checked' input=db05e8cbf8c3c53ac3335a7c03b6a21357657c912ae50d57e7d479db063bd28a output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=True route='direct-unchecked' input=db05e8cbf8c3c53ac3335a7c03b6a21357657c912ae50d57e7d479db063bd28a output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=True route='graph-checked' input=db05e8cbf8c3c53ac3335a7c03b6a21357657c912ae50d57e7d479db063bd28a output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='ordinary' tiled=True route='graph-unchecked' input=db05e8cbf8c3c53ac3335a7c03b6a21357657c912ae50d57e7d479db063bd28a output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=False route='direct-o0' input=164c8e6b2036c280a72ba8fad8b2e08a36c7242542690b58ee7a4f95a1d87885 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=False route='graph-o0' input=164c8e6b2036c280a72ba8fad8b2e08a36c7242542690b58ee7a4f95a1d87885 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=False route='direct-checked' input=164c8e6b2036c280a72ba8fad8b2e08a36c7242542690b58ee7a4f95a1d87885 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=False route='direct-unchecked' input=164c8e6b2036c280a72ba8fad8b2e08a36c7242542690b58ee7a4f95a1d87885 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=False route='graph-checked' input=164c8e6b2036c280a72ba8fad8b2e08a36c7242542690b58ee7a4f95a1d87885 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=False route='graph-unchecked' input=164c8e6b2036c280a72ba8fad8b2e08a36c7242542690b58ee7a4f95a1d87885 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=True route='direct-o0' input=717113b38381e8aecf7c6b60acb4604e79d57dd51afa96b13333fbbcacc90e8d output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=True route='graph-o0' input=717113b38381e8aecf7c6b60acb4604e79d57dd51afa96b13333fbbcacc90e8d output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=True route='direct-checked' input=717113b38381e8aecf7c6b60acb4604e79d57dd51afa96b13333fbbcacc90e8d output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=True route='direct-unchecked' input=717113b38381e8aecf7c6b60acb4604e79d57dd51afa96b13333fbbcacc90e8d output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=True route='graph-checked' input=717113b38381e8aecf7c6b60acb4604e79d57dd51afa96b13333fbbcacc90e8d output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=1 tile=4 pattern='cancellation' tiled=True route='graph-unchecked' input=717113b38381e8aecf7c6b60acb4604e79d57dd51afa96b13333fbbcacc90e8d output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=False route='direct-o0' input=5c40a0b46560f0f0026e10a96aa4c17cc454e828db71a00a1341577b71c7ea58 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=False route='graph-o0' input=5c40a0b46560f0f0026e10a96aa4c17cc454e828db71a00a1341577b71c7ea58 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=False route='direct-checked' input=5c40a0b46560f0f0026e10a96aa4c17cc454e828db71a00a1341577b71c7ea58 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=False route='direct-unchecked' input=5c40a0b46560f0f0026e10a96aa4c17cc454e828db71a00a1341577b71c7ea58 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=False route='graph-checked' input=5c40a0b46560f0f0026e10a96aa4c17cc454e828db71a00a1341577b71c7ea58 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=False route='graph-unchecked' input=5c40a0b46560f0f0026e10a96aa4c17cc454e828db71a00a1341577b71c7ea58 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=True route='direct-o0' input=dcb6db867c6d88e9d12d234d67bf674053b406e271d2effea7bfbe86535b3b20 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=True route='graph-o0' input=dcb6db867c6d88e9d12d234d67bf674053b406e271d2effea7bfbe86535b3b20 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=True route='direct-checked' input=dcb6db867c6d88e9d12d234d67bf674053b406e271d2effea7bfbe86535b3b20 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=True route='direct-unchecked' input=dcb6db867c6d88e9d12d234d67bf674053b406e271d2effea7bfbe86535b3b20 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=True route='graph-checked' input=dcb6db867c6d88e9d12d234d67bf674053b406e271d2effea7bfbe86535b3b20 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='ordinary' tiled=True route='graph-unchecked' input=dcb6db867c6d88e9d12d234d67bf674053b406e271d2effea7bfbe86535b3b20 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=False route='direct-o0' input=12d96555c1bed4d19d8ecd54ce5af37b67f5c6168b0f410f7dae9fad9745452a output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=False route='graph-o0' input=12d96555c1bed4d19d8ecd54ce5af37b67f5c6168b0f410f7dae9fad9745452a output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=False route='direct-checked' input=12d96555c1bed4d19d8ecd54ce5af37b67f5c6168b0f410f7dae9fad9745452a output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=False route='direct-unchecked' input=12d96555c1bed4d19d8ecd54ce5af37b67f5c6168b0f410f7dae9fad9745452a output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=False route='graph-checked' input=12d96555c1bed4d19d8ecd54ce5af37b67f5c6168b0f410f7dae9fad9745452a output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=False route='graph-unchecked' input=12d96555c1bed4d19d8ecd54ce5af37b67f5c6168b0f410f7dae9fad9745452a output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=True route='direct-o0' input=0e2f75dcf32a64b9bf1502efe13983b000830951cdb6ac02bca0ae7738eb554e output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=True route='graph-o0' input=0e2f75dcf32a64b9bf1502efe13983b000830951cdb6ac02bca0ae7738eb554e output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=True route='direct-checked' input=0e2f75dcf32a64b9bf1502efe13983b000830951cdb6ac02bca0ae7738eb554e output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=True route='direct-unchecked' input=0e2f75dcf32a64b9bf1502efe13983b000830951cdb6ac02bca0ae7738eb554e output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=True route='graph-checked' input=0e2f75dcf32a64b9bf1502efe13983b000830951cdb6ac02bca0ae7738eb554e output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=3 tile=1 pattern='cancellation' tiled=True route='graph-unchecked' input=0e2f75dcf32a64b9bf1502efe13983b000830951cdb6ac02bca0ae7738eb554e output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=False route='direct-o0' input=8894d0949c1aa2a94f3dfb3b196fe146fae119a2be5a16fd90897c07059dd19c output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=False route='graph-o0' input=8894d0949c1aa2a94f3dfb3b196fe146fae119a2be5a16fd90897c07059dd19c output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=False route='direct-checked' input=8894d0949c1aa2a94f3dfb3b196fe146fae119a2be5a16fd90897c07059dd19c output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=False route='direct-unchecked' input=8894d0949c1aa2a94f3dfb3b196fe146fae119a2be5a16fd90897c07059dd19c output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=False route='graph-checked' input=8894d0949c1aa2a94f3dfb3b196fe146fae119a2be5a16fd90897c07059dd19c output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=False route='graph-unchecked' input=8894d0949c1aa2a94f3dfb3b196fe146fae119a2be5a16fd90897c07059dd19c output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=True route='direct-o0' input=13b4b8b604d816f234d7f5033639feea0426261fcb361830370d6964b7ce7182 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=True route='graph-o0' input=13b4b8b604d816f234d7f5033639feea0426261fcb361830370d6964b7ce7182 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=True route='direct-checked' input=13b4b8b604d816f234d7f5033639feea0426261fcb361830370d6964b7ce7182 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=True route='direct-unchecked' input=13b4b8b604d816f234d7f5033639feea0426261fcb361830370d6964b7ce7182 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=True route='graph-checked' input=13b4b8b604d816f234d7f5033639feea0426261fcb361830370d6964b7ce7182 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='ordinary' tiled=True route='graph-unchecked' input=13b4b8b604d816f234d7f5033639feea0426261fcb361830370d6964b7ce7182 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=False route='direct-o0' input=e3624724904d25265103359c3d117913be59b2795cdd5865c2d9420fc169b989 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=False route='graph-o0' input=e3624724904d25265103359c3d117913be59b2795cdd5865c2d9420fc169b989 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=False route='direct-checked' input=e3624724904d25265103359c3d117913be59b2795cdd5865c2d9420fc169b989 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=False route='direct-unchecked' input=e3624724904d25265103359c3d117913be59b2795cdd5865c2d9420fc169b989 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=False route='graph-checked' input=e3624724904d25265103359c3d117913be59b2795cdd5865c2d9420fc169b989 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=False route='graph-unchecked' input=e3624724904d25265103359c3d117913be59b2795cdd5865c2d9420fc169b989 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=True route='direct-o0' input=67a6f11091511928b1535070c5c46396bf1600fbf5c052d9df799ad9a386aaed output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=True route='graph-o0' input=67a6f11091511928b1535070c5c46396bf1600fbf5c052d9df799ad9a386aaed output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=True route='direct-checked' input=67a6f11091511928b1535070c5c46396bf1600fbf5c052d9df799ad9a386aaed output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=True route='direct-unchecked' input=67a6f11091511928b1535070c5c46396bf1600fbf5c052d9df799ad9a386aaed output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=True route='graph-checked' input=67a6f11091511928b1535070c5c46396bf1600fbf5c052d9df799ad9a386aaed output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=7 tile=3 pattern='cancellation' tiled=True route='graph-unchecked' input=67a6f11091511928b1535070c5c46396bf1600fbf5c052d9df799ad9a386aaed output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=False route='direct-o0' input=84b34bd66abd27b4b191eb36b535a1b2d2ed6647f1f5fe0394f4bec44a5f603d output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=False route='graph-o0' input=84b34bd66abd27b4b191eb36b535a1b2d2ed6647f1f5fe0394f4bec44a5f603d output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=False route='direct-checked' input=84b34bd66abd27b4b191eb36b535a1b2d2ed6647f1f5fe0394f4bec44a5f603d output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=False route='direct-unchecked' input=84b34bd66abd27b4b191eb36b535a1b2d2ed6647f1f5fe0394f4bec44a5f603d output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=False route='graph-checked' input=84b34bd66abd27b4b191eb36b535a1b2d2ed6647f1f5fe0394f4bec44a5f603d output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=False route='graph-unchecked' input=84b34bd66abd27b4b191eb36b535a1b2d2ed6647f1f5fe0394f4bec44a5f603d output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=True route='direct-o0' input=0ecd8abe273a687da52341c8c8e96c4788011a87d83508eafb9096434c9e8545 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=True route='graph-o0' input=0ecd8abe273a687da52341c8c8e96c4788011a87d83508eafb9096434c9e8545 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=True route='direct-checked' input=0ecd8abe273a687da52341c8c8e96c4788011a87d83508eafb9096434c9e8545 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=True route='direct-unchecked' input=0ecd8abe273a687da52341c8c8e96c4788011a87d83508eafb9096434c9e8545 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=True route='graph-checked' input=0ecd8abe273a687da52341c8c8e96c4788011a87d83508eafb9096434c9e8545 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='ordinary' tiled=True route='graph-unchecked' input=0ecd8abe273a687da52341c8c8e96c4788011a87d83508eafb9096434c9e8545 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=False route='direct-o0' input=030f8572509a066c4d2e551e8f872e1bf5dbd3602a1cedeff33fd7428948420c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=False route='graph-o0' input=030f8572509a066c4d2e551e8f872e1bf5dbd3602a1cedeff33fd7428948420c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=False route='direct-checked' input=030f8572509a066c4d2e551e8f872e1bf5dbd3602a1cedeff33fd7428948420c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=False route='direct-unchecked' input=030f8572509a066c4d2e551e8f872e1bf5dbd3602a1cedeff33fd7428948420c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=False route='graph-checked' input=030f8572509a066c4d2e551e8f872e1bf5dbd3602a1cedeff33fd7428948420c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=False route='graph-unchecked' input=030f8572509a066c4d2e551e8f872e1bf5dbd3602a1cedeff33fd7428948420c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=True route='direct-o0' input=1329d1aff5138fdf4770afd02235bf863279a10187bb40b5b514be7cf0d0ee8c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=True route='graph-o0' input=1329d1aff5138fdf4770afd02235bf863279a10187bb40b5b514be7cf0d0ee8c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=True route='direct-checked' input=1329d1aff5138fdf4770afd02235bf863279a10187bb40b5b514be7cf0d0ee8c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=True route='direct-unchecked' input=1329d1aff5138fdf4770afd02235bf863279a10187bb40b5b514be7cf0d0ee8c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=True route='graph-checked' input=1329d1aff5138fdf4770afd02235bf863279a10187bb40b5b514be7cf0d0ee8c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=8 tile=4 pattern='cancellation' tiled=True route='graph-unchecked' input=1329d1aff5138fdf4770afd02235bf863279a10187bb40b5b514be7cf0d0ee8c output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=False route='direct-o0' input=14268b72325074218eae77ce12a8efa7d19edaa791c0afa2e43c5ecba736966a output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=False route='graph-o0' input=14268b72325074218eae77ce12a8efa7d19edaa791c0afa2e43c5ecba736966a output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=False route='direct-checked' input=14268b72325074218eae77ce12a8efa7d19edaa791c0afa2e43c5ecba736966a output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=False route='direct-unchecked' input=14268b72325074218eae77ce12a8efa7d19edaa791c0afa2e43c5ecba736966a output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=False route='graph-checked' input=14268b72325074218eae77ce12a8efa7d19edaa791c0afa2e43c5ecba736966a output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=False route='graph-unchecked' input=14268b72325074218eae77ce12a8efa7d19edaa791c0afa2e43c5ecba736966a output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=True route='direct-o0' input=20e1bfbb0c3da74d625e6b6b7427940bdd7d75fed42621e6137afd0958964574 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=True route='graph-o0' input=20e1bfbb0c3da74d625e6b6b7427940bdd7d75fed42621e6137afd0958964574 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=True route='direct-checked' input=20e1bfbb0c3da74d625e6b6b7427940bdd7d75fed42621e6137afd0958964574 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=True route='direct-unchecked' input=20e1bfbb0c3da74d625e6b6b7427940bdd7d75fed42621e6137afd0958964574 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=True route='graph-checked' input=20e1bfbb0c3da74d625e6b6b7427940bdd7d75fed42621e6137afd0958964574 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='ordinary' tiled=True route='graph-unchecked' input=20e1bfbb0c3da74d625e6b6b7427940bdd7d75fed42621e6137afd0958964574 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=False route='direct-o0' input=ee7dad441c10d5dd42fba4794608cd984d6af803d8bfb56232a4f3888144080e output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=False route='graph-o0' input=ee7dad441c10d5dd42fba4794608cd984d6af803d8bfb56232a4f3888144080e output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=False route='direct-checked' input=ee7dad441c10d5dd42fba4794608cd984d6af803d8bfb56232a4f3888144080e output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=False route='direct-unchecked' input=ee7dad441c10d5dd42fba4794608cd984d6af803d8bfb56232a4f3888144080e output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=False route='graph-checked' input=ee7dad441c10d5dd42fba4794608cd984d6af803d8bfb56232a4f3888144080e output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=False route='graph-unchecked' input=ee7dad441c10d5dd42fba4794608cd984d6af803d8bfb56232a4f3888144080e output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=True route='direct-o0' input=b0068fc3e4c903d8561b6f91256d235ceba1700bd27b62bda452c453b348832b output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=True route='graph-o0' input=b0068fc3e4c903d8561b6f91256d235ceba1700bd27b62bda452c453b348832b output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=True route='direct-checked' input=b0068fc3e4c903d8561b6f91256d235ceba1700bd27b62bda452c453b348832b output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=True route='direct-unchecked' input=b0068fc3e4c903d8561b6f91256d235ceba1700bd27b62bda452c453b348832b output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=True route='graph-checked' input=b0068fc3e4c903d8561b6f91256d235ceba1700bd27b62bda452c453b348832b output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling n=17 tile=5 pattern='cancellation' tiled=True route='graph-unchecked' input=b0068fc3e4c903d8561b6f91256d235ceba1700bd27b62bda452c453b348832b output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS tiling oracle rejects ordinary mutation
+PASS tiling oracle rejects cancellation mutation
+
+PASS row-k n=1 tile=4 pattern='ordinary' route='direct-o0' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='graph-o0' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='direct-checked' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='direct-unchecked' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='graph-checked' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='ordinary' route='graph-unchecked' input=afe0b687bd0b0c795f386758f881e10ad008721cfcb4a636bb19c45b86313bfd output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+PASS row-k n=1 tile=4 pattern='cancellation' route='direct-o0' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='graph-o0' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='direct-checked' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='direct-unchecked' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='graph-checked' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=1 tile=4 pattern='cancellation' route='graph-unchecked' input=1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20 output=702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113
+PASS row-k n=3 tile=1 pattern='ordinary' route='direct-o0' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='graph-o0' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='direct-checked' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='direct-unchecked' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='graph-checked' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='ordinary' route='graph-unchecked' input=b32f4e2cfaa23b78b8e3f1b313a48813ec1cb61d8e0149240a837f58da4abaf0 output=a7bbc7749d4d4b9be4cd601c5fea336ac08bfb795803b68dd521859de7ffb407
+PASS row-k n=3 tile=1 pattern='cancellation' route='direct-o0' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='graph-o0' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='direct-checked' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='direct-unchecked' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='graph-checked' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=3 tile=1 pattern='cancellation' route='graph-unchecked' input=1a5b8b056ece089af1dae495cb4316be0c4810ca811bbbdb5c7550f285d2d01f output=7d3a934266fe064bfcc8cd26803b6e52e20f130cc25feed661876bbe7713ab04
+PASS row-k n=7 tile=3 pattern='ordinary' route='direct-o0' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='graph-o0' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='direct-checked' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='direct-unchecked' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='graph-checked' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='ordinary' route='graph-unchecked' input=9235689789318119b912f8ef312d48e5dee01d6281bd76c3cdc052188cc55019 output=db3143eca78fdf5243b677cee0b3f6ff7c983ccad92ce634aa2ba59c86bc527e
+PASS row-k n=7 tile=3 pattern='cancellation' route='direct-o0' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='graph-o0' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='direct-checked' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='direct-unchecked' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='graph-checked' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=7 tile=3 pattern='cancellation' route='graph-unchecked' input=1b31983d69844c83e84754eaccfe64ea2bed463728a62d6c3f0cd1bf3f0116a3 output=33871e9a650a632821d0e1f7197c3620343efbeb9f2c5c934ab296fc6c35722d
+PASS row-k n=8 tile=4 pattern='ordinary' route='direct-o0' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='graph-o0' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='direct-checked' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='direct-unchecked' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='graph-checked' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='ordinary' route='graph-unchecked' input=b1f2bfaf8b590fe7ec33a14ea8ded239d12131b6aa53dad7f960b394f6e386a6 output=8b834a77d215de80715e81ca62733b54e0e372ab7f6e96404c0ceacf463509a8
+PASS row-k n=8 tile=4 pattern='cancellation' route='direct-o0' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='graph-o0' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='direct-checked' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='direct-unchecked' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='graph-checked' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=8 tile=4 pattern='cancellation' route='graph-unchecked' input=3847636b39d903d8f921eb2d7a5f1e7bea724ad47ab57c92aeef38bcba264bad output=992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5
+PASS row-k n=17 tile=5 pattern='ordinary' route='direct-o0' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='graph-o0' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='direct-checked' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='direct-unchecked' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='graph-checked' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='ordinary' route='graph-unchecked' input=f0d6d2e8da7addafdd5b3a2f3f7690a1ccb8ae87303e952d19a2395f5cf5b395 output=5b0caa504f0be02dad7711e2505eddb75aec31fe11e1b3381e72cc2187b6a56a
+PASS row-k n=17 tile=5 pattern='cancellation' route='direct-o0' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='graph-o0' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='direct-checked' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='direct-unchecked' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='graph-checked' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+PASS row-k n=17 tile=5 pattern='cancellation' route='graph-unchecked' input=f0fcacd36a4c93aa2a7cad907ef1c790a6cc142c38c14dcd312fb1eef7c3e223 output=e00b16ef1cffcfdb18c010264e0af78c64c884c2da951fe01ffce896f8ce7a22
+
+PASS outlined loops across worker counts, full output oracle, serial dependency and trap cases
+
+PASS 56 distinct generated programs across 5 native modes; exact full outputs and trap diagnostics
+
+..............
 ----------------------------------------------------------------------
-Ran 8 tests in 0.997s
+Ran 14 tests in 1.228s
+
+OK
+
+PASS inspect-only candidate and rejection diagnostics, edited native outputs, safe output handling
+
+Constant propagation graph and native comparisons PASS
+
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 3.650s
+
+OK
+
+PASS simd extent=1 route=direct-o0 values=9
+PASS simd extent=1 route=direct-avx2 values=9
+PASS simd extent=1 route=graph-o0 values=9
+PASS simd extent=1 route=graph-avx2 values=9
+PASS simd extent=1 route=graph-avx2-unchecked values=9
+PASS simd extent=1 route=graph-native values=9
+PASS simd extent=3 route=direct-o0 values=25
+PASS simd extent=3 route=direct-avx2 values=25
+PASS simd extent=3 route=graph-o0 values=25
+PASS simd extent=3 route=graph-avx2 values=25
+PASS simd extent=3 route=graph-avx2-unchecked values=25
+PASS simd extent=3 route=graph-native values=25
+PASS simd extent=4 route=direct-o0 values=33
+PASS simd extent=4 route=direct-avx2 values=33
+PASS simd extent=4 route=graph-o0 values=33
+PASS simd extent=4 route=graph-avx2 values=33
+PASS simd extent=4 route=graph-avx2-unchecked values=33
+PASS simd extent=4 route=graph-native values=33
+PASS simd extent=5 route=direct-o0 values=41
+PASS simd extent=5 route=direct-avx2 values=41
+PASS simd extent=5 route=graph-o0 values=41
+PASS simd extent=5 route=graph-avx2 values=41
+PASS simd extent=5 route=graph-avx2-unchecked values=41
+PASS simd extent=5 route=graph-native values=41
+PASS simd extent=7 route=direct-o0 values=57
+PASS simd extent=7 route=direct-avx2 values=57
+PASS simd extent=7 route=graph-o0 values=57
+PASS simd extent=7 route=graph-avx2 values=57
+PASS simd extent=7 route=graph-avx2-unchecked values=57
+PASS simd extent=7 route=graph-native values=57
+PASS simd extent=8 route=direct-o0 values=65
+PASS simd extent=8 route=direct-avx2 values=65
+PASS simd extent=8 route=graph-o0 values=65
+PASS simd extent=8 route=graph-avx2 values=65
+PASS simd extent=8 route=graph-avx2-unchecked values=65
+PASS simd extent=8 route=graph-native values=65
+PASS simd extent=9 route=direct-o0 values=73
+PASS simd extent=9 route=direct-avx2 values=73
+PASS simd extent=9 route=graph-o0 values=73
+PASS simd extent=9 route=graph-avx2 values=73
+PASS simd extent=9 route=graph-avx2-unchecked values=73
+PASS simd extent=9 route=graph-native values=73
+PASS simd extent=17 route=direct-o0 values=137
+PASS simd extent=17 route=direct-avx2 values=137
+PASS simd extent=17 route=graph-o0 values=137
+PASS simd extent=17 route=graph-avx2 values=137
+PASS simd extent=17 route=graph-avx2-unchecked values=137
+PASS simd extent=17 route=graph-native values=137
+PASS simd extent=33 route=direct-o0 values=265
+PASS simd extent=33 route=direct-avx2 values=265
+PASS simd extent=33 route=graph-o0 values=265
+PASS simd extent=33 route=graph-avx2 values=265
+PASS simd extent=33 route=graph-avx2-unchecked values=265
+PASS simd extent=33 route=graph-native values=265
+PASS simd extent=65 route=direct-o0 values=521
+PASS simd extent=65 route=direct-avx2 values=521
+PASS simd extent=65 route=graph-o0 values=521
+PASS simd extent=65 route=graph-avx2 values=521
+PASS simd extent=65 route=graph-avx2-unchecked values=521
+PASS simd extent=65 route=graph-native values=521
+PASS simd codegen extent=65 route=graph-avx2-unchecked width=4 alignment=8 ordered-reduction=scalar
+PASS 56 distinct existing generated parallel oracles with explicit SLP
+PASS explicit SLP numerical cases, strict FP, traps, SIMD dependence oracles, parallel and launcher
+
+PASS explicit unroll policies, checked and unchecked numerical cases, strict FP, trap and launcher
+
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+
+PASS rectangular f64 3x1 rounding column=False 10 modes
+PASS rectangular f64 3x1 rounding column=True 10 modes
+PASS rectangular f64 7x4 special column=False 10 modes
+PASS rectangular f64 7x4 special column=True 10 modes
+PASS rectangular f64 5x9 tail column=False 10 modes
+PASS rectangular f64 5x9 tail column=True 10 modes
+PASS ordered matvec oracle rejects reversed native reduction
+
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.005s
+
+OK
+
+PASS precision stencil 1x1 cancellation, 1 steps, 12 modes
+PASS precision stencil 1x2 zero, 2 steps, 12 modes
+PASS precision stencil 2x3 subnormal, 2 steps, 12 modes
+PASS precision stencil 3x7 exceptional, 3 steps, 12 modes
+PASS precision stencil 3x8 mixed, 2 steps, 12 modes
+PASS precision stencil 4x9 tail, 4 steps, 12 modes
+PASS precision stencil oracle rejects reordered native neighbor addition
+
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.018s
+
+OK
+
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.101s
+
+OK
+
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.181s
+
+OK
+
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.074s
+
+OK
+
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.152s
+
+OK
+
+.............................
+----------------------------------------------------------------------
+Ran 29 tests in 0.783s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.133s
+Ran 14 tests in 0.084s
+
+OK
+
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.131s
 
 OK
 
 Inventory order, record preservation and failed scan recovery PASS
 
-Relocated compiler, runtime and example PASS
+Relocated compiler, runtime, fit and rectangular matvec examples PASS

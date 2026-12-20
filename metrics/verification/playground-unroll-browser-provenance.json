@@ -1,0 +1,19 @@
+{
+  "measured_revision": "5dd90b762b2160b586ea7aca86d1e3525f13941f",
+  "recorded_parent": "922ebc8d6004b8b00f0a2a37c30db40af659f0e1",
+  "source_hashes": {
+    "playground/__init__.py": "59f17a72e727588dfc97e35580c24fe9ddd7e288e983ad03c7b710dc6d6a2537",
+    "playground/server.py": "b5a812f1afbd6d9bd82622393d2164bfb930a4f7bf73418a757f318a7233e3fa",
+    "playground/index.html": "d4ee856028ef776c93f3abd8eb0ba32046c898fac2b60f99a1682ff8c043176b",
+    "playground/style.css": "0a5993def109dd151769f61524d40647f52563bff9e309a75b1f83532efdbc77",
+    "playground/app.js": "4689e461d51fc9744108b7876d6074346ab90708a058aa07cf03d9c64d2180a3",
+    "tests/playground_browser.py": "852f2907d0fa41cffa73691b270c5308e46227e33047147f7f5ae1bba5af8047",
+    "tests/playground.py": "35f955b936ca9cad806c6ddaf71a84f50e0352c911134ca315286dd2e2eea329",
+    "scripts/record_playground.py": "00fd4848c1baf8fe153a4edadabe58995928c5e28affeb923ddb5fa529c7bd7d",
+    "examples/mean.ax": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+    "examples/parallel.ax": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+    "examples/fit.ax": "cb26572c665abd1785fed8c7441211336191d3678f71b4c8c76cf65f839d11bf",
+    "tests/playground_unroll_browser.py": "75b2b983edb3b588188e36e0db1478821c473b4cce0f7553252af1e673407e66",
+    "bench/boundary_bench.py": "91ff194b9f2fcdba207e3f70c113a576017fbe27899a0b457a004042fe79777e"
+  }
+}

@@ -1,13 +1,31 @@
 """Compare Axiom at several settings with an independently compiled C++ reference."""
+import argparse
 import math
 import pathlib
 import re
 import subprocess
-import sys
 import tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-axc,ref=sys.argv[1:3]
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('axc')
+parser.add_argument('reference')
+parser.add_argument('--graph',action='store_true')
+parser.add_argument('--parallel-reference',type=pathlib.Path)
+parser.add_argument('--matvec-reference',type=pathlib.Path)
+args=parser.parse_args()
+axc,ref=args.axc,args.reference
+parallel_ref=args.parallel_reference or pathlib.Path(ref).with_name('parallel_example_reference')
+matvec_ref=args.matvec_reference or pathlib.Path(ref).with_name('matvec_example_reference')
 flags=[['-O0'], ['-O1'], ['-O2','--no-fold'], ['-O3','--no-dce'], ['-O3','--unchecked','-march=native']]
+if args.graph:
+    flags = [
+        ['-O0', '--via-ir'],
+        ['-O0', '--via-ir', '--ir-cprop'],
+        ['-O0', '--via-ir', '--ir-dse'],
+        ['-O3', '--via-ir', '--ir-cprop', '--ir-dse'],
+        ['-O3', '--via-ir', '--ir-cprop', '--ir-dse', '--unchecked', '-march=native'],
+    ]
+
 def run(args):
     return subprocess.check_output(args,text=True,timeout=30).splitlines()
 def compare(name,actual,expected):
@@ -24,7 +42,8 @@ with tempfile.TemporaryDirectory() as temp:
             path=pathlib.Path(temp)/src.name
             if example:
                 path=src
-                expected=run([ref,'example',src.stem])
+                special = {'parallel':parallel_ref, 'matvec':matvec_ref}
+                expected=run([special[src.stem]]) if src.stem in special else run([ref,'example',src.stem])
             else:
                 n=41
                 original=src.read_text()

@@ -1,5 +1,6 @@
 """Exercise CLI modes and verify both error paths and generated artifacts."""
 import os,pathlib,subprocess,sys,tempfile
+from native_link import verify as verify_native_link
 axc=pathlib.Path(sys.argv[1]).resolve()
 src=pathlib.Path(__file__).parents[1]/'bench/kernels/saxpy.ax'
 def run(*args, status=0, **options):
@@ -9,6 +10,10 @@ def run(*args, status=0, **options):
     return p
 assert 'Usage' in run('--help').stderr
 run('--invalid',status=1)
+for flags in ([], ['--via-ir', '--check'], ['--dump-liveness']):
+    for option in ('--ir-dse', '--ir-cprop'):
+        failure = run(src, option, *flags, status=1)
+        assert option + ' requires' in failure.stderr and not failure.stdout
 run('--check',src)
 run('does-not-exist.ax',status=1)
 run(src,'-o',src,status=1)
@@ -48,6 +53,35 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     assert launch('check', src).stdout == ''
     assert 'define ' in launch('ir', src, '-O0').stdout
     assert 'main:' in launch('asm', src, '-O2').stdout
+    mean = root / 'examples' / 'mean.ax'
+    expected = mean.with_suffix('.out').read_text()
+    assert launch('run', mean, '--via-ir').stdout == expected
+    assert launch('run', mean, '-O3', '--via-ir').stdout == expected
+    assert 'print %' in launch('graph', mean).stdout
+    constant = work / 'constant.ax'
+    constant.write_text('fn main()->i64 {let mut x=3; print(x); return 0;}')
+    assert ' = load ' in launch('graph', constant).stdout
+    assert ' = load ' not in launch('graph', constant, '--ir-cprop').stdout
+    assert launch('run', constant, '--ir-dse', '--via-ir', '-O0', '--ir-cprop').stdout == '3\n'
+    launch('run', constant, '--ir-cprop', status=2)
+    launch('graph', constant, '--ir-cprop', '--ir-cprop', status=2)
+    launch('check', constant, '--ir-dse', status=2)
+    launch('live', constant, '--ir-cprop', status=2)
+    constant.unlink()
+    flow = root / 'tests/lit/ir/liveness.ax'
+    assert 'dead stores={%12}' in launch('live', flow).stdout
+    launch('live', flow, '--via-ir', status=2)
+    launch('live', flow, '-O2', status=2)
+    assert 'call void @ax_print_f64' in launch('ir', mean, '--via-ir', '-O0').stdout
+    assert 'ax_print_i64' in launch('asm', mean, '-O3', '--via-ir').stdout
+    for options in [('--via-ir', '--via-ir'), ('-O1', '-O0'), ('--via-ir', '--unchecked')]:
+        launch('run', mean, *options, status=2)
+    launch('graph', mean, '-O1', status=2)
+    launch('check', mean, '--via-ir', status=2)
+    reference = root / 'tests/lit/ir/array.ax'
+    assert launch('run', reference, '--via-ir', '--ir-dse', '--ir-cprop').stdout == '8\n'
+    assert launch('run', reference).stdout == '8\n'
+    assert not list(work.glob('axiom.*'))
     local = work/'my data.ax'
     local.write_text((root/'examples/fit.ax').read_text())
     sentinel = work/'a.out'
@@ -91,6 +125,8 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     assert sentinel.read_text() == 'preserve me'
     assert set(work.iterdir()) == {local, sentinel}
 print('Driver modes and diagnostics PASS')
+
+verify_native_link(axc)
 
 # Treat the exit status, source coordinate and message as part of the runtime
 # diagnostic. A signal or sanitizer abort must never count as the expected trap.

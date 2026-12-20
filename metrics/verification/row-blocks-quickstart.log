@@ -1,0 +1,13 @@
+Fresh Debian 13 quick-start build from explicit-tiling verification; generated row/k-blocked ordinary 3-by-3 tile 2
+Matrix output (duration omitted):
+5
+8
+6
+17
+29
+21
+1
+8
+15
+main:
+PASS exact expected matrix and assembly inspection

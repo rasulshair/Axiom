@@ -1,7 +1,69 @@
 # Changelog
 
+## Unreleased · December 20, 2026
+
+- Preserve existing native executables after failed links by staging output before replacement; isolate and test real linker failures.
+
+- Add precision-sensitive stencil differential checks and matched dot-product and stencil benchmark cohorts, with independent numerical oracles.
+
+## Unreleased · December 19, 2026
+
+- Expose explicit LLVM SLP and the rectangular matrix-vector example in the local inspection-only playground.
+
+- Check rectangular matrix-vector evaluation order, separate multiply/add rounding, signed zero, infinities and NaNs on direct and opt-in graph paths.
+
+- Add an editable, installable rectangular matrix-vector example and nine matched matrix-vector workloads comparing loop order and explicit SLP.
+
+- Add graph-only opt-in LLVM SLP vectorization at O2/O3, with separate loop-schedule controls, numerical differential checks and paired evidence.
+
+- Compare automatic-duration C++ array objects against vector storage and retain executable code-size evidence for the existing boundary workloads.
+
+- Expose explicit LLVM unroll scheduling in the local inspection viewer, with invalid combinations disabled and no native execution endpoint.
+
+- Add opt-in LLVM loop scheduling for controlled numerical comparisons; preserve default code generation and report regressions alongside improvements.
+
+- Add matched repeated SAXPY boundary measurements across four languages, checked and unchecked native paths, and full-output replay against the accepted compiler and an independent oracle.
+
+## Unreleased · December 18, 2026
+
+- Compare [generated independent and dependent kernels](DEVELOPMENT.md#generated-native-parallel-differential) across five native modes, including exact signed zeros and checked index diagnostics.
+
+- Add the [local compiler playground](PLAYGROUND.md): editable examples, actual typed IR and control-flow edges, source-mapped instructions and errors, scalar-pass inspection, and LLVM IR/assembly. Native execution stays outside the viewer.
+
+- Add explicit [native parallel lowering](IR.md#running-independent-kernels-with-an-explicit-worker-count) for narrowly proven independent loops, with bounded reusable teams, serial fallback, instrumented callback checks and measured requested-worker comparisons.
+
+- Inspect [independent loop candidates](IR.md#inspecting-independent-loops) and conservative serial rejection reasons without generating parallel code.
+
+- Measure [explicit matrix tiling and full-width inner loops](../metrics/RESULTS.md#explicit-matrix-tiling-experiment), preserving arithmetic order and adverse timings.
+- Add a separate [bounded synchronous worker team](DESIGN.md#bounded-worker-team-prototype) with serial fallback, race checks, and lifetime constraints.
+- Compare [creation, cold and reused numerical dispatch](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch) outside the compiler. Record all requested worker counts, including regressions.
+
+## Unreleased · December 17, 2026
+
+- Experimental graph support for fixed-shape array references, ordered bounds checks and verified local ownership.
+
+
+- Support [scalar procedures and discarded expressions](IR.md#procedures-and-discarded-values) without dropping returns, traps or effects.
+- Support [scalar math built-ins and the clock](IR.md#working-with-scalar-math) using the same LLVM operations as direct lowering.
+- Limit retained constant facts to values that may be used across block boundaries; verify preservation of loop snapshots.
+- Compile [scalar calls and recursion](IR.md#calling-another-scalar-function) in the opt-in graph with program-level signature verification.
+- Add opt-in scalar constant propagation across branches and loops, with independent native and graph comparisons.
+- Compare bounded generated integer and Boolean executions before and after both scalar passes; keep native verification separate.
+
 ## Unreleased · December 16, 2026
 
+- Check [generated control flow](DEVELOPMENT.md#generated-control-flow) with a forward search independent of the liveness worklist.
+- Validate [scalar comparisons and timing records](../metrics/RESULTS.md#experimental-scalar-graphs) during report replay.
+- Remove [unread scalar writes](IR.md#comparing-dead-stores) with the optional `--ir-dse` pass while preserving traps and printed output.
+- Inspect [live scalar slots](IR.md#inspecting-live-scalar-slots) across branches and loops with `./axiom live`.
+- Compile [nested scalar loops](IR.md#following-nested-loops) with checked back edges. Compare both native paths with the accepted reference.
+- Track [mutable scalar bindings](IR.md#following-a-mutable-binding) across branches and preserve earlier reads.
+- Inspect typed operations with `./axiom graph` and select the graph for `run`, `ir` and `asm` with `--via-ir`.
+- Run an [editable running mean](IR.md#updating-a-running-mean) and print scalar values through either native path.
+- Compile [forward scalar graphs](IR.md#running-the-graph) with `--via-ir` and compare their native results and traps with direct lowering.
+- Compare [generated Boolean programs](DEVELOPMENT.md#generated-boolean-programs) with their verified control-flow graphs under sanitizers.
+- Inspect [nested conditionals and early returns](IR.md#following-an-early-return) in the experimental dump.
+- Show [short-circuit control flow](IR.md#following-a-short-circuit) in typed dumps and verify definitions on every incoming path.
 - Check [typed comparisons](IR.md#reading-comparisons) against LLVM predicates and native behavior with NaN.
 - Inspect [typed scalar instructions](IR.md) with the experimental `--dump-ir` option.
 - Pin the [verified reference compiler](ACCEPTANCE.md) and validate build records during report replay.

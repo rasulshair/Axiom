@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "compiler_revision": "fac5e55b131a81a78ce89b822ec6c8f39d4a8464",
+  "binary_sha256": "b57c064bcc955441b0b9d7cb975960b953805f31191688823104b1e28461d2bb",
+  "archive_sha256": "02462c78270eeda09f20d3beb3dd6f336ec19406e4e8af986659cb1dc05a9f1a",
+  "log_sha256": "3fa39e8c01009e8cef95a454ae71ecf9f40af312edc404d4dc88ef81b32a3221",
+  "command": [
+    "build/fuzz/fuzz_array",
+    "build/array-corpus-replay",
+    "-runs=0",
+    "-max_len=16",
+    "-timeout=10",
+    "-print_final_stats=1"
+  ],
+  "returncode": 0,
+  "corpus_files": 813,
+  "executions": 814,
+  "asan": "halt_on_error=1:detect_leaks=0",
+  "ubsan": "halt_on_error=1:print_stacktrace=1",
+  "included_in_campaign_totals": false
+}

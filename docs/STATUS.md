@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 16, 2026, Pacific time · v1.0 reference compiler verified · opt-in scalar IR inspection**
+**December 20, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -101,8 +101,998 @@ The [GCC release job](https://github.com/rasulshair/Axiom/actions/runs/497807964
 
 The [comparison fixture](../tests/lit/ir/comparisons.ax) checks the new typed predicates and existing LLVM predicates. [Verifier tests](../tests/unit/ir.cpp) reject mixed types, Boolean ordering, non-Boolean results and missing operands. The [native reference](../tests/lit/run/unordered.ax) produced the expected results for NaN, signed zero and negative integers at O0 and O3 with the accepted compiler and the new build. The Ubuntu minimal installation passed the comparison walkthrough. The typed dump remains inspection-only.
 
-All 30 CTest groups passed in each [matrix configuration](../metrics/verification/matrix.json) and the coverage build. [Coverage](../metrics/coverage.txt) reached 96.06% of lines and 93.33% of branches. No local sanitizer or project clang-tidy diagnostics appeared. Local leak detection remained disabled. All 48 benchmark executable hashes still matched the accepted compiler. No new benchmark cases or fuzz executions are counted for these checks.
+At `2458e75`, all 30 CTest groups passed in each [matrix configuration](https://github.com/rasulshair/Axiom/blob/2458e75fd90eb327376884707a9ba7180e071ced/metrics/verification/matrix.json) and the coverage build. [Coverage](https://github.com/rasulshair/Axiom/blob/2458e75fd90eb327376884707a9ba7180e071ced/metrics/coverage.txt) reached 96.06% of lines and 93.33% of branches. No local sanitizer or project clang-tidy diagnostics appeared. Local leak detection remained disabled. All 48 benchmark executable hashes still matched the accepted compiler. No new benchmark cases or fuzz executions are counted for these checks.
 
-## Next objective
+## Short-circuit control flow
 
-Introduce typed basic blocks and explicit conditional branches for short-circuit Boolean expressions. Verify that every block ends with a terminator and every target exists. Keep the experimental path opt-in and compare skipped traps with the direct compiler.
+The scalar dump landed in [PR #5](https://github.com/rasulshair/Axiom/pull/5) at `26510ea`. The [four main jobs](https://github.com/rasulshair/Axiom/actions/runs/49782357512) passed. The [new block representation](IR.md#following-a-short-circuit) preserves skipped operands of `&&` and `||`. The [test walker](../tests/ir_logic.py) matched all eight Boolean input combinations against the source expression and native code at O0 and O3. [Graph tests](../tests/unit/ir.cpp) reject malformed targets, invalid joins and values unavailable on the selected path.
+
+At `4af3e3c`, the [matrix](https://github.com/rasulshair/Axiom/blob/4af3e3c2f54228def3d74c406d6c376cac65f4ce/metrics/verification/matrix.json) and coverage build each passed 34 CTest groups. Local ASan and UBSan passed with leak detection off. [Line and branch coverage](../metrics/coverage.txt) reached 96.18% and 93.42%. [Static analysis](../metrics/analysis.json) found no project diagnostics. The 48 native benchmark binaries still matched `d0daefd`. A fresh Ubuntu 24.04.5 userspace ran the example without a trap, then changing the guard produced the expected division error at line 5, column 26. The test walker only understands the fixture operations. Native execution still uses direct lowering.
+
+## Conditional returns
+
+The [return fixture](../tests/lit/ir/returns.ax) computes the same truth table using early returns, nested conditionals and fallthrough paths. The [walker](../tests/ir_logic.py) checked every combination against both the reference expression and native execution. Changing the guard on a skipped division in the Ubuntu walkthrough produced the expected error at line 10, column 24. The direct LLVM path remains the reference. General loops and mutable bindings are still unsupported by the dump.
+
+At `38f6a1c`, the [matrix](https://github.com/rasulshair/Axiom/blob/38f6a1cdb5e92aa88c4dc3e1652610fc55b606b9/metrics/verification/matrix.json) and coverage build passed 36 groups each. Clang-tidy flagged an oversized internal enum. The [quality check](../metrics/analysis.json) passed after narrowing its representation and all configurations passed again. Local ASan and UBSan reported no errors with leak detection off. [Coverage](../metrics/coverage.txt) was 96.55% of lines and 93.97% of branches. The 48 native binary comparisons were unchanged.
+
+## Generated control-flow checks
+
+The [logic fuzzer](../tests/fuzz/logic.cpp) builds well-typed conditions and compares their expected answers to paths in the verified graph. Its [record](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/fuzz-logic-20261216T111813Z.json) and [raw log](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/fuzz-logic-20261216T111813Z.log.gz) show 831,947 executions without a crash or sanitizer finding. The [collector tests](../tests/campaigns.py) reject mismatched seeds, input directories and source-corpus options. The [five archived runs](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/RESULTS.md#fuzz-campaigns) cover 17,835,156 source inputs and 831,947 generated inputs, including repeats.
+
+The [verification matrix](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/verification/matrix.json) and coverage build passed 38 groups each. [Coverage](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/coverage.txt) reached 96.56% of lines and 94.12% of branches. The local sanitizer runs disabled leak detection. [Static analysis](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/analysis.json), formatting and a minimal Ubuntu install passed. All 48 [binary hashes](https://github.com/rasulshair/Axiom/blob/62cb7365403522c014d20ae7b6cc8193e684190e/metrics/verification/native-binaries.sha256) matched the reference. The 216 release checks do not establish 1,000 distinct tests. The extended targets of 500 million fuzz executions and 50 comparable benchmarks remain open, with 12 measured benchmark cases.
+
+[PR #6](https://github.com/rasulshair/Axiom/pull/6) awaits merge clearance. The [push](https://github.com/rasulshair/Axiom/actions/runs/49784256739) and [pull request](https://github.com/rasulshair/Axiom/actions/runs/49784265707) checks passed at `38f6a1c`. Check the latest head again before merging.
+
+## Native execution of forward graphs
+
+The [experimental route](IR.md#running-the-graph) now compiles verified scalar graphs to LLVM with `--via-ir`. The [differential tests](../tests/ir_native.py) compare successful exits and exact division and remainder diagnostics at O0 and O3. They check that rejecting unsupported control flow leaves an existing output intact. [Instruction checks](../tests/lit/ir/native.ax) exercise actual LLVM predecessors at a Boolean join after a checked division.
+
+The [matrix](https://github.com/rasulshair/Axiom/blob/271e722d9d33fe5bd3f2ed614fbddb3e1bf54b3c/metrics/verification/matrix.json) and coverage build passed 38 test groups each. The release inventory reports 217 checks. [Coverage](https://github.com/rasulshair/Axiom/blob/271e722d9d33fe5bd3f2ed614fbddb3e1bf54b3c/metrics/coverage.txt) measured 96.69% of lines and 94.63% of branches. Formatting, [static analysis](https://github.com/rasulshair/Axiom/blob/271e722d9d33fe5bd3f2ed614fbddb3e1bf54b3c/metrics/analysis.json) and local ASan and UBSan passed with leak detection off. All 48 direct-path [binary hashes](https://github.com/rasulshair/Axiom/blob/271e722d9d33fe5bd3f2ed614fbddb3e1bf54b3c/metrics/verification/native-binaries.sha256) still matched the reference. These measurements do not establish performance of the new path.
+
+A clean Ubuntu 24.04.5 userspace passed the editable line fit, relocation and the [graph walkthrough](IR.md#running-the-graph). Both paths reported a division error at line 14, column 22 for the edited guard at O0 and O3. This was a local workflow check. No independent usage feedback was available. The [baseline review](ACCEPTANCE.md) stands. Forward scalar graphs still exclude calls, mutable state, loops and arrays.
+
+## Observable scalar output
+
+All [push](https://github.com/rasulshair/Axiom/actions/runs/49786974716) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49786982898) checks passed on the first opt-in LLVM emitter at `271e722`. The [running mean](IR.md#updating-a-running-mean) now prints an integer, a double and a Boolean. A clean Ubuntu install produced `4`, `5.5`, `true` on both paths. Editing the new reading to 6 produced `4`, `4.5`, `false`. The [trap fixture](../tests/lit/ir/output.ax) and [native tests](../tests/ir_native.py) check skipped branches, signed zero, earlier prints and suppression of effects after a trap.
+
+The [matrix](../metrics/verification/matrix.json) and coverage build passed 39 groups each. The 227 release checks include multiple settings per example. [Coverage](../metrics/coverage.txt) reached 96.67% of lines and 94.50% of branches. Formatting, static analysis and ASan and UBSan passed with local leak detection off. The 48 benchmark executables on the default route still matched the reference. The [timed suite](../bench/README.md#measured-revisions) predates this example. No new benchmark or fuzz run is counted here.
+
+## Launcher comparison
+
+The [launcher](../axiom) now accepts `graph` for a pre-optimization dump and `--via-ir` for native execution, LLVM IR and assembly. The [driver tests](../tests/driver.py) exercise both option orders, duplicate and incompatible options, a rejected program and cleanup outside the checkout. The [clean Ubuntu check](../tests/quickstart.sh) passed with a path containing spaces, the edited mean, generated code and installation relocation. This resolves an observed launcher limitation. No user report or independent adoption evidence was available.
+
+All 39 groups passed in each [configuration](../metrics/verification/matrix.json) and the coverage build, including local ASan and UBSan with leak detection disabled. The [source coverage](../metrics/coverage.txt) was 96.67% of lines and 94.50% of branches. Compiler and runtime sources did not change. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
+## Native comparison reliability
+
+The launcher [push](https://github.com/rasulshair/Axiom/actions/runs/49788014006) passed but the [PR run](https://github.com/rasulshair/Axiom/actions/runs/49788026183) failed in Clang debug at `6bd26d6`. A test reused an executable as a marker. Holding its path busy reproduced the error. [Separate output paths](DEVELOPMENT.md#native-test-output-paths) passed the same experiment. The [test](../tests/ir_native.py) still checks exact output, trap locations and preservation of a preexisting file.
+
+Each [local build](../metrics/verification/matrix.json) and the coverage build passed all 39 test groups after the change. ASan and UBSan passed with leak detection disabled locally. Confirm the new PR checks before merging.
+
+## Mutable scalar locals
+
+The [storage test](../tests/unit/ir.cpp) rejects slot references where a scalar value is required, an uninitialized slot and stores of the wrong type. The [native comparisons](../tests/ir_native.py) preserve snapshots, shadowing, arithmetic and updates across a branch. The [example](IR.md#following-a-mutable-binding) and its alternate branch passed with a clean Ubuntu build. The [design record](DESIGN.md#mutable-scalar-storage) explains declaration-time initialization.
+
+All 40 groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build after integrating the test repair at `6eb7203`. The release count is 229 checks across multiple settings. [Coverage](../metrics/coverage.txt) reached 96.63% of lines and 94.44% of branches. Local ASan and UBSan passed with leak detection off. [Analysis](../metrics/analysis.json), formatting and the 48 direct-path binary comparisons passed. The [replacement PR job](https://github.com/rasulshair/Axiom/actions/runs/49788845777) passed Clang debug. Check the latest head before merging.
+
+## Structured scalar loops
+
+The native marker fix at `6eb7203` passed all [push](https://github.com/rasulshair/Axiom/actions/runs/49788836065) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49788845777) checks. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open. The [loop example](IR.md#following-nested-loops) captures the upper bound, resets the inner counter and skips division by zero. The original and edited walkthrough passed on clean Ubuntu. Unsupported array handling now has a [separate fixture](../tests/lit/ir/array.ax).
+
+A fresh build of the accepted revision matched the earlier reference executable byte for byte. The [three-path comparison](DEVELOPMENT.md#comparing-native-scalar-paths) recorded [78 observations](https://github.com/rasulshair/Axiom/blob/0c261661ccbdece1c793af315c0f4785e53eb6f4/metrics/verification/scalar-paths.jsonl) for 13 distinct input hashes, two optimization levels and three compiler paths. All outputs, diagnostics and exit codes matched the expected results, including the second iteration trap and early returns. This is a correctness comparison. It adds no performance cases.
+
+The [matrix](../metrics/verification/matrix.json) and coverage build each passed 42 groups. Local ASan and UBSan passed with leak detection off. [Coverage](../metrics/coverage.txt) reached 96.62% of lines and 94.33% of branches. Formatting and [analysis](../metrics/analysis.json) passed. The [48 reference hashes](../metrics/verification/native-binaries.sha256) matched on the direct path. The graph still lacks arrays and general calls. The 233 release checks include repeated compiler settings. The 1,000 distinct test, 500 million execution and 50 benchmark goals remain open.
+
+## Live scalar slots
+
+The [read-only analysis](IR.md#inspecting-live-scalar-slots) reports incoming and outgoing slot sets, dead stores, possible integer traps and prints. [Unit tests](../tests/unit/liveness.cpp) cover convergence around a back edge, both arms replacing the old value and invalid graphs. The [example](../tests/lit/ir/liveness.ax) passed on clean Ubuntu. Returning the formerly unused value made its store live without changing the trap report.
+
+All 48 test groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. The 240 release checks include repeated modes. [Coverage](../metrics/coverage.txt) reached 96.75% of lines and 94.42% of branches. Local ASan and UBSan passed with leak detection off. Formatting and [analysis](../metrics/analysis.json) passed. The 78 [native observations](https://github.com/rasulshair/Axiom/blob/71ac0a75eade23e6fc801c5b1a689019beea9fbb/metrics/verification/scalar-paths.jsonl) and the 48 direct binary hashes reproduced. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
+## Dead store elimination
+
+The [liveness change](https://github.com/rasulshair/Axiom/commit/71ac0a75eade23e6fc801c5b1a689019beea9fbb) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/49790304127) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49790312420) jobs. The [optional pass](IR.md#comparing-dead-stores) removes unread writes after convergence, remaps definitions and verifies the result. In the clean Ubuntu check, six graph stores became three and seven O0 LLVM stores became four. Both versions printed 8 and 13 and trapped at line 13, column 11.
+
+All 51 groups passed in each [configuration](../metrics/verification/matrix.json) and the coverage build. The release inventory reports 244 checks including repeated modes. [Coverage](../metrics/coverage.txt) was 96.75% of lines and 94.40% of branches. Formatting, [analysis](../metrics/analysis.json) and ASan and UBSan passed with leak detection off locally. The [112 observations](../metrics/verification/scalar-paths.jsonl) cover 14 distinct input hashes, two levels and four routes including the accepted compiler. All matched the expected exit statuses, stdout and diagnostics. The 48 direct-path binary hashes were unchanged.
+
+The [pass comparison](../bench/README.md#scalar-dead-store-comparison) found fewer O0 instructions on three inputs and identical O2 LLVM modules on all four. Keep the pass opt-in. There is no measured runtime improvement. The extended test, fuzz and benchmark goals remain open.
+
+## Scalar evidence replay
+
+The [dead store pass](https://github.com/rasulshair/Axiom/commit/bd337b72075c7b98a322bb6f5120808a96aaf292) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/49791172215) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49791179937) jobs. Removing a row from a private copy of the native results initially left report generation successful. The [validator](../scripts/graph_evidence.py) now rebuilds expected inputs and rejects missing combinations, repeated routes and wrong answers even if the backends agree. The [scalar table](../metrics/RESULTS.md#experimental-scalar-graphs) comes from checked phase records. An incomplete build matrix now identifies the missing configuration.
+
+The [evidence tests](../tests/release_evidence.py) passed all 15 cases on the complete records. All 51 groups passed in each clean matrix build and the coverage configuration, including local ASan and UBSan with leak detection off. The release build reproduced all 112 native observations. This changes how results are checked and reported, without adding new executions to the totals. [PR #6](https://github.com/rasulshair/Axiom/pull/6) awaits merge clearance.
+
+## Independent control-flow checks
+
+On December 16 Pacific, all [push](https://github.com/rasulshair/Axiom/actions/runs/49792509234) and [PR](https://github.com/rasulshair/Axiom/actions/runs/49792514815) jobs passed for the evidence validator at `a1c08fd`. The [new test](../tests/fuzz/flow_oracle.hpp) searches forward for reads and compares the answers with the compiler's backward analysis. It checks each remaining instruction after removing unread writes. The [fixed cases](../tests/unit/liveness.cpp) caught a deliberately omitted loop edge in a disposable build. The [generated programs](DEVELOPMENT.md#generated-control-flow) exercised the graph without running native code. The [record](../metrics/fuzz-flow-20261216T115912Z.json) and [compressed log](../metrics/fuzz-flow-20261216T115912Z.log.gz) agree on 169,667 executions with no crash artifacts or sanitizer errors.
+
+All 52 test groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. Local ASan and UBSan passed with leak detection disabled. [Coverage](../metrics/coverage.txt) measured 96.75% of lines and 94.40% of branches. Formatting, [static analysis](../metrics/analysis.json), the restricted CPU regression and the clean Ubuntu quick start passed. A fresh build reproduced all [112 native observations](../metrics/verification/scalar-paths.jsonl) and [48 direct-path hashes](../metrics/verification/native-binaries.sha256). The [running mean](../examples/mean.ax) printed 4, 5.5 and true with `./axiom run examples/mean.ax --via-ir`. No independent feedback was available.
+
+The [six archived campaigns](../metrics/RESULTS.md) total 18,836,770 executions toward 500 million. Seed replays are excluded. The 245 release checks include repeated modes and do not establish 1,000 distinct tests. There are 12 of 50 comparable benchmark cases. The [accepted compiler](ACCEPTANCE.md) remains the reference. The experimental route still excludes arrays and general calls. [PR #6](https://github.com/rasulshair/Axiom/pull/6) awaits merge clearance.
+
+## Cross-block constant propagation
+
+The optional [constant pass](OPTIMIZATIONS.md) replaces scalar loads only when all incoming paths agree on their literal. Conflicting loop assignments and signed-zero differences remain unknown. The pass leaves arithmetic and potential traps intact. The [native tests](../tests/ir_constants.py) compare 192 observations from 16 distinct source hashes, two optimization levels and six routes, including the accepted compiler. The [load reductions and phase measurements](../metrics/RESULTS.md#scalar-constant-propagation) compare four fixtures; LLVM O2 instruction counts do not improve. No runtime speedup is claimed.
+
+All 58 test groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. The release inventory counts 252 checks, including repeated modes. [Coverage](../metrics/coverage.txt) measured 96.77% of lines and 94.30% of branches. Formatting, [static analysis](../metrics/analysis.json), ASan and UBSan passed with local leak detection disabled. The clean Debian 13 minimal build passed the [quick start](../metrics/verification/constant-quickstart.log), including an edited constant-branch example and relocated installation. The existing 112 native observations and all 48 direct-path binary digests matched their archives. No independent user feedback was available. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open. The experimental path still excludes arrays and general calls, and the extended test, fuzz and performance goals remain open.
+
+## Independent graph execution
+
+The constant pass at [f4c68cf](https://github.com/rasulshair/Axiom/commit/f4c68cf0b9b7153fadc8494899251a1afc7a26e3) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50031249996) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50031259660) jobs. The [execution oracle](../tests/fuzz/execute_oracle.hpp) independently interprets no-parameter integer and Boolean graphs. Compare block paths, printed values, return values, signed-integer traps and exhaustion of a fixed block budget with both passes off, individually on and combined. [Six fixed tests](../tests/unit/execute.cpp) cover the interpreter and the comparison, including a deliberately changed literal in a valid graph.
+
+The [December 17 campaign](../metrics/fuzz-execute-20261217T102844Z.json) completed 228,124 executions with no sanitizer error or crash artifact. The [compressed log](../metrics/fuzz-execute-20261217T102844Z.log.gz) records the same final count. The seven archived campaigns total 19,064,894 executions. The bounded interpreter does not run LLVM, native code or floating-point programs. The separate native comparisons remain required.
+
+All 64 groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. Local ASan and UBSan passed with leak detection off. [Coverage](../metrics/coverage.txt) was 96.86% of lines and 94.42% of branches. Formatting, analysis and the restricted CPU regression passed. The compiler executable hash remained unchanged. The 258 release checks include repeated modes; 1,000 distinct tests and 50 benchmark cases remain open. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
+## Verified scalar calls
+
+The bounded graph tests at [c292fcf](https://github.com/rasulshair/Axiom/commit/c292fcf482afbf88e0044faa776c657530fdd174) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50034301909) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50034309582) checks. The experimental path now supports forward and recursive calls with scalar parameters and scalar results. The [whole-program verifier](DESIGN.md#scalar-calls-and-program-verification) checks the entry signature, duplicate names, call targets, argument count and types and return type. Calls remain potentially trapping effects even when their result feeds a dead store.
+
+The [native call comparison](../metrics/verification/call-paths.jsonl) recorded 72 observations for six distinct hashes, two levels and six routes including the accepted compiler. All expected returns, outputs and trap locations matched, including mutual recursion, argument traps and callee traps. The existing 192 constant and 112 scalar observations reproduced. All 48 direct-path executable hashes remain identical to the accepted baseline. The [clean Debian 13 quick start](../metrics/verification/call-quickstart.log) exercised the [example](IR.md#calling-another-scalar-function), edited an argument and relocated the local install. No independent feedback was available.
+
+The [five configurations](../metrics/verification/matrix.json) and coverage build passed all 69 groups, including 264 release checks across repeated settings. [Line coverage](../metrics/coverage.txt) was 96.54% and branch coverage 93.57%. ASan and UBSan passed with local leak detection disabled, and formatting, [analysis](../metrics/analysis.json) and the restricted CPU regression passed. The graph interpreter remains single-function integer and Boolean only. Arrays, procedures with void returns and math built-ins still use the direct backend. The 1,000 distinct test, 500 million fuzz and 50 benchmark goals remain open. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
+## Constant fact retention
+
+The scalar call change at [8372f57](https://github.com/rasulshair/Axiom/commit/8372f5737a37f036e337b0c883390f922d78915c) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50035407250) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50035626122) jobs. Constant propagation previously retained dead snapshots across every later block. A backward may-read analysis now filters entry facts while preserving snapshots used along loop back edges. The [unit regression](../tests/unit/constants.cpp) checks the retained fact bound for 1,000 sequential branches and reuse of a pre-loop snapshot.
+
+The [scaling comparison](../metrics/RESULTS.md#constant-analysis-scaling) measured identical optimized dumps with the baseline and new compiler. On the 1,000-branch example the five-run median peak RSS fell from 169,908 KiB to 52,496 KiB and median process wall time from 297.74 ms to 32.56 ms on the recorded host. The candidate without constant propagation used 52,316 KiB and 23.08 ms. This is compiler-process evidence for the generated family, not numerical runtime or arbitrary-program performance.
+
+The [saved corpus replay](../metrics/verification/constant-corpus-replay.log) passed under ASan and UBSan. A fresh [campaign](../metrics/fuzz-execute-20261217T105050Z.json) recorded 206,577 executions with no sanitizer finding or crash artifact. The eight archived campaigns total 19,271,471 executions; the corpus replay is excluded. All 376 native observations and 48 direct binary hashes reproduced. All 71 groups passed in each [local configuration](../metrics/verification/matrix.json) and coverage build. Source line coverage was 96.61% and branch coverage 93.66%; local leak detection remained off. Formatting, static analysis, the restricted CPU regression and the separate campaign-record checks passed. The 266 release checks include repeated settings; the extended targets remain open. No independent feedback. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
+## Typed scalar mathematics
+
+The constant-retention change at [648b92b](https://github.com/rasulshair/Axiom/commit/648b92ba0dd6d3712614f6c83f64d21ce224ee43) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50037750919) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50037761540) jobs. The experimental graph now handles square root, absolute value, minimum, maximum and monotonic clock reads using the reference LLVM operations. Clock reads remain potentially trapping effects. The [48 native observations](../metrics/verification/builtin-paths.jsonl) cover four source hashes, both optimization levels and six routes. Expected answers include signed zero, integer minimum, NaN handling, traps in arguments and an unused clock read. The previous 376 observations and 48 direct-path binary digests reproduced exactly.
+
+All 73 groups passed in the five [local build configurations](../metrics/verification/matrix.json) and coverage build. The release inventory counts 269 checks including repeated settings. [Line coverage](../metrics/coverage.txt) was 96.46% and branch coverage 93.88%. Local ASan and UBSan passed with leak detection disabled. Formatting, [static analysis](../metrics/analysis.json), the restricted CPU regression and the separate release-evidence checks passed. The [clean Debian 13 quick start](../metrics/verification/builtin-quickstart.log) exercised magnitude, clipping and monotonic time with an edited input and the relocated installation. No independent usage feedback. The experimental route still excludes arrays and void procedures. The extended test, fuzz and benchmark targets remain open. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
+## Scalar procedures
+
+The math built-ins at [6c46f38](https://github.com/rasulshair/Axiom/commit/6c46f38f5c20c9b33c90b933142a3a05145d6abc) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50039438561) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50039448995) jobs. The experimental graph represents void calls as effects without result values. Implicit and explicit void returns preserve all evaluated expressions. Scalar expression statements can discard a result without discarding a trap or call. The [60 recorded outcomes](../metrics/verification/procedure-paths.jsonl) match five distinct sources against independent expected output, status and diagnostics at two levels and six routes, including the accepted compiler. All previous 424 native observations and 48 binary digests reproduced. The [clean quick start](../metrics/verification/procedure-quickstart.log) exercised early return, recursive countdown, modified input and a relocated local installation.
+
+All 76 groups passed in the [five local configurations](../metrics/verification/matrix.json) and coverage build; 273 release checks include repeated modes. [Coverage](../metrics/coverage.txt) measured 96.52% of lines and 94.30% of branches. ASan and UBSan passed with local leak detection off. Formatting, static analysis, the restricted CPU regression and the separate release-evidence tests passed. No independent usage feedback. The experimental graph still excludes fixed-shape array references. Extended test, fuzz and benchmark targets remain open. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
+## Fixed-shape numerical arrays
+
+The procedure change at [f4244bd](https://github.com/rasulshair/Axiom/commit/f4244bd0969660f59f817ef9559fa25870674969) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50040745526) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50040752488) jobs. The experimental graph now accepts fixed-shape array parameters and local arrays, with explicit ordered dimension checks, element loads/stores and lifetime ends. The [array verifier](DESIGN.md#fixed-array-references-and-lifetimes) enforces shapes, writable references, checked access operands and matching ownership at control-flow joins and back edges. Heap and stack arrays are initialized on every declaration visit. The graph lowers heap cleanup on early and normal returns.
+
+The [96 archived outcomes](../metrics/verification/array-paths.jsonl) compare eight distinct source hashes at two levels and six routes, including line fit, dot product, matrix transpose, aliasing and exact bounds diagnostics. The separate positive unchecked tests and [heap audit](../tests/array_lifetime.c) check native results, four observed allocations, maximum live depth two and reverse-order cleanup at O0/O3. No general leak-detection claim. All earlier 484 native observations and 48 default executable digests reproduced. The [independent C++ comparison](../tests/differential.py) now includes 60 graph checks across all examples and benchmark families with five different settings. Those are repeated-mode correctness checks, not additional benchmark cases.
+
+All 81 groups passed in each [local configuration](../metrics/verification/matrix.json) and the coverage build. The release inventory counts 338 checks including repeated settings. [Line coverage](../metrics/coverage.txt) measured 96.37% and branch coverage 93.77%. Local ASan and UBSan passed with leak detection disabled. Formatting, static analysis, restricted CPU regression and the separate verification-record tests passed. The [clean Debian quick start](../metrics/verification/array-quickstart.log) used `./axiom run examples/fit.ax --via-ir --ir-cprop --ir-dse` to produce slope 2, intercept 1 and prediction 11; changing the prediction coordinate to 6 produced 13. No independent feedback. The graph does not assume non-aliasing array arguments or force loop vectorization, and still rejects a discarded array-valued expression. No runtime improvement has been established for this path. Extended targets remain open; [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains open.
+
+## First numerical graph runtime comparison
+
+The array graph passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50042268912) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50042281552) jobs. The [paired raw observations](../metrics/verification/graph-runtime.jsonl.gz)
+compare the array graph revision [6e5126c](https://github.com/rasulshair/Axiom/commit/6e5126c616adaa7ad6ab090ed7248bd0aa9848a5)
+with the direct backend and independently compiled C++ on the existing
+twelve workload shapes. All 588 measured processes and 84 warmups returned
+matching checksums. The [table](../metrics/RESULTS.md#numerical-runtime-on-the-experimental-graph)
+keeps bounds checked and explicitly unchecked modes separate, with and
+without both scalar passes. The checked 128-by-128 matmul raw graph median
+was 2.497 times the direct backend; the unchecked ratio was 1.928. Other
+cases include both directions of difference. This shared-host comparison
+does not establish a causal speedup, and the experimental path remains
+opt-in. The [measurement protocol](../bench/README.md#experimental-graph-runtime-comparison)
+records the paired rotation, full timing observations, host and provenance.
+No new benchmark cases are counted. All 81 groups passed again in the five local configurations, including the sanitizer build. Compiler source and coverage evidence are unchanged. The report validation checks completeness, executable/output identity and valid timings.
+
+## Source contract on the graph path
+
+The paired runtime report at [ceeec13](https://github.com/rasulshair/Axiom/commit/ceeec13c5c56bbb681f5685ddbb5eaca628c5574) passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50043318686) and [PR](https://github.com/rasulshair/Axiom/actions/runs/50043328252) jobs. [BUG-005](BUGS.md) tracked a valid source form rejected by the graph builder: an expression statement that merely names an array. The direct compiler already accepted it. The graph now discards a borrowed or local reference without loading an element or extending its lifetime. The [fixture](../tests/lit/ir/array.ax) prints 8 on both paths at O0/O3. An injected unsupported internal expression still rejects the entire graph/liveness dump rather than emitting a valid-looking prefix.
+
+The [syntax and type suite](../tests/errors.py) now compares the two driver routes for each of the existing 86 invalid source fixtures and verifies preservation of a pre-existing output. These are additional routes for existing tests, not additional unique tests. All 81 groups passed in the five [local configurations](../metrics/verification/matrix.json) and coverage build (338 inventoried checks including repeated modes). [Coverage](../metrics/coverage.txt) measured 96.34% lines and 93.64% branches; local ASan and UBSan passed with leak detection disabled. Formatting, static analysis, restricted CPU regression and all 580 archived native observations and 48 direct-path binary digests reproduced. The [clean quick start](../metrics/verification/contract-quickstart.log) passed the discarded-array fixture, line fit and relocated installation. No independent feedback. The graph remains opt-in.
+
+## Closed-program array alias proof
+
+The contract fix at [e5a66d7](https://github.com/rasulshair/Axiom/commit/e5a66d711064d226115acddd9f4e60295384a439)
+passed all [push](https://github.com/rasulshair/Axiom/actions/runs/50044420625) and
+[PR](https://github.com/rasulshair/Axiom/actions/runs/50044432991) jobs.
+The opt-in graph now derives conservative LLVM noalias attributes from the
+verified whole-program array reference model. A repeated argument or multiple
+forwarded array parameters suppress the promise for the callee; local arrays
+own independent storage. The [regression](../tests/lit/ir/array_alias.ax)
+checks attributes and native results with disjoint, overlapping and recursive
+calls. All 24 new [native observations](../metrics/verification/alias-paths.jsonl)
+and 580 archived observations matched; all 48 default-path executable hashes
+remained identical to the accepted baseline. The restricted CPU check now
+also runs a graph-compiled matrix multiplication without AVX-512F.
+
+The [paired runtime records](../metrics/verification/alias-runtime.jsonl.gz)
+contain 300 measured runs and 60 warmups on the existing twelve workload
+shapes. Every run matched the independent C++ checksum. The measured compiler
+source maps differ only in lowering. At matrix extent 128 the checked
+after/before median ratio was 0.497, and unchecked 0.548. At extent 1024,
+the ratios were 1.073 and 1.165 (slower). The [kernel IR and assembly records](../metrics/verification/alias-codegen.json.gz)
+show two pointer-order comparisons disappearing in the selected matmul, SAXPY
+and stencil kernels; LLVM's eight-lane vectorization width remained unchanged
+on this host. These static code-generation observations use no-inline builds,
+not the timed executables, and do not prove a universal performance gain.
+Ordered dot-product reduction remained scalar. Both positive and adverse
+results appear in the [generated report](../metrics/RESULTS.md#paired-alias-proof-runtime).
+No additional benchmark cases are counted.
+
+All 81 CTest groups passed in the five [local configurations](../metrics/verification/matrix.json)
+and coverage build; 339 inventoried checks include repeated flags. Coverage
+was 96.34% of lines and 93.71% of branches. Local ASan and UBSan passed with
+leak detection disabled, as did formatting, static analysis, 45 evidence
+checks and the [clean quick start](../metrics/verification/alias-quickstart.log).
+No independent usage feedback. The direct backend remains unchanged;
+experimental passes and the graph are opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6)
+remains open pending merge clearance.
+
+## Independent generated-array verification
+
+The graph alias proof at [fac5e55](https://github.com/rasulshair/Axiom/commit/fac5e55b131a81a78ce89b822ec6c8f39d4a8464)
+passed all four [push CI](https://github.com/rasulshair/Axiom/actions/runs/50046106515)
+jobs. All four [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50046117268)
+jobs also succeeded; the development branch has not been merged.
+
+The [bounded source model](../tests/fuzz/array_oracle.hpp) independently calculates
+array updates, zero initialization, signed-zero bit patterns, scalar snapshots,
+scope exit, early return and the first failing bounds check. It compares exact
+results and trap metadata with the graph interpreter, and checks that both
+scalar passes individually and together preserve graph behavior. The two
+new [fixed tests](../tests/unit/execute.cpp) cover the generated cases and
+detect an intentional changed floating-point literal. The campaign does not
+run LLVM or native code and does not model borrowed parameter aliasing; the
+separate native suites cover that behavior.
+
+The [campaign](../metrics/fuzz-array-20261217T112106Z.json) and [raw log](../metrics/fuzz-array-20261217T112106Z.log.gz)
+record 253,106 executions in 901.38 seconds (898.10 CPU seconds) with no
+crash artifacts or sanitizer findings. The recorded compiler source hashes
+match [6e5126c](https://github.com/rasulshair/Axiom/commit/6e5126c616adaa7ad6ab090ed7248bd0aa9848a5);
+the test-only oracle files have separate hashes. All 813 saved input files
+were preserved in the [corpus archive](../metrics/verification/array-corpus.tar.gz).
+The current sanitizer-instrumented graph frontend replayed those inputs:
+[814 executions](../metrics/verification/array-corpus-replay.log.gz) without
+findings, excluded from cumulative counts. Nine distinct campaign logs now
+total 19,524,577 executions towards 500 million.
+
+All 83 test groups passed in each of the five [local configurations](../metrics/verification/matrix.json)
+and coverage build. The 341 release checks include repeated modes; the 1,000
+distinct-test target is not established. Coverage remained 96.34% lines and
+93.71% branches. Local ASan and UBSan passed with leak detection disabled.
+Formatting, static analysis, 13 campaign record tests and 50 release-evidence
+checks passed, and all eight reports reproduced twice from the staged tree.
+Compiler/runtime source did not change from the preceding validated alias
+revision. The benchmark count is still 12 of 50. No independent usage feedback.
+The opt-in backend is not the default and the main revision remains the
+accepted v1.0 reference.
+
+## SIMD boundary correctness
+
+The independent array model at [5e6eeaf](https://github.com/rasulshair/Axiom/commit/5e6eeafa802c1c9c83d1ce68b1529388eaec2995)
+passed all four [push CI](https://github.com/rasulshair/Axiom/actions/runs/50047223086)
+jobs. All four [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50047228395)
+jobs also succeeded.
+
+The [rectangular matrix and alias fixture](../tests/lit/ir/simd_tails.ax)
+checks ten widths from 1 to 65, including lengths shorter than a vector,
+exact widths and nonmultiples. Every element of the product and subsequent
+full/partial scaled rows is checked against an [independent model](../tests/ir_simd.py);
+odd row strides are not assumed to be vector-aligned. The shift case deliberately
+reads an earlier store when both arguments alias. The cancellation-sensitive
+sum checks ordered addition. The [80 archived native outcomes](../metrics/verification/simd-paths.jsonl.gz)
+cover eight routes including the accepted reference. All matched the model.
+The separate 65-column hot-kernel inspection preserves the LLVM IR, remarks
+and AVX2 assembly: four-lane operations, 8-byte-aligned vector loads/stores,
+packed YMM arithmetic, conservative alias attributes and an ordered scalar
+reduction. This does not establish a speedup or add performance cases.
+
+All 83 test groups passed in the five [local configurations](../metrics/verification/matrix.json)
+and coverage build; 342 inventoried checks include repeated modes. Coverage
+remained 96.34% lines and 93.71% branches, and local ASan/UBSan passed with
+leak detection disabled. The compiler executable hash is unchanged from the
+alias revision. Formatting, static analysis, and 55 evidence checks passed.
+The [clean quick start](../metrics/verification/simd-quickstart.log) now
+exercises the width-17 example with checked graph execution and explicit AVX2
+inspection via the documented direct compiler command. The wrapper help
+describes typed graph compilation, not just scalar compilation; its
+checked-only execution policy remains unchanged. The [inspection guide](IR.md#vector-tails-and-alias-dependencies)
+gives runnable commands. No independent usage feedback.
+
+## Explicit matrix tiling
+
+The SIMD change at [ab7d4e0](https://github.com/rasulshair/Axiom/commit/ab7d4e08e5207b39a27c9e05bc60cc21c2de5d7c)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50048339230)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50048345383) CI jobs.
+The [tile generator](../bench/compare_tiling.py) produces disjoint local
+matrices and clamps partial i, k and j tiles. Every output accumulates k in
+increasing order. The [regression](../tests/ir_tiling.py) compares 140 native
+outcomes across two patterns, five extent/tile settings, both source variants
+and seven routes, including the accepted compiler’s O0 path. The Python and
+C++ models agree, with every element checked by its binary64 digest. Both
+intentionally damaged programs were rejected by the oracle. The [raw
+correctness log](../metrics/verification/tiling-correctness.log) and
+[provenance](../metrics/verification/tiling-correctness.json) are archived.
+
+The [paired measurements](../metrics/verification/tiling-runtime)
+include all 448 samples and 56 warmups over seven extent/tile settings and
+four routes, with the same input and compilation flags for each pair. All
+28 tiled medians were slower on the recorded host (1.039–3.796× untiled time).
+The [report](../metrics/RESULTS.md#explicit-matrix-tiling-experiment) retains
+both the distributions and the adverse results. It is a source-level
+experiment, not a compiler optimization; no claim of a cache improvement
+or new C++ performance baseline is made. The generated 3-by-3 worked example
+and edited program passed a [fresh Debian 13 quick-start build](../metrics/verification/tiling-quickstart.log)
+in a path with spaces, including LLVM inspection. No independent usage
+feedback was available.
+
+All 84 test groups passed in each of the five [local configurations](../metrics/verification/matrix.json)
+and the coverage build. The existing release inventory remains 342 checks,
+including repeated modes; the new matrix outcomes are reported separately.
+[Coverage](../metrics/coverage.txt) remained 96.34% lines and 93.71% branches.
+Local ASan and UBSan passed with leak detection disabled. The first build
+using an extracted GCC 13 toolchain encountered a local shared C++ library
+ABI mismatch with the Debian LLVM/GTest packages; linking the distribution’s
+compatible shared libstdc++ and rerunning the entire matrix resolved it
+without a source change. Formatting and [static analysis](../metrics/analysis.json)
+passed, and all 48 direct-path binary digests reproduced against the accepted
+compiler. The report replay retains both timing distributions and the
+pre-existing fuzz and benchmark totals.
+
+## Full-width inner loop experiment
+
+The [explicit tiling change](https://github.com/rasulshair/Axiom/commit/6726aec33ff8a9ec724c0d9374b254ad401f6c8b)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50279289798)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50279296068) CI jobs. Keeping
+j full-width while blocking i and k is a separate source alternative. The
+[regression](../tests/ir_row_blocks.py) matched 70 native outcomes against
+both scalar models, including the accepted reference, small partial tiles,
+cancellation-sensitive additions and nonzero initial output. The new
+[recorded timings and raw mnemonic traces](../metrics/verification/row-blocks-runtime)
+compare the same three variants through checked and unchecked graph routes.
+All 108 measured processes and 18 warmups produced the expected entire
+matrix. At extent 128 with tile 32, the three-axis hot kernel had no packed
+add/multiply operations and LLVM reported unsuccessful vectorization. The
+row/k variant recovered eight-lane vectorization remarks and packed
+arithmetic in both routes. The [timing and codegen report](../metrics/RESULTS.md#full-width-inner-loop-experiment)
+retains all six paired comparisons: row/k medians were 0.732–1.014× untiled,
+with five faster and one slower in this experiment. No universal speedup or
+causal cache claim follows from these shared-host observations. The default
+compiler is unchanged, and tiling is not an automatic transformation.
+The [editable example](../bench/README.md#keeping-the-full-width-inner-loop)
+passed [native execution and assembly inspection](../metrics/verification/row-blocks-quickstart.log)
+with the fresh quick-start compiler. No independent user feedback was available.
+
+All 85 test groups passed in every [local configuration](../metrics/verification/matrix.json)
+and the coverage build. The pre-existing release inventory is 342 checks
+including repeated configurations; the added native comparison outcomes are
+reported separately. [Coverage](../metrics/coverage.txt) remained 96.34%
+lines and 93.71% branches. ASan and UBSan passed with local leak detection
+disabled. Formatting and [static analysis](../metrics/analysis.json) passed.
+The compiler and runtime sources are unchanged from the verified baseline.
+No new fuzz executions or multi-language baseline cases are counted.
+
+## Bounded worker-team prototype
+
+The [row/k-block change](https://github.com/rasulshair/Axiom/commit/cd9d2cf81febf6980b4c2f271545f60ae7f61482)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50280590978)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50280599064) CI jobs.
+
+The [standalone runtime](../runtime/axiom_parallel.c) introduces reusable,
+synchronous worker teams with a caller-inclusive cap of 32, exact contiguous
+range partitioning and rollback to serial execution on initialization
+failure. A reentry regression initially failed on the prototype; the fix
+rejects nonempty overlapping dispatch before executing any callback. The
+[tests](../tests/parallel_runtime.c) exercise concurrent independent teams,
+partial setup failures, zero and uneven ranges, SIZE_MAX endpoints and
+reuse/teardown; they also reject nested and externally overlapping dispatch.
+The exact integrated source passed the [independent ASan/UBSan, GCC release,
+TSan and coverage checks](../metrics/verification/parallel-runtime.json).
+The local ASan run disabled leak detection. Coverage for the runtime source
+alone was 98.51% lines and 96.43% branches; the compiler remains measured
+separately. The opt-in target built from a fresh test-disabled configuration,
+and the default minimal configuration omitted it. All 48 direct native
+binary digests still matched the accepted compiler. No Axiom code is
+parallelized and no user-facing compiler option or new semantics is enabled.
+All 86 test groups passed in each of the five [local configurations](../metrics/verification/matrix.json)
+and in the coverage build, with compiler coverage unchanged at 96.34% lines
+and 93.71% branches. Formatting and compiler static analysis passed; runtime
+static analysis had no user-code diagnostics. The 342-check release inventory
+is unchanged and includes repeated modes.
+The [design](DESIGN.md#bounded-worker-team-prototype) records the callback
+and lifetime restrictions. No independent usage feedback.
+
+## Runtime dispatch measurement
+
+The [bounded team change](https://github.com/rasulshair/Axiom/commit/f2ff0195441f87bfca547a0248dcbed2a61d14ed)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50283121122)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50283127983) CI jobs.
+The [standalone callback](../bench/cpp/parallel_dispatch.c) computes disjoint
+elementwise output, checks every value and resets the output before the next
+dispatch. A deliberately incorrect multiplier was rejected by the oracle.
+The [raw samples](../metrics/verification/parallel-dispatch.jsonl) record
+32 process starts, 32 first dispatches, 160 reused dispatch times and
+destruction for the two extents, four worker counts and four rotated rounds
+on eight pinned logical CPUs. Every result was verified and no setup fallback
+occurred in a timed process. At 1,024 elements, reused parallel medians were
+90.007–537.995× serial; at 1,000,000 elements, two, four and eight workers
+were 0.627×, 0.436× and 0.564× serial, respectively. Setup and teardown
+costs are separate, and dispersion is visible in the
+[report](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch).
+These results support investigation of large independent work with reused
+teams, not a general profitability threshold or Axiom-language speedup.
+The comparison does not add cases to the multi-language baseline.
+
+The [numerical smoke test](../tests/parallel_dispatch.py) exercises nine small
+full-output cases and eight invalid arguments; its assertions concern
+correctness rather than timing. The [reproduction command](../bench/README.md#bounded-runtime-dispatch)
+builds the standalone experiment and records a fresh set of results. No
+independent usage feedback. The exact small numerical smoke cases also passed
+[Clang ThreadSanitizer](../metrics/verification/parallel-dispatch-tsan.json).
+All 87 groups passed each of the five [local configurations](../metrics/verification/matrix.json)
+and the coverage build; local ASan/UBSan passed (leak detection off).
+Compiler coverage remains 96.34% lines and 93.71% branches, quality passed.
+No compiler loop is parallelized.
+
+## Read-only independent-loop legality analysis
+
+The [numerical dispatch measurement](https://github.com/rasulshair/Axiom/commit/e2124bc1e478354db543108bb7c3c2ee031d4c74)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50284497797)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50284505267) CI jobs.
+The [verified-graph analysis](../src/ir/parallel.cpp) accepts only a narrow
+canonical constant-bounded one-dimensional loop with disjoint read/write
+references, exact induction indexing and nontrapping arithmetic. It leaves
+any uncertain graph serial. During review, a verified synthetic graph
+exposing its header SSA value after the loop was misclassified; the
+[test](../tests/unit/parallel.cpp) reproduced this and the fix rejects uses
+of loop-defined values outside the loop. Verified nonunit and unsupported
+outside-capture mutations are also rejected. No generated program runs in
+parallel.
+
+The read-only command `./axiom parallel examples/parallel.ax` shows two
+candidates and the ordered scalar sum's serial rejection. The
+[fresh quick-start workflow](../metrics/verification/parallel-proof-quickstart.log)
+in a path with spaces confirmed the displayed locations, graph stores and
+expected outputs `20`, `204`; editing the input produces `22`, `238`.
+The minimal build still omits the experimental runtime library. The
+[independent C++ reference](../bench/cpp/parallel_example_reference.cpp) computes the result
+using the closed-form sum. It is separate from the historical benchmark reference
+to preserve exact archived source provenance. All 48 direct native benchmark digests match
+the accepted compiler; no new timed baseline cases or fuzz campaigns are
+counted. The [CLI test](../tests/parallel_proof.py) preserves existing output
+files and rejects invalid input without a partial plan. No independent
+user feedback. Compiler coverage is 96.30% lines and 92.66% branches;
+analysis source coverage is 95.73% lines and 82.74% branches. All 104
+CTest groups passed the five [local configurations](../metrics/verification/matrix.json)
+and the coverage build. The release inventory contains 371 checks with
+repeated modes; it is not a distinct-test total. ASan/UBSan passed with local
+leak detection off, and formatting/static analysis passed. See
+[coverage](../metrics/coverage.txt) and [design](DESIGN.md#read-only-independent-loop-legality-analysis).
+
+
+## Explicit native parallel lowering
+
+The [guarded proof](https://github.com/rasulshair/Axiom/commit/21cab86b4427a908230d9973e17d2f458671acc9)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50288089345)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50288097630) CI jobs.
+The graph compiler can now outline an exact post-pass verified independent
+loop with the explicit bounded worker flag. The single process-owned
+team passes through internal calls, waits synchronously, and destroys
+normally; one worker and all uncertain loops keep their serial behavior.
+The direct compiler does not link the separate archive. A startup
+failure selects serial execution before any callback, as demonstrated by
+an injected failure when linking a real generated object.
+The [native tests](../tests/parallel_codegen.py) compare complete outputs
+for four lengths, worker requests 1/2/4/8, O0/O3, scalar passes, recursive
+calls, ordered FP, aliasing and checked traps.
+
+A separate [instrumented native check](../metrics/verification/compiled-parallel-race)
+explicitly marks the emitted LLVM definitions for ThreadSanitizer,
+confirms load/store instrumentation within the outlined function and
+executes four cases checking 24,836 outputs. No race diagnostic was
+recorded; this does not prove all programs race-free. The
+[compiled comparison](../metrics/verification/compiled-parallel.jsonl)
+records 32 processes, 32 first and 160 reused kernel calls on eight
+pinned logical CPUs. Every call checks every output outside its timer.
+At 1,024 elements, 2/4/8 requested workers gave 81.428/160.437/282.235×
+the serial reuse median. At 1,000,000 elements, the ratios were
+0.476/0.420/0.480×. Four requested workers had a median of 299.827 μs
+versus 713.578 μs serial, with wide dispersion. Setup and teardown
+are outside the source-level timer, and actual workers after fallback
+were not instrumented. These are not automatic profitability estimates
+or new comparative multi-language cases.
+
+A [fresh test-disabled workflow](../metrics/verification/compiled-parallel-quickstart.log)
+in a path containing spaces confirmed the default archive is absent,
+the explicit option builds it, the example prints 20 and 204,
+edited input prints 22 and 238, LLVM and assembly show expected calls,
+and relocation of the optional install preserves results. Try
+`./axiom run examples/parallel.ax -O3 --via-ir --parallel-workers=4`.
+No independent user feedback. The [five configurations](../metrics/verification/matrix.json)
+and coverage build each passed 105 groups. Local ASan/UBSan passed (leak
+detection off); compiler coverage is 96.45% lines and 92.73% branches.
+[Formatting and static analysis](../metrics/analysis.json) passed.
+The 371-check release inventory includes repeated modes and does not
+include every new grouped test. No language semantics changed.
+See the [design](DESIGN.md#explicit-native-parallel-lowering).
+
+## Local compiler playground
+
+The [native outlining change](https://github.com/rasulshair/Axiom/commit/ac57c965a4b407dfbcff06399201c1ade8acf6e1)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/50289868571)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50289875115) CI jobs.
+The [local playground](PLAYGROUND.md) uses actual compiler output, not a
+model of the language. Choose a source example and inspect typed IR,
+control-flow edges and their source locations; select the scalar passes
+or view LLVM IR and assembly with either compiler path. The viewer
+supports diagnosis and correction of malformed source and does not
+execute compiled programs. It has an allowlisted inspection-only endpoint,
+strict loopback Host/Origin/session checks, source/output/time limits,
+and no external requests. This is not a sandbox for malicious source.
+
+The [real browser test](../metrics/verification/playground-browser.log)
+with Chromium 156.0.8078.149 verified rendered control-flow edges and
+instruction navigation, edited source, before/after Axiom passes, both
+LLVM paths/assembly, a malformed return and recovery, and a 390 px
+viewport. No page errors or external requests were observed. The
+[record](../metrics/verification/playground-browser.json) pins exact
+viewer/test files and compiler binary. The [CLI smoke log](../metrics/verification/playground-local.log)
+shows start/stop from a test-disabled checkout, loopback-only access,
+real ordered graph edges and error recovery. Try
+`./axiom check examples/mean.ax`, then `python3 -m playground.server`;
+open the printed loopback URL. No independent user feedback.
+The [adapter, HTTP and process-bound checks](../tests/playground.py)
+are included in the 106 CTest groups that passed all five
+[local configurations](../metrics/verification/matrix.json) and the
+coverage build. The sanitizer configuration passed with local leak
+detection disabled; compiler coverage remains 96.45% lines and 92.73%
+branches, not viewer coverage. Formatting/static analysis passed.
+
+The playground commit `7ce0e9c` passed all four jobs in both
+[push CI](https://github.com/rasulshair/Axiom/actions/runs/50292265718)
+and [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50292271920)
+at that exact revision.
+
+## Generated native differential evidence (December 18 Pacific)
+
+The [generated suite](../tests/parallel_generated.py) checks 56 distinct
+source programs in five native modes against independent expected
+stdout, stderr and exit status, including exact signed zero (the initial
+integer oracle required correction for unary-negated zero). Twenty
+programs are outlined and 36 must remain serial; six exercise precise
+checked-trap diagnostics. Other cases span multiple outputs, overwrites,
+nonmultiple lengths, heap allocation at 8193 elements, forwarded/same
+aliases, shifted reads, dynamic zero bounds and ordered reductions.
+The [raw structured record](../metrics/verification/parallel-generated.jsonl)
+pins source and emitted IR hashes and all 280 mode outcomes.
+The [validator](../scripts/parallel_generated_evidence.py) rejects
+incomplete or inconsistent evidence. These are distinct generated
+programs, not new fuzz campaigns; the release inventory includes
+repeated modes and is not a distinct-test total.
+
+All 107 CTest groups passed in each of five
+[configurations](../metrics/verification/matrix.json) and the
+[coverage build](../metrics/coverage-tests.log); ASan/UBSan passed with
+local leak detection disabled. Compiler source coverage is
+96.45% lines and 92.77% branches. Formatting/static analysis passed;
+all 48 accepted direct-path executable digests matched the reference.
+No compiler C++ source was changed for this checkpoint.
+
+The generated differential evidence was published at
+[143c9a3](https://github.com/rasulshair/Axiom/commit/143c9a3b6cdb57db5d33e47178b08413e7ccdb2f).
+The 107 evidence checks, eight-report replay and exact staged tree
+verification passed locally; hosted CI for this revision must be checked
+separately.
+
+## Working technical evaluation
+
+The [technical report](PAPER.md) traces the direct and graph compiler paths,
+describes the proof and optimization choices, and records the actual
+baseline, negative cache-blocking results, requested-worker timings,
+generated comparisons, browser workflow and reproduction commands.
+It is a provisional evaluation of the measured revisions, not a
+release declaration or a replacement for the specification.
+
+## Matched vector-tail and array-boundary benchmarks (December 19 Pacific)
+
+The fresh build of development at `fe6d202` passed the original 107 release
+CTest groups and reproduced all eight archived reports twice. Push
+[CI](https://github.com/rasulshair/Axiom/actions/runs/50294270345) and
+[PR CI](https://github.com/rasulshair/Axiom/actions/runs/50294276850)
+passed at that exact head. The accepted reference `d0daefd` was built
+separately in a clean worktree.
+
+The [new workload and protocol](../bench/README.md#matched-repeated-saxpy-boundary-workloads)
+cover 15 distinct repeated SAXPY sizes in five triplets, including
+nonmultiple SIMD lengths, 32 and 512 KiB two-array working sets and the
+64 KiB per-array storage boundary. Six modes run on one CPU, including
+C++, scalar Python, NumPy, direct checked and unchecked Axiom and the
+opt-in graph unchecked path. A separate accepted-compiler execution
+was checked for every case. All 720 mode observations (90 warmups,
+630 measured) and all 15 reference outputs matched the independent
+signed arithmetic oracle byte-for-byte. A preflight was superseded
+after formatting the source, and is excluded from these counts.
+[Raw samples](../metrics/verification/boundary-bench.json) include the
+source and binary hashes, raw timing lines, process wall times and
+full output hashes, which the [replay validator](../scripts/boundary_evidence.py)
+reconstructs. The [14 focused tests](../tests/boundary_checks.py) passed,
+including corrupted or missing evidence mutations. The edited 9-element
+example printed the independently expected nine values.
+
+The new cohort is separate from the 12-case historical comparison.
+Eleven of 15 direct unchecked medians met the 1.3× C++ target. The
+ratios ranged from 0.940 to 3.658×, with the greatest regressions at
+31–33 elements. Small timings include repeated loop overhead, and
+hardware cache misses and allocation latency were not separately
+measured. The original benchmark totals are preserved; the combined
+inventory has 27 distinct comparable workloads. The independent
+numerical result is required before a performance sample is accepted.
+
+All 108 CTest groups passed in each of five
+[configurations](../metrics/verification/matrix.json) and the
+[coverage build](../metrics/coverage-tests.log); ASan/UBSan passed with
+local leak detection disabled. Compiler coverage remains 96.45% lines
+and 92.77% branches. Formatting and static analysis passed; all 48
+accepted direct-path executable hashes matched. No compiler implementation
+changed in this measurement checkpoint.
+
+## Experimental LLVM loop schedule (December 19 Pacific)
+
+The boundary benchmark checkpoint was published at
+[32d71c9](https://github.com/rasulshair/Axiom/commit/32d71c9d4ec843c7eb0d36a63be00fe4b4490532).
+All four hosted jobs passed in both [push CI](https://github.com/rasulshair/Axiom/actions/runs/50476993135) and [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50476997375) at that exact revision.
+The opt-in `--ir-unroll=none|late` switch is restricted to optimized
+native graph compilation. It changes LLVM scheduling, not the Axiom
+language or handwritten scalar passes. The [paired archive](../metrics/verification/unroll-bench.json)
+contains 600 full-output-checked processes (75 warmups, 525 measured) on
+the same 15 shapes and complete emitted IR/assembly at n=32. The
+default graph emitted 216 scalar adds and no packed adds in the timed
+region; late unrolling emitted 64 packed adds and no scalar adds.
+These are static counts. Late/default medians were 0.693× at n=33
+and 0.655× at n=2048, but 8.773× at n=7 and 3.576× at n=9;
+n=32 itself did not improve (1.039×). The evidence does not justify
+a new default policy. The checked and unchecked native tests exercise
+all 15 shapes, strictly ordered floating-point cancellation, signed
+zero, unchanged trap status and diagnostics, and launcher argument
+validation; 10 further tests validate the archived evidence. All 48
+[accepted direct-path binary digests](../metrics/verification/unroll-baseline-digests.log)
+matched the reference, and all 30
+[default direct/graph boundary digests](../metrics/verification/unroll-default-digests.log)
+matched the prior measured binaries. The [fresh test-disabled quick start](../metrics/verification/unroll-quickstart.log)
+passed edited examples and relocated native installation in the Debian
+toolchain environment, including all 33 values of the editable boundary
+program. Both explicit schedules passed the existing four-worker
+example. These are verified workflows, not evidence of independent
+adoption. All 110 groups passed in each of five
+[local configurations](../metrics/verification/matrix.json) and the
+[coverage build](../metrics/coverage-tests.log); ASan/UBSan passed with
+local leak detection disabled. Compiler line coverage is 96.47% and
+branch coverage 92.83%. Formatting and static analysis passed.
+Historical parallel timing and race evidence initially failed replay
+because the validators compared old compiler-source hashes to the
+new compiler. A [separate provenance pin](../metrics/verification/compiled-parallel-provenance.json)
+was verified against every recorded source at measured revision
+[ac57c96](https://github.com/rasulshair/Axiom/commit/ac57c965a4b407dfbcff06399201c1ade8acf6e1).
+Replay now requires the exact historical source set and identities,
+including the recorded parent. The old timings and race outcomes
+were not rerun or claimed for the new compiler.
+
+## Local loop-schedule inspection (December 19 Pacific)
+
+The unroll scheduling change was published at
+[922ebc8](https://github.com/rasulshair/Axiom/commit/922ebc8d6004b8b00f0a2a37c30db40af659f0e1).
+All four jobs passed in both [push CI](https://github.com/rasulshair/Axiom/actions/runs/50478040595) and [PR CI](https://github.com/rasulshair/Axiom/actions/runs/50478045897) at that exact revision.
+The [local viewer](PLAYGROUND.md) now exposes the same explicit policy
+for optimized graph LLVM IR and assembly, never execution. Incompatible
+mode, level and route changes disable the control and reset it to
+default. The server admits only the three enumerated values and
+continues to reject arbitrary flags, paths and execution. Old requests
+without the field use the default. Twelve real adapter/HTTP tests
+passed. The [updated Chromium workflow](../metrics/verification/playground-unroll-browser.log)
+rechecked existing graph/diagnostic functionality and compared the
+rendered raw LLVM IR and assembly exactly to the corresponding local
+compiler adapter outputs. Stale results, reset behavior and narrow
+layout passed without page errors or external requests. The original
+browser evidence is pinned to its measured source tree
+[7ce0e9c](https://github.com/rasulshair/Axiom/commit/7ce0e9c6b8dc8a7957b2f558b8b6c4eb14092519).
+A [fresh test-disabled checkout smoke run](../metrics/verification/playground-unroll-local.log)
+started the local server, inspected LLVM with the explicit policy, and stopped cleanly.
+No external deployment or independent user feedback. All 110 groups
+passed in each of five [local configurations](../metrics/verification/matrix.json)
+and the coverage build; final [focused adapter checks](../metrics/verification/playground-unroll-adapters.log)
+passed in all six configurations. ASan/UBSan passed with local leak
+detection disabled, 96.47% compiler source lines and 92.83% branches
+covered; formatting and static analysis passed. The compiler binary
+hash is identical to the previously measured unroll study. This viewer
+change adds no benchmark workloads or fuzz executions.
+
+## C++ container control and code-size evidence (December 19 Pacific)
+
+The local viewer change was published at
+[5dd90b7](https://github.com/rasulshair/Axiom/commit/5dd90b762b2160b586ea7aca86d1e3525f13941f).
+To test whether C++ container choice alone explained the short-loop
+regression, a [matched control](../metrics/verification/storage-bench.json)
+compares C++ std::array objects, C++ vectors, direct Axiom, default
+graph and explicit late unroll on the same 15 workloads. All 600
+full-output observations checked against the independent oracle
+(75 warmups, 525 measured); all 60 repeated executable hashes match
+the preceding study. An earlier seven-shape preflight is excluded.
+For n=31,32,33 C++ array/vector medians were 1.007×, 1.000×,
+0.996×, while default graph/vector was 3.270×, 3.710×, 3.553×.
+Both C++ variants retained 256 static packed adds at n=32; default
+graph retained 216 scalar adds. The whole .text section is measured
+separately, not assumed to be hot-loop size: late unrolling at n=32767
+had 7049 bytes vs 19897 default but similar measured latency.
+These are shared-host observations, not an allocation latency measurement
+or proof of causation. [Eleven archive checks](../tests/storage_checks.py)
+reject missing trials, changed flags, outputs, section sizes and code.
+The preceding playground commit passed all four hosted jobs on both its
+[push run](https://github.com/rasulshair/Axiom/actions/runs/50479188554)
+and [PR run](https://github.com/rasulshair/Axiom/actions/runs/50479194734).
+All 111 CTest groups passed in each of five local configurations and
+the coverage build. ASan/UBSan passed with local leak detection
+disabled, 96.47% source lines and 92.83% branches covered; formatting
+and static analysis passed. No compiler source or default policy
+changed, and no new distinct benchmark cases were counted.
+
+## Explicit LLVM SLP experiment (December 19 Pacific)
+
+The container-control checkpoint was published at
+[c0e7434](https://github.com/rasulshair/Axiom/commit/c0e74344dfbabe31464036671d8b595ede3e782d).
+A linked LLVM 18 tuning query confirmed SLP disabled while loop
+vectorization and ordinary loop unrolling were enabled. The new
+`--ir-slp` flag opts into LLVM SLP for graph native code at O2/O3; it
+is rejected for direct compilation, O0/O1, checks and graph dumps.
+The default graph and direct path remain unchanged. The flag combines
+with explicit unroll schedules but does not change ordered FP,
+bounds, alias or parallel-loop semantics. The
+[native checks](../tests/ir_slp.py) compare all elements at 15 shapes
+at O2/O3 with checked and unchecked compilation, ordered cancellation,
+signed zero, exact trap outputs, fixed-target packed instruction
+inspection, existing SIMD dependence and 56 generated parallel oracles,
+and launcher combinations. The already-existing oracle inputs are not
+counted again toward the distinct test goal.
+
+The [production comparison](../metrics/verification/slp-bench.json)
+checked all 600 full outputs (75 warmups, 525 measured); all 45
+repeated C++/default graph/late executable hashes matched the prior
+study. At n=31/32/33 SLP medians were 0.642×/0.352×/0.354× default
+and 2.117×/1.299×/1.260× C++ respectively. Default graph at n=32
+emitted 216 scalar adds and zero packed adds between timer calls;
+SLP emitted zero scalar and 256 packed adds, like the C++ reference.
+Combining SLP with late unroll did not replicate the SLP-only gain
+at n=32 (1.045× default); some other small shapes regressed. Shared
+host and very short timers make these comparisons noisy. The earlier
+private prototype is excluded. No general profitability policy is
+selected and no new distinct workload is counted. Eleven focused
+[archive checks](../tests/slp_checks.py) passed. All 48 direct native
+benchmark executable pairs matched the accepted compiler. A fresh
+test-disabled checkout ran the editable mean example (4, 5.5, true)
+and generated both LLVM and assembly using the new switch. All
+113 CTest groups passed across five local configurations and coverage;
+ASan/UBSan passed with leak detection disabled locally. Compiler
+coverage reached 96.49% of lines and 92.91% of branches, with formatting
+and static analysis passing. The container-control checkpoint passed all four hosted jobs in both
+[push](https://github.com/rasulshair/Axiom/actions/runs/50480315179) and
+[PR](https://github.com/rasulshair/Axiom/actions/runs/50480318910) CI. See
+[Design](DESIGN.md#explicit-llvm-slp-experiment) and
+[Results](../metrics/RESULTS.md#explicit-llvm-slp-comparison).
+
+## Rectangular matrix-vector workflow and benchmark (December 19 Pacific)
+
+The SLP checkpoint was published at
+[f5d67ef](https://github.com/rasulshair/Axiom/commit/f5d67ef740f4fe1d6d9f767a7a70dfd814536f22).
+The [editable 3×4 example](../examples/matvec.ax) supplies independent
+expected output and a documented input edit. Both direct and experimental
+graph runs are tested; the installed example is packaged with its expected
+output and exercised after relocating the installation. Its independent
+[C++ reference](../bench/cpp/matvec_example_reference.cpp) derives the
+three dot products without reusing the Axiom implementation. Five focused
+CTest groups (examples, direct/graph differential, installation and archive)
+passed, including the previous missing-installation regression.
+
+The [rectangular cohort](../metrics/verification/matvec-bench.json)
+adds nine distinct shapes, including column tails, odd rectangular
+strides and matrix sizes around the 64 KiB allocation threshold. Both
+C++ and Axiom row/column orders preserve increasing k for each output,
+with the same row-major storage and strict contraction settings. Python
+scalar uses the row order; NumPy computes dot products separately then
+adds to y, exact on these bounded integer-valued f64 inputs only. All
+1,089 full-output observations passed (99 warmups, 990 measured), plus
+nine accepted-reference runs and identical direct executable digests.
+An earlier 792-observation paired preflight is excluded; all 81 native
+executable hashes matched between the preflight and final Hyperfine
+cohort. The final cohort has ten measured runs per mode and shape, with
+mode order rotated between shapes, and full required host metadata.
+Twenty [archive and workload checks](../tests/matvec_checks.py) passed.
+All nine direct unchecked row medians were within 1.3× C++ row in
+this shared-host cohort (0.187–1.061×). The unusually favorable 33×31
+case warrants code-generation investigation, not a universal speed claim.
+SLP does not reliably improve a different kernel family: at 64×127
+row SLP measured 0.917× default graph, while at 64×129 row SLP
+measured 1.142× default graph and at 33×31 column SLP measured
+1.558× the default column graph. Graph column/row ranged from
+0.549× to 3.183×. Loop-order and layout overhead are not isolated
+from register allocation and compiler transformations. Neither alternate
+loop order nor SLP should be automatically selected from this data.
+The 15 earlier SAXPY cases are distinct paired exploratory comparisons
+with seven timed runs; they lack full Hyperfine protocol and complete
+core-count/RAM provenance. At that point, the original 12 plus these nine were the 21
+cases using the full ten-run Hyperfine protocol; not all 36
+met it. The later separate remeasurement below closes this protocol gap. No historical host fields are backfilled. A clean test-disabled checkout ran the original and edited example,
+emitted graph and assembly, and ran the relocated installed example.
+All 114 CTest groups passed across five local configurations and
+coverage; local ASan/UBSan passed with leak detection disabled.
+Line/branch coverage was 96.49%/92.91%, and formatting and static
+analysis passed. The SLP checkpoint passed all four hosted jobs in
+[push](https://github.com/rasulshair/Axiom/actions/runs/50481535835)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/50481541577)
+CI. No independent user feedback or deployment. See [results](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation).
+
+## Distinct test identity inventory (December 19 Pacific)
+
+The [rectangular checkpoint](https://github.com/rasulshair/Axiom/commit/fbac028fb682ec23a2c27a2472ed41daa25314a7)
+is published. The selected [test identity inventory](../metrics/test-inventory.json)
+ties 355 selected unique source or unit identities to actual passing release
+logs and validated generated native observations (17 identities retain multiple
+evidence aliases). It ignores comments and formatting
+without joining adjacent tokens, retains invalid characters, rejects duplicate
+unit definitions and retains all distinct evidence aliases. Different source
+identities are not proof of semantically independent coverage. Uninventoried
+suites, benchmark/fuzz trials and repeats across routes/configurations are
+excluded. The count must not be inflated by repeated invocations or treated
+as an exhaustive test count. All 115 CTest groups passed across five local
+configurations and coverage; local ASan/UBSan passed with leak detection
+disabled. Source line/branch coverage is unchanged at 96.49%/92.91%;
+formatting and static analysis passed. See [method](DEVELOPMENT.md#distinct-test-identities)
+and the [deduplication tests](../tests/test_identity_inventory.py).
+
+## Ordered rectangular floating-point correctness (December 19 Pacific)
+
+The [test identity checkpoint](https://github.com/rasulshair/Axiom/commit/16a9fe48b670106379a48d39464f3c72b5290fc4)
+is published. The [rectangular f64 tests](../tests/ir_matvec_fp.py) compare six
+generated source variants (three shapes, two loop orders) with independently
+evaluated scalar binary64 arithmetic. The 3×1 case distinguishes rounding
+each multiplication from contraction to a fused multiply-add and preserves
+signed zero. The 7×4 and 5×9 cases expose order-sensitive cancellation, odd
+strides and exceptional values. NaN sign/payload are not asserted. A compiled
+reversed reduction is rejected by the oracle. All 66 native observations
+(ten current modes plus accepted O0 per source) matched, including native
+target direct and graph SLP paths. Six [archive checks](../tests/matvec_fp_checks.py)
+passed. The identity checkpoint had all four hosted jobs green in both
+[push](https://github.com/rasulshair/Axiom/actions/runs/50483842957) and
+[PR](https://github.com/rasulshair/Axiom/actions/runs/50483846405) CI.
+All 117 CTest groups passed across five configurations and coverage.
+ASan/UBSan passed with leak detection disabled locally; 96.49% line and
+92.91% branch coverage, formatting and static analysis passed. The six
+new source identities bring the selected inventory to 361.
+No compiler behavior or benchmark timings changed; flags remain
+opt-in. See [raw outputs](../metrics/verification/matvec-fp.json).
+
+## Full-protocol SAXPY boundary remeasurement (December 19 Pacific)
+
+The [ordered rectangular check](https://github.com/rasulshair/Axiom/commit/e127cdbd9cd811347bd88cd9c2c61eea35859c52) is published.
+The [complete ten-run remeasurement](../metrics/verification/boundary-hyperfine.json)
+addresses the previously documented protocol gap without revising the earlier
+record or claiming new shapes. All 990 full outputs (90 warmups, 900 measured)
+and 15 accepted-reference executions passed. All 60 repeated native binaries
+were identical to the earlier seven-round cohort. Eleven of 15 direct unchecked
+kernel medians were within 1.3× C++ (0.805–3.704×). The n=31–33 adverse cases
+persist; no general optimization policy or causal claim is made. Host metadata
+and per-sample Hyperfine process and kernel timing are retained. The total is
+still 36 distinct comparable workloads, now all represented by the ten-run
+Hyperfine protocol. See [results](../metrics/RESULTS.md#full-protocol-saxpy-boundary-remeasurement)
+and [evidence tests](../tests/boundary_hyperfine_checks.py). Eight focused
+archive tests passed. All 118 CTest groups passed across five configurations
+and coverage. ASan/UBSan passed with leak detection disabled locally;
+96.49% line/92.91% branch coverage, formatting and static analysis passed.
+
+## Local inspection of SLP (December 20 Pacific)
+
+The local viewer exposes the explicit LLVM SLP option at O2/O3 when inspecting
+the typed graph's LLVM IR or assembly. Other routes, levels and views disable
+the control and restore Default. The option is allowlisted as a boolean,
+with older requests retaining their original behavior. A user can load,
+edit and reset the 3×4 matrix-vector example. The actual Chromium browser
+workflow compared exact default and SLP LLVM, combined unroll+SLP assembly,
+rechecked stale output clearing and incompatible settings, and verified the
+390 px layout with no page errors or external requests. All 14 adapter/HTTP
+tests passed. A clean test-disabled checkout ran the launcher and real
+loopback viewer with the edited source; the
+[smoke record](../metrics/verification/playground-slp-clean.json) pins exact
+compile/viewer input hashes. It remains inspection-only on loopback; no
+deployment or independent adoption. All 118 CTest groups passed across
+five local configurations and coverage. ASan/UBSan passed with local leak
+detection disabled; line and branch coverage remain 96.49% and 92.91%.
+Formatting and static analysis passed. See [walkthrough](PLAYGROUND.md) and
+[raw workflow](../metrics/verification/playground-slp-browser.log).
+
+## Repeated ordered dot products (December 20 Pacific)
+
+The [local SLP viewer checkpoint](https://github.com/rasulshair/Axiom/commit/95829d35e6a04d5a86d0a518e5c6a0351eabaf61) is published.
+The [new dot cohort](../metrics/verification/dot-bench.json) used the
+unchanged compiler built from [62eb9ef](https://github.com/rasulshair/Axiom/commit/62eb9efd89d515d5c6e3b80cbe7733da242ff1c9) and tests nine
+vector lengths at 7/8/9, 31/32/33 and 127/128/129. Each repetition
+mutates one input, and the closed-form integer oracle checks the
+accumulated dot and every final input element. All 990 warmup/measured
+outputs and nine accepted-reference executions matched. All nine
+direct unchecked binary digests matched the accepted reference.
+All nine direct unchecked kernel medians were within 1.3× C++
+(0.907–1.010×). Dot lengths 31–33 did not reproduce the earlier SAXPY
+regression; at length 32 the default graph and SLP medians were
+nearly the same (1.002× SLP/default), despite different static packed
+multiply counts. No general profitability policy or causal claim.
+Nine [dot evidence checks](../tests/dot_checks.py) and all 17 combined
+boundary/dot checks passed. All 118 CTest groups passed across five
+local configurations and coverage; ASan/UBSan passed with local leak
+detection disabled. Coverage remains 96.49% line/92.91% branch;
+formatting and static analysis passed. See [results](../metrics/RESULTS.md#repeated-ordered-dot-products)
+and [raw code shape](../metrics/verification/dot-codegen.json).
+
+## Repeated five-point stencils (December 20 Pacific)
+
+The [previous dot checkpoint](https://github.com/rasulshair/Axiom/commit/5326eef5b90500ec3c504b9b14e1fb7216456927)
+is published. The [matched stencil cohort](../metrics/verification/stencil-bench.json)
+uses the unchanged compiler from that revision. Nine interior widths
+around 8, 32 and 128, 256 interior rows and ten double-buffered steps
+exercise neighboring loads, fixed nonzero edges and partial vectors.
+The exact integer-numerator oracle verifies every final cell, including
+the boundary. All 990 warmup/measured outputs and nine accepted-reference
+runs matched. All nine direct unchecked binary digests matched the
+accepted reference. All nine direct unchecked medians were within
+1.3× strict C++ (0.872–1.079×). With widths 7–9, opt-in late unrolling
+gave 0.145–0.214× the default graph kernel median. At width 8 the default
+graph calls an outlined step with 136 static gathers and 32 static
+scatters; the none/late modes inline contiguous packed arithmetic
+without gather/scatter instructions in the timed window. At width 32
+the captured modes already avoid gathers/scatters, and little timing
+difference appeared. These are static code-shape and shared-host
+timing observations, not dynamic counters or proof of causation.
+No policy is automatically enabled. Twelve [stencil evidence checks](../tests/stencil_checks.py)
+and all 29 combined boundary/dot/stencil checks passed. All 118 CTest
+groups passed in five local configurations and coverage; ASan/UBSan
+passed with local leak detection disabled. Coverage remains 96.49%
+line and 92.91% branch; formatting and static analysis passed. See
+[results](../metrics/RESULTS.md#repeated-five-point-stencils) and
+[raw assembly](../metrics/verification/stencil-codegen.json).
+
+## Precision-sensitive stencil differential checks (December 20 Pacific)
+
+The [matched stencil checkpoint](https://github.com/rasulshair/Axiom/commit/b98ae103d1b7b5743666ba5612ed0768c1317886)
+is published. Six independent [precision stencil programs](../tests/ir_stencil_fp.py)
+now compare every cell after each step against ordered binary64
+operations. Tests exercise cancellation, signed zeros, subnormals,
+infinities and NaN classification, nonmultiple widths and fixed
+boundaries. All 78 native observations passed (twelve current modes
+and accepted O0 per case), covering 572 cell values per complete
+set of inputs across all steps. A deliberately reordered compiled
+stencil is rejected by the oracle. Thirteen
+[archive and oracle checks](../tests/stencil_fp_checks.py) passed.
+New CTest groups execute the native differential and archive validation.
+All 120 CTest groups passed in Clang release/debug, GCC release/debug
+and ASan/UBSan (local leak detection disabled). Coverage was 96.49%
+source lines and 92.91% branches; formatting and static analysis passed.
+A separate fresh test-disabled build of the changed build manifest
+also reran the actual launcher and local SLP viewer smoke; its
+[updated record](../metrics/verification/playground-slp-clean.json)
+pins the current input hashes. No compiler semantics or default
+optimization policy changed; no new user adoption evidence.
+[Raw outputs](../metrics/verification/stencil-fp.json).
+
+## Native link output preservation (December 20 Pacific)
+
+[BUG-006](BUGS.md#bug-006--failed-native-linking-deleted-an-existing-executable)
+was reproduced on the published compiler: a real linker error when loading a
+corrupt runtime archive deleted the existing output. The backend now links
+into a unique sibling and renames only after success, preserving the existing
+destination on failure. Output symlinks are replaced as paths rather than
+followed. The [isolated regression](../tests/native_link.py) passed in a fresh
+test-disabled build, including missing runtimes and linker, cleanup, successful
+replacement, symlinks, directory/FIFO rejection, and missing parent. The
+[red/green record](../metrics/verification/native-link-regression.json)
+records actual subprocess results. Six representative direct/graph SAXPY
+[artifact comparisons](../metrics/verification/native-link-binary-replay.json)
+matched the old compiler byte-for-byte and matched the independent output
+oracle. No new timing or workload identities are claimed. The fresh build
+also passed the real
+[local launcher and viewer smoke](../metrics/verification/playground-slp-clean.json).
+All 120 CTest groups passed across five configurations and coverage;
+ASan/UBSan passed with local leak detection disabled. Coverage was
+96.51% source lines and 92.89% branches; formatting and static analysis
+passed. Five focused archive checks cover red/green and native artifact
+provenance. The selected source/unit inventory is unchanged.
+
+## Remaining gates and next objective
+
+The accepted v1.0 compiler remains the reference; the experimental graph is
+opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
+The extended targets remain open: 367 selected test identities are documented toward the 1,000 distinct
+meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
+executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
+The paired alias and three-axis tiling comparisons include regressions. The
+full-width j variant is a useful source-level alternative but is not a
+validated compiler profitability policy. The explicit worker experiment
+likewise contains adverse cases, fallback and unmeasured actual worker counts.
+Keep all experimental paths opt-in. Next: compare runtime-dependent SAXPY
+initialization against the constant-pattern cohort, trace the timer-delimited
+LLVM IR and assembly, and keep ordered arithmetic unchanged. No automatic
+optimization policy until comparable full-output and timing evidence exists.
+Do not choose an automatic SLP or unroll policy without reproducible
+profitability and correctness evidence. Do not infer profitability from
+static counts or measure progress by repeated runs.
+Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
+service or independently audited security boundary. No release declaration
+until all relevant evidence and permissions are confirmed.

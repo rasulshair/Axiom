@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="axiom-session" content="__AXIOM_SESSION_TOKEN__">
+  <title>Axiom — Local compiler playground</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true">Λ</span><div><h1>Axiom playground</h1><p>Local compiler inspection · no program execution</p></div></div>
+    <div class="example-control"><label for="example">Example</label><select id="example"><option value="mean">Running mean</option><option value="parallel">Independent loops</option><option value="fit">Linear regression</option><option value="matvec">Matrix-vector product</option></select></div>
+  </header>
+  <main>
+    <section class="editor panel" aria-labelledby="source-label">
+      <div class="panel-head"><h2 id="source-label">Source</h2><span id="position">Line 1, column 1</span></div>
+      <textarea id="source" aria-labelledby="source-label" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+      <div class="editor-foot"><span id="size">0 bytes</span><button type="button" id="reset" class="secondary">Reset example</button></div>
+    </section>
+    <section class="output panel" aria-labelledby="result-label">
+      <div class="panel-head"><h2 id="result-label">Compiler output</h2><span id="status" role="status" aria-live="polite">Loading example…</span></div>
+      <div class="controls">
+        <div><label for="mode">View</label><select id="mode">
+          <option value="graph">Typed IR + CFG</option><option value="llvm">LLVM IR</option><option value="asm">Native assembly</option><option value="liveness">Liveness</option><option value="parallel">Parallel candidates</option><option value="check">Check source</option>
+        </select></div>
+        <div><label for="passes">Axiom passes</label><select id="passes">
+          <option value="none">Before passes</option><option value="cprop">Const propagation</option><option value="dse">Dead stores</option><option value="both">Both passes</option>
+        </select></div>
+        <div><label for="route">LLVM route</label><select id="route"><option value="graph">Typed graph</option><option value="direct">Direct</option></select></div>
+        <div><label for="level">LLVM level</label><select id="level"><option value="0">O0</option><option value="1">O1</option><option value="2">O2</option><option value="3">O3</option></select></div>
+        <div><label for="unroll">LLVM unrolling (experimental)</label><select id="unroll">
+          <option value="default">Default</option><option value="none">Disable ordinary</option><option value="late">Late unrolling</option>
+        </select></div>
+        <div><label for="slp">LLVM SLP (experimental)</label><select id="slp">
+          <option value="default">Default</option><option value="on">Enable SLP</option>
+        </select></div>
+        <button id="inspect" type="button" disabled>Inspect</button>
+      </div>
+      <div class="result-scroll">
+        <div id="empty">Select a view and inspect the source.</div>
+        <div id="diagnostics" hidden><h3>Diagnostics</h3><div id="diagnostic-list"></div><pre id="errors"></pre></div>
+        <div id="graph" hidden>
+          <div class="graph-head"><h3>Control-flow graph</h3><label for="function">Function</label><select id="function"></select></div>
+          <div id="diagram-frame"><div id="diagram"><canvas id="edges" aria-hidden="true"></canvas><div id="nodes"></div></div></div>
+          <div id="edge-list" aria-label="Control-flow edges"></div>
+          <h3>Typed instructions</h3>
+          <p class="helper">Select an instruction or block to locate its source.</p>
+          <div id="instructions"></div>
+        </div>
+        <pre id="raw" hidden></pre>
+      </div>
+    </section>
+  </main>
+  <footer>Inspection uses your local Axiom compiler. Source stays in this browser session and temporary local files. Run trusted programs separately with <code>./axiom run</code>.</footer>
+</body>
+</html>

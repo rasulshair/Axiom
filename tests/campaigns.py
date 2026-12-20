@@ -1,4 +1,5 @@
 """Audit campaign accounting with copies of actual libFuzzer records."""
+from copy import deepcopy
 import gzip
 import json
 from pathlib import Path
@@ -27,6 +28,47 @@ class Campaigns(unittest.TestCase):
 
     def test_legacy(self):
         self.assertEqual(len(fuzz_campaigns(self.folder)), 3)
+
+    def test_logic_inputs(self):
+        self.check_generated('fuzz-logic-20261216T111813Z', 128)
+
+    def test_flow_inputs(self):
+        self.check_generated('fuzz-flow-20261216T115912Z', 16)
+
+    def test_execute_inputs(self):
+        self.check_generated('fuzz-execute-20261217T102844Z', 16)
+
+    def test_pruned_execute_inputs(self):
+        self.check_generated('fuzz-execute-20261217T105050Z', 16)
+
+    def test_array_inputs(self):
+        self.check_generated('fuzz-array-20261217T112106Z', 16)
+
+    def check_generated(self, name, limit):
+        path = self.folder / (name + '.json')
+        for ext in ('.json', '.log.gz'):
+            shutil.copyfile(ROOT / 'metrics' / (name + ext), path.with_suffix(ext))
+        run = json.loads(path.read_text())
+        campaigns = fuzz_campaigns(self.folder)
+        self.assertEqual(campaigns[name.removeprefix('fuzz-')], run)
+        self.assertEqual(len(campaigns), 4)
+        for change in ('seed', 'length', 'override', 'corpus', 'directory'):
+            with self.subTest(change=change):
+                altered = deepcopy(run)
+                cmd = altered['command']
+                if change == 'seed':
+                    altered['seed'] += 1
+                elif change == 'length':
+                    cmd[cmd.index(f'-max_len={limit}')] = '-max_len=4096'
+                elif change == 'override':
+                    cmd.append('-max_len=16')
+                elif change == 'corpus':
+                    cmd.append('tests/fuzz/corpus')
+                else:
+                    cmd[1] = 'build/another-corpus'
+                path.write_text(json.dumps(altered))
+                with self.assertRaisesRegex(ValueError, 'inconsistent'):
+                    fuzz_campaigns(self.folder)
 
     def test_recompressed_duplicate(self):
         other = self.folder / 'fuzz-frontend-copy.json'

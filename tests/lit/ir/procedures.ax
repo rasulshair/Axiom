@@ -1,0 +1,49 @@
+// Procedures have effects but no value. Returning from one leaves its caller intact.
+fn emitOrSkip(value:i64, skip:bool) {
+    if skip { return; }
+    let mut next = value;
+    print(next);
+    next = next + 1;
+    print(next);
+}
+fn countdown(n:i64) {
+    if n == 0 { return; }
+    print(n);
+    countdown(n - 1);
+}
+fn delegate(x:i64) { return print(x); }
+fn wrap(x:i64) { return delegate(x); }
+fn main() -> i64 {
+    emitOrSkip(99, true);
+    emitOrSkip(1, false);
+    countdown(3);
+    wrap(9);
+    3 + 4;
+    return 0;
+}
+// RUN: %axc %s --dump-ir | %check %s --check-prefix=GRAPH
+// RUN: %axc %s --via-ir --emit-llvm -O0 | %check %s --check-prefix=LLVM
+// RUN: python3 %S/../../ir_procedures.py %axc %s
+// GRAPH-LABEL: fn emitOrSkip -> void
+// GRAPH: ret @
+// GRAPH: ret @
+// GRAPH-LABEL: fn countdown -> void
+// GRAPH: call_void countdown
+// GRAPH-LABEL: fn delegate -> void
+// GRAPH: print %0
+// GRAPH: ret @
+// GRAPH-LABEL: fn wrap -> void
+// GRAPH: call_void delegate
+// GRAPH: ret @
+// GRAPH-LABEL: fn main -> i64
+// GRAPH: call_void emitOrSkip
+// LLVM-LABEL: define internal void @ax.emitOrSkip
+// LLVM: ret void
+// LLVM-LABEL: define internal void @ax.countdown
+// LLVM: call void @ax.countdown
+// LLVM: ret void
+// LLVM-LABEL: define internal void @ax.delegate
+// LLVM: ret void
+// LLVM-LABEL: define internal void @ax.wrap
+// LLVM: call void @ax.delegate
+// LLVM: ret void

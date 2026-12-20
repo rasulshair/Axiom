@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "utc": "2026-12-18T11:02:53.487689+00:00",
+  "source_hashes": {
+    "runtime/axiom_parallel.c": "465872a7dd87bf10fd4640d24fe418e4b56ae3dfa42eb7e4d1372e091bb50337",
+    "runtime/axiom_parallel.h": "9901025c3b228f6bbda8a279c5e9d35ba2e37ebcc73cdda0e013401a54b51ed5",
+    "tests/parallel_runtime.c": "149adc70c4f164c9e7fb0f149403c37f9884f05dfc9b95708bb2da2fef0982fd",
+    "scripts/verify_parallel.py": "7da035d6ad25815b99bb585eb83bddca35df9a74f571445e3dd13bd1c35f3297"
+  },
+  "wrappers": [
+    "pthread_create",
+    "pthread_join",
+    "calloc",
+    "pthread_mutex_init",
+    "pthread_mutex_destroy",
+    "pthread_cond_init",
+    "pthread_cond_destroy"
+  ],
+  "modes": {
+    "asan": {
+      "compiler": "Debian clang version 18.1.8 (18+b1)",
+      "flags": [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-I",
+        "runtime",
+        "-g",
+        "-O1",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all"
+      ],
+      "returncode": 0,
+      "settings": {
+        "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1"
+      },
+      "build_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sha256": "240fac695cd150cd85cd0aec70b55f0afe917af81882b9756089863418ff9b65"
+    },
+    "gcc": {
+      "compiler": "gcc-13 (Debian 13.3.0-16) 13.3.0",
+      "flags": [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-I",
+        "runtime",
+        "-O2",
+        "-DNDEBUG"
+      ],
+      "returncode": 0,
+      "settings": {},
+      "build_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sha256": "240fac695cd150cd85cd0aec70b55f0afe917af81882b9756089863418ff9b65"
+    },
+    "tsan": {
+      "compiler": "Debian clang version 18.1.8 (18+b1)",
+      "flags": [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-I",
+        "runtime",
+        "-g",
+        "-O1",
+        "-fsanitize=thread"
+      ],
+      "returncode": 0,
+      "settings": {
+        "TSAN_OPTIONS": "halt_on_error=1"
+      },
+      "build_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sha256": "240fac695cd150cd85cd0aec70b55f0afe917af81882b9756089863418ff9b65"
+    },
+    "coverage": {
+      "compiler": "Debian clang version 18.1.8 (18+b1)",
+      "flags": [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-I",
+        "runtime",
+        "-g",
+        "-O0",
+        "-fprofile-instr-generate",
+        "-fcoverage-mapping"
+      ],
+      "returncode": 0,
+      "settings": {},
+      "build_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sha256": "240fac695cd150cd85cd0aec70b55f0afe917af81882b9756089863418ff9b65"
+    }
+  },
+  "coverage_sha256": "5228fb6279753a09cf9c44741b9b5e8b6fa0d9446e5b43f7289e8303a38da8bd",
+  "coverage_text_sha256": "9467e583fd1a30116c89b56c70183bb7c5481f6c0b155e7109855582f752478e"
+}
