@@ -41,6 +41,7 @@ from stencil_evidence import validate as validate_stencil, validate_codegen as v
 from stencil_bench import HEIGHT as STENCIL_HEIGHT
 from test_inventory import inventory as build_test_inventory
 from matvec_fp_evidence import validate as validate_matvec_fp
+from stencil_fp_evidence import validate as validate_stencil_fp
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -910,6 +911,17 @@ def report():
               'especially for wide fields. These are shared-host, pinned-core measurements of specific shapes and '
               'implementation choices, not hardware-cache measurements or a general profitability policy. '
               '[Reproduction](../bench/README.md#repeated-five-point-stencils).']
+    stencil_fp_count,stencil_fp_observations=validate_stencil_fp(read('verification/stencil-fp.json'),ROOT)
+    lines += ['', '## Precision-sensitive stencil differential checks', '',
+              f'{stencil_fp_count} distinct generated cases checked all cells after each stencil step, '
+              f'with {stencil_fp_observations} native observations (including the accepted O0 reference). '
+              'The ordered binary64 oracle includes cancellation, signed zeros, subnormal values, infinities and NaN '
+              'classification, as well as nonmultiple interior widths. NaN sign and payload are not asserted. '
+              'A deliberately reordered compiled stencil is rejected by the oracle. The cases cover direct and '
+              'typed graph paths, checked/unchecked operation and explicit unroll/SLP policies. They are correctness '
+              'checks and are not extra benchmark shapes or proof of automatic scheduling profitability.', '',
+              '[Raw outputs](verification/stencil-fp.json) · [Test](../tests/ir_stencil_fp.py) · '
+              '[Archive checks](../tests/stencil_fp_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

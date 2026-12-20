@@ -13,7 +13,7 @@ from collections import Counter
 # invalid non-whitespace characters; do not concatenate adjacent tokens.
 TOKEN = re.compile(r'//[^\n]*|[A-Za-z_][A-Za-z0-9_]*|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]*)?|->|\.\.|==|!=|<=|>=|&&|\|\||[^ \n\t\r]')
 PASS_LINE = re.compile(r'^\s*\d+/\d+ Test\s*#\s*\d+:\s+(\S+)\s+\.+\s+Passed\s+', re.M)
-PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks','matvec-fp')
+PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks','matvec-fp','stencil-fp')
 UNIT = re.compile(r'\bTEST\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)')
 
 
@@ -195,6 +195,17 @@ def _inventory(root):
         rows,cols,pattern,column=(row[k] for k in ('rows','cols','pattern','column'))
         inv.axiom('matvec-fp',matvec_fp_source(rows,cols,pattern,column),
                   f'metrics/verification/matvec-fp.json#{rows}x{cols}-{pattern}-{column}',
+                  json.dumps(row['expected'],separators=(',',':')))
+    from stencil_fp_evidence import validate as validate_stencil_fp
+    from ir_stencil_fp import source as stencil_fp_source
+    stencil_fp=json.loads((verification/'stencil-fp.json').read_text())
+    count,_=validate_stencil_fp(stencil_fp,root)
+    need(count==len(stencil_fp['cases']),'precision stencil case count')
+    need('ir_stencil_fp' in groups,'missing precision stencil test group')
+    for row in stencil_fp['cases']:
+        h,w,pattern,steps=(row[k] for k in ('h','w','pattern','steps'))
+        inv.axiom('stencil-fp',stencil_fp_source(h,w,pattern,steps),
+                  f'metrics/verification/stencil-fp.json#{h}x{w}-{pattern}-{steps}',
                   json.dumps(row['expected'],separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in

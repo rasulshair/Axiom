@@ -306,7 +306,7 @@ experimental path the default.
 
 The longer-term [roadmap](ROADMAP.md#quality-goals) has explicit open gaps:
 compiler source coverage meets the 95% target at the recorded snapshot,
-but the selected, deduplicated inventory documents 361 source/unit identities
+but the selected, deduplicated inventory documents 367 source/unit identities
 without establishing 1,000 semantically meaningful tests; 19,524,577 of 500
 million documented fuzz executions are recorded. The measured benchmark
 inventory now covers 54 comparable cases, exceeding the goal of 50. The additional [15 repeated SAXPY workloads](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads)
@@ -417,5 +417,18 @@ windows. By width 32 the measured graph variants use contiguous packed
 operations and differences are much smaller. This comparison identifies
 candidate code shapes for further investigation, not a causal
 measurement or automatic scheduling policy. The inputs are exact
-dyadic values; precision-sensitive and exceptional-input stencil
-regressions remain an independent correctness prerequisite.
+dyadic values; the separate precision-sensitive differential cohort
+below addresses a different correctness question rather than adding
+benchmark shapes.
+
+### Precision-sensitive stencil differential
+
+Six generated [programs](../metrics/RESULTS.md#precision-sensitive-stencil-differential-checks)
+compare every cell after every step, including fixed boundaries,
+cancellation, signed zeros, subnormals, infinities and NaN
+classification. All 78 archived native observations passed across
+direct and typed graph routes, explicit SLP and unroll combinations
+and the accepted O0 reference. A reordered compiled stencil fails the
+independent oracle. NaN sign and payload are not part of these
+assertions. These small non-exact-input tests are independent of the
+timed dyadic cohort and do not justify automatic optimization policy.

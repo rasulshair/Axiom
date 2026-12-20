@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 361,
+  "unique_test_identities": 367,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -16,6 +16,7 @@
     "row-blocks": 10,
     "scalar": 7,
     "simd": 9,
+    "stencil-fp": 6,
     "tiling": 20,
     "unit": 86
   },
@@ -247,6 +248,19 @@
       ]
     },
     {
+      "id": "axiom:1073a0198bb5d3ce51fcd24fa87f45cbbbdedeb69828fac91a603ac03e7d13b0",
+      "primary_category": "stencil-fp",
+      "observations": [
+        {
+          "category": "stencil-fp",
+          "evidence": "metrics/verification/stencil-fp.json#3x7-exceptional-3",
+          "source_sha256": "9c524bb5921f8c9ec156968b71c98c4d04ae4cc130030fe12e6808996acb794e",
+          "expected_sha256": "1142a577ca75d6764a2ddd028890c2b9e05ac682821057615392d770000bed76",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:10f67ef72ac88f84dac45d219a85267d55c072739be61784d2f8a7316fc87987",
       "primary_category": "parallel-generated",
       "observations": [
@@ -448,6 +462,19 @@
           "evidence": "examples/factorial.ax",
           "source_sha256": "b14088048cf13c4818554191ce4ed0539038b748bcdd8d80252c9d0bd9d0f136",
           "expected_sha256": "b983c444e57992b7de8b05f37514c746b9c0ac63deb6fcc043b5bf89c2949e81",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:1e694f786e83f7b3443afb576061b3e8e09e3a3d58f0103b54aaace62620bebe",
+      "primary_category": "stencil-fp",
+      "observations": [
+        {
+          "category": "stencil-fp",
+          "evidence": "metrics/verification/stencil-fp.json#1x2-zero-2",
+          "source_sha256": "7d8da13bae8e9cf705c15afb542093872787d5cbdf267efe7227324188a665f0",
+          "expected_sha256": "d7bd7a28ba18ea788037e4591dacf77e3bdd8a10624cdf1e42544d1441e2d560",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -968,6 +995,19 @@
       ]
     },
     {
+      "id": "axiom:47bcda050da7208f9bbe2ec49a73d67dcc560cb9fddfed25a3c44ce7d15a3a5e",
+      "primary_category": "stencil-fp",
+      "observations": [
+        {
+          "category": "stencil-fp",
+          "evidence": "metrics/verification/stencil-fp.json#2x3-subnormal-2",
+          "source_sha256": "e1640844aca3154ba5ebac53edb530344d2e367e91a130532b9f53e92fe4f601",
+          "expected_sha256": "875fb4eae2a11f27bf101e079894ad8d905a2748dcb66742af727af3e53bb98f",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:4c71cf7c114ba908a0ac60667387e6b293e62f52f0c796d49837877860c3402d",
       "primary_category": "tiling",
       "observations": [
@@ -1364,6 +1404,19 @@
           "evidence": "metrics/verification/constant-paths.jsonl#bool-copy",
           "source_sha256": "e327b44682b426160d595d67b475f19d309359375b558bbd774b0c22bcd390da",
           "expected_sha256": "756b2c5687f392b466a79b0e03c4b3ef9d9ec8032d48ef42ba75b3b6155993cd",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:68835b7afe690c0460c2b08d1246ba9d795a3a6855c680389f7e373685ed5077",
+      "primary_category": "stencil-fp",
+      "observations": [
+        {
+          "category": "stencil-fp",
+          "evidence": "metrics/verification/stencil-fp.json#4x9-tail-4",
+          "source_sha256": "a50355df6d8fda7e17de68811bc9aca1f7e8788389002a70fb2484ee5ccf658c",
+          "expected_sha256": "b07bc7a8b23e0f2ba01ed495896d7b49955e019c1b66bc06ea897294b54495d9",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -2870,6 +2923,19 @@
       ]
     },
     {
+      "id": "axiom:cc4b6831fd146780d34cbfd430a06c7138f930f1ad01c6b42d158c19362fcc37",
+      "primary_category": "stencil-fp",
+      "observations": [
+        {
+          "category": "stencil-fp",
+          "evidence": "metrics/verification/stencil-fp.json#1x1-cancellation-1",
+          "source_sha256": "491a9fd034b806f90f4259a9fdf5b18ef1fa803088c8b0815dcdf8d23d0911cf",
+          "expected_sha256": "e7fef78299bd5f8e82e18b86bfd4fce48e4d96586a296f0b3123bfbebf3b7b2f",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:cc50443c188fa7dcd156030f5068c3eaba8a5f07f4f66ab17f200cb254dc5876",
       "primary_category": "negative",
       "observations": [
@@ -3413,6 +3479,19 @@
           "evidence": "metrics/verification/array-paths.jsonl#store-before-rhs",
           "source_sha256": "1af0c75c4cab336527b20e0db62f0be82b6b2e9d56c889fb5a33956e54043c63",
           "expected_sha256": "02adf60f2973a724304f816ae19eacb3356b66bc2e955f7320fc2e6b229eb4e2",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:f0eab53f08b8233e51e428b58d77f4b2e12c5dbbadea3e9bfb4d2a98e3033c23",
+      "primary_category": "stencil-fp",
+      "observations": [
+        {
+          "category": "stencil-fp",
+          "evidence": "metrics/verification/stencil-fp.json#3x8-mixed-2",
+          "source_sha256": "5b5b5735bf37782f5741ecb5d1fd2cae9c48a789da6e9f737e970063c9b6daaf",
+          "expected_sha256": "cec6fe860d3d509b709ee37e8c57ec43c72b01ca8cf61e6a89151a18251a6976",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -4581,8 +4660,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "48540200b6c9f9b27d2454b8d51d40a03c662d99e09798b43750e970ef33fa13",
-    "release-detail.log": "6f7a0ff92d1de550f832eb870e30886b1ec28537ac156d85342a9337df73ed23",
-    "matrix.json": "f8376bb3f0e4045e74b66154929e741b7e213620fc530d6d2ef2e3e648960536"
+    "release.log": "118baac2e95a9e3af4c804876e7d9286bfc067a1f13e3e25360e0a35857cb61e",
+    "release-detail.log": "c2f78b06f689c4d2ec8afad1b4879a9dbd23e5a065b877c0128cfa96e3b052b0",
+    "matrix.json": "f8b78a015a7d46a2b65043ba09316701c35cda4bbc611f40509569bf03ba94ab"
   }
 }

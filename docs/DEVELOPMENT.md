@@ -548,3 +548,21 @@ the exact sources, outlined LLVM and full outputs. Replay regenerates
 the source and independent expected outputs/diagnostics and rejects
 missing or changed observations. Repeated modes are not counted as
 new generated programs, timed benchmark cases or fuzz executions.
+
+### Precision-sensitive stencil comparison
+
+Run the native step-wise differential check against the selected build
+and the separate accepted reference checkout:
+
+```sh
+python3 tests/ir_stencil_fp.py build/release/axc   --reference /path/to/accepted/build/release/axc --evidence /tmp/stencil-fp.json
+python3 tests/stencil_fp_checks.py
+```
+
+The recorder compares every field element after every step against
+ordered binary64 operations, including the halo. It checks signed
+zero and subnormal magnitudes exactly and NaN classification but not
+NaN payload or sign. The intentionally reordered native variant must
+fail the oracle. The archive checks replay the tracked raw evidence,
+not the new file in /tmp. The CTest group reruns the current compiler
+routes independently; the accepted-reference archive is retained.

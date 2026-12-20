@@ -1029,22 +1029,45 @@ line and 92.91% branch; formatting and static analysis passed. See
 [results](../metrics/RESULTS.md#repeated-five-point-stencils) and
 [raw assembly](../metrics/verification/stencil-codegen.json).
 
+## Precision-sensitive stencil differential checks (December 20 Pacific)
+
+The [matched stencil checkpoint](https://github.com/rasulshair/Axiom/commit/b98ae103d1b7b5743666ba5612ed0768c1317886)
+is published. Six independent [precision stencil programs](../tests/ir_stencil_fp.py)
+now compare every cell after each step against ordered binary64
+operations. Tests exercise cancellation, signed zeros, subnormals,
+infinities and NaN classification, nonmultiple widths and fixed
+boundaries. All 78 native observations passed (twelve current modes
+and accepted O0 per case), covering 572 cell values per complete
+set of inputs across all steps. A deliberately reordered compiled
+stencil is rejected by the oracle. Thirteen
+[archive and oracle checks](../tests/stencil_fp_checks.py) passed.
+New CTest groups execute the native differential and archive validation.
+All 120 CTest groups passed in Clang release/debug, GCC release/debug
+and ASan/UBSan (local leak detection disabled). Coverage was 96.49%
+source lines and 92.91% branches; formatting and static analysis passed.
+A separate fresh test-disabled build of the changed build manifest
+also reran the actual launcher and local SLP viewer smoke; its
+[updated record](../metrics/verification/playground-slp-clean.json)
+pins the current input hashes. No compiler semantics or default
+optimization policy changed; no new user adoption evidence.
+[Raw outputs](../metrics/verification/stencil-fp.json).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
-The extended targets remain open: 361 selected test identities are documented toward the 1,000 distinct
+The extended targets remain open: 367 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: add precision-sensitive stencil differential regressions
-with non-exact finite inputs, signed zeros, subnormals and exceptional
-values. Compare both paths and explicit unroll/SLP options against
-the accepted reference, preserving each cell and boundary. Keep
-investigating the SAXPY short-loop slowdowns separately.
+Keep all experimental paths opt-in. Next: exercise native backend failure paths (missing local runtime,
+missing linker driver and unsuccessful native link); check diagnostics
+and temporary-file cleanup in isolated local installations. Preserve
+the language contract and investigate the SAXPY short-loop slowdowns
+separately.
 Do not choose an automatic SLP or unroll policy without reproducible
 profitability and correctness evidence. Do not infer profitability from
 static counts or measure progress by repeated runs.

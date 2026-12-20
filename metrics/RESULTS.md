@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 118 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 120 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 361 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 367 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -81,6 +81,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |row-blocks|10|
 |scalar|7|
 |simd|9|
+|stencil-fp|6|
 |tiling|20|
 |unit|86|
 
@@ -109,7 +110,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,537 C++ code lines across src/ and include/. Tests have 5889 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,537 C++ code lines across src/ and include/. Tests have 6104 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -117,7 +118,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |include|233|
 |playground|563|
 |runtime|200|
-|scripts|3398|
+|scripts|3457|
 |src/ast|36|
 |src/backend|230|
 |src/diag|21|
@@ -128,7 +129,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|5889|
+|tests|6104|
 
 ## Compilation
 
@@ -1106,3 +1107,9 @@ Static code shape for the two captured widths: the outlined step body when calle
 [Raw assembly](verification/stencil-codegen.json).
 
 Actual allocation placement can differ by language and size; output formatting affects process times, especially for wide fields. These are shared-host, pinned-core measurements of specific shapes and implementation choices, not hardware-cache measurements or a general profitability policy. [Reproduction](../bench/README.md#repeated-five-point-stencils).
+
+## Precision-sensitive stencil differential checks
+
+6 distinct generated cases checked all cells after each stencil step, with 78 native observations (including the accepted O0 reference). The ordered binary64 oracle includes cancellation, signed zeros, subnormal values, infinities and NaN classification, as well as nonmultiple interior widths. NaN sign and payload are not asserted. A deliberately reordered compiled stencil is rejected by the oracle. The cases cover direct and typed graph paths, checked/unchecked operation and explicit unroll/SLP policies. They are correctness checks and are not extra benchmark shapes or proof of automatic scheduling profitability.
+
+[Raw outputs](verification/stencil-fp.json) · [Test](../tests/ir_stencil_fp.py) · [Archive checks](../tests/stencil_fp_checks.py).
