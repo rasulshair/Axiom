@@ -21,11 +21,13 @@
   "median_ratio": 0.9402508117422275,
   "boundary_cases": 15,
   "matvec_cases": 9,
-  "comparable_cases": 36,
-  "full_hyperfine_protocol_cases": 36,
+  "dot_cases": 9,
+  "comparable_cases": 45,
+  "full_hyperfine_protocol_cases": 45,
   "exploratory_only_cases": 0,
   "historical_exploratory_pairs": 15,
   "matvec_within_target": 9,
+  "dot_within_target": 9,
   "boundary_within_target": 11,
   "boundary_exploratory_within_target": 11
 }

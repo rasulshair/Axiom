@@ -109,15 +109,15 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,537 C++ code lines across src/ and include/. Tests have 5733 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,537 C++ code lines across src/ and include/. Tests have 5800 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|2122|
+|bench|2358|
 |include|233|
 |playground|563|
 |runtime|200|
-|scripts|3234|
+|scripts|3317|
 |src/ast|36|
 |src/backend|230|
 |src/diag|21|
@@ -128,7 +128,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|5733|
+|tests|5800|
 
 ## Compilation
 
@@ -711,7 +711,7 @@ The single-column case distinguishes a fused multiply-add from separately rounde
 
 The [rectangular cohort](verification/matvec-bench.json) adds 9 distinct matrix-vector workloads. C++ and Axiom row and column loop orders use the same row-major storage and preserve increasing k operation order per output. The Python scalar follows the row order, while NumPy uses its library matmul then adds the dot to y, equivalent for these exact bounded integer-valued f64 inputs only. This library comparison is not a claim of general floating-point equivalence. Every output element matched the independent integer oracle, with one accepted-reference run and one warmup plus ten Hyperfine measured runs per mode per shape. All nine direct binaries matched the accepted compiler. The final record captures CPU model, logical/available CPUs, visible RAM, SIMD, OS and LLVM version; process timings include the common capture wrapper.
 
-Across the original and extended suites there are 36 comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier 15 seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.
+Across the original and extended suites there are 45 comparable distinct workloads, all now represented by ten-run Hyperfine cohorts. The earlier 15 seven-round SAXPY paired trials are preserved as historical exploratory measurements and are not additional workloads. No historical host metadata was backfilled.
 
 9 of 9 direct unchecked row medians met the 1.3× C++ row target. Ratios compare within the exact same shape and trial cohort. Row and column loop orders are alternate implementations of each case, not additional cases.
 
@@ -844,3 +844,135 @@ Kernel and complete-process dispersion (ms). Each cell is median / sample stddev
 |128×64|graph-column|0.147136 / 0.039781 / 0.147031|1.444662 / 0.126057 / 1.269954|
 
 Initialization and full output are outside the kernel timer. All raw warmups, measured samples, process times, flags, oracle hashes and compiler identities are retained; loop order and SLP remain experimental alternatives, not an automatic policy. Shared-host data include short timer intervals. [Reproduction](../bench/README.md#rectangular-matrix-vector-accumulation).
+
+## Repeated ordered dot products
+
+The [dot cohort](verification/dot-bench.json) adds 9 distinct vector lengths, 990 full outputs including warmups and 9 accepted-reference executions. One input changes before each reduction. The independent integer oracle uses the analytic change in the dot contribution and compares the accumulated total and every final input element. The bound on all partial sums ensures exact binary64 arithmetic for these cases; NumPy is comparable on this integer-valued input range only. 9 of 9 direct unchecked native binaries matched the accepted reference bytes. Initialization and printing are outside the kernel timer; input updates and repeated reductions are inside. The same ten-run Hyperfine protocol, host metadata and pinned core apply. 9 of 9 direct unchecked medians met the 1.3× C++ target.
+
+|Length|Direct / C++|Graph / C++|SLP / graph|No unroll / graph|Late unroll / graph|
+|---:|---:|---:|---:|---:|---:|
+|7|1.006×|0.981×|1.047×|2.393×|1.697×|
+|8|0.921×|0.920×|1.110×|4.720×|0.984×|
+|9|0.907×|0.901×|1.034×|1.508×|1.508×|
+|31|1.010×|1.092×|0.880×|1.230×|1.136×|
+|32|0.964×|0.979×|1.002×|1.803×|1.200×|
+|33|1.009×|0.961×|1.073×|1.682×|1.403×|
+|127|0.923×|0.923×|1.004×|1.208×|1.053×|
+|128|0.997×|0.994×|1.015×|1.067×|1.000×|
+|129|0.957×|1.011×|0.946×|1.140×|0.969×|
+
+Kernel and complete-process dispersion (ms). Each cell is median / sample stddev / minimum.
+
+|Length|Mode|Kernel|Process (Hyperfine)|
+|---:|---|---:|---:|
+|7|cpp|0.243026 / 0.023271 / 0.229766|2.138760 / 0.259447 / 1.905500|
+|7|direct-checked|0.239686 / 0.009021 / 0.236796|1.468726 / 0.174476 / 1.342131|
+|7|direct-unchecked|0.244413 / 0.027464 / 0.236957|1.679815 / 0.218841 / 1.349262|
+|7|graph-checked|0.245394 / 0.020460 / 0.237347|1.405441 / 0.081082 / 1.323002|
+|7|graph-unchecked|0.238444 / 0.033948 / 0.236937|1.392793 / 0.103158 / 1.332938|
+|7|graph-slp|0.249701 / 0.077233 / 0.237207|1.452527 / 0.117403 / 1.332627|
+|7|graph-none|0.570549 / 0.039001 / 0.515025|1.700195 / 0.131650 / 1.621071|
+|7|graph-late|0.404675 / 0.018678 / 0.381545|1.601832 / 0.110334 / 1.505287|
+|7|python|45.573123 / 7.592779 / 40.181395|57.054573 / 16.503980 / 51.704285|
+|7|numpy|60.490311 / 2.156990 / 56.920921|123.924372 / 4.629917 / 115.236222|
+|8|direct-checked|0.064793 / 0.015727 / 0.064718|1.261590 / 0.123519 / 1.169882|
+|8|direct-unchecked|0.064888 / 0.029948 / 0.064808|1.319272 / 0.139484 / 1.157503|
+|8|graph-checked|0.064783 / 0.031682 / 0.064767|1.346222 / 0.122206 / 1.199476|
+|8|graph-unchecked|0.064798 / 0.001419 / 0.064728|1.290373 / 0.107790 / 1.176491|
+|8|graph-slp|0.071923 / 0.000204 / 0.071478|1.300684 / 0.106765 / 1.210092|
+|8|graph-none|0.305846 / 0.051140 / 0.283918|1.588191 / 0.167206 / 1.392046|
+|8|graph-late|0.063776 / 0.032260 / 0.063615|1.282306 / 0.115173 / 1.196862|
+|8|python|48.149016 / 4.196680 / 43.369315|60.018060 / 4.108603 / 55.375914|
+|8|numpy|60.987705 / 2.042315 / 58.637856|132.037923 / 27.944041 / 121.830851|
+|8|cpp|0.070441 / 0.032431 / 0.070396|1.971183 / 0.143932 / 1.756204|
+|9|direct-unchecked|0.346036 / 0.014050 / 0.320001|1.671878 / 0.145163 / 1.471506|
+|9|graph-checked|0.339692 / 0.038538 / 0.306041|1.658457 / 0.140836 / 1.431065|
+|9|graph-unchecked|0.343723 / 0.027265 / 0.313292|1.735889 / 0.169274 / 1.484796|
+|9|graph-slp|0.355355 / 0.045582 / 0.326862|1.665227 / 0.185361 / 1.433208|
+|9|graph-none|0.518281 / 0.070271 / 0.393102|1.768863 / 0.123408 / 1.542433|
+|9|graph-late|0.518341 / 0.064899 / 0.438250|1.736866 / 0.103379 / 1.643395|
+|9|python|61.350937 / 12.531515 / 53.388992|73.520524 / 12.316095 / 65.873701|
+|9|numpy|61.475873 / 3.489777 / 58.493627|130.646088 / 15.294081 / 124.625196|
+|9|cpp|0.381555 / 0.063610 / 0.326772|2.145615 / 0.266845 / 2.018389|
+|9|direct-checked|0.342607 / 0.021959 / 0.313642|1.526083 / 0.068069 / 1.415912|
+|31|graph-checked|0.252911 / 0.031408 / 0.246821|1.462061 / 0.136071 / 1.349401|
+|31|graph-unchecked|0.270327 / 0.021646 / 0.248885|1.555898 / 0.147253 / 1.390273|
+|31|graph-slp|0.237758 / 0.077209 / 0.229947|1.506674 / 0.119598 / 1.368230|
+|31|graph-none|0.332531 / 0.051881 / 0.300552|1.702509 / 0.193948 / 1.479297|
+|31|graph-late|0.307178 / 0.023369 / 0.283196|1.491691 / 0.110107 / 1.437124|
+|31|python|42.844876 / 4.554166 / 35.264880|54.865743 / 4.376994 / 47.703840|
+|31|numpy|14.751076 / 0.405879 / 14.375126|77.892572 / 34.404082 / 71.802658|
+|31|cpp|0.247502 / 0.011326 / 0.235134|2.098425 / 0.136028 / 1.913541|
+|31|direct-checked|0.264073 / 0.022496 / 0.228914|1.521541 / 0.948401 / 1.328240|
+|31|direct-unchecked|0.249862 / 0.013916 / 0.244899|1.441776 / 0.061399 / 1.368690|
+|32|graph-unchecked|0.175058 / 0.024730 / 0.171378|1.388702 / 0.119654 / 1.292166|
+|32|graph-slp|0.175474 / 0.058122 / 0.163747|1.378230 / 0.193073 / 1.303803|
+|32|graph-none|0.315590 / 0.042409 / 0.295826|1.559248 / 0.125251 / 1.408451|
+|32|graph-late|0.210021 / 0.020359 / 0.206260|1.466062 / 0.156341 / 1.354099|
+|32|python|45.148853 / 7.653218 / 38.255744|60.841999 / 10.273577 / 51.703253|
+|32|numpy|14.753456 / 0.950769 / 14.216076|75.750021 / 5.407198 / 71.738471|
+|32|cpp|0.178870 / 0.097041 / 0.168554|1.989706 / 0.202147 / 1.852230|
+|32|direct-checked|0.171453 / 0.015685 / 0.171418|1.409733 / 0.126693 / 1.280267|
+|32|direct-unchecked|0.172425 / 0.038432 / 0.171378|1.333774 / 0.167450 / 1.266207|
+|32|graph-checked|0.194833 / 0.226283 / 0.171198|2.073067 / 2.911356 / 1.296532|
+|33|graph-slp|0.219065 / 0.012731 / 0.218859|1.408596 / 0.105645 / 1.340759|
+|33|graph-none|0.343482 / 0.018330 / 0.343457|1.582118 / 0.106467 / 1.475081|
+|33|graph-late|0.286551 / 0.021051 / 0.285359|1.506203 / 0.069689 / 1.393999|
+|33|python|41.214296 / 3.785744 / 36.962614|52.833633 / 7.774172 / 48.089719|
+|33|numpy|14.808614 / 0.471395 / 14.101605|74.779660 / 1.724490 / 72.608796|
+|33|cpp|0.212465 / 0.009487 / 0.205069|1.923617 / 0.065974 / 1.886019|
+|33|direct-checked|0.204302 / 0.010428 / 0.204047|1.334680 / 0.047253 / 1.310273|
+|33|direct-unchecked|0.214478 / 0.018557 / 0.204017|1.367920 / 0.087365 / 1.294630|
+|33|graph-checked|0.204728 / 0.012061 / 0.204078|1.377459 / 0.042873 / 1.306147|
+|33|graph-unchecked|0.204193 / 0.013516 / 0.204057|1.352442 / 0.044940 / 1.299066|
+|127|graph-none|0.357043 / 0.053074 / 0.336888|1.675844 / 0.245968 / 1.506148|
+|127|graph-late|0.311044 / 0.030354 / 0.292581|1.502727 / 0.073190 / 1.422341|
+|127|python|38.307609 / 4.051401 / 33.314135|50.252842 / 4.005512 / 46.337556|
+|127|numpy|3.852406 / 1.027844 / 3.669876|67.239471 / 17.983271 / 63.816376|
+|127|cpp|0.320227 / 0.138393 / 0.295545|2.277264 / 8.415532 / 2.065110|
+|127|direct-checked|0.394859 / 0.104501 / 0.295415|1.892796 / 0.233402 / 1.612658|
+|127|direct-unchecked|0.295470 / 0.016092 / 0.294353|1.627385 / 0.711247 / 1.455592|
+|127|graph-checked|0.296392 / 0.032451 / 0.295465|1.583660 / 0.091024 / 1.430925|
+|127|graph-unchecked|0.295489 / 0.074990 / 0.295385|1.534436 / 0.098544 / 1.411014|
+|127|graph-slp|0.296731 / 0.033489 / 0.295445|1.513930 / 0.105973 / 1.438386|
+|128|graph-late|0.287603 / 0.014671 / 0.287593|1.516710 / 0.089286 / 1.423013|
+|128|python|35.527000 / 4.497632 / 32.736939|47.030217 / 4.553779 / 44.280582|
+|128|numpy|3.870689 / 0.229954 / 3.545629|65.344297 / 1.236909 / 63.706425|
+|128|cpp|0.289221 / 0.011135 / 0.287613|2.162446 / 0.095197 / 1.999731|
+|128|direct-checked|0.293457 / 0.069478 / 0.287593|1.422021 / 0.087748 / 1.399848|
+|128|direct-unchecked|0.288489 / 0.011615 / 0.287593|1.493664 / 0.110045 / 1.402632|
+|128|graph-checked|0.289190 / 0.010348 / 0.287593|1.426754 / 0.051966 / 1.397584|
+|128|graph-unchecked|0.287613 / 0.008344 / 0.287603|1.429813 / 0.037566 / 1.403052|
+|128|graph-slp|0.291869 / 0.031080 / 0.287593|1.485722 / 0.093235 / 1.386818|
+|128|graph-none|0.306917 / 0.026706 / 0.289737|1.482578 / 0.119363 / 1.440890|
+|129|python|38.399655 / 6.687127 / 31.118772|49.898261 / 6.841991 / 42.031955|
+|129|numpy|3.770137 / 0.129222 / 3.562184|66.904031 / 2.555875 / 62.271976|
+|129|cpp|0.309150 / 0.032551 / 0.295795|2.099422 / 0.225846 / 2.009806|
+|129|direct-checked|0.317493 / 0.054149 / 0.295825|1.699425 / 0.226314 / 1.398787|
+|129|direct-unchecked|0.295851 / 0.011825 / 0.295815|1.426764 / 0.095283 / 1.380218|
+|129|graph-checked|0.297593 / 0.021381 / 0.295775|1.502368 / 0.225995 / 1.416584|
+|129|graph-unchecked|0.312681 / 0.017078 / 0.295825|1.548247 / 0.157233 / 1.401972|
+|129|graph-slp|0.295841 / 0.009929 / 0.295766|1.517621 / 0.215919 / 1.470184|
+|129|graph-none|0.356302 / 0.012159 / 0.338219|1.472443 / 0.090163 / 1.443063|
+|129|graph-late|0.303072 / 0.036191 / 0.295044|1.457245 / 0.196685 / 1.403994|
+
+Static arithmetic instructions between the timer calls for lengths 32 and 33. These are code-shape counts, not executed instruction counts.
+
+|Length|Mode|Scalar adds|Packed adds|Scalar multiplies|Packed multiplies|
+|---:|---|---:|---:|---:|---:|
+|32|cpp|136|0|48|24|
+|32|direct-unchecked|136|0|80|0|
+|32|graph-unchecked|136|0|80|0|
+|32|graph-slp|136|0|48|24|
+|32|graph-none|3|0|1|0|
+|32|graph-late|68|0|64|0|
+|33|cpp|136|0|60|24|
+|33|direct-unchecked|140|0|84|0|
+|33|graph-unchecked|140|0|84|0|
+|33|graph-slp|136|0|60|24|
+|33|graph-none|3|0|1|0|
+|33|graph-late|70|0|66|0|
+
+[Raw assembly](verification/dot-codegen.json).
+
+These shared-host measurements compare specific implementations and input shapes, with short kernel intervals, process overhead and possible host noise. They do not justify automatic enabling of a graph scheduling option. [Reproduction](../bench/README.md#repeated-ordered-dot-products).

@@ -16,13 +16,20 @@ def need(condition,message):
 
 
 def validate(data, root=Path('.')):
+    return validate_cohort(data,root,CASES,MODES,HISTORICAL_SOURCES,source,expected,order,
+                           'boundary_saxpy.py',runner='bench/boundary_hyperfine.py',
+                           require_matching_binary=True)
+
+
+def validate_cohort(data,root,cases_spec,modes_spec,source_files,emit,oracle_for,
+                    mode_order,python_filename,runner=None,require_matching_binary=False):
     need(type(data.get('schema')) is int and data['schema']==1 and
          data.get('accepted')==ACCEPTED and re.fullmatch('[0-9a-f]{40}',data.get('revision','')) and
          isinstance(data.get('utc'),str) and data['utc'].endswith('+00:00') and
          sha(data.get('compiler_sha256')) and sha(data.get('reference_sha256')),'provenance')
     sources=data.get('sources',{})
-    need(set(sources)==set(HISTORICAL_SOURCES) and all(sources[p]==digest((root/p).read_bytes()) for p in sources)
-         and data.get('runner_sha256')==digest((root/'bench/boundary_hyperfine.py').read_bytes()),'source inventory')
+    need(set(sources)==set(source_files) and all(sources[p]==digest((root/p).read_bytes()) for p in sources)
+         and (runner is None or data.get('runner_sha256')==digest((root/runner).read_bytes())),'source inventory')
     host=data.get('host',{})
     cpus=host.get('allowed_cpus')
     need(type(host.get('core')) is int and host['core']>=0 and host.get('threads')==THREADS and
@@ -34,22 +41,23 @@ def validate(data, root=Path('.')):
          and isinstance(host.get('llvm'),str) and host['llvm'].startswith('18.')
          and isinstance(host.get('hyperfine'),str) and host['hyperfine'].startswith('hyperfine '),'complete host metadata')
     need(data.get('capture_source')==CAPTURE and data.get('capture_sha256')==digest(CAPTURE.encode()),'capture')
-    need(data.get('modes')==MODES and list(data['modes'])==list(MODES)
+    need(data.get('modes')==modes_spec and list(data['modes'])==list(modes_spec)
          and data.get('rounds')==ROUNDS and data.get('warmups')==1,'mode inventory')
     cases=data.get('cases',[])
-    need([(c.get('n'),c.get('repeats')) for c in cases]==list(CASES),'case inventory')
+    need([(c.get('n'),c.get('repeats')) for c in cases]==list(cases_spec),'case inventory')
     rows=[]
-    for ordinal,(case,(n,repeats)) in enumerate(zip(cases,CASES)):
-        oracle=expected(n,repeats);label=f'n={n}'
-        need(case.get('source_sha256')==digest(source(n,repeats).encode()) and
+    for ordinal,(case,(n,repeats)) in enumerate(zip(cases,cases_spec)):
+        oracle=oracle_for(n,repeats);label=f'n={n}'
+        need(case.get('source_sha256')==digest(emit(n,repeats).encode()) and
              case.get('expected_sha256')==digest(oracle),label+' source and oracle')
         binaries=case.get('binaries',{})
-        need(set(binaries)==set(MODES)-{'python','numpy'} and all(sha(v) for v in binaries.values()),label+' binaries')
+        need(set(binaries)==set(modes_spec)-{'python','numpy'} and all(sha(v) for v in binaries.values()),label+' binaries')
         ref=case.get('reference',{})
-        need(ref.get('binary_sha256')==binaries['direct-unchecked'],label+' accepted binary')
+        need(sha(ref.get('binary_sha256')) and
+             (not require_matching_binary or ref['binary_sha256']==binaries['direct-unchecked']),label+' accepted binary')
         observation(ref,oracle,label+' reference')
         runs=case.get('mode_runs',[])
-        need([r.get('mode') for r in runs]==order(ordinal),label+' mode order')
+        need([r.get('mode') for r in runs]==mode_order(ordinal),label+' mode order')
         times={}
         for run in runs:
             mode=run['mode'];hf=run.get('hyperfine',{});raw=hf.get('times',[])
@@ -64,7 +72,7 @@ def validate(data, root=Path('.')):
             cmd=shlex.split(hf.get('command',''))
             need(cmd and Path(cmd[0]).name=='capture',label+' capture command')
             if mode in ('python','numpy'):
-                need(len(cmd)==6 and Path(cmd[2]).name=='boundary_saxpy.py'
+                need(len(cmd)==6 and Path(cmd[2]).name==python_filename
                      and cmd[3:]==[mode,str(n),str(repeats)],label+' Python command')
             else:
                 need(len(cmd)==2 and Path(cmd[1]).name==mode,label+' native command')

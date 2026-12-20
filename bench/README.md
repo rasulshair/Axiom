@@ -509,3 +509,39 @@ The checks replay the tracked evidence. Full output hashes, host and
 individual kernel/process timings are retained in the
 [archive](../metrics/verification/matvec-bench.json); see the
 [results](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation).
+
+## Repeated ordered dot products
+
+The [dot cohort](dot_bench.py) adds nine vector lengths around 8, 32 and
+128. It changes one input element per repetition so the same reduction
+cannot simply be hoisted. The C++ and scalar Python implementations
+accumulate in increasing index order. For the exact bounded integer-valued
+binary64 inputs, the NumPy library dot is also comparable. The oracle uses
+integer arithmetic and the analytic change in the dot product for each
+input update, and verifies the accumulated total and every final input.
+It rejects input ranges where the bound on intermediate values would no
+longer guarantee exact integer representation.
+
+Using the same built compiler and separate accepted-reference checkout
+described above, choose an unused output path and run:
+
+```sh
+python3 bench/dot_bench.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --output /tmp/dot.json
+python3 bench/dot_codegen.py --compiler build/release/axc \
+  --output /tmp/dot-codegen.json
+python3 tests/dot_checks.py
+```
+
+The saved [archive](../metrics/verification/dot-bench.json) has one
+warmup and ten Hyperfine samples per mode and case, and one reference
+execution per case. Both input changes and reductions are inside the
+kernel timer. The process timer includes startup and capture. The
+record compares direct checked/unchecked, graph checked/unchecked,
+explicit SLP and alternate loop-unroll policies against C++ and Python.
+No mode is selected automatically from these measurements.
+The [assembly archive](../metrics/verification/dot-codegen.json)
+retains the complete static native code for lengths 32 and 33.
+Static arithmetic counts between the timer calls are not counts of
+executed instructions or evidence of a causal speedup. The tests
+replay both tracked archives, not arbitrary new files.

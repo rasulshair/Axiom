@@ -980,21 +980,43 @@ detection disabled; line and branch coverage remain 96.49% and 92.91%.
 Formatting and static analysis passed. See [walkthrough](PLAYGROUND.md) and
 [raw workflow](../metrics/verification/playground-slp-browser.log).
 
+## Repeated ordered dot products (December 20 Pacific)
+
+The [local SLP viewer checkpoint](https://github.com/rasulshair/Axiom/commit/95829d35e6a04d5a86d0a518e5c6a0351eabaf61) is published.
+The [new dot cohort](../metrics/verification/dot-bench.json) used the
+unchanged compiler built from [62eb9ef](https://github.com/rasulshair/Axiom/commit/62eb9efd89d515d5c6e3b80cbe7733da242ff1c9) and tests nine
+vector lengths at 7/8/9, 31/32/33 and 127/128/129. Each repetition
+mutates one input, and the closed-form integer oracle checks the
+accumulated dot and every final input element. All 990 warmup/measured
+outputs and nine accepted-reference executions matched. All nine
+direct unchecked binary digests matched the accepted reference.
+All nine direct unchecked kernel medians were within 1.3× C++
+(0.907–1.010×). Dot lengths 31–33 did not reproduce the earlier SAXPY
+regression; at length 32 the default graph and SLP medians were
+nearly the same (1.002× SLP/default), despite different static packed
+multiply counts. No general profitability policy or causal claim.
+Nine [dot evidence checks](../tests/dot_checks.py) and all 17 combined
+boundary/dot checks passed. All 118 CTest groups passed across five
+local configurations and coverage; ASan/UBSan passed with local leak
+detection disabled. Coverage remains 96.49% line/92.91% branch;
+formatting and static analysis passed. See [results](../metrics/RESULTS.md#repeated-ordered-dot-products)
+and [raw code shape](../metrics/verification/dot-codegen.json).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
 The extended targets remain open: 361 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
-executions, and the benchmark inventory has 36 of 50 comparable cases (12 original, 15 repeated SAXPY shapes and nine rectangular matrix-vector shapes); all 36 have ten-run Hyperfine cohorts. The earlier exploratory trials are not distinct workloads.
+executions, and the benchmark inventory has 45 of 50 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes and nine repeated dot lengths); all 45 have ten-run Hyperfine cohorts. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: benchmark repeated dot-product
-reductions at lengths 7/8/9, 31/32/33 and 127/128/129 with an independent
-exact-output oracle and the full ten-run Hyperfine protocol. Compare the
-graph and direct code paths and investigate remaining short-loop slowdowns.
+Keep all experimental paths opt-in. Next: add matched repeated stencil workloads that exercise neighbor
+loads and edge handling with an independent exact-output oracle; use
+the full ten-run protocol and compare direct and graph paths. Keep
+investigating the SAXPY short-loop slowdowns separately.
 Do not choose an automatic SLP or unroll policy without reproducible
 profitability and correctness evidence. Do not infer profitability from
 static counts or measure progress by repeated runs.

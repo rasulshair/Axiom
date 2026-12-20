@@ -308,7 +308,7 @@ The longer-term [roadmap](ROADMAP.md#quality-goals) has explicit open gaps:
 compiler source coverage meets the 95% target at the recorded snapshot,
 but the selected, deduplicated inventory documents 361 source/unit identities
 without establishing 1,000 semantically meaningful tests; 19,524,577 of 500
-million documented fuzz executions and 36 of 50 comparable benchmark cases
+million documented fuzz executions and 45 of 50 comparable benchmark cases
 are recorded. The additional [15 repeated SAXPY workloads](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads)
 are a separate matched cohort. Eleven direct unchecked medians met the 1.3×
 C++ goal; the remaining four include short-loop regressions. The two-array
@@ -378,6 +378,24 @@ rewriting any historical record. All 60 repeated native binary digests
 match. With ten measured runs per mode and complete host metadata, 11 of
 15 direct unchecked medians again meet the target; lengths 31–33 remain
 slower than the matched C++ reference. The pipeline and hardware-level
-causes are still unsettled. All 36 unique comparable cases now have
+causes are still unsettled. At that checkpoint, all 36 unique comparable cases had
 ten-run Hyperfine cohorts, but repeated trials and experimental flag
 comparisons are not additional case identities.
+
+### Repeated ordered dot products
+
+The [new matched cohort](../metrics/RESULTS.md#repeated-ordered-dot-products)
+examines nine lengths around 8, 32 and 128 with an input update before
+each reduction. The exact binary64 integer oracle independently checks
+the accumulated dot contributions and final input. All 990 warmup and
+measured outputs and nine accepted-reference executions matched; all
+nine direct unchecked binary digests match the accepted reference.
+All nine direct unchecked kernel medians are within 1.3× the strict C++
+median (0.907–1.010× in this cohort). In particular, at lengths 31–33
+the dot workload does not reproduce the earlier SAXPY adverse ratios.
+The n=32 SLP assembly has 24 packed multiply instructions and the
+default graph assembly has none, yet their kernel medians are almost
+identical (1.002× SLP/default). These outcomes argue against using
+static packed instruction counts or a length threshold as a general
+profitability rule. They are shared-host measurements, not hardware
+counter evidence or a causal explanation of SAXPY.
