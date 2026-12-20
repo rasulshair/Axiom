@@ -715,7 +715,7 @@ class PlaygroundUnrollEvidence(unittest.TestCase):
             metrics.validate_playground(self.record,self.raw)
 
     def test_bad_schema(self):
-        for schema in (4, True):
+        for schema in (5, True):
             with self.subTest(schema=schema):
                 self.record['schema'] = schema
                 with self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
@@ -742,6 +742,27 @@ class PlaygroundSlpEvidence(unittest.TestCase):
             self.record['source_hashes'][path]='0'*64
             with self.subTest(path=path),self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
                 metrics.validate_playground(self.record,self.raw)
+
+
+class PlaygroundRemarksEvidence(unittest.TestCase):
+    def setUp(self):
+        folder=ROOT/'metrics/verification'
+        self.record=json.loads((folder/'playground-remarks-browser.json').read_text())
+        self.raw=(folder/'playground-remarks-browser.log').read_bytes()
+
+    def test_complete(self):
+        metrics.validate_playground(self.record,self.raw)
+
+    def test_missing_located_workflow(self):
+        raw=b''.join(self.raw.splitlines(keepends=True)[:-1])
+        self.record['log_sha256']=hashlib.sha256(raw).hexdigest()
+        with self.assertRaisesRegex(ValueError,'incomplete remarks browser workflow output'):
+            metrics.validate_playground(self.record,raw)
+
+    def test_changed_source(self):
+        self.record['source_hashes']['playground/server.py']='0'*64
+        with self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
+            metrics.validate_playground(self.record,self.raw)
 
 
 class PlaygroundCleanEvidence(unittest.TestCase):

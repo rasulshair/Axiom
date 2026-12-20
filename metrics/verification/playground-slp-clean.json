@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "os": "Linux-6.18.64-x86_64-with-glibc2.41",
   "clang": "Debian clang version 18.1.8 (18+b1)",
   "llvm": "18.1.8",
@@ -23,14 +23,14 @@
     "include/axiom/parallel.hpp": "e821cff8dddbcf23295709d4c26190560dcc1a9fe3486d347c59f9a5c5d59053",
     "include/axiom/sema.hpp": "5110ccfdcccd1071feaf982606255a42e59f2a2705c5c224e4b7420788ad4b94",
     "playground/__init__.py": "59f17a72e727588dfc97e35580c24fe9ddd7e288e983ad03c7b710dc6d6a2537",
-    "playground/app.js": "6f1bc347168986e6d0e43febd63c45c97f889150fef77e044259aeed30476302",
-    "playground/index.html": "2ab398e19e589056f2be369b2556c3a8b31be746652d5cbc53ab71d91188caa4",
-    "playground/server.py": "2af2d1bad94066510992538aedf6d098dc74d934d1604007856b3b63431519dc",
-    "playground/style.css": "0a5993def109dd151769f61524d40647f52563bff9e309a75b1f83532efdbc77",
+    "playground/app.js": "d0dea600c926df5d1c47faf47c323eed265d56c2506eece73515c16484912ff3",
+    "playground/index.html": "54e8c542c80d63a33fb8df9b13f90e90cf6a533714781a3697743b9f4766e893",
+    "playground/server.py": "9f1bef21ccd77cfef4bf9466a734c5baa7c7c078a6efeced65c4faa10ecb00a9",
+    "playground/style.css": "dd90dd11b65a526290e62611e6c6944c72f68266559944dea308ad232661d323",
     "runtime/axiom_parallel.c": "465872a7dd87bf10fd4640d24fe418e4b56ae3dfa42eb7e4d1372e091bb50337",
     "runtime/axiom_parallel.h": "9901025c3b228f6bbda8a279c5e9d35ba2e37ebcc73cdda0e013401a54b51ed5",
     "runtime/axiom_rt.c": "aeca0dd21542d98832a3a5f9d85076241e2527ab97edc371ac8e83c03e6c0651",
-    "scripts/record_playground.py": "e95ee6e2aa619abd77cddc93a1cb3d7c85a8ff73577ffbc6e59a5cc9e010e325",
+    "scripts/record_playground.py": "6cfd19cb35e8b2a07a99450d8168522565055cd313107c95797908ad6dba5a7a",
     "src/ast/ast.cpp": "a6310053474b3e509856e6bc2188b9e57c063dde684d556e5fcc90e64d8e1eb8",
     "src/backend/backend.cpp": "40a9b98ee2a6908d4bfd35f01d76600fcca8b5a814e39b4746ff690154d54813",
     "src/backend/pipeline.cpp": "f272ed87faf14a9fc498abf3d63ef95b2ad3d680be2ec2a1eee73d0e6fe67857",
@@ -45,9 +45,10 @@
     "src/opt/opt.cpp": "ed9f8741c1c734858fb9f7cb04a3e38a7795185ec696dc4b472cc74f1a1d70d2",
     "src/parser/parser.cpp": "262b06c25203289ad2eab62c4dbf63cc68b5d191cb596809e07986d5ead086d2",
     "src/sema/sema.cpp": "8d91a961cb44b84269b4f8d83da00ea49255bf4f14945f43ff3c5d3bdafce533",
-    "tests/playground.py": "ba3954ea1397be9a25ade4283dae3916316034a5cbeb30a495153517745af02c",
+    "tests/playground.py": "cd87c9c62e538741d89098156d26d66e85f2f6d476bf11ca4f732f4f3cdfdf35",
     "tests/playground_browser.py": "852f2907d0fa41cffa73691b270c5308e46227e33047147f7f5ae1bba5af8047",
-    "tests/playground_clean.py": "31d85d308b0f8221b3c9923e5371928fab1bbf324e2353fc3c9835051d7cab52",
+    "tests/playground_clean.py": "0b3a8191608b1bea714ef2c35cd95c62c3a03602c9e9c76a45f9181d2193c04a",
+    "tests/playground_remarks_browser.py": "b5fd2a1381d5b47844707648e28115323c07d65038eaf78dd6d71ca17385e653",
     "tests/playground_slp_browser.py": "ba94f346ef005881d83bdb3e947e57984641964f8c17961c0a9c6e125d0658f7",
     "tests/playground_unroll_browser.py": "75b2b983edb3b588188e36e0db1478821c473b4cce0f7553252af1e673407e66"
   },
@@ -60,5 +61,20 @@
     "parallel"
   ],
   "edited_output_sha256": "f16afcc3eec5ea5937b5dd32bd7b8b03d6b76ef678c11954b01978dd7008ba02",
-  "server_log": "PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, loopback server"
+  "remarks_output_sha256": "8c233bde91b5bfd779c0b0897de132fea756bbb7adce98ab83c0a3c5ad7ec701",
+  "remark_locations": [
+    [
+      2,
+      38
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      12,
+      9
+    ]
+  ],
+  "server_log": "PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, source-located remarks, loopback server"
 }

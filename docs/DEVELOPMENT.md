@@ -600,3 +600,10 @@ assertion that a particular optimized instruction maps one-to-one to that
 source. Do not treat absence of a remark as proof of an optimization's
 absence. For exact artifact checks, run
 `ctest --test-dir build/release -R '^remarks_' --output-on-failure`.
+
+
+The current browser recorder also runs
+[the source-remarks browser workflow](../tests/playground_remarks_browser.py);
+it checks actual source navigation and exact output instead of relying on
+visual mockups. A successful clean test-disabled smoke record includes
+the located SAXPY kernel and initializer through the loopback endpoint.

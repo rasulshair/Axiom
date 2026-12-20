@@ -116,6 +116,28 @@ def bounded_run(args, cwd):
                 raise
 
 
+def separate_remarks(stderr, source):
+    """Extract only recognized optimization remarks; retain other stderr verbatim."""
+    remarks, other = [], []
+    source_lines = source.split('\n')
+    for raw in stderr.splitlines(keepends=True):
+        line = raw.rstrip('\r\n')
+        if not line.startswith(('loop-vectorize ', 'slp-vectorizer ')):
+            other.append(raw)
+            continue
+        anchor = re.search(r' \[source playground\.ax:(\d+):(\d+)\]$', line)
+        position = (None, None)
+        if anchor:
+            row, col = int(anchor[1]), int(anchor[2])
+            if 1 <= row <= len(source_lines):
+                encoded = source_lines[row-1].encode('utf-8')
+                if 1 <= col <= len(encoded) and encoded[col-1] & 0xC0 != 0x80:
+                    position = (row, col)
+        # Preserve the exact diagnostic, even when its location is unavailable.
+        remarks.append({'text':line, 'line':position[0], 'column':position[1]})
+    return remarks, ''.join(other)
+
+
 class Inspector:
     def __init__(self, compiler, examples):
         self.compiler = Path(compiler).resolve()
@@ -125,11 +147,12 @@ class Inspector:
 
     def inspect(self, payload):
         required = {'source','mode','passes','route','level'}
-        if not isinstance(payload, dict) or not required <= set(payload) <= required | {'unroll', 'slp'}:
+        if not isinstance(payload, dict) or not required <= set(payload) <= required | {'unroll', 'slp', 'remarks'}:
             raise RequestError('invalid inspection request')
         source,mode,passes,route,level = (payload[k] for k in ('source','mode','passes','route','level'))
         unroll = payload.get('unroll', 'default')
         slp = payload.get('slp', False)
+        remarks = payload.get('remarks', False)
         if not isinstance(source,str) or '\x00' in source:
             raise RequestError('source must be text without NUL bytes')
         try:
@@ -152,6 +175,10 @@ class Inspector:
             raise RequestError('SLP selection must be a boolean')
         if slp and (mode not in ('llvm','asm') or route != 'graph' or level < 2):
             raise RequestError('SLP requires O2/O3 graph LLVM IR or assembly')
+        if type(remarks) is not bool:
+            raise RequestError('remarks selection must be a boolean')
+        if remarks and (mode not in ('llvm','asm') or level == 0):
+            raise RequestError('remarks require optimized LLVM IR or assembly')
         with tempfile.TemporaryDirectory(prefix='axiom-playground-') as folder:
             path = Path(folder)/'playground.ax'
             path.write_text(source, encoding='utf-8')
@@ -164,6 +191,8 @@ class Inspector:
             args.extend(UNROLL[unroll])
             if slp:
                 args.append('--ir-slp')
+            if remarks:
+                args.append('--remarks')
             try:
                 rc, output, error = bounded_run(args, folder)
             except (OSError, TimeoutError, ValueError, subprocess.TimeoutExpired) as exc:
@@ -174,8 +203,9 @@ class Inspector:
                 else:
                     reason = 'could not start the local compiler'
                 return {'ok':False,'output':'','error':f'Inspection stopped: {reason}',
-                        'diagnostics':[],'functions':[]}
+                        'diagnostics':[],'functions':[],'remarks':[]}
             output, error = (text.replace(str(path),'playground.ax') for text in (output,error))
+        located, error = separate_remarks(error, source) if rc == 0 and remarks else ([], error)
         diagnostics = [{'line':int(m[1]),'column':int(m[2]),'text':m[3]} for m in
                        re.finditer(r'^playground\.ax:(\d+):(\d+): (.+)$',error,re.M)]
         functions = []
@@ -184,10 +214,10 @@ class Inspector:
                 functions = parse_graph(output)
             except ValueError as exc:
                 return {'ok':False,'output':'','error':f'Cannot render typed graph: {exc}',
-                        'diagnostics':[],'functions':[]}
+                        'diagnostics':[],'functions':[],'remarks':[]}
         return {'ok':rc==0, 'output':output if rc==0 else '', 'error':error if error else
                 (f'Compiler exited with status {rc}' if rc else ''),
-                'diagnostics':diagnostics,'functions':functions}
+                'diagnostics':diagnostics,'functions':functions,'remarks':located}
 
 
 class Handler(BaseHTTPRequestHandler):

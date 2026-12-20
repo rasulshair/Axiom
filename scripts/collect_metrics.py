@@ -263,6 +263,8 @@ def report():
     validate_playground(playground_unroll,(METRICS/'verification/playground-unroll-browser.log').read_bytes())
     playground_slp=read('verification/playground-slp-browser.json')
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
+    playground_remarks=read('verification/playground-remarks-browser.json')
+    validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
     validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
     native_link = read('verification/native-link-regression.json')
     validate_native_link(native_link, (METRICS/'verification/release-detail.log').read_text(), ROOT)
@@ -656,6 +658,7 @@ def report():
               'assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; '
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
+              f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
               'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).']
     lines += ['', '## Generated native parallel differential checks', '',

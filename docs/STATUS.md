@@ -1136,6 +1136,30 @@ coverage was 96.57% and branch coverage 92.74%. Formatting and static
 analysis passed. A fresh test-disabled build passed the launcher and real
 loopback viewer smoke.
 
+## Local source navigation for remarks (December 20 Pacific)
+
+The local inspector now exposes **Optimization remarks** for either native
+inspection route at O1–O3. The strict boolean allowlist enables a bounded
+compiler invocation with `--remarks` only; no native execution is available.
+Success diagnostics are displayed separately from errors. Only a valid
+UTF-8 source coordinate is clickable; a missing, out-of-bounds or invalid
+byte coordinate remains readable and non-navigable. Edits and incompatible
+mode changes clear stale output and reset the option at O0.
+
+The real [browser replay](../metrics/verification/playground-remarks-browser.log)
+tests four successive workflows, exact LLVM and assembly with remarks
+on/off, navigating the repeated SAXPY kernel and initializer (2:38 and
+7:9), a real SLP remark without a source location, empty state, and a
+390 px viewport. No external requests or page errors were observed.
+The fresh test-disabled [launcher and loopback smoke](../metrics/verification/playground-slp-clean.json)
+exercises the actual remark endpoint and retains both source anchors.
+No independent adoption or real user feedback is recorded. See the
+[runnable workflow](PLAYGROUND.md#inspect-optimization-remarks).
+All 123 CTest groups passed across five configurations and coverage;
+ASan/UBSan passed with local leak detection disabled. Coverage was 96.57%
+source lines and 92.74% branches; formatting/static analysis and 128
+release evidence checks passed.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1149,10 +1173,10 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: expose the source-located optimization remarks in the local inspector,
-without allowing native execution or claiming a source anchor when LLVM
-reports none. Then inspect the remaining length-31 SAXPY regression. Preserve
-ordered arithmetic and the baseline. No automatic policy without repeated
+Keep all experimental paths opt-in. Next: use the source-located diagnostics and timed IR/assembly to compare
+lengths 31–33 under constant and runtime-dependent initialization; identify
+which loop a remark actually describes without assuming cause from static
+counts. Preserve ordered arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.
 Do not choose an automatic SLP or unroll policy without reproducible
 profitability and correctness evidence. Do not infer profitability from

@@ -2,6 +2,8 @@
 
 ## Unreleased · December 20, 2026
 
+- Expose source-located LLVM remarks in the inspection-only playground, with navigable real anchors and non-navigable missing locations.
+
 - Locate LLVM vectorization diagnostics in the original Axiom source, preserving emitted artifacts and explicitly reporting unavailable locations.
 
 - Compare constant and runtime-dependent SAXPY initialization on seven existing workload shapes, with strict C++, full output checks and captured LLVM code shape.

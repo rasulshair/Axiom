@@ -100,6 +100,56 @@ class InspectorTests(unittest.TestCase):
             with self.assertRaises(RequestError):
                 self.adapter.inspect(dict(base,**patch,slp=True))
 
+    def test_located_remarks_are_opt_in_and_do_not_change_artifacts(self):
+        from bench.boundary_bench import source
+        base=dict(source=source(32,2048),mode='llvm',route='graph',level=3,passes='both')
+        for mode in ('llvm','asm'):
+            for route in ('graph','direct'):
+                request=dict(base,mode=mode,route=route,passes='both' if route=='graph' else 'none')
+                plain=self.adapter.inspect(request)
+                self.assertEqual(self.adapter.inspect(dict(request,remarks=False)),plain)
+                result=self.adapter.inspect(dict(request,remarks=True))
+                self.assertTrue(result['ok'],result['error'])
+                self.assertEqual(result['output'],plain['output'])
+                self.assertFalse(result['error'])
+                self.assertTrue(any(r['line']==2 and r['column']==38 and 'CantReorderFPOps' in r['text']
+                                    for r in result['remarks']), result['remarks'])
+                self.assertTrue(any(r['line']==7 and r['column']==9 for r in result['remarks']))
+        self.assertEqual(plain['remarks'],[])
+        for invalid in ('true',1,None,[]):
+            with self.assertRaises(RequestError):
+                self.adapter.inspect(dict(base,remarks=invalid))
+        for setting in ({'mode':'graph'},{'mode':'check','passes':'none'},{'level':0}):
+            with self.assertRaises(RequestError):
+                self.adapter.inspect(dict(base,**setting,remarks=True))
+
+    def test_remark_diagnostics_and_missing_location(self):
+        base=dict(source='fn main()->i64{return 0;}',mode='llvm',route='direct',
+                  level=3,passes='none',remarks=True)
+        text=('loop-vectorize main Vectorized: known [source playground.ax:1:4]\n'
+              'slp-vectorizer main Vectorized: unknown [source unavailable]\n'
+              'loop-vectorize main MissedDetails: invalid [source playground.ax:99:1]\n'
+              'compiler warning: retained\n')
+        with patch.object(backend,'bounded_run',return_value=(0,'actual IR',text)):
+            result=self.adapter.inspect(base)
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['output'],'actual IR')
+        self.assertEqual(result['error'],'compiler warning: retained\n')
+        self.assertEqual([(r['line'],r['column']) for r in result['remarks']],
+                         [(1,4),(None,None),(None,None)])
+        self.assertIn('unknown',result['remarks'][1]['text'])
+        utf8,_=backend.separate_remarks(
+            'loop-vectorize main Vectorized: split [source playground.ax:1:2]\n'
+            'loop-vectorize main Vectorized: end [source playground.ax:1:3]\n',
+            'é')
+        self.assertEqual([(r['line'],r['column']) for r in utf8],[(None,None),(None,None)])
+
+        with patch.object(backend,'bounded_run',return_value=(1,'',text)):
+            failed=self.adapter.inspect(base)
+        self.assertFalse(failed['ok'])
+        self.assertEqual(failed['remarks'],[])
+        self.assertEqual(failed['error'],text)
+
     def test_bad_source_and_location(self):
         r = self.inspect('fn main()->i64 { return true; }')
         self.assertFalse(r['ok'])
@@ -200,6 +250,19 @@ class ServerTests(unittest.TestCase):
             self.assertTrue(json.load(response)['ok'])
         for invalid in (dict(good,slp='--unchecked'),dict(good,route='direct'),
                         dict(good,mode='parallel'),dict(good,level=1)):
+            with self.assertRaises(HTTPError) as failure:
+                self.post(invalid)
+            self.assertEqual(failure.exception.code,400)
+
+    def test_remarks_over_http(self):
+        from bench.boundary_bench import source
+        good=dict(source=source(32,2048),mode='llvm',passes='both',route='graph',level=3,remarks=True)
+        with self.post(good) as response:
+            result=json.load(response)
+            self.assertTrue(result['ok'],result['error'])
+            self.assertTrue(any(r['line']==2 and r['column']==38 for r in result['remarks']))
+        for invalid in (dict(good,remarks='--unchecked'),dict(good,mode='run'),
+                        dict(good,mode='graph'),dict(good,level=0)):
             with self.assertRaises(HTTPError) as failure:
                 self.post(invalid)
             self.assertEqual(failure.exception.code,400)

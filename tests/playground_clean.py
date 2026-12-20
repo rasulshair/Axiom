@@ -13,11 +13,13 @@ from urllib.request import Request,urlopen
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from record_playground import SOURCES_V3
+from record_playground import SOURCES_V4
+sys.path.insert(0,str(ROOT/'bench'))
+from boundary_bench import source
 
 
 def source_paths(root=ROOT):
-    files=set(SOURCES_V3)|{'CMakeLists.txt','CMakePresets.json','axiom','tests/playground_clean.py'}
+    files=set(SOURCES_V4)|{'CMakeLists.txt','CMakePresets.json','axiom','tests/playground_clean.py'}
     for folder in ('src','include','runtime'):
         files.update(p.relative_to(root).as_posix() for p in (root/folder).rglob('*') if p.is_file())
     return sorted(files)
@@ -52,17 +54,28 @@ def smoke(compiler):
         with urlopen(Request(url+'/api/inspect',data=json.dumps(payload).encode(),headers=headers),timeout=20) as response:
             result=json.load(response)
         assert result['ok'] and 'define' in result['output'] and not result['error']
+        # Exercise the real HTTP endpoint with the source-located remark mode.
+        payload=dict(source=source(32,2048),mode='llvm',route='graph',level=3,passes='both')
+        with urlopen(Request(url+'/api/inspect',data=json.dumps(payload).encode(),headers=headers),timeout=20) as response:
+            baseline=json.load(response)
+        with urlopen(Request(url+'/api/inspect',data=json.dumps(dict(payload,remarks=True)).encode(),headers=headers),timeout=20) as response:
+            located=json.load(response)
+        assert located['ok'] and not located['error'] and located['output']==baseline['output']
+        anchors=sorted({(r['line'],r['column']) for r in located['remarks'] if r['line'] is not None})
+        assert (2,38) in anchors and (7,9) in anchors
+
     finally:
         proc.terminate()
         proc.wait(10)
-    print('PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, loopback server')
-    return dict(schema=1,os=platform.platform(),clang=subprocess.check_output(['clang++-18','--version'],text=True).splitlines()[0],
+    print('PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, source-located remarks, loopback server')
+    return dict(schema=2,os=platform.platform(),clang=subprocess.check_output(['clang++-18','--version'],text=True).splitlines()[0],
                 llvm=subprocess.check_output(['llvm-config-18','--version'],text=True).strip(),
                 compiler_sha256=hashlib.sha256(compiler.read_bytes()).hexdigest(),
                 source_hashes={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in source_paths()},
                 build_testing_off=True,stdout=run.stdout,
                 examples=sorted(examples),edited_output_sha256=hashlib.sha256(result['output'].encode()).hexdigest(),
-                server_log='PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, loopback server')
+                remarks_output_sha256=hashlib.sha256(located['output'].encode()).hexdigest(),
+                remark_locations=anchors,server_log='PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, source-located remarks, loopback server')
 
 
 if __name__=='__main__':
