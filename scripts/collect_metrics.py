@@ -29,6 +29,8 @@ from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
+from native_link_evidence import (validate as validate_native_link,
+                                  validate_binary as validate_native_link_binary)
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -260,6 +262,9 @@ def report():
     playground_slp=read('verification/playground-slp-browser.json')
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
+    native_link = read('verification/native-link-regression.json')
+    validate_native_link(native_link, (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    validate_native_link_binary(read('verification/native-link-binary-replay.json'), native_link, ROOT)
 
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])

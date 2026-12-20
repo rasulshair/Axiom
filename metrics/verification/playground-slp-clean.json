@@ -3,7 +3,7 @@
   "os": "Linux-6.18.64-x86_64-with-glibc2.41",
   "clang": "Debian clang version 18.1.8 (18+b1)",
   "llvm": "18.1.8",
-  "compiler_sha256": "ade36a49cda70d4b094b2d614612b7345f0a762ebda18f6ac16c0c0489226df1",
+  "compiler_sha256": "3dd3f3ac698d79959bda595233e7aa6b873b834db31fcbd84dfeb4dfe2379385",
   "source_hashes": {
     "CMakeLists.txt": "f7039ef2c2cd348a8ce0fa9f62b59fdcb63cb863c75afe137eb7958dba1dbecc",
     "CMakePresets.json": "8e8d7389b02476672b62c7c2bfa7201dc8c5f347f8a0dff36883fab778bfb576",
@@ -32,7 +32,7 @@
     "runtime/axiom_rt.c": "aeca0dd21542d98832a3a5f9d85076241e2527ab97edc371ac8e83c03e6c0651",
     "scripts/record_playground.py": "e95ee6e2aa619abd77cddc93a1cb3d7c85a8ff73577ffbc6e59a5cc9e010e325",
     "src/ast/ast.cpp": "a6310053474b3e509856e6bc2188b9e57c063dde684d556e5fcc90e64d8e1eb8",
-    "src/backend/backend.cpp": "cdbbcdb336af624385e8efc49f32d90c34b6a9d6302c1cf8e58df53d1019cb6f",
+    "src/backend/backend.cpp": "40a9b98ee2a6908d4bfd35f01d76600fcca8b5a814e39b4746ff690154d54813",
     "src/backend/pipeline.cpp": "69a5c528f1c6b13f5fa6529b6199721b93e59633a38b884708dfca2325af58c0",
     "src/diag/diagnostics.cpp": "09daf9c3ff987053e9baebe2e79fcb379416f59fd31fe3a82b307c12896a8ec7",
     "src/driver/main.cpp": "4730331c626289c04e802ec406c8c008bdfd6bdf60ed527918e23dc9715eadf8",

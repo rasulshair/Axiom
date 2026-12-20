@@ -816,5 +816,38 @@ class TestIdentityEvidence(unittest.TestCase):
             self.verify(self.record, ROOT)
 
 
+class NativeLinkEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/native-link-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        metrics.validate_native_link(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.check()
+
+    def test_wrong_red_disposition(self):
+        self.record['baseline_run']['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'native link regression'):
+            self.check()
+
+    def test_wrong_green_source(self):
+        self.record['test_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'native link regression'):
+            self.check()
+
+    def test_binary_replay(self):
+        record = json.loads((ROOT/'metrics/verification/native-link-binary-replay.json').read_text())
+        metrics.validate_native_link_binary(record, self.record, ROOT)
+        record['results'][0]['candidate']['sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'native link binary replay'):
+            metrics.validate_native_link_binary(record, self.record, ROOT)
+
+    def test_missing_actual_release_execution(self):
+        with self.assertRaisesRegex(ValueError, 'native link regression'):
+            metrics.validate_native_link(self.record, '', ROOT)
+
+
 if __name__ == '__main__':
     unittest.main()

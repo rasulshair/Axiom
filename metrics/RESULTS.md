@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 120 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.49% of lines and 92.91% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.51% of lines and 92.89% of branches. Clang-tidy reported 0 actionable project diagnostics across 14 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -106,11 +106,11 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. The [replay log](verification/array-corpus-replay.log.gz) records 814 executions with the current graph frontend and sanitizer-instrumented interpreter. Those replay executions are deliberately excluded from the campaign total. [Replay provenance](verification/array-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) and 5 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) and 6 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 ## Code inventory
 
-3,537 C++ code lines across src/ and include/. Tests have 6104 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 84 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,564 C++ code lines across src/ and include/. Tests have 6253 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -118,9 +118,9 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |include|233|
 |playground|563|
 |runtime|200|
-|scripts|3457|
+|scripts|3529|
 |src/ast|36|
-|src/backend|230|
+|src/backend|257|
 |src/diag|21|
 |src/driver|225|
 |src/ir|1245|
@@ -129,7 +129,7 @@ The [defect register](../docs/BUGS.md) contains 5 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|6104|
+|tests|6253|
 
 ## Compilation
 

@@ -1052,6 +1052,29 @@ pins the current input hashes. No compiler semantics or default
 optimization policy changed; no new user adoption evidence.
 [Raw outputs](../metrics/verification/stencil-fp.json).
 
+## Native link output preservation (December 20 Pacific)
+
+[BUG-006](BUGS.md#bug-006--failed-native-linking-deleted-an-existing-executable)
+was reproduced on the published compiler: a real linker error when loading a
+corrupt runtime archive deleted the existing output. The backend now links
+into a unique sibling and renames only after success, preserving the existing
+destination on failure. Output symlinks are replaced as paths rather than
+followed. The [isolated regression](../tests/native_link.py) passed in a fresh
+test-disabled build, including missing runtimes and linker, cleanup, successful
+replacement, symlinks, directory/FIFO rejection, and missing parent. The
+[red/green record](../metrics/verification/native-link-regression.json)
+records actual subprocess results. Six representative direct/graph SAXPY
+[artifact comparisons](../metrics/verification/native-link-binary-replay.json)
+matched the old compiler byte-for-byte and matched the independent output
+oracle. No new timing or workload identities are claimed. The fresh build
+also passed the real
+[local launcher and viewer smoke](../metrics/verification/playground-slp-clean.json).
+All 120 CTest groups passed across five configurations and coverage;
+ASan/UBSan passed with local leak detection disabled. Coverage was
+96.51% source lines and 92.89% branches; formatting and static analysis
+passed. Five focused archive checks cover red/green and native artifact
+provenance. The selected source/unit inventory is unchanged.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1063,11 +1086,10 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: exercise native backend failure paths (missing local runtime,
-missing linker driver and unsuccessful native link); check diagnostics
-and temporary-file cleanup in isolated local installations. Preserve
-the language contract and investigate the SAXPY short-loop slowdowns
-separately.
+Keep all experimental paths opt-in. Next: compare runtime-dependent SAXPY
+initialization against the constant-pattern cohort, trace the timer-delimited
+LLVM IR and assembly, and keep ordered arithmetic unchanged. No automatic
+optimization policy until comparable full-output and timing evidence exists.
 Do not choose an automatic SLP or unroll policy without reproducible
 profitability and correctness evidence. Do not infer profitability from
 static counts or measure progress by repeated runs.

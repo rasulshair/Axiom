@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "utc": "2026-12-20T11:03:44.816569+00:00",
+  "baseline": "b98ae103d1b7b5743666ba5612ed0768c1317886",
+  "test_sha256": "c3e9777a17274baef6b12edff898606570f79befaf716f9d2d1929d34a9a5fe9",
+  "baseline_run": {
+    "compiler_sha256": "ade36a49cda70d4b094b2d614612b7345f0a762ebda18f6ac16c0c0489226df1",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"./tests/native_link.py\", line 80, in <module>\n    if __name__=='__main__':verify(Path(sys.argv[1]))\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"./tests/native_link.py\", line 49, in verify\n    assert out.exists() and out.read_bytes()==sentinel, 'failed native link deleted existing output'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: failed native link deleted existing output\n"
+  },
+  "candidate_run": {
+    "compiler_sha256": "3dd3f3ac698d79959bda595233e7aa6b873b834db31fcbd84dfeb4dfe2379385",
+    "returncode": 0,
+    "stdout": "Native link failure isolation, output preservation and replacement PASS\n",
+    "stderr": ""
+  }
+}

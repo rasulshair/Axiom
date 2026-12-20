@@ -1,5 +1,6 @@
 """Exercise CLI modes and verify both error paths and generated artifacts."""
 import os,pathlib,subprocess,sys,tempfile
+from native_link import verify as verify_native_link
 axc=pathlib.Path(sys.argv[1]).resolve()
 src=pathlib.Path(__file__).parents[1]/'bench/kernels/saxpy.ax'
 def run(*args, status=0, **options):
@@ -124,6 +125,8 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     assert sentinel.read_text() == 'preserve me'
     assert set(work.iterdir()) == {local, sentinel}
 print('Driver modes and diagnostics PASS')
+
+verify_native_link(axc)
 
 # Treat the exit status, source coordinate and message as part of the runtime
 # diagnostic. A signal or sanitizer abort must never count as the expected trap.

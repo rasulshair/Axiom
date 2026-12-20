@@ -35,9 +35,35 @@ bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d, bool 
     d.error({}, "cannot find C linker driver");
     return false;
   }
-  auto output = fs::absolute(o.output).string();
+  std::error_code ec;
+  const auto output = fs::absolute(o.output, ec);
+  if (ec) {
+    d.error({}, "cannot resolve native output: " + ec.message());
+    return false;
+  }
+  const auto status = fs::symlink_status(output, ec);
+  if (ec && ec != std::errc::no_such_file_or_directory) {
+    d.error({}, "cannot inspect native output: " + ec.message());
+    return false;
+  }
+  if (!ec && fs::exists(status) && !fs::is_regular_file(status) &&
+      !fs::is_symlink(status)) {
+    d.error({}, "native output must be a regular file or a replaceable path");
+    return false;
+  }
+  // A linker may unlink a pre-existing output before it discovers a bad
+  // object or archive. Link into a unique sibling and rename only after
+  // success (same filesystem). POSIX rename replaces a symlink as a path
+  // rather than following it to an unrelated file.
+  llvm::SmallString<128> linked;
+  const auto pattern = output.parent_path() / ".axiom-link-%%%%%%";
+  if (auto error = llvm::sys::fs::createUniqueFile(pattern.native(), linked)) {
+    d.error({}, "cannot create temporary executable: " + error.message());
+    return false;
+  }
+  llvm::FileRemover removeLinked(linked);
   llvm::SmallVector<llvm::StringRef, 10> args = {*compiler, object, runtime.native(),
-                                                 "-lm",     "-o",   output};
+                                                 "-lm",     "-o",   linked};
   if (parallel) {
     args.push_back(parallelRuntime.native());
     args.push_back("-pthread");
@@ -50,6 +76,11 @@ bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d, bool 
     d.error({}, "native link failed");
     return false;
   }
+  if (auto error = llvm::sys::fs::rename(linked, output.native())) {
+    d.error({}, "cannot install native executable: " + error.message());
+    return false;
+  }
+  removeLinked.releaseFile();
   return true;
 }
 bool verify(llvm::Module &m, Diagnostics &d) {

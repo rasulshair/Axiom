@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · December 20, 2026
+
+- Preserve existing native executables after failed links by staging output before replacement; isolate and test real linker failures.
+
+- Add precision-sensitive stencil differential checks and matched dot-product and stencil benchmark cohorts, with independent numerical oracles.
+
 ## Unreleased · December 19, 2026
 
 - Expose explicit LLVM SLP and the rectangular matrix-vector example in the local inspection-only playground.
