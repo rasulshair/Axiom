@@ -432,3 +432,20 @@ and the accepted O0 reference. A reordered compiled stencil fails the
 independent oracle. NaN sign and payload are not part of these
 assertions. These small non-exact-input tests are independent of the
 timed dyadic cohort and do not justify automatic optimization policy.
+
+
+### Initialization sensitivity in repeated SAXPY
+
+A [matched control](../metrics/RESULTS.md#saxpy-initialization-sensitivity-control)
+varies compile-time knowledge while checking identical observed numerical
+inputs on supported Linux. The runtime bias is derived from a pre-timing
+monotonic clock guard and verified to equal zero. At length 32 the default
+graph had a C++-relative median of 3.699× for constant initialization and
+7.939× for the opaque setup; SLP-only was 1.280× and 1.000× respectively.
+The length-31 result remained adverse even with SLP. The raw timer-window
+IR retains scalar and vector operation counts, including memory operations;
+these are not runtime hardware counter measurements. Very short grouped
+measurements on one shared host do not establish general profitability.
+This repeated-shape control is not counted as an extra benchmark workload,
+and it motivates preserving optional schedules rather than choosing an
+automatic rule.

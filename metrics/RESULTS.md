@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 120 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 121 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -110,15 +110,15 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,564 C++ code lines across src/ and include/. Tests have 6253 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,564 C++ code lines across src/ and include/. Tests have 6322 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|2622|
+|bench|2775|
 |include|233|
 |playground|563|
 |runtime|200|
-|scripts|3529|
+|scripts|3607|
 |src/ast|36|
 |src/backend|257|
 |src/diag|21|
@@ -129,7 +129,7 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|6253|
+|tests|6322|
 
 ## Compilation
 
@@ -1113,3 +1113,55 @@ Actual allocation placement can differ by language and size; output formatting a
 6 distinct generated cases checked all cells after each stencil step, with 78 native observations (including the accepted O0 reference). The ordered binary64 oracle includes cancellation, signed zeros, subnormal values, infinities and NaN classification, as well as nonmultiple interior widths. NaN sign and payload are not asserted. A deliberately reordered compiled stencil is rejected by the oracle. The cases cover direct and typed graph paths, checked/unchecked operation and explicit unroll/SLP policies. They are correctness checks and are not extra benchmark shapes or proof of automatic scheduling profitability.
 
 [Raw outputs](verification/stencil-fp.json) · [Test](../tests/ir_stencil_fp.py) · [Archive checks](../tests/stencil_fp_checks.py).
+
+## SAXPY initialization sensitivity control
+
+The [paired archive](verification/saxpy-runtime-control.json) repeats 7 existing SAXPY shapes with constant and runtime-dependent initialization, six native modes, one warmup and ten measured samples per mode (924 full-output checks plus 14 accepted-reference runs). The runtime variant reads a monotonic clock before timing and adds an optimizer-opaque bias to the input pattern. The printed bias must be zero for every observation, so both observed variants have identical numerical inputs and expected outputs on the supported Linux host. The extra clock read and marker are outside the kernel timer. This is a control, not general runtime input support or a new distinct workload. All direct/reference executable pairs also matched exactly.
+
+|Length|Initialization|C++ median (µs)|Direct/C++|Graph/C++|SLP/C++|Late/C++|SLP+late/C++|
+|---:|---|---:|---:|---:|---:|---:|---:|
+|7|constant|6.695|1.088×|1.091×|1.087×|9.486×|9.058×|
+|7|runtime|6.670|1.166×|1.167×|1.000×|9.649×|9.095×|
+|8|constant|6.690|1.257×|1.255×|1.256×|1.000×|1.000×|
+|8|runtime|6.670|1.333×|1.333×|1.333×|0.999×|1.000×|
+|9|constant|6.691|1.418×|1.419×|1.419×|5.049×|8.291×|
+|9|runtime|6.670|1.499×|1.499×|1.499×|1.125×|1.227×|
+|31|constant|2.564|3.287×|3.281×|2.113×|3.531×|3.890×|
+|31|runtime|2.523|6.804×|6.802×|3.201×|3.280×|3.963×|
+|32|constant|2.273|3.703×|3.699×|1.280×|3.871×|3.893×|
+|32|runtime|2.243|7.941×|7.939×|1.000×|2.527×|2.538×|
+|33|constant|2.554|3.569×|3.555×|1.286×|2.461×|2.460×|
+|33|runtime|2.514|7.244×|7.246×|1.004×|2.380×|2.125×|
+|2048|constant|26.380|1.248×|1.210×|1.211×|1.230×|1.210×|
+|2048|runtime|26.279|0.830×|1.217×|1.023×|0.834×|0.833×|
+
+Static LLVM IR operations in the textual window between the two timed clock calls. These counts do not measure dynamic execution; code layout, loop unrolling and vector width differ. The [compressed raw LLVM IR, assembly and remarks](verification/saxpy-runtime-codegen.json.gz) retain the original evidence for both selected widths.
+
+|Length|Initialization|Mode|Scalar fadd|Vector fadd|Sum of vector fadd lanes|Vector loads|Vector stores|
+|---:|---|---|---:|---:|---:|---:|---:|
+|32|constant|cpp|0|256|2048|8|4|
+|32|constant|direct-unchecked|216|0|0|0|0|
+|32|constant|graph|216|0|0|0|0|
+|32|constant|slp|0|64|2048|0|0|
+|32|constant|late|0|64|512|128|64|
+|32|constant|slp-late|0|64|512|128|64|
+|32|runtime|cpp|0|256|2048|8|4|
+|32|runtime|direct-unchecked|256|0|0|0|0|
+|32|runtime|graph|256|0|0|0|0|
+|32|runtime|slp|0|64|2048|0|0|
+|32|runtime|late|0|64|512|128|64|
+|32|runtime|slp-late|0|64|512|128|64|
+|2048|constant|cpp|0|64|512|128|64|
+|2048|constant|direct-unchecked|0|64|512|128|64|
+|2048|constant|graph|0|64|512|128|64|
+|2048|constant|slp|0|64|512|128|64|
+|2048|constant|late|0|64|512|128|64|
+|2048|constant|slp-late|0|64|512|128|64|
+|2048|runtime|cpp|0|64|512|128|64|
+|2048|runtime|direct-unchecked|0|64|512|128|64|
+|2048|runtime|graph|0|64|512|128|64|
+|2048|runtime|slp|0|64|512|128|64|
+|2048|runtime|late|0|64|512|128|64|
+|2048|runtime|slp-late|0|64|512|128|64|
+
+In particular, constant-folding sensitivity does not imply an input-dependent profitability rule. Grouped shared-host samples and extremely short kernels limit causal conclusions; the runtime guard only varies compile-time knowledge, not the observed input values. [Reproduction](../bench/README.md#saxpy-initialization-sensitivity-control) · [Archive checks](../tests/saxpy_runtime_checks.py).

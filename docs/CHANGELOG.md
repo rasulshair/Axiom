@@ -2,6 +2,8 @@
 
 ## Unreleased · December 20, 2026
 
+- Compare constant and runtime-dependent SAXPY initialization on seven existing workload shapes, with strict C++, full output checks and captured LLVM code shape.
+
 - Preserve existing native executables after failed links by staging output before replacement; isolate and test real linker failures.
 
 - Add precision-sensitive stencil differential checks and matched dot-product and stencil benchmark cohorts, with independent numerical oracles.

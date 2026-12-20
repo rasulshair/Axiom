@@ -44,6 +44,7 @@ from stencil_bench import HEIGHT as STENCIL_HEIGHT
 from test_inventory import inventory as build_test_inventory
 from matvec_fp_evidence import validate as validate_matvec_fp
 from stencil_fp_evidence import validate as validate_stencil_fp
+from saxpy_runtime_evidence import validate as validate_saxpy_runtime
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -927,6 +928,45 @@ def report():
               'checks and are not extra benchmark shapes or proof of automatic scheduling profitability.', '',
               '[Raw outputs](verification/stencil-fp.json) · [Test](../tests/ir_stencil_fp.py) · '
               '[Archive checks](../tests/stencil_fp_checks.py).']
+    saxpy_record = read('verification/saxpy-runtime-control.json')
+    saxpy_control, saxpy_code = validate_saxpy_runtime(
+        saxpy_record,
+        json.loads(gzip.decompress((METRICS/'verification/saxpy-runtime-codegen.json.gz').read_bytes())),ROOT)
+    control_shapes=len(saxpy_control['constant'])
+    protocol=saxpy_record['cohorts']['constant']
+    observations=sum(len(row['times'])*(protocol['rounds']+protocol['warmups'])
+                     for cohort in saxpy_control.values() for row in cohort)
+    variants=sum(len(rows) for rows in saxpy_control.values())
+    lines += ['', '## SAXPY initialization sensitivity control', '',
+              f'The [paired archive](verification/saxpy-runtime-control.json) repeats {control_shapes} existing SAXPY shapes '
+              f'with constant and runtime-dependent initialization, six native modes, one warmup and ten measured samples '
+              f'per mode ({observations} full-output checks plus {variants} accepted-reference runs). The '
+              'runtime variant reads a monotonic clock before timing and adds an optimizer-opaque bias to the input pattern. '
+              'The printed bias must be zero for every observation, so both observed variants have identical numerical '
+              'inputs and expected outputs on the supported Linux host. The extra clock read and marker are outside the '
+              'kernel timer. This is a control, not general runtime input support or a new distinct workload. '
+              'All direct/reference executable pairs also matched exactly.', '',
+              '|Length|Initialization|C++ median (µs)|Direct/C++|Graph/C++|SLP/C++|Late/C++|SLP+late/C++|',
+              '|---:|---|---:|---:|---:|---:|---:|---:|']
+    for constant,runtime in zip(saxpy_control['constant'],saxpy_control['runtime']):
+        for variant,row in [('constant',constant),('runtime',runtime)]:
+            t=row['times'];cpp=t['cpp']['median']
+            ratios=[t[m]['median']/cpp for m in ('direct-unchecked','graph','slp','late','slp-late')]
+            lines.append(f"|{row['n']}|{variant}|{cpp*1e6:.3f}|"+'|'.join(f'{r:.3f}×' for r in ratios)+'|')
+    lines += ['', 'Static LLVM IR operations in the textual window between the two timed clock calls. '
+              'These counts do not measure dynamic execution; code layout, loop unrolling and vector width differ. '
+              'The [compressed raw LLVM IR, assembly and remarks](verification/saxpy-runtime-codegen.json.gz) retain '
+              'the original evidence for both selected widths.', '',
+              '|Length|Initialization|Mode|Scalar fadd|Vector fadd|Sum of vector fadd lanes|Vector loads|Vector stores|',
+              '|---:|---|---|---:|---:|---:|---:|---:|']
+    for r in saxpy_code:
+        lines.append(f"|{r['n']}|{r['variant']}|{r['mode']}|{r['scalar_fadd']}|{r['vector_fadd']}|"
+                     f"{r['vector_fadd_lanes']}|{r['vector_loads']}|{r['vector_stores']}|")
+    lines += ['', 'In particular, constant-folding sensitivity does not imply an input-dependent profitability rule. '
+              'Grouped shared-host samples and extremely short kernels limit causal conclusions; the runtime guard '
+              'only varies compile-time knowledge, not the observed input values. '
+              '[Reproduction](../bench/README.md#saxpy-initialization-sensitivity-control) · '
+              '[Archive checks](../tests/saxpy_runtime_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

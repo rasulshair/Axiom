@@ -435,3 +435,22 @@ analysis modes and O0/O1. The existing default stays unchanged, and
 See the [paired experiment](../metrics/RESULTS.md#explicit-llvm-slp-comparison)
 and the [native differential checks](../tests/ir_slp.py). No automatic
 profitability rule is selected.
+
+
+## Initialization sensitivity control
+
+The short-loop benchmark uses statically specified input patterns, which can
+let whole-program optimization specialize away some setup and memory accesses.
+To examine that sensitivity without changing Axiom's language contract,
+the paired probe introduces a runtime clock guard before initialization
+and checks the zero-bias marker on every execution. Both observed variants
+therefore receive the same numerical values; an unexpected marker rejects
+the observation. This is a benchmark control, not an external-input feature.
+An alternative would be an external opaque function or independently
+compiled input producer; that requires new linkage or input semantics and
+would not be a matched test of the current language. The
+[measured contrasts](../metrics/RESULTS.md#saxpy-initialization-sensitivity-control)
+and static timer-window IR show that different schedules remain sensitive
+to setup and code shape. Preserve opt-in SLP/unroll, ordered floating-point
+operations and the accepted direct path until a general policy has broader
+evidence.
