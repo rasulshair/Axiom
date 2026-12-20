@@ -28,6 +28,7 @@ from dispatch_evidence import dispatch_table, validate_dispatch_race
 from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
+from playground_clean_evidence import validate as validate_clean_playground
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -252,6 +253,10 @@ def report():
     validate_playground(playground,(METRICS/'verification/playground-browser.log').read_bytes())
     playground_unroll = read('verification/playground-unroll-browser.json')
     validate_playground(playground_unroll,(METRICS/'verification/playground-unroll-browser.log').read_bytes())
+    playground_slp=read('verification/playground-slp-browser.json')
+    validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
+    validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
+
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
@@ -621,6 +626,8 @@ def report():
               'rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary '
               'assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; '
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
+              f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '

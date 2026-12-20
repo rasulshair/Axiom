@@ -56,6 +56,26 @@ views. Packed arithmetic does not guarantee faster execution; see the
 The viewer continues to inspect only: save trusted source to a local
 file and run it separately if desired.
 
+For the same generated source, switch **LLVM SLP (experimental)** from
+Default to Enable SLP, then inspect again. SLP groups independent scalar
+operations within a basic block. It is an explicit LLVM tuning option,
+not a handwritten Axiom pass or a promise of speed. The control is available
+only for typed-graph LLVM IR or assembly at O2/O3; an incompatible selection
+disables it and restores Default. It can be combined with the unroll option.
+See [measured cases](../metrics/RESULTS.md#explicit-llvm-slp-comparison).
+
+Choose **Matrix-vector product** for an editable 3×4 example. Change
+`x[1] = 0.0;` to `x[1] = 3.0;` and inspect the modified source. To run
+the original from a terminal:
+
+```sh
+./axiom run examples/matvec.ax -O3 --via-ir --ir-slp
+```
+
+Expected output is 6, 14, 22 on separate lines; the edited version saved
+to a separate file produces 12, 32, 52. The viewer only inspects and does
+not save or execute an edited program.
+
 To see a useful pass example, replace the source with
 `fn main()->i64{let mut x=1;x=2;return x;}`.
 Inspect before passes and then with both passes. Compare the retained
@@ -72,7 +92,7 @@ The Python standard-library server listens only on IPv4 loopback. It
 serves a fixed set of static assets and example sources. The inspection
 endpoint requires the exact loopback Host and Origin and an unguessable
 per-session token. It accepts UTF-8 text, an allowlisted inspection mode,
-pass selection, LLVM level and allowlisted unroll policy only; no file paths, shell commands or
+pass selection, LLVM level, allowlisted unroll policy and boolean SLP selection only; no file paths, shell commands or
 execution endpoint. The server writes source to a temporary local file,
 runs the selected compiler without a shell or native-link request, and
 removes the file. Input is limited to 64 KiB, compiler output to 2 MiB
@@ -103,4 +123,8 @@ rechecks the established controls and verifies exact emitted IR/assembly,
 stale-output invalidation, disabled/reset behavior, narrow layout
 and no external requests or page errors. The original record is pinned
 to its [measured source revision](../metrics/verification/playground-browser-provenance.json).
-No independent user adoption has been established.
+The [SLP browser workflow](../metrics/verification/playground-slp-browser.log)
+re-runs both established browser checks and adds the matrix-vector edit/reset
+and explicit SLP policy comparisons. Older requests that omit SLP still use
+the default. Both historical browser source revisions are recorded separately
+in their provenance files. No independent user adoption has been established.

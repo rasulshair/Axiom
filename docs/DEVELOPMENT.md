@@ -504,6 +504,19 @@ python3 scripts/record_playground.py build/release/axc /tmp/axiom-playground.jso
   --chromium /path/to/chromium --screenshots /tmp/axiom-playground-screens
 ```
 
+For a fresh checkout with the supported toolchain, configure and build
+with `BUILD_TESTING=OFF`, then smoke the actual launcher and new viewer:
+
+```sh
+cmake -S . -B build/quickstart -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build/quickstart
+python3 tests/playground_clean.py build/quickstart/axc /tmp/playground-clean.json
+```
+
+The [clean smoke record](../metrics/verification/playground-slp-clean.json)
+includes the compiler digest, build option, source hashes, expected native
+output and real HTTP response check. It adds no runtime dependencies to the viewer.
+
 Choose unused output paths. The recorder saves the actual browser log,
 source/test hashes and compiler binary digest only after the real workflow
 passes. Replay checks the raw log and exact source identity. Browser testing

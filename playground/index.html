@@ -11,7 +11,7 @@
 <body>
   <header>
     <div class="brand"><span class="mark" aria-hidden="true">Λ</span><div><h1>Axiom playground</h1><p>Local compiler inspection · no program execution</p></div></div>
-    <div class="example-control"><label for="example">Example</label><select id="example"><option value="mean">Running mean</option><option value="parallel">Independent loops</option><option value="fit">Linear regression</option></select></div>
+    <div class="example-control"><label for="example">Example</label><select id="example"><option value="mean">Running mean</option><option value="parallel">Independent loops</option><option value="fit">Linear regression</option><option value="matvec">Matrix-vector product</option></select></div>
   </header>
   <main>
     <section class="editor panel" aria-labelledby="source-label">
@@ -32,6 +32,9 @@
         <div><label for="level">LLVM level</label><select id="level"><option value="0">O0</option><option value="1">O1</option><option value="2">O2</option><option value="3">O3</option></select></div>
         <div><label for="unroll">LLVM unrolling (experimental)</label><select id="unroll">
           <option value="default">Default</option><option value="none">Disable ordinary</option><option value="late">Late unrolling</option>
+        </select></div>
+        <div><label for="slp">LLVM SLP (experimental)</label><select id="slp">
+          <option value="default">Default</option><option value="on">Enable SLP</option>
         </select></div>
         <button id="inspect" type="button" disabled>Inspect</button>
       </div>

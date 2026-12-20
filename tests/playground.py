@@ -80,6 +80,26 @@ class InspectorTests(unittest.TestCase):
             with self.assertRaises(RequestError):
                 self.adapter.inspect(dict(base, **patch, unroll='late'))
 
+    def test_slp_policy_is_explicit_and_restricted(self):
+        from bench.boundary_bench import source
+        base = dict(source=source(32,2048),mode='llvm',route='graph',level=3,passes='both')
+        baseline = self.adapter.inspect(base)
+        self.assertTrue(baseline['ok'])
+        self.assertEqual(self.adapter.inspect(dict(base,slp=False)),baseline)
+        enabled = self.adapter.inspect(dict(base,slp=True))
+        self.assertTrue(enabled['ok'],enabled['error'])
+        self.assertNotEqual(enabled['output'],baseline['output'])
+        for policy in ('default','none','late'):
+            result=self.adapter.inspect(dict(base,slp=True,unroll=policy))
+            self.assertTrue(result['ok'],result['error'])
+        for invalid in ('true',1,None,['--ir-slp']):
+            with self.assertRaises(RequestError):
+                self.adapter.inspect(dict(base,slp=invalid))
+        for patch in ({'mode':'graph'}, {'mode':'check'}, {'route':'direct','passes':'none'},
+                      {'level':0},{'level':1}):
+            with self.assertRaises(RequestError):
+                self.adapter.inspect(dict(base,**patch,slp=True))
+
     def test_bad_source_and_location(self):
         r = self.inspect('fn main()->i64 { return true; }')
         self.assertFalse(r['ok'])
@@ -170,6 +190,16 @@ class ServerTests(unittest.TestCase):
             self.assertIn('main', result['output'])
         for invalid in (dict(good,unroll='--unchecked'),dict(good,route='direct'),
                         dict(good,mode='parallel'),dict(good,level=0)):
+            with self.assertRaises(HTTPError) as failure:
+                self.post(invalid)
+            self.assertEqual(failure.exception.code,400)
+
+    def test_slp_over_http(self):
+        good=dict(source=SOURCE,mode='asm',passes='none',route='graph',level=2,slp=True,unroll='none')
+        with self.post(good) as response:
+            self.assertTrue(json.load(response)['ok'])
+        for invalid in (dict(good,slp='--unchecked'),dict(good,route='direct'),
+                        dict(good,mode='parallel'),dict(good,level=1)):
             with self.assertRaises(HTTPError) as failure:
                 self.post(invalid)
             self.assertEqual(failure.exception.code,400)

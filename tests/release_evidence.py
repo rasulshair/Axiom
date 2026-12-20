@@ -715,11 +715,49 @@ class PlaygroundUnrollEvidence(unittest.TestCase):
             metrics.validate_playground(self.record,self.raw)
 
     def test_bad_schema(self):
-        for schema in (3, True):
+        for schema in (4, True):
             with self.subTest(schema=schema):
                 self.record['schema'] = schema
                 with self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
                     metrics.validate_playground(self.record,self.raw)
+
+
+class PlaygroundSlpEvidence(unittest.TestCase):
+    def setUp(self):
+        folder=ROOT/'metrics/verification'
+        self.record=json.loads((folder/'playground-slp-browser.json').read_text())
+        self.raw=(folder/'playground-slp-browser.log').read_bytes()
+
+    def test_complete(self):
+        metrics.validate_playground(self.record,self.raw)
+
+    def test_missing_slp_workflow(self):
+        raw=b''.join(self.raw.splitlines(keepends=True)[:-1])
+        self.record['log_sha256']=hashlib.sha256(raw).hexdigest()
+        with self.assertRaisesRegex(ValueError,'incomplete SLP browser workflow output'):
+            metrics.validate_playground(self.record,raw)
+
+    def test_tampered_viewer_or_example(self):
+        for path in ('playground/app.js','examples/matvec.ax'):
+            self.record['source_hashes'][path]='0'*64
+            with self.subTest(path=path),self.assertRaisesRegex(ValueError,'wrong local playground browser evidence'):
+                metrics.validate_playground(self.record,self.raw)
+
+
+class PlaygroundCleanEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean.json').read_text())
+
+    def test_complete(self):
+        metrics.validate_clean_playground(self.record,ROOT)
+
+    def test_changed_source_or_output(self):
+        self.record['source_hashes']['playground/server.py']='0'*64
+        with self.assertRaisesRegex(ValueError,'wrong clean playground evidence'):
+            metrics.validate_clean_playground(self.record,ROOT)
+        self.record['stdout']='wrong'
+        with self.assertRaisesRegex(ValueError,'wrong clean playground evidence'):
+            metrics.validate_clean_playground(self.record,ROOT)
 
 
 class GeneratedParallelEvidence(unittest.TestCase):

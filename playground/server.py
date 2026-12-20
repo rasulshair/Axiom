@@ -125,10 +125,11 @@ class Inspector:
 
     def inspect(self, payload):
         required = {'source','mode','passes','route','level'}
-        if not isinstance(payload, dict) or set(payload) not in (required, required | {'unroll'}):
+        if not isinstance(payload, dict) or not required <= set(payload) <= required | {'unroll', 'slp'}:
             raise RequestError('invalid inspection request')
         source,mode,passes,route,level = (payload[k] for k in ('source','mode','passes','route','level'))
         unroll = payload.get('unroll', 'default')
+        slp = payload.get('slp', False)
         if not isinstance(source,str) or '\x00' in source:
             raise RequestError('source must be text without NUL bytes')
         try:
@@ -147,6 +148,10 @@ class Inspector:
             raise RequestError('unsupported LLVM loop schedule')
         if unroll != 'default' and (mode not in ('llvm','asm') or route != 'graph' or level == 0):
             raise RequestError('loop schedule requires optimized graph LLVM IR or assembly')
+        if type(slp) is not bool:
+            raise RequestError('SLP selection must be a boolean')
+        if slp and (mode not in ('llvm','asm') or route != 'graph' or level < 2):
+            raise RequestError('SLP requires O2/O3 graph LLVM IR or assembly')
         with tempfile.TemporaryDirectory(prefix='axiom-playground-') as folder:
             path = Path(folder)/'playground.ax'
             path.write_text(source, encoding='utf-8')
@@ -157,6 +162,8 @@ class Inspector:
                     args.append('--via-ir')
             args.extend(PASSES[passes])
             args.extend(UNROLL[unroll])
+            if slp:
+                args.append('--ir-slp')
             try:
                 rc, output, error = bounded_run(args, folder)
             except (OSError, TimeoutError, ValueError, subprocess.TimeoutExpired) as exc:
@@ -271,7 +278,7 @@ def main():
         parser.error('port must be 0 through 65535')
     try:
         examples = {name:(ROOT/'examples'/f'{name}.ax').read_text()
-                    for name in ('mean','parallel','fit')}
+                    for name in ('mean','parallel','fit','matvec')}
         inspector = Inspector(args.compiler,examples)
         server = make_server(inspector,args.port)
     except (OSError,ValueError) as e:

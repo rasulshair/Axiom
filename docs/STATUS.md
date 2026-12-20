@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 19, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 20, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -960,6 +960,26 @@ archive tests passed. All 118 CTest groups passed across five configurations
 and coverage. ASan/UBSan passed with leak detection disabled locally;
 96.49% line/92.91% branch coverage, formatting and static analysis passed.
 
+## Local inspection of SLP (December 20 Pacific)
+
+The local viewer exposes the explicit LLVM SLP option at O2/O3 when inspecting
+the typed graph's LLVM IR or assembly. Other routes, levels and views disable
+the control and restore Default. The option is allowlisted as a boolean,
+with older requests retaining their original behavior. A user can load,
+edit and reset the 3×4 matrix-vector example. The actual Chromium browser
+workflow compared exact default and SLP LLVM, combined unroll+SLP assembly,
+rechecked stale output clearing and incompatible settings, and verified the
+390 px layout with no page errors or external requests. All 14 adapter/HTTP
+tests passed. A clean test-disabled checkout ran the launcher and real
+loopback viewer with the edited source; the
+[smoke record](../metrics/verification/playground-slp-clean.json) pins exact
+compile/viewer input hashes. It remains inspection-only on loopback; no
+deployment or independent adoption. All 118 CTest groups passed across
+five local configurations and coverage. ASan/UBSan passed with local leak
+detection disabled; line and branch coverage remain 96.49% and 92.91%.
+Formatting and static analysis passed. See [walkthrough](PLAYGROUND.md) and
+[raw workflow](../metrics/verification/playground-slp-browser.log).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -971,8 +991,13 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: make explicit LLVM SLP inspection available in the local playground with the matrix-vector example, preserving older requests and keeping program execution unavailable. Do not infer profitability from static counts or measure
-progress by repeated runs.
+Keep all experimental paths opt-in. Next: benchmark repeated dot-product
+reductions at lengths 7/8/9, 31/32/33 and 127/128/129 with an independent
+exact-output oracle and the full ten-run Hyperfine protocol. Compare the
+graph and direct code paths and investigate remaining short-loop slowdowns.
+Do not choose an automatic SLP or unroll policy without reproducible
+profitability and correctness evidence. Do not infer profitability from
+static counts or measure progress by repeated runs.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.

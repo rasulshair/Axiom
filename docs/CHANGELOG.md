@@ -2,6 +2,8 @@
 
 ## Unreleased · December 19, 2026
 
+- Expose explicit LLVM SLP and the rectangular matrix-vector example in the local inspection-only playground.
+
 - Check rectangular matrix-vector evaluation order, separate multiply/add rounding, signed zero, infinities and NaNs on direct and opt-in graph paths.
 
 - Add an editable, installable rectangular matrix-vector example and nine matched matrix-vector workloads comparing loop order and explicit SLP.
