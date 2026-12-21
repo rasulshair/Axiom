@@ -627,3 +627,19 @@ specification for the reference. The native suite checks independent
 expected output/status/diagnostics and verifies store removal counts and
 retained index checks. The pass refuses parallel-worker composition.
 Static shape observations do not establish run-time profitability.
+
+The generated RSE checks use six fixed seeds, each with eight loop and
+mutation classes and two owned arrays. They compare every output element
+against an independent integer oracle, expected graph removal counts and
+retained index checks, including full/partial/empty initialization,
+outside-range and differing stores, a prior clobber and runtime invariant
+cases. Reference comparisons use the same accepted compiler.
+
+```sh
+python3 tests/ir_array_rse_generated.py build/release/axc \
+  --reference /path/to/accepted/build/release/axc --record /tmp/generated-rse.json.gz
+python3 tests/array_rse_generated_checks.py
+```
+
+Count each generated source once, not each function or native mode. This
+is a differential regression suite, not a new coverage-guided fuzz campaign.

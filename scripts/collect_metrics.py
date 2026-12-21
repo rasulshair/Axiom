@@ -50,6 +50,8 @@ from saxpy_location_evidence import validate as validate_saxpy_locations
 from saxpy_padding_evidence import validate as validate_saxpy_padding
 from saxpy_store_evidence import validate as validate_saxpy_stores
 from array_rse_evidence import validate_paths as validate_rse_paths, validate_shape as validate_rse_shape
+from array_rse_generated_evidence import validate as validate_generated_rse
+from saxpy_rse_timing_evidence import validate as validate_rse_timing
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -1103,6 +1105,37 @@ def report():
               '[Shape evidence](verification/saxpy-array-rse.json.gz) · '
               '[Proof](../src/ir/array_rse.cpp) · [Counterexamples](../tests/ir_array_rse.py) · '
               '[Reproduction](../bench/README.md#explicit-array-rse-control).']
+    generated_cases,classes,generated_runs=validate_generated_rse(
+        json.loads(gzip.decompress((METRICS/'verification/array-rse-generated.json.gz').read_bytes())),ROOT)
+    timed=validate_rse_timing(
+        json.loads(gzip.decompress((METRICS/'verification/saxpy-array-rse-timing.json.gz').read_bytes())),
+        (METRICS/'verification/saxpy-array-rse.json.gz').read_bytes(),ROOT)
+    lines += ['', '## Array RSE generated counterexamples and paired timing', '',
+              f'{generated_cases} independently generated complete source programs cover {classes} '
+              f'loop/mutation classes in total, with {generated_runs} complete accepted/current '
+              'native comparisons and graph proof checks. The selected test inventory counts source '
+              'programs, not individual functions, route reruns or fuzz executions. '
+              '[Generated evidence](verification/array-rse-generated.json.gz).', '',
+              'On the recorded pinned core, each of the eight existing SAXPY controls was run '
+              'with the exact previously recorded flag-off/on executable hashes. Each pair '
+              'was adjacent, with its orientation alternated and its place in the round rotated; '
+              'one warmup and ten measured pairs per case. Every complete numerical output, including '
+              'the natural guard and checked bias, passed. The paired ratio is the median of '
+              'per-round kernel time ratios (enabled/disabled), not a confidence interval. '
+              'Process medians include launch/capture. Identical-native-binary pairs are controls '
+              'for timing noise.', '',
+              '|Initialization|Repeat a|Repeat b|Identical binaries|Off median (µs)|On median (µs)|Off min–max (µs)|On min–max (µs)|Paired on/off median (range)|Process off/on medians (ms)|',
+              '|---|---|---|---|---:|---:|---:|---:|---:|---:|']
+    for (v,a,b),r in timed.items():
+        lines.append(f"|{v}|{a}|{b}|{r['same_binary']}|{r['off_median']*1e6:.3f}|{r['on_median']*1e6:.3f}|"
+                     f"{r['off_min']*1e6:.3f}–{r['off_max']*1e6:.3f}|{r['on_min']*1e6:.3f}–{r['on_max']*1e6:.3f}|"
+                     f"{r['paired_median']:.3f}× ({r['paired_min']:.3f}–{r['paired_max']:.3f})|"
+                     f"{r['off_wall']/1e6:.3f}/{r['on_wall']/1e6:.3f}|")
+    lines += ['', 'Extremely short kernels and shared-host scheduling limit causal conclusions. '
+              'Retain outliers and adverse cases; this experiment does not justify an automatic profitability '
+              'policy or add distinct Hyperfine workload identities. '
+              '[Raw paired samples](verification/saxpy-array-rse-timing.json.gz) · '
+              '[Protocol](../bench/README.md#paired-array-rse-timing).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

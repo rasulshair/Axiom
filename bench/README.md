@@ -736,3 +736,24 @@ This is a matched-host/toolchain protocol (including the earlier native
 target selection), not a portable requirement for identical machine
 code. Use the recorded compiler and reference revisions and a new output
 path. The direct and graph-without-switch baselines remain unchanged.
+
+### Paired array RSE timing
+
+Use the exact compiler/runtime hashes from the preceding shape archive
+on the same supported native target. Stop concurrent builds and local
+verification before this short-kernel experiment. Choose a permitted
+CPU and a fresh output path.
+
+```sh
+python3 bench/saxpy_rse_timing.py --compiler build/release/axc \
+  --shape metrics/verification/saxpy-array-rse.json.gz \
+  --core 0 --output /tmp/saxpy-array-rse-timing.json.gz
+python3 tests/saxpy_rse_timing_checks.py
+```
+
+All sixteen timed executables must match the raw code-shape hashes. One
+warmup and ten measured adjacent flag-off/on pairs per source, with balanced
+orientation and rotated order, check the complete output in every process.
+Report kernel and end-to-end process medians and retain every observation.
+Identical-binary pairs measure host noise, not an optimization. The short
+kernel and shared host do not establish a portable policy or new workload.

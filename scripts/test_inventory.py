@@ -13,7 +13,7 @@ from collections import Counter
 # invalid non-whitespace characters; do not concatenate adjacent tokens.
 TOKEN = re.compile(r'//[^\n]*|[A-Za-z_][A-Za-z0-9_]*|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]*)?|->|\.\.|==|!=|<=|>=|&&|\|\||[^ \n\t\r]')
 PASS_LINE = re.compile(r'^\s*\d+/\d+ Test\s*#\s*\d+:\s+(\S+)\s+\.+\s+Passed\s+', re.M)
-PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks','matvec-fp','stencil-fp','array-rse')
+PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks','matvec-fp','stencil-fp','array-rse','array-rse-generated')
 UNIT = re.compile(r'\bTEST\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)')
 
 
@@ -216,6 +216,17 @@ def _inventory(root):
         need(re.search(rf'(?m)^PASS {re.escape(name)}$',detail),'unverified array RSE case '+name)
         inv.axiom('array-rse',src,'metrics/verification/array-rse-paths.json#'+name,
                   json.dumps(answer,separators=(',',':')))
+    from array_rse_generated_evidence import validate as validate_generated_rse
+    from ir_array_rse_generated import SEEDS as RSE_SEEDS, generator as rse_source
+    generated_rse=json.loads(gzip.decompress((verification/'array-rse-generated.json.gz').read_bytes()))
+    count,_,_=validate_generated_rse(generated_rse,root)
+    need(count==len(RSE_SEEDS) and 'ir_array_rse_generated' in groups,'generated array RSE inventory')
+    for seed in RSE_SEEDS:
+        text,out,_=rse_source(seed)
+        need(re.search(rf'(?m)^PASS {seed} eight independent loop and mutation classes, all full outputs$',detail),
+             'unverified generated array RSE source')
+        inv.axiom('array-rse-generated',text,f'metrics/verification/array-rse-generated.json.gz#{seed}',
+                  json.dumps((0,out,''),separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}
