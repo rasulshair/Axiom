@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 124 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 125 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -110,15 +110,15 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,631 C++ code lines across src/ and include/. Tests have 6703 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,631 C++ code lines across src/ and include/. Tests have 6814 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|2895|
+|bench|3096|
 |include|233|
 |playground|623|
 |runtime|200|
-|scripts|3827|
+|scripts|3919|
 |src/ast|36|
 |src/backend|265|
 |src/diag|21|
@@ -129,7 +129,7 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|6703|
+|tests|6814|
 
 ## Compilation
 
@@ -1196,3 +1196,36 @@ In particular, constant-folding sensitivity does not imply an input-dependent pr
 |33|runtime|late|16|64|0|0|
 
 The residual scalar operations at length 31 accompany the earlier SLP slowdown, but a static shape is not causal evidence. The exact historical timing binaries permit a controlled interpretation of the code-shape record, not an automatic profitability rule. [Matched raw record](verification/saxpy-source-locations.json.gz) · [Reproduction](../bench/README.md#locate-the-short-saxpy-regression) · [Archive checks](../tests/saxpy_location_checks.py).
+
+## Physical padding sensitivity at logical SAXPY length 31
+
+The existing length-31 workload holds logical outputs and repeats fixed. Compact storage has 31 elements/updates, larger storage has 32 elements/31 updates, and the active arm has 32 elements/updates. The extra lane starts at a finite nonzero sentinel and receives the checked runtime bias (zero on this host). All 24 configurations have ten measured native process samples and one warmup, and all six sources were independently run through the accepted direct compiler. Every logical value, sentinel and bias is checked. These are interleaved pinned-core sensitivity samples, not additional Hyperfine workload identities. Wall time includes process launch and capture. LLVM counts cover the entire module and are not executed instruction counts.
+
+|Initialization|Arm|Route|Kernel median µs|Kernel min–max µs|Process median ms|Static scalar fadds|Static vector fadds (widths)|
+|---|---|---|---:|---:|---:|---:|---|
+|constant|compact|cpp|2.594|2.553–2.754|2.390|64|320 (2, 4, 8)|
+|constant|compact|direct|8.387|8.342–10.976|1.691|216|0 (none)|
+|constant|compact|graph|8.387|8.362–10.436|1.758|216|0 (none)|
+|constant|compact|slp|5.368|5.328–69.535|1.736|208|16 (16)|
+|constant|storage|cpp|2.594|2.584–2.794|2.562|64|320 (2, 4, 8)|
+|constant|storage|direct|8.397|8.342–10.986|1.659|216|0 (none)|
+|constant|storage|graph|8.413|8.362–8.533|1.834|216|0 (none)|
+|constant|storage|slp|5.403|5.328–5.899|1.730|208|16 (16)|
+|constant|active|cpp|2.264|2.263–2.384|2.588|0|256 (8)|
+|constant|active|direct|8.387|8.352–8.513|1.767|216|0 (none)|
+|constant|active|graph|8.383|8.352–34.112|1.708|216|0 (none)|
+|constant|active|slp|5.458|5.338–5.899|1.685|208|16 (16)|
+|runtime|compact|cpp|2.574|2.564–2.944|2.876|64|320 (2, 4, 8)|
+|runtime|compact|direct|17.672|17.566–17.877|1.784|248|0 (none)|
+|runtime|compact|graph|17.757|17.556–17.957|1.736|248|0 (none)|
+|runtime|compact|slp|8.267|7.762–120.912|1.779|240|16 (16)|
+|runtime|storage|cpp|2.614|2.573–13.280|3.012|64|320 (2, 4, 8)|
+|runtime|storage|direct|17.737|17.577–21.923|1.727|248|0 (none)|
+|runtime|storage|graph|17.757|17.596–17.897|1.690|248|0 (none)|
+|runtime|storage|slp|8.623|7.752–53.511|1.800|240|16 (16)|
+|runtime|active|cpp|2.243|2.233–4.627|2.410|0|256 (8)|
+|runtime|active|direct|18.327|18.177–88.733|1.706|256|0 (none)|
+|runtime|active|graph|18.268|18.157–18.578|1.719|256|0 (none)|
+|runtime|active|slp|9.229|8.172–12.349|1.894|256|16 (16)|
+
+The source-level control is not a general legality or profitability rule: the additional active lane changes physical work, and arbitrary input values, signed zeros, aliases and bounds can make a transformation invalid. Large outliers remain in the raw samples. The Axiom compiler’s default is unchanged. [Raw evidence](verification/saxpy-padding-control.json.gz) · [Protocol](../bench/README.md#logical-length-31-with-a-physical-padding-lane) · [Archive checks](../tests/saxpy_padding_checks.py).

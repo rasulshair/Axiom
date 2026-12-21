@@ -47,6 +47,7 @@ from stencil_fp_evidence import validate as validate_stencil_fp
 from saxpy_runtime_evidence import validate as validate_saxpy_runtime
 from remarks_evidence import validate as validate_remarks
 from saxpy_location_evidence import validate as validate_saxpy_locations
+from saxpy_padding_evidence import validate as validate_saxpy_padding
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -1018,6 +1019,34 @@ def report():
               '[Matched raw record](verification/saxpy-source-locations.json.gz) · '
               '[Reproduction](../bench/README.md#locate-the-short-saxpy-regression) · '
               '[Archive checks](../tests/saxpy_location_checks.py).']
+    padding = validate_saxpy_padding(
+        json.loads(gzip.decompress((METRICS / 'verification/saxpy-padding-control.json.gz').read_bytes())), ROOT)
+    lines += ['', '## Physical padding sensitivity at logical SAXPY length 31', '',
+              'The existing length-31 workload holds logical outputs and repeats fixed. Compact storage '
+              'has 31 elements/updates, larger storage has 32 elements/31 updates, and the active arm has '
+              '32 elements/updates. The extra lane starts at a finite nonzero sentinel and receives the '
+              'checked runtime bias (zero on this host). All 24 configurations have ten measured native '
+              'process samples and one warmup, and all six sources were independently run through the '
+              'accepted direct compiler. Every logical value, sentinel and bias is checked. '
+              'These are interleaved pinned-core sensitivity samples, not additional Hyperfine workload '
+              'identities. Wall time includes process launch and capture. LLVM counts cover the entire '
+              'module and are not executed instruction counts.', '',
+              '|Initialization|Arm|Route|Kernel median µs|Kernel min–max µs|Process median ms|Static scalar fadds|Static vector fadds (widths)|',
+              '|---|---|---|---:|---:|---:|---:|---|']
+    for (variant, arm, mode), row in padding.items():
+        counts = row['counts']
+        widths = counts['vector_widths']
+        width_text = ', '.join(str(w) for w in sorted(set(widths))) or 'none'
+        lines.append(f"|{variant}|{arm}|{mode}|{row['kernel_median']*1e6:.3f}|"
+                     f"{row['kernel_min']*1e6:.3f}–{row['kernel_max']*1e6:.3f}|"
+                     f"{row['wall_median_ns']/1e6:.3f}|{counts['scalar_fadd']}|{len(widths)} ({width_text})|")
+    lines += ['', 'The source-level control is not a general legality or profitability rule: '
+              'the additional active lane changes physical work, and arbitrary input values, signed zeros, '
+              'aliases and bounds can make a transformation invalid. Large outliers remain in the raw '
+              'samples. The Axiom compiler’s default is unchanged. '
+              '[Raw evidence](verification/saxpy-padding-control.json.gz) · '
+              '[Protocol](../bench/README.md#logical-length-31-with-a-physical-padding-lane) · '
+              '[Archive checks](../tests/saxpy_padding_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

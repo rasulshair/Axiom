@@ -1194,13 +1194,68 @@ Formatting and static analysis passed. The clean test-disabled launcher and
 loopback viewer smoke passed. The local extracted GCC compiler used the
 compatible host shared sanitizer runtime.
 
+## Physical padding sensitivity for short SAXPY (December 21 Pacific)
+
+The [controlled comparison](../metrics/verification/saxpy-padding-control.json.gz)
+retains the existing logical length-31 workload: 31 allocated/31 active,
+32 allocated/31 active, and 32 allocated/32 active with a checked finite
+sentinel. Constant and opaque initialization, matching C++ fixed arrays,
+direct Axiom, graph and SLP routes were measured on one pinned core after
+verification jobs stopped. All 264 observations (one warmup and ten
+measured rounds across 24 configurations) passed the complete independent
+logical output, sentinel and bias oracle; six accepted compiler executions
+also passed. The [results table](../metrics/RESULTS.md#physical-padding-sensitivity-at-logical-saxpy-length-31)
+retains kernel min, median, max and process median, including outliers.
+No new benchmark identity or Hyperfine cohort is counted.
+
+Constant SLP medians were 5.37, 5.40 and 5.46 µs respectively; runtime
+SLP medians were 8.27, 8.62 and 9.23 µs. Storage-only padding retained the
+same static scalar/vector add counts as compact storage. Making the
+padding lane active did not recover the previous fully packed length-32
+code shape: runtime SLP still emitted 256 scalar fadds and 16 vector fadds
+of width 16, while matching C++ active storage emitted 256 width-8 vector
+fadds and no scalar fadds. The observations include substantial outliers;
+these controls do not establish a general padding speedup. No changes
+to language behavior or the default optimization policy were made.
+Twelve generator and evidence tests passed. All five matrix configurations
+and the coverage build passed 125 groups each. ASan/UBSan passed with
+local leak detection disabled after the interrupted ASan stage was rerun;
+coverage remained 96.57% source lines and 92.74% branches. Formatting,
+static analysis and fresh clean test-disabled launcher/viewer smoke passed.
+
+## Quick-start source-located optimization inspection (December 21 Pacific)
+
+The shell launcher previously rejected the compiler's `--remarks` option,
+forcing a separate build or the local viewer for source-located inspection.
+The new flag is accepted only for `ir` and `asm` at O1–O3, including the
+default O2, on direct and graph routes. It leaves emitted IR/assembly on
+stdout and sends diagnostic remarks to stderr. The driver regressions
+exercise both routes, default/O1, duplicate options, incompatible modes,
+O0 rejection, all valid graph inspection flags and a source path with
+spaces. The pre-change launcher failed the new regression; the corrected
+launcher passed. This changes no language behavior or native default.
+
+```sh
+./axiom ir bench/kernels/saxpy.ax --via-ir -O3 --remarks
+```
+
+The [fresh test-disabled quickstart](../metrics/verification/launcher-remarks-quickstart.log)
+passed actual source-located inspection, editable examples, checked
+diagnostics and relocated installation on the supported LLVM 18 Linux
+toolchain; the real loopback viewer smoke also passed. No independent user
+report or adoption evidence is recorded. All five integrated configurations and the coverage build passed 125 groups each. ASan/UBSan passed (local leak detection disabled); source line coverage was 96.57%, branch coverage 92.74%. Formatting and static analysis passed.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
 opt-in. [PR #7](https://github.com/rasulshair/Axiom/pull/7) was merged at
 [1e85218](https://github.com/rasulshair/Axiom/commit/1e8521898dd6f2f70344a77dd68d79fa425e5424)
 with exact verified tree equality and four successful main CI jobs.
-The matched source-location study is a subsequent development change.
+The matched source-location study at [299167c](https://github.com/rasulshair/Axiom/commit/299167cb6b215d9ea0a1c6fbe09edf4c10218942)
+passed all eight exact-head CI checks and [PR #8](https://github.com/rasulshair/Axiom/pull/8)
+was merged at [312911a](https://github.com/rasulshair/Axiom/commit/312911a8ba1bbc47b0c05d26e4bfec6fcac46793)
+with verified matching tree. The [padding experiment](https://github.com/rasulshair/Axiom/commit/c59e935d471be79b91f15ef106aaf4e26a82c2e2)
+was published to development; its PR #9 was opened for exact-head CI.
 The extended targets remain open: 367 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
@@ -1208,9 +1263,9 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: inspect the residual scalar tail and vector pack structure at
-length 31 against 32 in the exact matched native code, and design a controlled
-profitability experiment before any policy change. Preserve ordered
+Keep all experimental paths opt-in. Next: integrate and replay the same-value
+array-store controls, then investigate which initialization/data-flow
+conditions prevent full-width packing before considering any policy change. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.
 Do not choose an automatic SLP or unroll policy without reproducible

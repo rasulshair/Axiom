@@ -14,6 +14,7 @@ Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [-
   parallel  Inspect conservative loop parallelism candidates (no code generation)
   ir     Print LLVM IR
   asm    Print x86-64 assembly
+  --remarks  Show optimization diagnostics on stderr for ir or asm at -O1 through -O3
 
 The default optimization level is -O2. Try ./axiom run examples/fit.ax
 Use --via-ir for experimental graph compilation, e.g. ./axiom run examples/mean.ax --via-ir
@@ -31,7 +32,7 @@ case "${1:-}" in
     run|check|graph|live|parallel|ir|asm) mode=$1 ;;
     *) usage >&2; exit 2 ;;
 esac
-[[ $# -ge 2 && $# -le 9 ]] || { usage >&2; exit 2; }
+[[ $# -ge 2 && $# -le 10 ]] || { usage >&2; exit 2; }
 source_file=$2
 shift 2
 level=
@@ -40,6 +41,7 @@ passes=()
 parallel=()
 unroll=()
 slp=()
+remarks=()
 workers=1
 for arg in "$@"; do
     case "$arg" in
@@ -60,6 +62,11 @@ for arg in "$@"; do
             [[ $workers =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || fail "worker count must be 1 through 32"
             parallel=(--parallel-workers "$workers")
             ;;
+        --remarks)
+            [[ $mode == ir || $mode == asm ]] || fail "--remarks requires ir or asm"
+            [[ ${#remarks[@]} -eq 0 ]] || fail "duplicate --remarks"
+            remarks=(--remarks)
+            ;;
         --ir-slp)
             [[ $mode == run || $mode == ir || $mode == asm ]] || fail "--ir-slp requires run, ir or asm"
             [[ ${#slp[@]} -eq 0 ]] || fail "duplicate --ir-slp"
@@ -76,7 +83,7 @@ for arg in "$@"; do
             [[ " ${passes[*]} " != *" $arg "* ]] || fail "duplicate $arg"
             passes+=("$arg")
             ;;
-        *) fail "expected an optimization level, --via-ir, --ir-cprop, --ir-dse, --parallel-workers=N, --ir-unroll=none|late or --ir-slp" ;;
+        *) fail "expected an optimization level, --via-ir, --ir-cprop, --ir-dse, --parallel-workers=N, --ir-unroll=none|late --ir-slp or --remarks" ;;
     esac
 done
 if [[ ${#passes[@]} -ne 0 && $mode != graph && ${#route[@]} -eq 0 ]]; then
@@ -86,6 +93,9 @@ if [[ ${#parallel[@]} -ne 0 && ${#route[@]} -eq 0 ]]; then
     fail "--parallel-workers requires --via-ir"
 fi
 level=${level:--O2}
+if [[ ${#remarks[@]} -ne 0 && $level == -O0 ]]; then
+    fail "--remarks requires an optimization level above -O0"
+fi
 if [[ ${#unroll[@]} -ne 0 && ( ${#route[@]} -eq 0 || $level == -O0 ) ]]; then
     fail "--ir-unroll requires --via-ir and an optimization level above -O0"
 fi
@@ -128,8 +138,8 @@ case "$mode" in
     graph) exec "$compiler" "$source_file" --dump-ir "${passes[@]}" ;;
     live) exec "$compiler" "$source_file" --dump-liveness ;;
     parallel) exec "$compiler" "$source_file" --dump-parallel ;;
-    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" --emit-llvm ;;
-    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" --emit-asm ;;
+    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" "${remarks[@]}" --emit-llvm ;;
+    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" "${remarks[@]}" --emit-asm ;;
     run)
         work=$(mktemp -d "${TMPDIR:-/tmp}/axiom.XXXXXXXX")
         trap 'rm -rf -- "$work"' EXIT

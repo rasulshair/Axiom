@@ -653,3 +653,39 @@ operations. Static module-wide counts supplement the textual timer-window
 counts, which omit late-unroll blocks at some lengths; neither is an
 executed instruction profile. Do not infer profitability from source
 remarks or static instruction counts alone.
+
+### Logical length 31 with a physical padding lane
+
+This control holds the existing length-31 SAXPY workload and repeat count
+fixed. Compare three explicit sources: compact storage (31 elements, 31
+updates), larger storage (32 elements, 31 updates), and one additional
+active lane (32 elements, 32 updates). The extra input is the checked
+bias, which is zero on the supported host, and the last output starts at
+the finite nonzero sentinel 12345. All 31 logical outputs, the sentinel
+and the bias must match a closed-form integer oracle. Constant and
+runtime-opaque initialization are separate arms. This is not a general
+floating-point padding transformation: signed zero, exceptions, aliasing
+and extra bounds accesses may invalidate widening a user loop.
+
+Compile matching fixed C++ arrays with contraction disabled, the direct
+Axiom path, the opt-in graph and its SLP configuration. The accepted
+compiler is independently built and executes each same-source control.
+Generate a new record after other builds and verification stop:
+
+```sh
+python3 bench/saxpy_padding_study.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --core 0 \
+  --output /tmp/saxpy-padding-control.json.gz
+python3 tests/saxpy_padding_checks.py
+```
+
+Each fresh native process runs on the same available core; one warmup
+round and ten recorded rounds interleave all arms and modes with
+deterministic rotated/reversed order. The record retains full stdout,
+stderr, status, elapsed kernel time, host process wall time, generated
+LLVM/assembly, remarks, source/flags/compiler/runtime hashes and exact
+order. These process measurements are not the previous Hyperfine
+cohort and do not add benchmark identities. Module-wide instruction
+counts are static, not a dynamic profile. Compare the three arms within
+the same initialization variant, interpret sample spread, and do not
+infer an automatic profitability policy.

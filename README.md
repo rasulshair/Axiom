@@ -137,9 +137,10 @@ For a small numerical example, try `./axiom run examples/mean.ax`. It prints the
 ./axiom run examples/mean.ax --via-ir
 ./axiom ir examples/mean.ax --via-ir -O0
 ./axiom asm examples/mean.ax --via-ir -O3
+./axiom ir bench/kernels/saxpy.ax --via-ir -O3 --remarks
 ```
 
-The graph command prints the typed operations before optimization. Use `./axiom live tests/lit/ir/liveness.ax` to [inspect live slots and possible traps](docs/IR.md#inspecting-live-scalar-slots). The other commands compile through those operations when given `--via-ir`. Remove the option to compare with direct lowering. Try `./axiom graph tests/lit/ir/scale.ax` to trace a multiplication from its source location to its operands. The [experimental typed dump](docs/IR.md) covers scalar operations, control flow, calls and [fixed-shape arrays](docs/IR.md#inspecting-a-numerical-array-kernel). Native code uses the direct LLVM backend by default. [Run the line fit through the graph](docs/IR.md#inspecting-a-numerical-array-kernel) with the experimental `--via-ir` option.
+The graph command prints the typed operations before optimization. With `--remarks` on `ir` or `asm` at O1–O3, the launcher keeps generated code on stdout and sends optimization diagnostics with available source locations to stderr. Use `./axiom live tests/lit/ir/liveness.ax` to [inspect live slots and possible traps](docs/IR.md#inspecting-live-scalar-slots). The other commands compile through those operations when given `--via-ir`. Remove the option to compare with direct lowering. Try `./axiom graph tests/lit/ir/scale.ax` to trace a multiplication from its source location to its operands. The [experimental typed dump](docs/IR.md) covers scalar operations, control flow, calls and [fixed-shape arrays](docs/IR.md#inspecting-a-numerical-array-kernel). Native code uses the direct LLVM backend by default. [Run the line fit through the graph](docs/IR.md#inspecting-a-numerical-array-kernel) with the experimental `--via-ir` option.
 
 ```bash
 build/release/axc examples/dot.ax --dump-typed

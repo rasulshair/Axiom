@@ -589,6 +589,7 @@ routes independently; the accepted-reference archive is retained.
 ### Locate a vectorization remark
 
 ```sh
+./axiom ir bench/kernels/saxpy.ax -O3 --via-ir --remarks
 build/release/axc bench/kernels/saxpy.ax -O3 --via-ir --remarks --emit-llvm
 ```
 

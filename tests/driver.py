@@ -53,6 +53,33 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     assert launch('check', src).stdout == ''
     assert 'define ' in launch('ir', src, '-O0').stdout
     assert 'main:' in launch('asm', src, '-O2').stdout
+    # The quick-start launcher must expose location-aware diagnostics without
+    # polluting emitted code or needing a separate test-enabled build.
+    for mode in ('ir', 'asm'):
+        for route in ((), ('--via-ir',)):
+            plain = launch(mode, src, '-O3', *route)
+            located = launch(mode, src, '-O3', *route, '--remarks')
+            assert located.stdout == plain.stdout and not plain.stderr
+            assert '[source saxpy.ax:' in located.stderr
+        for opts in ((), ('-O1',)):
+            plain = launch(mode, src, *opts)
+            located = launch(mode, src, '--remarks', *opts)
+            assert located.stdout == plain.stdout
+        launch(mode, src, '--remarks', '-O0', status=2)
+        launch(mode, src, '--remarks', '--remarks', status=2)
+    # All supported inspection switches fit the argument limit. A path with
+    # spaces is passed as one argument and retained in the remark location.
+    saxpy_copy = work / 'saxpy with spaces.ax'
+    saxpy_copy.write_text(src.read_text())
+    opts = ('-O3', '--via-ir', '--ir-cprop', '--ir-dse',
+            '--parallel-workers=1', '--ir-unroll=late', '--ir-slp')
+    plain = launch('ir', saxpy_copy.name, *opts)
+    located = launch('ir', saxpy_copy.name, '--remarks', *opts)
+    assert located.stdout == plain.stdout and '[source saxpy with spaces.ax:' in located.stderr
+    saxpy_copy.unlink()
+    for mode in ('run', 'check', 'graph', 'live', 'parallel'):
+        failure = launch(mode, src, '--remarks', status=2)
+        assert '--remarks requires ir or asm' in failure.stderr and not failure.stdout
     mean = root / 'examples' / 'mean.ax'
     expected = mean.with_suffix('.out').read_text()
     assert launch('run', mean, '--via-ir').stdout == expected
