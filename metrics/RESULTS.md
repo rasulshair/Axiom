@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 123 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 124 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -110,15 +110,15 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,631 C++ code lines across src/ and include/. Tests have 6657 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,631 C++ code lines across src/ and include/. Tests have 6703 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|2775|
+|bench|2895|
 |include|233|
 |playground|623|
 |runtime|200|
-|scripts|3742|
+|scripts|3827|
 |src/ast|36|
 |src/backend|265|
 |src/diag|21|
@@ -129,7 +129,7 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|6657|
+|tests|6703|
 
 ## Compilation
 
@@ -1169,3 +1169,30 @@ In particular, constant-folding sensitivity does not imply an input-dependent pr
 ## Source-located optimization remarks
 
 5 focused modes (including an outlined worker), 56 baseline/candidate corpus comparisons, and 24 optimization-level comparisons were checked. The focused SAXPY modes compare LLVM IR, assembly and native binary bytes with remarks disabled/enabled and independently verify output. The worker case compares LLVM IR and executes the generated callback. Corpus comparisons verify identical emitted LLVM IR; level comparisons verify identical LLVM IR with remarks off/on at O0–O3. A real pre-change compiler failed on the missing initialization-loop anchor. Temporary line metadata is stripped before emission. A source-unavailable remark is not an invented location. No new workload or timing result is inferred. [Raw record](verification/remarks-locations.json) · [Artifact test](../tests/remarks_locations.py) · [Archive checks](../tests/remarks_evidence_checks.py).
+
+## Locating the short SAXPY regression
+
+30 source-located observations replay the exact previously timed native binaries for lengths 31–33, both input-knowledge variants and five Axiom native modes. The baseline compiler and runtime archive were matched; every baseline and current executable matched its archived timed executable byte-for-byte, the current plain and remarks artifacts matched, and every numerical output matched the independent oracle. No new timing or distinct workload identities are claimed. The loop-vectorizer reports initialization vectorization separately from the kernel’s ordered-floating-point diagnostic; SLP remarks may lack locations. Late unrolling reports kernel vectorization. Whole-module instruction counts are static, not a dynamic execution cost. The older text window between timer calls misses some late-unroll blocks at lengths 31 and 33. A separate compiler/runtime build with GCC had different linked binaries despite matching assembly in the 32-element cases; those were not treated as the timed cohort. The matched Clang build retains the baseline runtime identity.
+
+|Length|Initialization|Mode|Whole IR scalar fadd|Whole IR vector fadd|Text-window scalar fadd|Text-window vector fadd|
+|---:|---|---|---:|---:|---:|---:|
+|31|constant|graph|216|0|216|0|
+|31|constant|slp|208|16|208|16|
+|31|constant|late|24|56|0|0|
+|31|runtime|graph|248|0|248|0|
+|31|runtime|slp|240|16|240|16|
+|31|runtime|late|24|56|0|0|
+|32|constant|graph|216|0|216|0|
+|32|constant|slp|0|64|0|64|
+|32|constant|late|0|64|0|64|
+|32|runtime|graph|256|0|256|0|
+|32|runtime|slp|0|64|0|64|
+|32|runtime|late|0|64|0|64|
+|33|constant|graph|224|0|224|0|
+|33|constant|slp|64|64|64|64|
+|33|constant|late|16|64|0|0|
+|33|runtime|graph|264|0|264|0|
+|33|runtime|slp|64|64|64|64|
+|33|runtime|late|16|64|0|0|
+
+The residual scalar operations at length 31 accompany the earlier SLP slowdown, but a static shape is not causal evidence. The exact historical timing binaries permit a controlled interpretation of the code-shape record, not an automatic profitability rule. [Matched raw record](verification/saxpy-source-locations.json.gz) · [Reproduction](../bench/README.md#locate-the-short-saxpy-regression) · [Archive checks](../tests/saxpy_location_checks.py).

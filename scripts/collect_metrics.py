@@ -46,6 +46,7 @@ from matvec_fp_evidence import validate as validate_matvec_fp
 from stencil_fp_evidence import validate as validate_stencil_fp
 from saxpy_runtime_evidence import validate as validate_saxpy_runtime
 from remarks_evidence import validate as validate_remarks
+from saxpy_location_evidence import validate as validate_saxpy_locations
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -987,6 +988,36 @@ def report():
               'timing result is inferred. [Raw record](verification/remarks-locations.json) · '
               '[Artifact test](../tests/remarks_locations.py) · '
               '[Archive checks](../tests/remarks_evidence_checks.py).']
+    located_saxpy = validate_saxpy_locations(
+        json.loads(gzip.decompress((METRICS / 'verification/saxpy-source-locations.json.gz').read_bytes())), ROOT)
+    lines += ['', '## Locating the short SAXPY regression', '',
+              f'{len(located_saxpy)} source-located observations replay the exact previously timed native binaries '
+              'for lengths 31–33, both input-knowledge variants and five Axiom native modes. '
+              'The baseline compiler and runtime archive were matched; every baseline and current '
+              'executable matched its archived timed executable byte-for-byte, the current plain and '
+              'remarks artifacts matched, and every numerical output matched the independent oracle. '
+              'No new timing or distinct workload identities are claimed. The loop-vectorizer reports '
+              'initialization vectorization separately from the kernel’s ordered-floating-point diagnostic; '
+              'SLP remarks may lack locations. Late unrolling reports kernel vectorization. '
+              'Whole-module instruction counts are static, not a dynamic execution cost. The older '
+              'text window between timer calls misses some late-unroll blocks at lengths 31 and 33. '
+              'A separate compiler/runtime build with GCC had different linked binaries despite matching '
+              'assembly in the 32-element cases; those were not treated as the timed cohort. '
+              'The matched Clang build retains the baseline runtime identity.', '',
+              '|Length|Initialization|Mode|Whole IR scalar fadd|Whole IR vector fadd|Text-window scalar fadd|Text-window vector fadd|',
+              '|---:|---|---|---:|---:|---:|---:|']
+    for row in located_saxpy:
+        if row['mode'] not in ('graph','slp','late'):
+            continue
+        w,t=row['whole_module_counts'],row['static_counts']
+        lines.append(f"|{row['n']}|{row['variant']}|{row['mode']}|{w['scalar_fadd']}|{w['vector_fadd']}|"
+                     f"{t['scalar_fadd']}|{t['vector_fadd']}|")
+    lines += ['', 'The residual scalar operations at length 31 accompany the earlier SLP slowdown, '
+              'but a static shape is not causal evidence. The exact historical timing binaries permit '
+              'a controlled interpretation of the code-shape record, not an automatic profitability rule. '
+              '[Matched raw record](verification/saxpy-source-locations.json.gz) · '
+              '[Reproduction](../bench/README.md#locate-the-short-saxpy-regression) · '
+              '[Archive checks](../tests/saxpy_location_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'
