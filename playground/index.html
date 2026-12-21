@@ -36,11 +36,19 @@
         <div><label for="slp">LLVM SLP (experimental)</label><select id="slp">
           <option value="default">Default</option><option value="on">Enable SLP</option>
         </select></div>
+        <div><label for="remarks">Optimization remarks</label><select id="remarks">
+          <option value="off">Off</option><option value="on">Show remarks</option>
+        </select></div>
         <button id="inspect" type="button" disabled>Inspect</button>
       </div>
       <div class="result-scroll">
         <div id="empty">Select a view and inspect the source.</div>
         <div id="diagnostics" hidden><h3>Diagnostics</h3><div id="diagnostic-list"></div><pre id="errors"></pre></div>
+        <section id="opt-remarks" aria-labelledby="remarks-label" hidden>
+          <h3 id="remarks-label">Optimization remarks</h3>
+          <p class="helper">Select a located remark to jump to its original source. Missing locations and absent remarks are not proof of an optimization's absence.</p>
+          <div id="remark-list"></div>
+        </section>
         <div id="graph" hidden>
           <div class="graph-head"><h3>Control-flow graph</h3><label for="function">Function</label><select id="function"></select></div>
           <div id="diagram-frame"><div id="diagram"><canvas id="edges" aria-hidden="true"></canvas><div id="nodes"></div></div></div>

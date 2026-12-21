@@ -1075,10 +1075,97 @@ ASan/UBSan passed with local leak detection disabled. Coverage was
 passed. Five focused archive checks cover red/green and native artifact
 provenance. The selected source/unit inventory is unchanged.
 
+## SAXPY initialization sensitivity control (December 20 Pacific)
+
+[Native-link preservation](https://github.com/rasulshair/Axiom/commit/a6fb2163101d312d36cf51fc5c5e3414d471a0bc)
+was published and [squash-merged to main](https://github.com/rasulshair/Axiom/commit/828e7f6600695d04680fd295dfdee88e475bde65) through [PR #6](https://github.com/rasulshair/Axiom/pull/6). Both exact-head hosted CI events passed, and the merged tree is identical to the verified development checkpoint. A new [paired control](../metrics/verification/saxpy-runtime-control.json)
+observes seven existing lengths with constant versus runtime-dependent
+initialization. Both produce identical observed inputs on the supported
+Linux host: an opaque clock-dependent bias is initialized before the
+timer, and every printed bias marker must equal zero. Strict C++ and five
+native Axiom paths are compared, with variant order alternating by shape
+and native mode order rotated. All 924 warmup/measured outputs and 14
+accepted-reference runs matched the exact oracle; all 14 direct/reference
+native binaries matched byte-for-byte. No additional workload identities.
+
+For lengths 31, 32, 33 the default graph/C++ median was
+3.281×/3.699×/3.555× with constant input and
+6.802×/7.939×/7.246× with runtime-dependent input. At length 32 the
+SLP-only median was 1.280× C++ constant and 1.000× runtime; length 31
+remained slow (2.113× and 3.201×). The late schedules have adverse cases.
+[Raw LLVM IR, assembly and remarks](../metrics/verification/saxpy-runtime-codegen.json.gz)
+capture lengths 32/2048. At length 32 default timed text has 216 versus
+256 scalar fadd instructions; SLP has 64 vector fadd instructions of 32
+lanes; late has 64 eight-lane vector fadd instructions and 128 vector loads
+in either initialization. These are static IR counts, not an executed
+instruction count. The marker guards observed equivalence rather than
+providing general externally supplied inputs. Shared-host timing and code
+layout limit causality claims. No default policy change.
+
+Twelve [archive/oracle checks](../tests/saxpy_runtime_checks.py) pass.
+[Reproduction](../bench/README.md#saxpy-initialization-sensitivity-control).
+The cohort was re-recorded after applying project C++ formatting so
+source hashes match the exact checked-in text. The earlier pre-format
+private run is excluded. All 121 CTest groups passed across five configurations
+and coverage; ASan/UBSan passed with local leak detection disabled. Coverage
+was 96.51% source lines and 92.89% branches; formatting and static analysis
+passed.
+
+## Source-located vectorization remarks (December 20 Pacific)
+
+The existing vectorization diagnostics named the inlined caller, which did
+not distinguish a vectorized initialization loop from an ordered kernel.
+The real old compiler fails the new initialization-anchor regression.
+With `--remarks` and optimization enabled, AST and graph lowering now
+attach temporary source-line metadata; the callback takes its original loop
+location. The pass diagnostic includes a source basename, line and column
+or explicitly reports that no location survived. Strip the metadata before
+emitting artifacts; this is not debugger support.
+
+The [raw record](../metrics/verification/remarks-locations.json) captures five
+focused modes, 56 exact emitted IR comparisons against the pre-change
+compiler and 24 across O0–O3 with remarks on/off. The four focused native
+SAXPY paths also compare assembly and binary bytes and run the output
+oracle; the outlined worker emits the same IR and executes the expected
+output. At length 32, initialization vectorization is at line 7:9, ordered
+kernel arithmetic at 2:38 and late kernel vectorization at 2:9. An SLP
+diagnostic may have no surviving location. Seven focused archive checks
+passed. All 123 CTest groups passed across five configurations and
+coverage. ASan/UBSan passed with local leak detection disabled; source-line
+coverage was 96.57% and branch coverage 92.74%. Formatting and static
+analysis passed. A fresh test-disabled build passed the launcher and real
+loopback viewer smoke.
+
+## Local source navigation for remarks (December 20 Pacific)
+
+The local inspector now exposes **Optimization remarks** for either native
+inspection route at O1–O3. The strict boolean allowlist enables a bounded
+compiler invocation with `--remarks` only; no native execution is available.
+Success diagnostics are displayed separately from errors. Only a valid
+UTF-8 source coordinate is clickable; a missing, out-of-bounds or invalid
+byte coordinate remains readable and non-navigable. Edits and incompatible
+mode changes clear stale output and reset the option at O0.
+
+The real [browser replay](../metrics/verification/playground-remarks-browser.log)
+tests four successive workflows, exact LLVM and assembly with remarks
+on/off, navigating the repeated SAXPY kernel and initializer (2:38 and
+7:9), a real SLP remark without a source location, empty state, and a
+390 px viewport. No external requests or page errors were observed.
+The fresh test-disabled [launcher and loopback smoke](../metrics/verification/playground-slp-clean.json)
+exercises the actual remark endpoint and retains both source anchors.
+No independent adoption or real user feedback is recorded. See the
+[runnable workflow](PLAYGROUND.md#inspect-optimization-remarks).
+All 123 CTest groups passed across five configurations and coverage;
+ASan/UBSan passed with local leak detection disabled. Coverage was 96.57%
+source lines and 92.74% branches; formatting/static analysis and 128
+release evidence checks passed.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
-opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) remains unmerged.
+opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) was merged at
+[828e7f6](https://github.com/rasulshair/Axiom/commit/828e7f6600695d04680fd295dfdee88e475bde65)
+with exact verified tree equality. The new control is a subsequent development change.
 The extended targets remain open: 367 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
@@ -1086,10 +1173,11 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: compare runtime-dependent SAXPY
-initialization against the constant-pattern cohort, trace the timer-delimited
-LLVM IR and assembly, and keep ordered arithmetic unchanged. No automatic
-optimization policy until comparable full-output and timing evidence exists.
+Keep all experimental paths opt-in. Next: use the source-located diagnostics and timed IR/assembly to compare
+lengths 31–33 under constant and runtime-dependent initialization; identify
+which loop a remark actually describes without assuming cause from static
+counts. Preserve ordered arithmetic and the baseline. No automatic policy without repeated
+comparative correctness and profitability evidence.
 Do not choose an automatic SLP or unroll policy without reproducible
 profitability and correctness evidence. Do not infer profitability from
 static counts or measure progress by repeated runs.

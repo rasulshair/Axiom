@@ -1,0 +1,18 @@
+Browser: 156.0.8078.79
+PASS real graph edges, drawn canvas, instruction-to-source navigation
+PASS editable source, before/after Axiom passes, direct and graph LLVM, assembly
+PASS diagnostic source mapping and recovery after malformed input
+PASS 390 px responsive layout; no page errors or external requests
+Browser: 156.0.8078.79
+PASS exact default, late LLVM and disabled-ordinary assembly; stale output cleared
+PASS incompatible controls reset to default, valid source check
+PASS 390 px layout; no page errors or external requests
+Browser: 156.0.8078.79
+PASS matrix-vector example load, edited source check and reset
+PASS exact default and SLP LLVM, combined late-unroll assembly, stale output clearing
+PASS incompatible route, level and view reset SLP without breaking ordinary inspection
+PASS 390 px SLP controls; no page errors or external requests
+Browser: 156.0.8078.79
+PASS separate located remarks, exact LLVM, kernel and initialization source navigation, non-navigable SLP remark
+PASS exact assembly for both routes, option resets, empty remarks and stale result clearing
+PASS 390 px located remarks; no page errors or external requests

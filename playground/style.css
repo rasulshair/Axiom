@@ -56,3 +56,9 @@ pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--code);
 footer { padding:6px 28px 14px; }
 @media(max-width:850px) { header { padding:14px; } main { grid-template-columns:1fr; height:auto; min-height:0; padding:14px; } .editor textarea { min-height:300px; } .output { min-height:500px; } .result-scroll { max-height:780px; } footer { padding:0 14px 14px; } }
 @media(max-width:460px) { header { align-items:flex-start; flex-direction:column; } .example-control { width:100%; } .example-control select { width:100%; } h1 { font-size:19px; } main { padding:10px; gap:10px; } .controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+#opt-remarks { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:14px; }
+#remark-list { display:grid; gap:6px; margin-top:8px; }
+.remark { width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:6px; text-align:left; overflow-wrap:anywhere; font-size:13px; }
+button.remark:hover { background:var(--soft); }
+div.remark { background:var(--soft); }

@@ -16,6 +16,7 @@ SOURCES = ('playground/__init__.py','playground/server.py','playground/index.htm
            'examples/mean.ax','examples/parallel.ax','examples/fit.ax')
 SOURCES_V2 = (*SOURCES, 'tests/playground_unroll_browser.py', 'bench/boundary_bench.py')
 SOURCES_V3 = (*SOURCES_V2, 'tests/playground_slp_browser.py', 'examples/matvec.ax')
+SOURCES_V4 = (*SOURCES_V3, 'tests/playground_remarks_browser.py')
 PASS_LINES = (
     'PASS real graph edges, drawn canvas, instruction-to-source navigation',
     'PASS editable source, before/after Axiom passes, direct and graph LLVM, assembly',
@@ -37,6 +38,13 @@ SLP_LINES = (
 )
 
 
+REMARK_LINES = (
+    'PASS separate located remarks, exact LLVM, kernel and initialization source navigation, non-navigable SLP remark',
+    'PASS exact assembly for both routes, option resets, empty remarks and stale result clearing',
+    'PASS 390 px located remarks; no page errors or external requests',
+)
+
+
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -48,19 +56,24 @@ def validate_browser_output(raw, schema=1):
     if schema == 1 and len(lines) != first:
         raise ValueError('unexpected historical browser workflow output')
     second = first + 1 + len(UNROLL_LINES)
-    if schema in (2,3) and (len(lines) < second or lines[first] != lines[0] or
+    if schema in (2,3,4) and (len(lines) < second or lines[first] != lines[0] or
                             tuple(lines[first+1:second]) != UNROLL_LINES or
                             schema == 2 and len(lines) != second):
         raise ValueError('incomplete unroll browser workflow output')
-    if schema == 3 and (len(lines) <= second or lines[second] != lines[0] or
-                        tuple(lines[second+1:]) != SLP_LINES):
+    third = second + 1 + len(SLP_LINES)
+    if schema in (3,4) and (len(lines) < third or lines[second] != lines[0] or
+                            tuple(lines[second+1:third]) != SLP_LINES or
+                            schema == 3 and len(lines) != third):
         raise ValueError('incomplete SLP browser workflow output')
+    if schema == 4 and (len(lines) <= third or lines[third] != lines[0] or
+                        tuple(lines[third+1:]) != REMARK_LINES):
+        raise ValueError('incomplete remarks browser workflow output')
     return lines[0].removeprefix('Browser: ')
 
 
 def validate_playground(record, raw):
     schema = record.get('schema')
-    if (type(schema) is not int or schema not in (1, 2, 3) or type(record.get('returncode')) is not int or
+    if (type(schema) is not int or schema not in (1, 2, 3, 4) or type(record.get('returncode')) is not int or
         record['returncode'] != 0 or record.get('browser') != validate_browser_output(raw, schema) or
         record.get('log_sha256') != digest(raw) or not record.get('utc') or
         not re.fullmatch(r'[0-9a-f]{40}',record.get('revision','')) or
@@ -80,7 +93,14 @@ def validate_playground(record, raw):
             record['revision'] != pin['recorded_parent'] or set(pin['source_hashes']) != set(SOURCES_V2) or
             record.get('source_hashes') != pin['source_hashes']):
             raise ValueError('wrong local playground browser evidence')
-    elif record.get('source_hashes') != {p:digest((ROOT/p).read_bytes()) for p in SOURCES_V3}:
+    elif schema == 3:
+        pin=json.loads((ROOT/'metrics/verification/playground-slp-browser-provenance.json').read_text())
+        if (pin['measured_revision'] != '95829d35e6a04d5a86d0a518e5c6a0351eabaf61' or
+            pin['recorded_parent'] != '62eb9efd89d515d5c6e3b80cbe7733da242ff1c9' or
+            record['revision'] != pin['recorded_parent'] or set(pin['source_hashes']) != set(SOURCES_V3) or
+            record.get('source_hashes') != pin['source_hashes']):
+            raise ValueError('wrong local playground browser evidence')
+    elif record.get('source_hashes') != {p:digest((ROOT/p).read_bytes()) for p in SOURCES_V4}:
         raise ValueError('wrong local playground browser evidence')
 
 
@@ -117,12 +137,20 @@ def record(compiler, output, chromium, screenshots):
         sys.stdout.buffer.write(slp.stdout)
         sys.stderr.buffer.write(slp.stderr)
         raise RuntimeError('SLP browser workflow failed; no successful evidence saved')
-    raw = proc.stdout + other.stdout + slp.stdout
-    browser = validate_browser_output(raw, 3)
-    info = dict(schema=3,utc=datetime.now(timezone.utc).isoformat(),
+    args = [sys.executable, str(ROOT/'tests/playground_remarks_browser.py'), str(compiler)]
+    if chromium:
+        args.extend(['--chromium', chromium])
+    remarks=subprocess.run(args,capture_output=True,timeout=120,cwd=ROOT)
+    if remarks.returncode or remarks.stderr:
+        sys.stdout.buffer.write(remarks.stdout)
+        sys.stderr.buffer.write(remarks.stderr)
+        raise RuntimeError('remarks browser workflow failed; no successful evidence saved')
+    raw = proc.stdout + other.stdout + slp.stdout + remarks.stdout
+    browser = validate_browser_output(raw, 4)
+    info = dict(schema=4,utc=datetime.now(timezone.utc).isoformat(),
                 revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
                 compiler_sha256=digest(compiler.read_bytes()),browser=browser,returncode=proc.returncode,
-                log_sha256=digest(raw),source_hashes={p:digest((ROOT/p).read_bytes()) for p in SOURCES_V3})
+                log_sha256=digest(raw),source_hashes={p:digest((ROOT/p).read_bytes()) for p in SOURCES_V4})
     validate_playground(info,raw)
     log.write_bytes(raw)
     output.write_text(json.dumps(info,indent=2)+'\n')

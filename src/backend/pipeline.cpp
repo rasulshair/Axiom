@@ -1,4 +1,5 @@
 #include "axiom/backend.hpp"
+#include <llvm/IR/DebugInfo.h>
 #include <llvm/IR/DiagnosticInfo.h>
 #include <llvm/Passes/PassBuilder.h>
 #include <llvm/Target/TargetMachine.h>
@@ -28,7 +29,12 @@ public:
     if (auto *opt = llvm::dyn_cast<llvm::DiagnosticInfoOptimizationBase>(&info)) {
       if (enabled && interested(opt->getPassName())) {
         llvm::errs() << opt->getPassName() << " " << opt->getFunction().getName() << " "
-                     << opt->getRemarkName() << ": " << opt->getMsg() << "\n";
+                     << opt->getRemarkName() << ": " << opt->getMsg();
+        if (opt->isLocationAvailable() && opt->getLocation().getLine() != 0)
+          llvm::errs() << " [source " << opt->getLocationStr() << "]";
+        else
+          llvm::errs() << " [source unavailable]";
+        llvm::errs() << "\n";
       }
       // Failed vectorization hints are exposed under --remarks.
       return info.getSeverity() != llvm::DS_Error;
@@ -69,5 +75,7 @@ void optimize(llvm::Module &m, llvm::TargetMachine &tm, const Options &o) {
     pipeline.addPass(llvm::createModuleToFunctionPassAdaptor(
         llvm::LoopUnrollPass(llvm::LoopUnrollOptions(o.level))));
   pipeline.run(m, modules);
+  if (o.remarks)
+    llvm::StripDebugInfo(m);
 }
 } // namespace ax

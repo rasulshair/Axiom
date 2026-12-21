@@ -44,6 +44,8 @@ from stencil_bench import HEIGHT as STENCIL_HEIGHT
 from test_inventory import inventory as build_test_inventory
 from matvec_fp_evidence import validate as validate_matvec_fp
 from stencil_fp_evidence import validate as validate_stencil_fp
+from saxpy_runtime_evidence import validate as validate_saxpy_runtime
+from remarks_evidence import validate as validate_remarks
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -261,6 +263,8 @@ def report():
     validate_playground(playground_unroll,(METRICS/'verification/playground-unroll-browser.log').read_bytes())
     playground_slp=read('verification/playground-slp-browser.json')
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
+    playground_remarks=read('verification/playground-remarks-browser.json')
+    validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
     validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
     native_link = read('verification/native-link-regression.json')
     validate_native_link(native_link, (METRICS/'verification/release-detail.log').read_text(), ROOT)
@@ -654,6 +658,7 @@ def report():
               'assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; '
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
+              f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
               'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).']
     lines += ['', '## Generated native parallel differential checks', '',
@@ -927,6 +932,61 @@ def report():
               'checks and are not extra benchmark shapes or proof of automatic scheduling profitability.', '',
               '[Raw outputs](verification/stencil-fp.json) · [Test](../tests/ir_stencil_fp.py) · '
               '[Archive checks](../tests/stencil_fp_checks.py).']
+    saxpy_record = read('verification/saxpy-runtime-control.json')
+    saxpy_control, saxpy_code = validate_saxpy_runtime(
+        saxpy_record,
+        json.loads(gzip.decompress((METRICS/'verification/saxpy-runtime-codegen.json.gz').read_bytes())),ROOT)
+    control_shapes=len(saxpy_control['constant'])
+    protocol=saxpy_record['cohorts']['constant']
+    observations=sum(len(row['times'])*(protocol['rounds']+protocol['warmups'])
+                     for cohort in saxpy_control.values() for row in cohort)
+    variants=sum(len(rows) for rows in saxpy_control.values())
+    lines += ['', '## SAXPY initialization sensitivity control', '',
+              f'The [paired archive](verification/saxpy-runtime-control.json) repeats {control_shapes} existing SAXPY shapes '
+              f'with constant and runtime-dependent initialization, six native modes, one warmup and ten measured samples '
+              f'per mode ({observations} full-output checks plus {variants} accepted-reference runs). The '
+              'runtime variant reads a monotonic clock before timing and adds an optimizer-opaque bias to the input pattern. '
+              'The printed bias must be zero for every observation, so both observed variants have identical numerical '
+              'inputs and expected outputs on the supported Linux host. The extra clock read and marker are outside the '
+              'kernel timer. This is a control, not general runtime input support or a new distinct workload. '
+              'All direct/reference executable pairs also matched exactly.', '',
+              '|Length|Initialization|C++ median (µs)|Direct/C++|Graph/C++|SLP/C++|Late/C++|SLP+late/C++|',
+              '|---:|---|---:|---:|---:|---:|---:|---:|']
+    for constant,runtime in zip(saxpy_control['constant'],saxpy_control['runtime']):
+        for variant,row in [('constant',constant),('runtime',runtime)]:
+            t=row['times'];cpp=t['cpp']['median']
+            ratios=[t[m]['median']/cpp for m in ('direct-unchecked','graph','slp','late','slp-late')]
+            lines.append(f"|{row['n']}|{variant}|{cpp*1e6:.3f}|"+'|'.join(f'{r:.3f}×' for r in ratios)+'|')
+    lines += ['', 'Static LLVM IR operations in the textual window between the two timed clock calls. '
+              'These counts do not measure dynamic execution; code layout, loop unrolling and vector width differ. '
+              'The [compressed raw LLVM IR, assembly and remarks](verification/saxpy-runtime-codegen.json.gz) retain '
+              'the original evidence for both selected widths.', '',
+              '|Length|Initialization|Mode|Scalar fadd|Vector fadd|Sum of vector fadd lanes|Vector loads|Vector stores|',
+              '|---:|---|---|---:|---:|---:|---:|---:|']
+    for r in saxpy_code:
+        lines.append(f"|{r['n']}|{r['variant']}|{r['mode']}|{r['scalar_fadd']}|{r['vector_fadd']}|"
+                     f"{r['vector_fadd_lanes']}|{r['vector_loads']}|{r['vector_stores']}|")
+    lines += ['', 'In particular, constant-folding sensitivity does not imply an input-dependent profitability rule. '
+              'Grouped shared-host samples and extremely short kernels limit causal conclusions; the runtime guard '
+              'only varies compile-time knowledge, not the observed input values. '
+              '[Reproduction](../bench/README.md#saxpy-initialization-sensitivity-control) · '
+              '[Archive checks](../tests/saxpy_runtime_checks.py).']
+    remark_modes, remark_comparisons, remark_levels = validate_remarks(
+        json.loads((METRICS / 'verification/remarks-locations.json').read_text()), ROOT)
+    lines += ['', '## Source-located optimization remarks', '',
+              f'{remark_modes} focused modes (including an outlined worker), '
+              f'{remark_comparisons} baseline/candidate corpus comparisons, and '
+              f'{remark_levels} optimization-level comparisons were checked. '
+              'The focused SAXPY modes compare LLVM IR, assembly and native binary bytes with '
+              'remarks disabled/enabled and independently verify output. The worker case '
+              'compares LLVM IR and executes the generated callback. Corpus comparisons '
+              'verify identical emitted LLVM IR; level comparisons verify identical LLVM IR '
+              'with remarks off/on at O0–O3. A real pre-change compiler failed on the missing '
+              'initialization-loop anchor. Temporary line metadata is stripped before emission. '
+              'A source-unavailable remark is not an invented location. No new workload or '
+              'timing result is inferred. [Raw record](verification/remarks-locations.json) · '
+              '[Artifact test](../tests/remarks_locations.py) · '
+              '[Archive checks](../tests/remarks_evidence_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

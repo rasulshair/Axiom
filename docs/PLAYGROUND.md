@@ -92,7 +92,7 @@ The Python standard-library server listens only on IPv4 loopback. It
 serves a fixed set of static assets and example sources. The inspection
 endpoint requires the exact loopback Host and Origin and an unguessable
 per-session token. It accepts UTF-8 text, an allowlisted inspection mode,
-pass selection, LLVM level, allowlisted unroll policy and boolean SLP selection only; no file paths, shell commands or
+pass selection, LLVM level, allowlisted unroll policy, boolean SLP selection and boolean remarks selection only; no file paths, shell commands or
 execution endpoint. The server writes source to a temporary local file,
 runs the selected compiler without a shell or native-link request, and
 removes the file. Input is limited to 64 KiB, compiler output to 2 MiB
@@ -106,7 +106,7 @@ Do not forward the port, expose it externally, or enter untrusted input.
 The text dump is parsed conservatively; if its format cannot be understood,
 the viewer reports an error instead of inventing edges. Diagrams above
 64 basic blocks are omitted, while exact edge and instruction lists
-remain available. LLVM/assembly output is text without source stepping.
+remain available. LLVM/assembly output is text, without instruction stepping. Source-located optimization remarks are navigable when LLVM supplies an anchor.
 The source is not persisted by the viewer, and it makes no external requests.
 
 ## Evidence
@@ -128,3 +128,30 @@ re-runs both established browser checks and adds the matrix-vector edit/reset
 and explicit SLP policy comparisons. Older requests that omit SLP still use
 the default. Both historical browser source revisions are recorded separately
 in their provenance files. No independent user adoption has been established.
+
+### Inspect optimization remarks
+
+Generate the repeated SAXPY example:
+
+```sh
+python3 bench/boundary_bench.py source 32 2048
+```
+
+Paste it into the source editor. Choose **LLVM IR**, **Typed graph**,
+**O3**, **Both passes** and **Show remarks** under **Optimization remarks**.
+Inspect. The source-located remarks appear separately from compiler errors;
+select the ordered-floating-point remark to navigate to multiplication and
+addition in the original kernel, or select the initialization-loop remark
+to navigate to the initializer. Switch the SLP option to Enable SLP to
+see a real diagnostic that may have lost its source location; that entry
+is not clickable. The output remains the original compiler's emitted
+text. The option resets at O0 or in non-native inspection modes, and
+editing source or options clears stale results. Empty diagnostics do not
+prove that an optimization did not run.
+
+Only an allowlisted boolean can enable this inspection option; the server
+runs the same bounded compiler call with `--remarks`, never a native
+executable. The [real browser replay](../metrics/verification/playground-remarks-browser.log)
+checks source navigation, exact artifacts in both routes, unavailable
+locations, resets, and mobile layout. The local viewer remains untrusted
+as a security sandbox and should not be exposed publicly.

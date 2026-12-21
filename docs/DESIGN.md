@@ -435,3 +435,41 @@ analysis modes and O0/O1. The existing default stays unchanged, and
 See the [paired experiment](../metrics/RESULTS.md#explicit-llvm-slp-comparison)
 and the [native differential checks](../tests/ir_slp.py). No automatic
 profitability rule is selected.
+
+
+## Initialization sensitivity control
+
+The short-loop benchmark uses statically specified input patterns, which can
+let whole-program optimization specialize away some setup and memory accesses.
+To examine that sensitivity without changing Axiom's language contract,
+the paired probe introduces a runtime clock guard before initialization
+and checks the zero-bias marker on every execution. Both observed variants
+therefore receive the same numerical values; an unexpected marker rejects
+the observation. This is a benchmark control, not an external-input feature.
+An alternative would be an external opaque function or independently
+compiled input producer; that requires new linkage or input semantics and
+would not be a matched test of the current language. The
+[measured contrasts](../metrics/RESULTS.md#saxpy-initialization-sensitivity-control)
+and static timer-window IR show that different schedules remain sensitive
+to setup and code shape. Preserve opt-in SLP/unroll, ordered floating-point
+operations and the accepted direct path until a general policy has broader
+evidence.
+
+
+### Source anchors for optimization remarks
+
+The LLVM loop-vectorization and SLP diagnostics identify the optimized
+function, but inlining can put several original loops inside one function.
+For the existing opt-in `--remarks` mode, emit temporary LLVM line-table
+metadata tied to frontend/graph locations, including the original loop
+for an outlined callback. Save and restore the builder location across
+nested direct lowering. The diagnostic handler reports basename, line and
+column if LLVM retains a location; otherwise it explicitly says unavailable.
+Custom instruction tags would require maintaining a separate provenance
+map through LLVM transformations and cannot reliably identify merged
+instructions. Temporary line metadata uses LLVM's own provenance and is
+stripped before emitting LLVM IR, assembly or native binaries. This is
+not an emitted debugging ABI, and missing remarks or locations do not
+prove that a loop was not optimized. The exact artifact comparisons and
+native output checks are recorded in
+[remarks-locations.json](../metrics/verification/remarks-locations.json).

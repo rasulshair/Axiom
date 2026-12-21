@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const source = $("source"), mode = $("mode"), passes = $("passes"), route = $("route"), level = $("level"), unroll = $("unroll"), slp = $("slp");
+const source = $("source"), mode = $("mode"), passes = $("passes"), route = $("route"), level = $("level"), unroll = $("unroll"), slp = $("slp"), remarks = $("remarks");
 const token = document.querySelector('meta[name="axiom-session"]').content;
 let examples = {}, functions = [], current = null, revision = 0, ready = false, pending = false;
 const encoder = new TextEncoder();
@@ -38,11 +38,13 @@ function syncControls() {
   if (unroll.disabled) unroll.value = "default";
   slp.disabled = !llvm || route.value !== "graph" || Number(level.value) < 2;
   if (slp.disabled) slp.value = "default";
+  remarks.disabled = !llvm || level.value === "0";
+  if (remarks.disabled) remarks.value = "off";
   passes.disabled = mode.value !== "graph" && (!llvm || route.value !== "graph");
 }
 function clear(message = "Source or options changed; inspect again.") {
   revision++;
-  for (const id of ["graph", "raw", "diagnostics"]) $(id).hidden = true;
+  for (const id of ["graph", "raw", "diagnostics", "opt-remarks"]) $(id).hidden = true;
   $("empty").hidden = false; $("empty").textContent = message;
   current = null; functions = [];
   if (ready) setStatus("Ready");
@@ -132,6 +134,24 @@ function showResult(result) {
     }
   }
   if (!result.ok) { setStatus("Inspection failed",true); return; }
+  if (remarks.value === "on") {
+    $("opt-remarks").hidden = false;
+    const list = $("remark-list");
+    list.replaceChildren();
+    const rows = result.remarks || [];
+    if (!rows.length) list.append(element("p","helper","No vectorization remarks emitted."));
+    for (const row of rows) {
+      const located = Number.isInteger(row.line) && Number.isInteger(row.column);
+      const entry = element(located ? "button" : "div", "remark", row.text);
+      if (located) {
+        entry.type = "button";
+        entry.addEventListener("click", () => locate(row.line,row.column));
+      } else {
+        entry.append(element("span","helper"," · No navigable source location"));
+      }
+      list.append(entry);
+    }
+  }
   if (mode.value === "graph" && result.functions.length) {
     functions = result.functions;
     $("function").replaceChildren(...functions.map((fn,i) => {
@@ -152,7 +172,7 @@ async function inspect() {
     const response = await fetch("/api/inspect", {
       method:"POST", headers:{"Content-Type":"application/json","X-Axiom-Token":token},
       body:JSON.stringify({source:source.value,mode:mode.value,passes:passes.disabled?"none":passes.value,
-                           route:route.value,level:Number(level.value),unroll:unroll.value,slp:slp.value === "on"})
+                           route:route.value,level:Number(level.value),unroll:unroll.value,slp:slp.value === "on",remarks:remarks.value === "on"})
     });
     const result = await response.json();
     if (started !== revision) return;
@@ -166,7 +186,7 @@ async function inspect() {
 }
 source.addEventListener("input", () => { syncSize(); clear(); });
 for (const event of ["click","keyup","select"]) source.addEventListener(event,syncSize);
-for (const control of [mode,passes,route,level,unroll,slp]) control.addEventListener("change",() => {syncControls(); clear();});
+for (const control of [mode,passes,route,level,unroll,slp,remarks]) control.addEventListener("change",() => {syncControls(); clear();});
 $("example").addEventListener("change",loadExample);
 $("reset").addEventListener("click",loadExample);
 $("inspect").addEventListener("click",inspect);

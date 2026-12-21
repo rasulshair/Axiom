@@ -1,0 +1,1557 @@
+{
+  "schema": 1,
+  "utc": "2026-12-20T11:41:44.995118+00:00",
+  "baseline_revision": "a6fb2163101d312d36cf51fc5c5e3414d471a0bc",
+  "baseline_sha256": "3dd3f3ac698d79959bda595233e7aa6b873b834db31fcbd84dfeb4dfe2379385",
+  "candidate_sha256": "8dd40e6eb646432e727d6a1b1974b227526a7b6750561e7943eb4fe0440eca04",
+  "test_sha256": "06530f592c0e629b34d50d2e50684d5a73a1e1a3b03d8a9c0dcd7ed7182fc8f5",
+  "red": {
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"./tests/remarks_locations.py\", line 102, in <module>\n    rows = verify(a.compiler)\n           ^^^^^^^^^^^^^^^^^^\n  File \"./tests/remarks_locations.py\", line 48, in verify\n    assert any('Vectorized:' in line and '[source source with spaces.ax:7:9]' in line\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: initialization-loop remark lacks true source anchor\n"
+  },
+  "green": {
+    "schema": 1,
+    "compiler_sha256": "8dd40e6eb646432e727d6a1b1974b227526a7b6750561e7943eb4fe0440eca04",
+    "rows": [
+      {
+        "mode": "direct",
+        "flags": [
+          "-O3",
+          "-mavx2",
+          "--unchecked"
+        ],
+        "source_sha256": "6a5ab09828c971433ea6028f4b9e3ea3b275835f8f542e353977549ff566acc7",
+        "llvm_sha256": "f6fb0c1712e5b3b8ed49435022b9fc4317e5029e36759841e3340a9b89e09d7e",
+        "asm_sha256": "ff4daccfe9beda9b66173f6e60ff794cc6261dd7297892e54de25d5d7e209a68",
+        "binary_sha256": "b86033e64f331b2c8e64f28d96cfdab55f8e48991164fa1bb5bda581ca0a0b0e",
+        "remarks": [
+          "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source source with spaces.ax:7:9]",
+          "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source source with spaces.ax:7:9]",
+          "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source source with spaces.ax:2:38]",
+          "loop-vectorize main MissedDetails: loop not vectorized [source source with spaces.ax:12:9]"
+        ]
+      },
+      {
+        "mode": "graph",
+        "flags": [
+          "-O3",
+          "-mavx2",
+          "--unchecked",
+          "--via-ir",
+          "--ir-cprop",
+          "--ir-dse"
+        ],
+        "source_sha256": "6a5ab09828c971433ea6028f4b9e3ea3b275835f8f542e353977549ff566acc7",
+        "llvm_sha256": "deb8ab777ba4ad85bb4c0957c8f970b8ab73ed04fdfdce79b55e8bce211b0579",
+        "asm_sha256": "ff4daccfe9beda9b66173f6e60ff794cc6261dd7297892e54de25d5d7e209a68",
+        "binary_sha256": "b86033e64f331b2c8e64f28d96cfdab55f8e48991164fa1bb5bda581ca0a0b0e",
+        "remarks": [
+          "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source source with spaces.ax:7:9]",
+          "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source source with spaces.ax:7:9]",
+          "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source source with spaces.ax:2:38]",
+          "loop-vectorize main MissedDetails: loop not vectorized [source source with spaces.ax:12:9]"
+        ]
+      },
+      {
+        "mode": "slp",
+        "flags": [
+          "-O3",
+          "-mavx2",
+          "--unchecked",
+          "--via-ir",
+          "--ir-cprop",
+          "--ir-dse",
+          "--ir-slp"
+        ],
+        "source_sha256": "6a5ab09828c971433ea6028f4b9e3ea3b275835f8f542e353977549ff566acc7",
+        "llvm_sha256": "6b68cd4f1193adcca2bb1d21ad9295779300877405b69d2e0171d86249ee911b",
+        "asm_sha256": "90d6becd432121398aa951302322329b335b0c7ceeb7630a4da03e4b02f4ff11",
+        "binary_sha256": "c2ed890b6198c0059614f9e7606feb2a66a2300e653af6dc6e7c7b530cf3b05a",
+        "remarks": [
+          "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source source with spaces.ax:7:9]",
+          "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source source with spaces.ax:7:9]",
+          "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source source with spaces.ax:2:38]",
+          "loop-vectorize main MissedDetails: loop not vectorized [source source with spaces.ax:12:9]",
+          "slp-vectorizer main VectorizedList: SLP vectorized with cost -64 and with tree size 6 [source unavailable]"
+        ]
+      },
+      {
+        "mode": "late",
+        "flags": [
+          "-O3",
+          "-mavx2",
+          "--unchecked",
+          "--via-ir",
+          "--ir-cprop",
+          "--ir-dse",
+          "--ir-unroll=late"
+        ],
+        "source_sha256": "6a5ab09828c971433ea6028f4b9e3ea3b275835f8f542e353977549ff566acc7",
+        "llvm_sha256": "8d444dd0c7f5a018b081115ee204ea0d9499903ad329d90c15229dee59874596",
+        "asm_sha256": "f40afd77dc4447266816f83be67d8919699414eeab26ea2f89138ad238e39e1b",
+        "binary_sha256": "829e8a4866b2e6e222d87814db80d5e5f139ec46a5527c90cba3fde6fd144a78",
+        "remarks": [
+          "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source source with spaces.ax:7:9]",
+          "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source source with spaces.ax:7:9]",
+          "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source source with spaces.ax:2:9]",
+          "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source source with spaces.ax:2:9]",
+          "loop-vectorize main CantVectorizeLibcall: loop not vectorized: call instruction cannot be vectorized [source source with spaces.ax:15:22]",
+          "loop-vectorize main CantVectorizeInstruction: loop not vectorized: instruction cannot be vectorized [source source with spaces.ax:15:9]",
+          "loop-vectorize main MissedDetails: loop not vectorized [source source with spaces.ax:15:9]"
+        ]
+      },
+      {
+        "mode": "outlined-worker",
+        "flags": [
+          "-O3",
+          "-mavx2",
+          "--via-ir",
+          "--parallel-workers",
+          "4"
+        ],
+        "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+        "llvm_sha256": "66ecec332f4244112b715a03fc05715f6aa0dbfc435b5587b1a9d6e245d9cb2e",
+        "remarks": [
+          "loop-vectorize ax.parallel.scaled_sum.1 Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source parallel.ax:2:9]",
+          "loop-vectorize ax.parallel.main.1 Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source parallel.ax:19:9]"
+        ],
+        "binary_sha256": "e3a262ea5fb935798b59b63ec7400e6d5c46c025a0d9bb83e5264227d36ce409"
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "file": "bench/kernels/dot.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "cbb7be81aa2bd407d02d61f2446cbd6e59b6b4ffb2e985a919d58eed1f597303",
+      "baseline_ir_sha256": "d133a5e60e4c4e8336c86c53edc79fbb7916957215b4b0350e9f28e6d9998741",
+      "candidate_ir_sha256": "d133a5e60e4c4e8336c86c53edc79fbb7916957215b4b0350e9f28e6d9998741",
+      "remarks_ir_sha256": "d133a5e60e4c4e8336c86c53edc79fbb7916957215b4b0350e9f28e6d9998741",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source dot.ax:9:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source dot.ax:9:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source dot.ax:3:41]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source dot.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/dot.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "cbb7be81aa2bd407d02d61f2446cbd6e59b6b4ffb2e985a919d58eed1f597303",
+      "baseline_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "candidate_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "remarks_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source dot.ax:9:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source dot.ax:9:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source dot.ax:3:41]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source dot.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/dot.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "cbb7be81aa2bd407d02d61f2446cbd6e59b6b4ffb2e985a919d58eed1f597303",
+      "baseline_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "candidate_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "remarks_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source dot.ax:9:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source dot.ax:9:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source dot.ax:3:41]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source dot.ax:3:9]",
+        "slp-vectorizer main NotPossible: Cannot SLP vectorize list: vectorization was impossible with available vectorization factors [source dot.ax:3:43]",
+        "slp-vectorizer main NotPossible: Cannot SLP vectorize list: vectorization was impossible with available vectorization factors [source dot.ax:9:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/dot.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "cbb7be81aa2bd407d02d61f2446cbd6e59b6b4ffb2e985a919d58eed1f597303",
+      "baseline_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "candidate_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "remarks_ir_sha256": "3bcdea5c705b992b7c7298645eef9f5ef5132312ba98e5556f7961b6ff53c19e",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source dot.ax:9:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source dot.ax:9:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source dot.ax:3:41]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source dot.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/matmul.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "50b31a5165e57ad7f660762e441386bc1d946c55b82c45a98ebdbc1607aa48bf",
+      "baseline_ir_sha256": "d9d8f9597dd957ff26040010e3a250b95e41f644daf9bfc802b725a3a4ad43f7",
+      "candidate_ir_sha256": "d9d8f9597dd957ff26040010e3a250b95e41f644daf9bfc802b725a3a4ad43f7",
+      "remarks_ir_sha256": "d9d8f9597dd957ff26040010e3a250b95e41f644daf9bfc802b725a3a4ad43f7",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source matmul.ax:14:13]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source matmul.ax:14:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source matmul.ax:5:17]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source matmul.ax:26:55]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source matmul.ax:26:27]"
+      ]
+    },
+    {
+      "file": "bench/kernels/matmul.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "50b31a5165e57ad7f660762e441386bc1d946c55b82c45a98ebdbc1607aa48bf",
+      "baseline_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "candidate_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "remarks_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source matmul.ax:14:13]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source matmul.ax:14:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source matmul.ax:5:17]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source matmul.ax:26:55]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source matmul.ax:26:27]"
+      ]
+    },
+    {
+      "file": "bench/kernels/matmul.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "50b31a5165e57ad7f660762e441386bc1d946c55b82c45a98ebdbc1607aa48bf",
+      "baseline_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "candidate_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "remarks_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source matmul.ax:14:13]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source matmul.ax:14:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source matmul.ax:5:17]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source matmul.ax:26:55]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source matmul.ax:26:27]"
+      ]
+    },
+    {
+      "file": "bench/kernels/matmul.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "50b31a5165e57ad7f660762e441386bc1d946c55b82c45a98ebdbc1607aa48bf",
+      "baseline_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "candidate_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "remarks_ir_sha256": "0a056511f3459a5b22198f623c43bff78adb2617fad41c94ff602e346c1c4caf",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source matmul.ax:14:13]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source matmul.ax:14:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source matmul.ax:5:17]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source matmul.ax:26:55]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source matmul.ax:26:27]"
+      ]
+    },
+    {
+      "file": "bench/kernels/max.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "bfa6ca26d522700eaea9b63eb48836c4b80e6a257eadd153df18b36c28aaa25a",
+      "baseline_ir_sha256": "0b5d92092bbf4ff0d1406a34c9c338e3b5943b1a5869adcc543135b0207a7019",
+      "candidate_ir_sha256": "0b5d92092bbf4ff0d1406a34c9c338e3b5943b1a5869adcc543135b0207a7019",
+      "remarks_ir_sha256": "0b5d92092bbf4ff0d1406a34c9c338e3b5943b1a5869adcc543135b0207a7019",
+      "remarks": [
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source max.ax:8:9]",
+        "loop-vectorize main NonReductionValueUsedOutsideLoop: loop not vectorized: value that could not be identified as reduction is used outside the loop [source max.ax:3:9]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source max.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/max.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "bfa6ca26d522700eaea9b63eb48836c4b80e6a257eadd153df18b36c28aaa25a",
+      "baseline_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "candidate_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "remarks_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "remarks": [
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source max.ax:8:9]",
+        "loop-vectorize main NonReductionValueUsedOutsideLoop: loop not vectorized: value that could not be identified as reduction is used outside the loop [source max.ax:3:9]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source max.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/max.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "bfa6ca26d522700eaea9b63eb48836c4b80e6a257eadd153df18b36c28aaa25a",
+      "baseline_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "candidate_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "remarks_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "remarks": [
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source max.ax:8:9]",
+        "loop-vectorize main NonReductionValueUsedOutsideLoop: loop not vectorized: value that could not be identified as reduction is used outside the loop [source max.ax:3:9]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source max.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/max.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "bfa6ca26d522700eaea9b63eb48836c4b80e6a257eadd153df18b36c28aaa25a",
+      "baseline_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "candidate_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "remarks_ir_sha256": "8ff66af997037fea745d74f85206c0697a1fb19a9a41f6edc339ea7eb37a5d34",
+      "remarks": [
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source max.ax:8:9]",
+        "loop-vectorize main NonReductionValueUsedOutsideLoop: loop not vectorized: value that could not be identified as reduction is used outside the loop [source max.ax:3:9]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source max.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/saxpy.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "da7848c76774a38650de7d3849da8e7c95f28d10de39249d58f8711aa911b8fc",
+      "baseline_ir_sha256": "de3c80ebaf6b8ad75c911b76a8907ed9724cee2485cdd9ea7e399a5a7c5c75b8",
+      "candidate_ir_sha256": "de3c80ebaf6b8ad75c911b76a8907ed9724cee2485cdd9ea7e399a5a7c5c75b8",
+      "remarks_ir_sha256": "de3c80ebaf6b8ad75c911b76a8907ed9724cee2485cdd9ea7e399a5a7c5c75b8",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source saxpy.ax:7:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source saxpy.ax:7:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source saxpy.ax:2:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source saxpy.ax:15:41]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source saxpy.ax:15:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/saxpy.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "da7848c76774a38650de7d3849da8e7c95f28d10de39249d58f8711aa911b8fc",
+      "baseline_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "candidate_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "remarks_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source saxpy.ax:7:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source saxpy.ax:7:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source saxpy.ax:2:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source saxpy.ax:15:41]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source saxpy.ax:15:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/saxpy.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "da7848c76774a38650de7d3849da8e7c95f28d10de39249d58f8711aa911b8fc",
+      "baseline_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "candidate_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "remarks_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source saxpy.ax:7:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source saxpy.ax:7:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source saxpy.ax:2:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source saxpy.ax:15:41]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source saxpy.ax:15:9]",
+        "slp-vectorizer main NotPossible: Cannot SLP vectorize list: vectorization was impossible with available vectorization factors [source saxpy.ax:7:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/saxpy.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "da7848c76774a38650de7d3849da8e7c95f28d10de39249d58f8711aa911b8fc",
+      "baseline_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "candidate_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "remarks_ir_sha256": "eae07344a3767a928a9527e844ecbdd7817447516e297a986eed85ae7dc69d54",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source saxpy.ax:7:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source saxpy.ax:7:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source saxpy.ax:2:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source saxpy.ax:15:41]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source saxpy.ax:15:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/stencil.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "c1fbf7441963ef193b7a055c735cb97c28d9477617e1ce2d4fe71cb18e7447ed",
+      "baseline_ir_sha256": "581adbd8c74245683154e2fbc66c558a31e4ffb49031528cce3ee230d86eaf67",
+      "candidate_ir_sha256": "581adbd8c74245683154e2fbc66c558a31e4ffb49031528cce3ee230d86eaf67",
+      "remarks_ir_sha256": "581adbd8c74245683154e2fbc66c558a31e4ffb49031528cce3ee230d86eaf67",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source stencil.ax:12:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source stencil.ax:12:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source stencil.ax:20:55]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source stencil.ax:20:27]"
+      ]
+    },
+    {
+      "file": "bench/kernels/stencil.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "c1fbf7441963ef193b7a055c735cb97c28d9477617e1ce2d4fe71cb18e7447ed",
+      "baseline_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "candidate_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "remarks_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source stencil.ax:12:13]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source stencil.ax:12:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source stencil.ax:20:55]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source stencil.ax:20:27]"
+      ]
+    },
+    {
+      "file": "bench/kernels/stencil.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "c1fbf7441963ef193b7a055c735cb97c28d9477617e1ce2d4fe71cb18e7447ed",
+      "baseline_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "candidate_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "remarks_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source stencil.ax:12:13]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source stencil.ax:12:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source stencil.ax:20:55]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source stencil.ax:20:27]"
+      ]
+    },
+    {
+      "file": "bench/kernels/stencil.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "c1fbf7441963ef193b7a055c735cb97c28d9477617e1ce2d4fe71cb18e7447ed",
+      "baseline_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "candidate_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "remarks_ir_sha256": "8f7fd377b056a42171d539accfb6bde4f950bebeb9c220a26b8db183a2e7c689",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source stencil.ax:12:13]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source stencil.ax:12:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 2) [source stencil.ax:3:13]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source stencil.ax:20:55]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source stencil.ax:20:27]"
+      ]
+    },
+    {
+      "file": "bench/kernels/sum.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "5879c3b64c84219a7312f7af732e0e21d3bbdc1193ca411396a8fef8b9e0efbb",
+      "baseline_ir_sha256": "8c1896eaf42525c5a1da3f01909d26987740ad57aac4867aab334f0d063dc39a",
+      "candidate_ir_sha256": "8c1896eaf42525c5a1da3f01909d26987740ad57aac4867aab334f0d063dc39a",
+      "remarks_ir_sha256": "8c1896eaf42525c5a1da3f01909d26987740ad57aac4867aab334f0d063dc39a",
+      "remarks": [
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source sum.ax:8:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source sum.ax:3:42]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source sum.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/sum.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "5879c3b64c84219a7312f7af732e0e21d3bbdc1193ca411396a8fef8b9e0efbb",
+      "baseline_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "candidate_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "remarks_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "remarks": [
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source sum.ax:8:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source sum.ax:3:42]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source sum.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/sum.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "5879c3b64c84219a7312f7af732e0e21d3bbdc1193ca411396a8fef8b9e0efbb",
+      "baseline_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "candidate_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "remarks_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "remarks": [
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source sum.ax:8:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source sum.ax:3:42]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source sum.ax:3:9]"
+      ]
+    },
+    {
+      "file": "bench/kernels/sum.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "5879c3b64c84219a7312f7af732e0e21d3bbdc1193ca411396a8fef8b9e0efbb",
+      "baseline_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "candidate_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "remarks_ir_sha256": "f3b96339887123df5cab8309ea2a9804d0d369dc4c5681e743ee936b03f6f457",
+      "remarks": [
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source sum.ax:8:9]",
+        "loop-vectorize main CantReorderFPOps: loop not vectorized: cannot prove it is safe to reorder floating-point operations [source sum.ax:3:42]",
+        "loop-vectorize main MissedDetails: loop not vectorized [source sum.ax:3:9]"
+      ]
+    },
+    {
+      "file": "examples/branches.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "924bad492d10cb93a66cc3aecd177991305c3fd6aaf96ad2544ab2edf50e7c6b",
+      "baseline_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "candidate_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "remarks_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "remarks": []
+    },
+    {
+      "file": "examples/branches.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "924bad492d10cb93a66cc3aecd177991305c3fd6aaf96ad2544ab2edf50e7c6b",
+      "baseline_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "candidate_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "remarks_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "remarks": []
+    },
+    {
+      "file": "examples/branches.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "924bad492d10cb93a66cc3aecd177991305c3fd6aaf96ad2544ab2edf50e7c6b",
+      "baseline_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "candidate_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "remarks_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "remarks": []
+    },
+    {
+      "file": "examples/branches.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "924bad492d10cb93a66cc3aecd177991305c3fd6aaf96ad2544ab2edf50e7c6b",
+      "baseline_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "candidate_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "remarks_ir_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+      "remarks": []
+    },
+    {
+      "file": "examples/dot.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "baseline_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "candidate_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "remarks_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "remarks": []
+    },
+    {
+      "file": "examples/dot.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "baseline_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "candidate_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "remarks_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "remarks": []
+    },
+    {
+      "file": "examples/dot.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "baseline_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "candidate_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "remarks_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "remarks": []
+    },
+    {
+      "file": "examples/dot.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "baseline_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "candidate_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "remarks_ir_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+      "remarks": []
+    },
+    {
+      "file": "examples/factorial.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "b14088048cf13c4818554191ce4ed0539038b748bcdd8d80252c9d0bd9d0f136",
+      "baseline_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "candidate_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "remarks_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "remarks": []
+    },
+    {
+      "file": "examples/factorial.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "b14088048cf13c4818554191ce4ed0539038b748bcdd8d80252c9d0bd9d0f136",
+      "baseline_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "candidate_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "remarks_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "remarks": []
+    },
+    {
+      "file": "examples/factorial.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "b14088048cf13c4818554191ce4ed0539038b748bcdd8d80252c9d0bd9d0f136",
+      "baseline_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "candidate_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "remarks_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "remarks": []
+    },
+    {
+      "file": "examples/factorial.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "b14088048cf13c4818554191ce4ed0539038b748bcdd8d80252c9d0bd9d0f136",
+      "baseline_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "candidate_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "remarks_ir_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+      "remarks": []
+    },
+    {
+      "file": "examples/fit.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "cb26572c665abd1785fed8c7441211336191d3678f71b4c8c76cf65f839d11bf",
+      "baseline_ir_sha256": "7eba5b38fc0d7e9ffe316a328d811c4dbe419278f48ba189501c37f10b42aad0",
+      "candidate_ir_sha256": "7eba5b38fc0d7e9ffe316a328d811c4dbe419278f48ba189501c37f10b42aad0",
+      "remarks_ir_sha256": "7eba5b38fc0d7e9ffe316a328d811c4dbe419278f48ba189501c37f10b42aad0",
+      "remarks": []
+    },
+    {
+      "file": "examples/fit.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "cb26572c665abd1785fed8c7441211336191d3678f71b4c8c76cf65f839d11bf",
+      "baseline_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "candidate_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "remarks_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "remarks": []
+    },
+    {
+      "file": "examples/fit.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "cb26572c665abd1785fed8c7441211336191d3678f71b4c8c76cf65f839d11bf",
+      "baseline_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "candidate_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "remarks_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "remarks": []
+    },
+    {
+      "file": "examples/fit.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "cb26572c665abd1785fed8c7441211336191d3678f71b4c8c76cf65f839d11bf",
+      "baseline_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "candidate_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "remarks_ir_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+      "remarks": []
+    },
+    {
+      "file": "examples/matmul.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "baseline_ir_sha256": "0953c21b9425703a8a3b9002a7e2b734855757d9540995bc3658f0160788f880",
+      "candidate_ir_sha256": "0953c21b9425703a8a3b9002a7e2b734855757d9540995bc3658f0160788f880",
+      "remarks_ir_sha256": "0953c21b9425703a8a3b9002a7e2b734855757d9540995bc3658f0160788f880",
+      "remarks": [
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source matmul.ax:15:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 1) [source matmul.ax:15:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source matmul.ax:5:17]"
+      ]
+    },
+    {
+      "file": "examples/matmul.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "baseline_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "candidate_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "remarks_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source matmul.ax:15:9]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source matmul.ax:15:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source matmul.ax:5:17]"
+      ]
+    },
+    {
+      "file": "examples/matmul.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "baseline_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "candidate_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "remarks_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source matmul.ax:15:9]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source matmul.ax:15:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source matmul.ax:5:17]"
+      ]
+    },
+    {
+      "file": "examples/matmul.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "baseline_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "candidate_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "remarks_ir_sha256": "50251cff5997f8829f84774cc4963149884887b9d0e46220013426f071fafc91",
+      "remarks": [
+        "loop-vectorize main VectorizationNotBeneficial: the cost-model indicates that vectorization is not beneficial [source matmul.ax:15:9]",
+        "loop-vectorize main InterleavingNotBeneficial: the cost-model indicates that interleaving is not beneficial [source matmul.ax:15:9]",
+        "loop-vectorize main Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source matmul.ax:5:17]"
+      ]
+    },
+    {
+      "file": "examples/matvec.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "baseline_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "candidate_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "baseline_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "candidate_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "baseline_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "candidate_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "baseline_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "candidate_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "baseline_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "candidate_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "baseline_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "candidate_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "baseline_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "candidate_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "baseline_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "candidate_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "baseline_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "candidate_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "baseline_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "candidate_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "mode": "slp",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse",
+        "--ir-slp"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "baseline_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "candidate_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "mode": "parallel",
+      "flags": [
+        "-O3",
+        "-mavx2",
+        "--unchecked",
+        "--via-ir",
+        "--parallel-workers",
+        "4"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "baseline_ir_sha256": "91187792035360079bd221be5371108eeadadffb7821b4cfc6067843a9527b53",
+      "candidate_ir_sha256": "91187792035360079bd221be5371108eeadadffb7821b4cfc6067843a9527b53",
+      "remarks_ir_sha256": "91187792035360079bd221be5371108eeadadffb7821b4cfc6067843a9527b53",
+      "remarks": [
+        "loop-vectorize ax.parallel.scaled_sum.1 Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source parallel.ax:2:9]",
+        "loop-vectorize ax.parallel.main.1 Vectorized: vectorized loop (vectorization width: 4, interleaved count: 4) [source parallel.ax:19:9]"
+      ]
+    }
+  ],
+  "level_comparisons": [
+    {
+      "file": "examples/mean.ax",
+      "level": 0,
+      "route": "direct",
+      "flags": [
+        "-O0"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "plain_ir_sha256": "0d734a890b38ce97f9fd1a2e7281506fd7863fa9b7037e947d305e409d7b21b6",
+      "remarks_ir_sha256": "0d734a890b38ce97f9fd1a2e7281506fd7863fa9b7037e947d305e409d7b21b6",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "level": 0,
+      "route": "graph",
+      "flags": [
+        "-O0",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "plain_ir_sha256": "305e900f922594b665218fc06d1d975e3562d9a0eec512d2d07c134e4e01b660",
+      "remarks_ir_sha256": "305e900f922594b665218fc06d1d975e3562d9a0eec512d2d07c134e4e01b660",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "level": 1,
+      "route": "direct",
+      "flags": [
+        "-O1"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "plain_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "level": 1,
+      "route": "graph",
+      "flags": [
+        "-O1",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "plain_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "level": 2,
+      "route": "direct",
+      "flags": [
+        "-O2"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "plain_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "level": 2,
+      "route": "graph",
+      "flags": [
+        "-O2",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "plain_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "level": 3,
+      "route": "direct",
+      "flags": [
+        "-O3"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "plain_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/mean.ax",
+      "level": 3,
+      "route": "graph",
+      "flags": [
+        "-O3",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "a9244f91a4b2c6017444e40013444c4a4d6cf80a2db82097573d64bd0607d68a",
+      "plain_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks_ir_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "level": 0,
+      "route": "direct",
+      "flags": [
+        "-O0"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "plain_ir_sha256": "263610724c64988f6deeb9b6e4732b8325253cfad16f8f85eccacf5ee21b1b16",
+      "remarks_ir_sha256": "263610724c64988f6deeb9b6e4732b8325253cfad16f8f85eccacf5ee21b1b16",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "level": 0,
+      "route": "graph",
+      "flags": [
+        "-O0",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "plain_ir_sha256": "41444cf01cc486a93a53203992d19d87d77dcd85ec8d0e4c1830e5676c3eaff6",
+      "remarks_ir_sha256": "41444cf01cc486a93a53203992d19d87d77dcd85ec8d0e4c1830e5676c3eaff6",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "level": 1,
+      "route": "direct",
+      "flags": [
+        "-O1"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "plain_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "level": 1,
+      "route": "graph",
+      "flags": [
+        "-O1",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "plain_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "level": 2,
+      "route": "direct",
+      "flags": [
+        "-O2"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "plain_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "level": 2,
+      "route": "graph",
+      "flags": [
+        "-O2",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "plain_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "level": 3,
+      "route": "direct",
+      "flags": [
+        "-O3"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "plain_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/matvec.ax",
+      "level": 3,
+      "route": "graph",
+      "flags": [
+        "-O3",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989",
+      "plain_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks_ir_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "level": 0,
+      "route": "direct",
+      "flags": [
+        "-O0"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "plain_ir_sha256": "ae304b0d80903a7c8934a3673a4b7b8973e50586fff503fbe026962a6f111a43",
+      "remarks_ir_sha256": "ae304b0d80903a7c8934a3673a4b7b8973e50586fff503fbe026962a6f111a43",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "level": 0,
+      "route": "graph",
+      "flags": [
+        "-O0",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "plain_ir_sha256": "1a0a2dcf396f335738a961a34a9117c7e7db94fac803e7c137919cb2fb78c5f2",
+      "remarks_ir_sha256": "1a0a2dcf396f335738a961a34a9117c7e7db94fac803e7c137919cb2fb78c5f2",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "level": 1,
+      "route": "direct",
+      "flags": [
+        "-O1"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "plain_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "level": 1,
+      "route": "graph",
+      "flags": [
+        "-O1",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "plain_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "level": 2,
+      "route": "direct",
+      "flags": [
+        "-O2"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "plain_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "level": 2,
+      "route": "graph",
+      "flags": [
+        "-O2",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "plain_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "level": 3,
+      "route": "direct",
+      "flags": [
+        "-O3"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "plain_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    },
+    {
+      "file": "examples/parallel.ax",
+      "level": 3,
+      "route": "graph",
+      "flags": [
+        "-O3",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "334d6ff69953a06c59d513e5f354f9a298e9716e5e554ace5d22dda6e6ab67fd",
+      "plain_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks_ir_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+      "remarks": []
+    }
+  ]
+}

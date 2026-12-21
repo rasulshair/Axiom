@@ -579,3 +579,49 @@ retains the complete emitted native assembly for widths 8 and 32.
 The static counts distinguish outlined calls from inlined timed loops;
 they are not dynamic instruction counters or a proof of causation.
 The tests replay both tracked archives. See [results](../metrics/RESULTS.md#repeated-five-point-stencils).
+
+## SAXPY initialization sensitivity control
+
+The same seven matched SAXPY workload sizes are run twice: constant bias and
+runtime-dependent bias. The runtime variant reads the monotonic clock before
+timing, using a guard whose result the compiler cannot assume. Every output
+includes the bias marker; the independent oracle requires zero and all
+expected numerical values. Thus the supported Linux execution observes the
+same inputs in both variants, although the extra clock call changes setup
+and whole-process timing. This is a controlled probe of compile-time
+knowledge, not support for arbitrary numerical input.
+
+```sh
+python3 bench/saxpy_runtime_control.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --output /tmp/saxpy-runtime-control.json
+python3 tests/saxpy_runtime_checks.py
+```
+
+Use a separate checkout of the accepted revision as in the existing benchmark
+protocol. The runner alternates variant order by shape, rotates native mode
+order, verifies every full output including the marker, and captures actual
+Hyperfine results with one warmup and ten measured processes. The C++ mode
+uses the same initialization and strict multiply/add flags. The archive
+retains source hashes, host metadata, reference results, kernel and
+wrapper-inclusive process samples. To split the recorded artifact into
+the checked-in timing and compressed codegen files, use:
+
+```sh
+python3 - /tmp/saxpy-runtime-control.json <<'PY'
+import gzip, json, pathlib, sys
+data = json.loads(pathlib.Path(sys.argv[1]).read_text())
+codegen = data.pop('codegen')
+root = pathlib.Path('metrics/verification')
+(root/'saxpy-runtime-control.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
+(root/'saxpy-runtime-codegen.json.gz').write_bytes(gzip.compress(
+    (json.dumps(codegen,separators=(',',':'))+'\n').encode(),mtime=0))
+PY
+```
+
+Use fresh output paths and do not overwrite a previously reported cohort
+unless intentionally recording a new one. The [raw codegen](../metrics/verification/saxpy-runtime-codegen.json.gz)
+includes LLVM IR, assembly and remarks at lengths 32 and 2048. The static
+textual window between timer calls is not a dynamic operation count or proof
+of causal speedup. The [results](../metrics/RESULTS.md#saxpy-initialization-sensitivity-control)
+show favorable and adverse results. These are repeated workload shapes, not
+additional benchmark identities.
