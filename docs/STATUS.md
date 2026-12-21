@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 20, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 21, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -1160,12 +1160,47 @@ ASan/UBSan passed with local leak detection disabled. Coverage was 96.57%
 source lines and 92.74% branches; formatting/static analysis and 128
 release evidence checks passed.
 
+## Matched source-location study of short SAXPY (December 20 Pacific)
+
+The [matched study](../metrics/verification/saxpy-source-locations.json.gz)
+uses the previously timed source and flags for lengths 31–33, two input
+knowledge variants and five Axiom native routes. An initial isolated GCC
+runtime build produced different linked binaries even though length-32
+assembly matched. Explicit Clang 18 matching restored runtime archive
+identity. Each of 30 baseline and current binaries matched the earlier
+timed executable exactly; the remarks and ordinary IR/assembly also
+matched, and every replay matched the full independent numerical oracle.
+On December 21, the [fresh replay](../metrics/verification/saxpy-source-location-replay.log)
+rebuilt the exact recorded compiler and runtime hashes and reproduced all 30
+timed binary hashes, assembly, source remarks and full numerical results.
+Across runs, only the two temporary-source path lines in LLVM IR and the
+elapsed output field differed; no new benchmark timing or workload
+identities are claimed.
+
+At all three lengths the graph diagnostics distinguish vectorized
+initialization from ordered kernel operations; late unrolling locates
+vectorization in the kernel. SLP can lack a surviving source anchor.
+For length 31 the static module still contains 208/240 scalar fadds and
+16 vector fadds (constant/runtime); at length 32 it contains no scalar
+fadds and 64 vector fadds. Length 33 has 64 scalar and 64 vector fadds.
+This documents code shape, not a proven cause of performance differences.
+The earlier textual timer window misses some late-unroll blocks at lengths
+31 and 33, so retain full-module counts in the archive and avoid inferring
+zero dynamic arithmetic. Eight focused evidence tests passed. The fresh
+Clang release/debug, GCC release/debug and ASan matrix each passed 124
+CTest groups; the coverage build also passed 124 groups (96.57% source
+lines, 92.74% branches). ASan/UBSan passed with local leak detection disabled.
+Formatting and static analysis passed. The clean test-disabled launcher and
+loopback viewer smoke passed. The local extracted GCC compiler used the
+compatible host shared sanitizer runtime.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
-opt-in. [PR #6](https://github.com/rasulshair/Axiom/pull/6) was merged at
-[828e7f6](https://github.com/rasulshair/Axiom/commit/828e7f6600695d04680fd295dfdee88e475bde65)
-with exact verified tree equality. The new control is a subsequent development change.
+opt-in. [PR #7](https://github.com/rasulshair/Axiom/pull/7) was merged at
+[1e85218](https://github.com/rasulshair/Axiom/commit/1e8521898dd6f2f70344a77dd68d79fa425e5424)
+with exact verified tree equality and four successful main CI jobs.
+The matched source-location study is a subsequent development change.
 The extended targets remain open: 367 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
@@ -1173,10 +1208,10 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: use the source-located diagnostics and timed IR/assembly to compare
-lengths 31–33 under constant and runtime-dependent initialization; identify
-which loop a remark actually describes without assuming cause from static
-counts. Preserve ordered arithmetic and the baseline. No automatic policy without repeated
+Keep all experimental paths opt-in. Next: inspect the residual scalar tail and vector pack structure at
+length 31 against 32 in the exact matched native code, and design a controlled
+profitability experiment before any policy change. Preserve ordered
+arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.
 Do not choose an automatic SLP or unroll policy without reproducible
 profitability and correctness evidence. Do not infer profitability from

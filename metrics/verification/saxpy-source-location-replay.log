@@ -1,0 +1,36 @@
+Fresh source-location replay, December 21 Pacific
+Candidate compiler SHA256: fb1623a7d551248baf78f5e546f0cd0cf093cdaeab28f8adbdb026efd081cf0c
+Timed baseline compiler SHA256: 3dd3f3ac698d79959bda595233e7aa6b873b834db31fcbd84dfeb4dfe2379385
+Candidate runtime SHA256: d87bce7c81d8b44200deb28d2df1bf833811f1dc289650ba5c4fd36572dab97f
+Baseline runtime SHA256: d87bce7c81d8b44200deb28d2df1bf833811f1dc289650ba5c4fd36572dab97f
+PASS n=31 variant='constant' mode='direct-unchecked' binary match to timed cohort True
+PASS n=31 variant='constant' mode='graph' binary match to timed cohort True
+PASS n=31 variant='constant' mode='slp' binary match to timed cohort True
+PASS n=31 variant='constant' mode='late' binary match to timed cohort True
+PASS n=31 variant='constant' mode='slp-late' binary match to timed cohort True
+PASS n=31 variant='runtime' mode='direct-unchecked' binary match to timed cohort True
+PASS n=31 variant='runtime' mode='graph' binary match to timed cohort True
+PASS n=31 variant='runtime' mode='slp' binary match to timed cohort True
+PASS n=31 variant='runtime' mode='late' binary match to timed cohort True
+PASS n=31 variant='runtime' mode='slp-late' binary match to timed cohort True
+PASS n=32 variant='constant' mode='direct-unchecked' binary match to timed cohort True
+PASS n=32 variant='constant' mode='graph' binary match to timed cohort True
+PASS n=32 variant='constant' mode='slp' binary match to timed cohort True
+PASS n=32 variant='constant' mode='late' binary match to timed cohort True
+PASS n=32 variant='constant' mode='slp-late' binary match to timed cohort True
+PASS n=32 variant='runtime' mode='direct-unchecked' binary match to timed cohort True
+PASS n=32 variant='runtime' mode='graph' binary match to timed cohort True
+PASS n=32 variant='runtime' mode='slp' binary match to timed cohort True
+PASS n=32 variant='runtime' mode='late' binary match to timed cohort True
+PASS n=32 variant='runtime' mode='slp-late' binary match to timed cohort True
+PASS n=33 variant='constant' mode='direct-unchecked' binary match to timed cohort True
+PASS n=33 variant='constant' mode='graph' binary match to timed cohort True
+PASS n=33 variant='constant' mode='slp' binary match to timed cohort True
+PASS n=33 variant='constant' mode='late' binary match to timed cohort True
+PASS n=33 variant='constant' mode='slp-late' binary match to timed cohort True
+PASS n=33 variant='runtime' mode='direct-unchecked' binary match to timed cohort True
+PASS n=33 variant='runtime' mode='graph' binary match to timed cohort True
+PASS n=33 variant='runtime' mode='slp' binary match to timed cohort True
+PASS n=33 variant='runtime' mode='late' binary match to timed cohort True
+PASS n=33 variant='runtime' mode='slp-late' binary match to timed cohort True
+PASS: 30/30 exact binary hashes, assembly, source remarks, counts, numerical results. LLVM IR identical after excluding only two temporary-source path header lines, which differed across runs. Elapsed stdout field deliberately excluded; no timing claim.

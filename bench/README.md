@@ -625,3 +625,31 @@ textual window between timer calls is not a dynamic operation count or proof
 of causal speedup. The [results](../metrics/RESULTS.md#saxpy-initialization-sensitivity-control)
 show favorable and adverse results. These are repeated workload shapes, not
 additional benchmark identities.
+
+
+### Locate the short SAXPY regression
+
+This study is not a new timing campaign. It uses the existing paired
+initialization control at lengths 31, 32 and 33, both initialization
+variants, and five native compiler options. Build the exact recorded
+timing compiler revision `a6fb2163101d312d36cf51fc5c5e3414d471a0bc`
+and the source-located compiler with Clang 18 on the matching supported
+host. The runner verifies the baseline compiler SHA and requires an
+identical runtime archive; different toolchains or host code generation
+may require a new independent timing study rather than passing this
+strict replay.
+
+```sh
+python3 bench/saxpy_location_study.py \
+  --compiler /path/to/current/axc --baseline /path/to/timed/axc \
+  --output /tmp/saxpy-source-locations.json.gz
+python3 tests/saxpy_location_checks.py
+```
+
+The archive includes exact generated IR, assembly, source anchors and
+numerical output for all 30 replayed native artifacts. The compiler's
+reported source anchors distinguish initialization from ordered kernel
+operations. Static module-wide counts supplement the textual timer-window
+counts, which omit late-unroll blocks at some lengths; neither is an
+executed instruction profile. Do not infer profitability from source
+remarks or static instruction counts alone.
