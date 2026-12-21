@@ -1335,6 +1335,22 @@ passed with leak detection disabled. Formatting and static analysis passed
 with zero project diagnostics. The clean test-disabled quick-start,
 relocated install and local viewer workflow passed.
 
+## Launcher proof inspection (December 21 Pacific)
+
+The root launcher now accepts the explicit array-store proof for graph
+inspection and for native commands selecting the typed graph backend.
+The editable calibration fixture distinguishes a redundant repeated
+value (64 total, one static store) from a required change (65 total, two
+static stores). Both preserve checked indexing; no backend defaults
+changed. The fresh test-disabled checkout passed the actual [quick-start
+walkthrough](../metrics/verification/array-rse-quickstart.log) and
+relocated installation, including the edited example and source-located
+remarks. This is a reproduced local obstacle, not external user feedback.
+All 135 CTest groups passed in five configurations and coverage;
+line coverage was 96.44%, branch coverage 91.37%. Local ASan/UBSan
+passed with leak detection disabled. Formatting and static analysis
+passed with zero project diagnostics.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1356,16 +1372,19 @@ with exact matching tree and four successful main CI jobs.
 The [restricted proof](https://github.com/rasulshair/Axiom/commit/dff52eea3075432652a7cc913c8e382dde0a90a7) was published to development and [PR #11](https://github.com/rasulshair/Axiom/pull/11) passed all eight exact-head CI jobs and was squash merged at
 [b1e4280](https://github.com/rasulshair/Axiom/commit/b1e42809f25382aef0ecadf9fa80c2b664a294c7)
 with matching source tree. Post-merge CI pending.
-The extended targets remain open: 408 selected test identities are documented toward the 1,000 distinct
+The [paired evaluation](https://github.com/rasulshair/Axiom/commit/8ab50b1f3cb9bc95e3cc00891998c0ee7cae592b)
+was published to development with matching verified tree and
+[PR #12](https://github.com/rasulshair/Axiom/pull/12) opened; exact-head CI pending.
+The extended targets remain open: 409 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: expose and validate the explicit proof in the quick-start launcher
-with an editable numerical example that demonstrates both removal and
-retention. Keep the default unchanged.
+Keep all experimental paths opt-in. Next: run coverage-guided legality exploration of the restricted proof,
+comparing each generated graph against an independent full bit trace.
+Keep the default unchanged.
 Extend verification only when a proven legality or profitability gap requires it. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.

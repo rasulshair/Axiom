@@ -29,6 +29,19 @@ echo "Type check, LLVM IR and native assembly passed"
 diff -u "$work/saxpy-plain.ll" "$work/saxpy-located.ll"
 grep -Fq '[source saxpy.ax:' "$work/remarks"
 echo "Source-located optimization inspection through the launcher passed"
+control=tests/lit/ir/initialize.ax
+./axiom graph "$control" >"$work/original.ir"
+./axiom graph "$control" --ir-array-rse >"$work/proven.ir"
+test "$(grep -c 'array_store ' "$work/original.ir")" -eq 2
+test "$(grep -c 'array_store ' "$work/proven.ir")" -eq 1
+./axiom run "$control" --via-ir --ir-array-rse >"$work/control.out"
+printf '64\n' | diff -u - "$work/control.out"
+sed 's/= 13.0;/= 14.0;/' "$control" >"$work/edited control.ax"
+./axiom graph "$work/edited control.ax" --ir-array-rse >"$work/edited.ir"
+test "$(grep -c 'array_store ' "$work/edited.ir")" -eq 2
+./axiom run "$work/edited control.ax" --via-ir --ir-array-rse >"$work/control.out"
+printf '65\n' | diff -u - "$work/control.out"
+echo "Opt-in initialization-store proof and edited counterexample passed"
 sed 's/predict(samples, 5.0)/predict(samples, 6.0)/' "$example" >"$work/edit.ax"
 ./axiom run "$work/edit.ax" >"$work/answer"
 printf '2\n1\n13\n' | diff -u - "$work/answer"

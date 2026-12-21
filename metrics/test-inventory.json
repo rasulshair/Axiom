@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 408,
+  "unique_test_identities": 409,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -10,7 +10,7 @@
     "call": 5,
     "constant": 15,
     "example": 8,
-    "golden": 41,
+    "golden": 42,
     "matvec-fp": 6,
     "negative": 86,
     "parallel-generated": 56,
@@ -2784,6 +2784,17 @@
       ]
     },
     {
+      "id": "axiom:a49ba4c5f9750303a6ab68471071578e45ffce2cb5e1385b0f0fd6aeaf8c15fc",
+      "primary_category": "golden",
+      "observations": [
+        {
+          "category": "golden",
+          "evidence": "tests/lit/ir/initialize.ax",
+          "source_sha256": "051c91bf8a18a70e949d9241599fd07f13aaa64f336d85ea6d720bdd72f54812"
+        }
+      ]
+    },
+    {
       "id": "axiom:a744f3c29d8959763fe09be495d8fba02a3a29472d3c51d995bd91769c794570",
       "primary_category": "negative",
       "observations": [
@@ -5187,8 +5198,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "51e23251e2a229bb3c6dc1bf80efca66b0d309295fe21c531476452108dcaa45",
-    "release-detail.log": "dd2d0304633892a986b9544bb0bb053d442aa307bd339b6618634e4dc2266321",
-    "matrix.json": "53544926b768f37b54842f2b7fe5aaaff6ad8674f9068e0061cfe08a10ca1b00"
+    "release.log": "6fc0a8f981c772288b1b6665613b39957be8bceaf838e3904f978f829689b6a8",
+    "release-detail.log": "bae5978212463bc33b35fc1418bdd41d798b6ccac172d7b8055ecdc974fe680b",
+    "matrix.json": "38010751946aeaa8c90e5c0b7fa2057a88bca8f12ecd986c5f0de1eb6a215561"
   }
 }

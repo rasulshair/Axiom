@@ -15,10 +15,10 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 7344
+    "tests": 7376
   },
   "axiom_lines": {
-    "tests": 623,
+    "tests": 632,
     "bench": 120,
     "examples": 141
   },

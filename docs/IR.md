@@ -402,3 +402,34 @@ The outputs are `6`, `14`, and `22`. Edit the second vector entry from
 times and the outputs become `12`, `32`, and `52`. The benchmark
 [compares row and column traversal](../metrics/RESULTS.md#rectangular-matrix-vector-accumulation)
 without changing the order of additions for an individual output.
+
+## Inspecting redundant initialization
+
+The [calibration table](../tests/lit/ir/initialize.ax) initializes eight
+local coefficients using the integer formula `2*i+1`. For index six,
+the already-stored value is 13. The later write is redundant only if
+the source still writes 13 and the initialization range covers index six.
+
+```sh
+source=tests/lit/ir/initialize.ax
+./axiom graph "$source" | grep array_store
+./axiom graph "$source" --ir-array-rse | grep array_store
+./axiom run "$source" --via-ir --ir-array-rse
+work=$(mktemp -d)
+sed 's/coefficients\[6\] = 13.0/coefficients[6] = 14.0/' "$source" >"$work/changed.ax"
+./axiom graph "$work/changed.ax" --ir-array-rse | grep array_store
+./axiom run "$work/changed.ax" --via-ir --ir-array-rse
+```
+
+The first graph has two static store instructions; the second has one.
+Both keep the index checks. The original example prints 64; the edited
+one prints 65 and its optimized graph retains both stores. These are
+static graph counts, not measured dynamic instruction counts. The pass
+is experimental: it requires the verified, canonical constant counted
+loop and proof of an identical value in an owned local rank-one array.
+Unknown writes, changed values or uncertain bounds are not optimized
+by this proof. Use `--via-ir --ir-array-rse` with `run`, `ir` or `asm`,
+and `--ir-array-rse` with `graph`. This does not compose with worker
+selection or change the ordinary direct route. The local viewer is
+unchanged. See [design](DESIGN.md#restricted-initialization-store-proof)
+and [paired evidence](../metrics/RESULTS.md#array-rse-generated-counterexamples-and-paired-timing).

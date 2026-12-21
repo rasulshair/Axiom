@@ -612,7 +612,9 @@ the located SAXPY kernel and initializer through the loopback endpoint.
 ## Experimental initialization-store elimination
 
 Inspect or enable the independent graph pass explicitly with the low-level
-compiler; the launcher, viewer and default compiler route are unchanged.
+compiler or quick-start launcher; the viewer and default compiler route
+are unchanged. The launcher accepts the proof only for graph inspection
+or native commands using the typed graph backend.
 
 ```sh
 build/release/axc your-program.ax --dump-ir --ir-array-rse
