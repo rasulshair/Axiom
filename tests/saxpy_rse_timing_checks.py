@@ -62,5 +62,8 @@ class Evidence(unittest.TestCase):
             validate(record,self.shape,ROOT)
 
 
+from saxpy_rse_long_checks import LongerRepeatEvidence
+
+
 if __name__=='__main__':
     unittest.main()

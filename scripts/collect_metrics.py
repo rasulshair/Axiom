@@ -52,6 +52,7 @@ from saxpy_store_evidence import validate as validate_saxpy_stores
 from array_rse_evidence import validate_paths as validate_rse_paths, validate_shape as validate_rse_shape
 from array_rse_generated_evidence import validate as validate_generated_rse
 from saxpy_rse_timing_evidence import validate as validate_rse_timing
+from saxpy_rse_long_evidence import validate as validate_rse_long
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -119,7 +120,7 @@ def fuzz_campaigns(folder=METRICS):
     samples = {}
     digests = set()
     required = ('lexer', 'parser', 'frontend')
-    generated = {'logic': 128, 'flow': 16, 'execute': 16, 'array': 16}
+    generated = {'logic': 128, 'flow': 16, 'execute': 16, 'array': 16, 'arrayrse': 8}
     original = [folder / f'fuzz-{target}.json' for target in required]
     additional = sorted(set(folder.glob('fuzz-*.json')) - set(original))
     for path in original + additional:
@@ -135,7 +136,7 @@ def fuzz_campaigns(folder=METRICS):
         done = re.findall(r'^Done (\d+) runs in \d+ second\(s\)$', log, re.M)
         seeds = re.findall(r'^INFO: Seed: (\d+)$', log, re.M)
         if target in generated:
-            seed_count = 5 if target == 'array' else 3
+            seed_count = {'array': 5, 'arrayrse': 10}.get(target, 3)
             lengths = [flag for flag in run['command'] if flag.startswith('-max_len=')]
             require(lengths == [f'-max_len={generated[target]}']
                     and run['command'][1] == f'build/corpus-{name}'
@@ -148,14 +149,22 @@ def fuzz_campaigns(folder=METRICS):
                 and done == totals == [str(run['executions'])] and run['executions'] > 0
                 and run['returncode'] == 0 and 'ERROR:' not in log and 'runtime error:' not in log,
                 f'incomplete or inconsistent {name} campaign')
-        if target == 'array':
+        if target in ('array', 'arrayrse'):
+            seed_count, max_bytes = (5, 16) if target == 'array' else (10, 8)
             require(run.get('compiler_revision') and re.fullmatch(r'[0-9a-f]{40}', run['compiler_revision'])
                     and re.fullmatch(r'[0-9a-f]{64}', run['binary_sha256'])
-                    and len(run['seeds']) == 5 and all(
-                        re.fullmatch(r'(?:[0-9a-f]{2}){1,16}', seed) for seed in run['seeds'].values())
+                    and len(run['seeds']) == seed_count and all(
+                        re.fullmatch(r'(?:[0-9a-f]{2}){1,' + str(max_bytes) + '}', seed) for seed in run['seeds'].values())
                     and run['crash_artifacts'] == []
                     and all(re.fullmatch(r'[0-9a-f]{64}', digest) for digest in run['source_sha256'].values()),
                     f'inconsistent array provenance for {name}')
+            if target == 'arrayrse':
+                require(run['seeds'] == {
+                        f'seed-{mode}': bytes([5,mode,1,4,2,3,120,mode%2]).hex()
+                        for mode in range(10)}
+                        and {'tests/fuzz/arrayrse.cpp', 'tests/fuzz/arrayrse_oracle.hpp',
+                             'src/ir/array_rse.cpp', 'CMakeLists.txt'} <= run['source_sha256'].keys(),
+                        f'inconsistent initialization proof provenance for {name}')
         samples[name] = run
     return samples
 
@@ -314,12 +323,21 @@ def report():
         read('verification/array-corpus-replay.json'),
         (METRICS / 'verification/array-corpus.tar.gz').read_bytes(),
         gzip.decompress((METRICS / 'verification/array-corpus-replay.log.gz').read_bytes()))
+    rse_replay = read('verification/array-rse-corpus-replay.json')
+    rse_campaign = rse_replay['campaign']
+    require(rse_campaign.startswith('arrayrse-') and rse_campaign in fuzz,
+            'missing initialization proof campaign')
+    rse_files, rse_replays = validate_array_replay(fuzz[rse_campaign], rse_replay,
+        (METRICS / 'verification/array-rse-corpus.tar.gz').read_bytes(),
+        gzip.decompress((METRICS / 'verification/array-rse-corpus-replay.log.gz').read_bytes()),
+        kind='arrayrse')
     executions = sum(t['executions'] for t in fuzz.values())
     logic = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'logic')
     flow = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'flow')
     execute = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'execute')
     array_runs = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'array')
-    source_inputs = executions - logic - flow - execute - array_runs
+    array_rse_runs = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'arrayrse')
+    source_inputs = executions - logic - flow - execute - array_runs - array_rse_runs
     crashes = {f for t in fuzz.values() for f in t['crash_artifacts']}
     ratios = [item['ratio'] for item in rows]
     passed = sum(r <= 1.3 for r in ratios)
@@ -337,6 +355,7 @@ def report():
           branch_coverage=branch, fuzz_executions=executions, fuzz_cpu_hours=cpu, crash_files=len(crashes),
           source_fuzz_executions=source_inputs, logic_fuzz_executions=logic, flow_fuzz_executions=flow,
           execute_fuzz_executions=execute, array_fuzz_executions=array_runs,
+          array_rse_fuzz_executions=array_rse_runs,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
           within_target=passed, cases=len(rows), median_ratio=median,
           boundary_cases=len(boundary), matvec_cases=len(matvec), dot_cases=len(dot), stencil_cases=len(stencil),
@@ -412,8 +431,9 @@ def report():
               f"Source inputs accounted for {source_inputs:,} executions, "
               f"[generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for {logic:,}, "
               f"[generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for {flow:,}, "
-              f"[bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for {execute:,}, and "
-              f"[generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for {array_runs:,}. "
+              f"[bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for {execute:,}, "
+              f"[generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for {array_runs:,}, and "
+              f"[initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for {array_rse_runs:,}. "
               "Execution counts include repeated inputs. "
               f"Unique crash artifacts recorded across the campaigns numbered {len(crashes)}. "
               'Each archived log covers the compiler at that milestone. '
@@ -424,6 +444,11 @@ def report():
               'with the current graph frontend and sanitizer-instrumented interpreter. Those replay '
               'executions are deliberately excluded from the campaign total. '
               '[Replay provenance](verification/array-corpus-replay.json).', '' ,
+              f'The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) '
+              f'contains {rse_files} files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) '
+              f'completed {rse_replays} executions, excluded from the campaign total. '
+              '[Replay provenance](verification/array-rse-corpus-replay.json).', '',
+
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
               f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
@@ -1136,6 +1161,29 @@ def report():
               'policy or add distinct Hyperfine workload identities. '
               '[Raw paired samples](verification/saxpy-array-rse-timing.json.gz) · '
               '[Protocol](../bench/README.md#paired-array-rse-timing).']
+    long=validate_rse_long(
+        json.loads(gzip.decompress((METRICS/'verification/saxpy-array-rse-long.json.gz').read_bytes())),
+        json.loads(gzip.decompress((METRICS/'verification/saxpy-array-rse-timing.json.gz').read_bytes())),ROOT)
+    lines += ['', '## Initialization proof repeat-length sensitivity', '',
+              'Repeat the same eight source controls with 1,048,576 in-process kernel iterations '
+              'instead of 2,048. The compiler/runtime hashes, CPU model, pinned core and LLVM '
+              'version agree with the short control. The source changes only the repeat bound; '
+              'each recompiled arm retains its own native binary hash and complete LLVM/assembly. '
+              'Eight accepted direct runs and every flag-off/on observation passed the full '
+              'numerical oracle; one warmup plus ten balanced adjacent pairs per case. '
+              'No new comparable Hyperfine workload identity is counted.', '',
+              '|Initialization|Repeat a|Repeat b|Identical binaries|Off median (ms)|On median (ms)|Paired on/off median (range)|Scalar fadds off/on|Vector fadds off/on|',
+              '|---|---|---|---|---:|---:|---:|---:|---:|']
+    for (v,a,b),r in long.items():
+        lines.append(f"|{v}|{a}|{b}|{r['same_binary']}|{r['off']*1e3:.3f}|{r['on']*1e3:.3f}|"
+                     f"{r['ratio']:.3f}× ({r['ratio_range'][0]:.3f}–{r['ratio_range'][1]:.3f})|"
+                     f"{r['off_shape']['scalar_fadd']}/{r['on_shape']['scalar_fadd']}|"
+                     f"{len(r['off_shape']['vector_widths'])}/{len(r['on_shape']['vector_widths'])}|")
+    lines += ['', 'The longer control reduces timer resolution concerns, but unchanged-binary controls '
+              'still vary and some changed-binary pairs are adverse. No samples are discarded. '
+              'These are existing short-width kernels on one shared host, not a general profitability rule. '
+              '[Raw longer-repeat observations and code shape](verification/saxpy-array-rse-long.json.gz) · '
+              '[Reproduction](../bench/README.md#repeat-length-sensitivity).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

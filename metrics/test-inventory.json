@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 409,
+  "unique_test_identities": 410,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -20,7 +20,7 @@
     "simd": 9,
     "stencil-fp": 6,
     "tiling": 20,
-    "unit": 90
+    "unit": 91
   },
   "entries": [
     {
@@ -4366,7 +4366,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/execute.cpp#ExecuteArrays.DetectArrayDataChange",
-          "source_sha256": "9350e1f4ea471760a45e8e22228cd321a03e092beda336d2847ae345ab837e3f"
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
         }
       ]
     },
@@ -4377,7 +4377,18 @@
         {
           "category": "unit",
           "evidence": "tests/unit/execute.cpp#ExecuteArrays.IndependentSourceModel",
-          "source_sha256": "9350e1f4ea471760a45e8e22228cd321a03e092beda336d2847ae345ab837e3f"
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
+        }
+      ]
+    },
+    {
+      "id": "unit:ExecuteArrays.InitializationProofOracle",
+      "primary_category": "unit",
+      "observations": [
+        {
+          "category": "unit",
+          "evidence": "tests/unit/execute.cpp#ExecuteArrays.InitializationProofOracle",
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
         }
       ]
     },
@@ -4388,7 +4399,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/execute.cpp#ExecuteGraph.CompareAllPasses",
-          "source_sha256": "9350e1f4ea471760a45e8e22228cd321a03e092beda336d2847ae345ab837e3f"
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
         }
       ]
     },
@@ -4399,7 +4410,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/execute.cpp#ExecuteGraph.DetectSemanticDifferenceInValidGraphs",
-          "source_sha256": "9350e1f4ea471760a45e8e22228cd321a03e092beda336d2847ae345ab837e3f"
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
         }
       ]
     },
@@ -4410,7 +4421,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/execute.cpp#ExecuteGraph.LoopBudgetAndChangingState",
-          "source_sha256": "9350e1f4ea471760a45e8e22228cd321a03e092beda336d2847ae345ab837e3f"
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
         }
       ]
     },
@@ -4421,7 +4432,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/execute.cpp#ExecuteGraph.ShortCircuitAndEarlyReturn",
-          "source_sha256": "9350e1f4ea471760a45e8e22228cd321a03e092beda336d2847ae345ab837e3f"
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
         }
       ]
     },
@@ -4432,7 +4443,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/execute.cpp#ExecuteGraph.TrapsAfterPriorOutput",
-          "source_sha256": "9350e1f4ea471760a45e8e22228cd321a03e092beda336d2847ae345ab837e3f"
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
         }
       ]
     },
@@ -4443,7 +4454,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/execute.cpp#ExecuteGraph.WrappingAndSignedRemainder",
-          "source_sha256": "9350e1f4ea471760a45e8e22228cd321a03e092beda336d2847ae345ab837e3f"
+          "source_sha256": "a40b7f9e5d47c1110fa1ddc3b7a32443620884b285df07c5d5f5f09add194fe2"
         }
       ]
     },
@@ -5198,8 +5209,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "6fc0a8f981c772288b1b6665613b39957be8bceaf838e3904f978f829689b6a8",
-    "release-detail.log": "bae5978212463bc33b35fc1418bdd41d798b6ccac172d7b8055ecdc974fe680b",
-    "matrix.json": "38010751946aeaa8c90e5c0b7fa2057a88bca8f12ecd986c5f0de1eb6a215561"
+    "release.log": "60514efb0abcd55f3659c951010697520941670767a1645714578fbcac7c7b52",
+    "release-detail.log": "0619d174fee52adc7ec82f6b39140af061455e079be35b0d834f31921ee74d68",
+    "matrix.json": "542d9574f3d783b9d2bfb8d58dc386601a1c94283c0b6fd9c2040a549cf486ea"
   }
 }

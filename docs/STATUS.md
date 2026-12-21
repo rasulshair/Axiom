@@ -1351,6 +1351,37 @@ line coverage was 96.44%, branch coverage 91.37%. Local ASan/UBSan
 passed with leak detection disabled. Formatting and static analysis
 passed with zero project diagnostics.
 
+
+## Initialization proof legality and repeat-length sensitivity (December 21 Pacific)
+
+The coverage-guided target independently models complete bit-level output
+for ten legal loop and mutation classes, including signed zero and
+non-exact integer conversion. The [campaign](../metrics/fuzz-arrayrse-20261221T114317Z.json)
+finished 47,567 executions with ASan/UBSan and no crash or sanitizer
+finding (local leak detection off). The same binary replayed all 120
+saved inputs in 121 executions, excluded from campaign totals.
+The archived provenance includes exact compiler base and source/binary
+hashes. Campaign accounting and corrupt-replay checks passed.
+
+The longer paired control reused the same short-width inputs with
+1,048,576 kernel repetitions rather than 2,048. All eight accepted
+reference executions and 176 flag-off/on observations (16 warmups and
+160 measured) passed full output verification. Median paired on/off
+ratios in the five changed-binary arms were 0.462–0.481 for constant
+initialization and 0.251–0.277 for runtime initialization repeating b.
+Identical-binary controls had medians 1.008–1.074; an adverse changed
+constant pair was 1.210 and the identified identical controls still
+varied. Preserve all observations: this is isolated evidence, no
+automatic policy or additional Hyperfine identity. [Raw data and
+code shape](../metrics/verification/saxpy-array-rse-long.json.gz).
+All 136 CTest groups passed in each of the five [verification
+configurations](../metrics/verification/matrix.json) and coverage
+build; source line coverage 96.44%, branch coverage 91.41%.
+Local ASan/UBSan passed with leak detection disabled. Formatting,
+static analysis and a clean test-disabled first run/relocated
+install/viewer inspection passed. The source digest in the campaign
+record matches every integrated compiler and fuzz input file.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1371,20 +1402,26 @@ was merged at [4eab3e6](https://github.com/rasulshair/Axiom/commit/4eab3e60cc583
 with exact matching tree and four successful main CI jobs.
 The [restricted proof](https://github.com/rasulshair/Axiom/commit/dff52eea3075432652a7cc913c8e382dde0a90a7) was published to development and [PR #11](https://github.com/rasulshair/Axiom/pull/11) passed all eight exact-head CI jobs and was squash merged at
 [b1e4280](https://github.com/rasulshair/Axiom/commit/b1e42809f25382aef0ecadf9fa80c2b664a294c7)
-with matching source tree. Post-merge CI pending.
+with matching source tree and all four post-merge CI jobs successful.
 The [paired evaluation](https://github.com/rasulshair/Axiom/commit/8ab50b1f3cb9bc95e3cc00891998c0ee7cae592b)
 was published to development with matching verified tree and
-[PR #12](https://github.com/rasulshair/Axiom/pull/12) opened; exact-head CI pending.
-The extended targets remain open: 409 selected test identities are documented toward the 1,000 distinct
-meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
+[PR #12](https://github.com/rasulshair/Axiom/pull/12) opened.
+The [launcher proof example](https://github.com/rasulshair/Axiom/commit/81b7fa7aae4863c9db96540acf075ab3b3befe86)
+was published to development; PR #12 now tracks the updated exact head.
+The earlier evaluation head was not merged while checks were pending.
+The extended targets remain open: 410 selected test identities are documented toward the 1,000 distinct
+meaningful-test goal; the target is not established, ten distinct campaigns total 19,572,144 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: run coverage-guided legality exploration of the restricted proof,
-comparing each generated graph against an independent full bit trace.
-Keep the default unchanged.
+Keep all experimental paths opt-in. Next: integrate five independently
+checked wrap-add/subtract/multiply and trapping remainder counterexamples
+into the initialization proof oracle; add evaluator budget exhaustion and
+check exact native/bit-level comparisons and proof refusal. Coverage shows the arithmetic overflow fallback branches are
+not yet exercised; this is a verification gap, not a confirmed miscompile.
+Keep the default route unchanged before evaluating broader numerical kernels.
 Extend verification only when a proven legality or profitability gap requires it. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.

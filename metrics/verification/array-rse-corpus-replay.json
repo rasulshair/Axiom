@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "campaign": "arrayrse-20261221T114317Z",
+  "compiler_revision": "8ab50b1f3cb9bc95e3cc00891998c0ee7cae592b",
+  "binary_sha256": "19dd37083f53a2ce85c514d65e8ef60662db2bc62bad0f30ce112fdaee37e359",
+  "archive_sha256": "74ad56eb8f2467dbb76d45e0f9e540eb7dcf74236b81afbf76fa1791809fe99d",
+  "log_sha256": "e56151fb72f083cb6ccd407ee0521bd354e28e7d3cf5c2d2926fe1fdd713f4cb",
+  "command": [
+    "build/fuzz/fuzz_arrayrse",
+    "build/arrayrse-corpus-replay",
+    "-runs=0",
+    "-max_len=8",
+    "-timeout=10",
+    "-print_final_stats=1"
+  ],
+  "returncode": 0,
+  "corpus_files": 120,
+  "executions": 121,
+  "asan": "detect_leaks=0:halt_on_error=1",
+  "ubsan": "halt_on_error=1:print_stacktrace=1",
+  "included_in_campaign_totals": false
+}

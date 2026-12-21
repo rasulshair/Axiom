@@ -2,6 +2,10 @@
 
 ## Unreleased · December 21, 2026
 
+- Explore initialization-store legality with a sanitizer-instrumented
+  independent bit-level oracle, archive/replay the corpus, and validate
+  longer-repeat timing controls with all adverse observations retained.
+
 - Expose the explicit array initialization-store proof in the quick-start
   graph and native commands; include an editable numerical calibration
   regression with retained bounds checks.

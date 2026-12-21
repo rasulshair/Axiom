@@ -6,6 +6,7 @@
 |Dead-code elimination|Handwritten in [opt.cpp](../src/opt/opt.cpp)|Compare --dce with --no-dce on unused bindings, returns and constant branches.|
 |Scalar constant propagation|Handwritten in [constants.cpp](../src/ir/constants.cpp)|Compare `--dump-ir` with and without `--ir-cprop`. Use `--via-ir` for native code. See the [experiment](../bench/README.md#cross-block-constant-comparison).|
 |Scalar dead store elimination|Handwritten in [liveness.cpp](../src/ir/liveness.cpp)|Compare `--dump-ir` with and without `--ir-dse`. Native use requires `--via-ir`. See the [experiment](../bench/README.md#scalar-dead-store-comparison).|
+|Redundant local initialization stores|Handwritten in [array_rse.cpp](../src/ir/array_rse.cpp)|Compare graph inspection with and without `--ir-array-rse`. Native use requires `--via-ir`; parallel-worker composition is rejected. [Proof and repeat controls](../metrics/RESULTS.md#initialization-proof-repeat-length-sensitivity).|
 |Array alias reasoning|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|Inspect parameter attributes with --emit-llvm and the [alias test](../tests/lit/irgen/noalias.ax).|
 |Bounds checks|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|Compare the checked IR with --unchecked at O2 or O3.|
 |Loop hints|Handwritten in [lower.cpp](../src/irgen/lower.cpp)|The compiler can attach vectorization metadata to counted loops that store per index.|
@@ -31,3 +32,14 @@ width and any runtime overlap checks. The graph adds no forced-loop hints.
 The [paired timings](../metrics/RESULTS.md#paired-alias-proof-runtime) and
 [hot kernel evidence](../metrics/RESULTS.md#hot-kernel-code-generation)
 preserve both improvements and regressions. The accepted path remains unchanged.
+
+The restricted initialization-store proof is an Axiom graph transformation,
+not an LLVM memory optimization. Its verifier and proof remove only an
+identical-value store following a canonical nonempty constant initialization
+loop in owned rank-one storage; the checked index and scalar computations
+remain. Unknown writes and differing signed-zero values are conservative
+counterexamples. LLVM may then emit a different vector shape when the
+explicit SLP policy is selected. The [matched repeat controls](../metrics/RESULTS.md#initialization-proof-repeat-length-sensitivity)
+separate the Axiom store removal from the LLVM vectorization decision and
+retain both improved and adverse measurements. Neither is automatically
+enabled by these results.

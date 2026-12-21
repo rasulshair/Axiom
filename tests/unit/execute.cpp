@@ -1,4 +1,5 @@
 #include "../fuzz/array_oracle.hpp"
+#include "../fuzz/arrayrse_oracle.hpp"
 #include <gtest/gtest.h>
 using namespace ax;
 namespace {
@@ -83,5 +84,11 @@ TEST(ExecuteArrays, DetectArrayDataChange) {
   Diagnostics d;
   ASSERT_TRUE(ir::verify(graph, d));
   EXPECT_NE(execute(graph), expected);
+}
+TEST(ExecuteArrays, InitializationProofOracle) {
+  for (uint8_t mode = 0; mode < 10; ++mode)
+    for (uint8_t sign = 0; sign < 2; ++sign)
+      checkArrayRSE(std::array<uint8_t, 8>{5, mode, 1, 4, 2, 3, 120, sign});
+  checkArrayRSE({});
 }
 } // namespace

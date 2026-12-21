@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from collect_metrics import fuzz_campaigns
+from collect_metrics import fuzz_campaigns, validate_array_replay
 
 
 class Campaigns(unittest.TestCase):
@@ -43,6 +43,44 @@ class Campaigns(unittest.TestCase):
 
     def test_array_inputs(self):
         self.check_generated('fuzz-array-20261217T112106Z', 16)
+
+    def test_array_rse_inputs(self):
+        records = sorted((ROOT / 'metrics').glob('fuzz-arrayrse-*.json'))
+        self.assertTrue(records, 'missing initialization-store campaign')
+        path = records[-1]
+        self.check_generated(path.stem, 8)
+        copy = self.folder / path.name
+        actual = json.loads(path.read_text())
+        for field in ('seeds', 'source_sha256', 'compiler_revision', 'binary_sha256'):
+            with self.subTest(field=field):
+                run = deepcopy(actual)
+                if field == 'seeds':
+                    run[field]['seed-0'] = '00'
+                elif field == 'source_sha256':
+                    del run[field]['src/ir/array_rse.cpp']
+                else:
+                    run[field] = 'bad'
+                copy.write_text(json.dumps(run))
+                with self.assertRaisesRegex(ValueError, 'inconsistent'):
+                    fuzz_campaigns(self.folder)
+
+    def test_initialization_proof_replay(self):
+        folder = ROOT / 'metrics' / 'verification'
+        record = json.loads((folder / 'array-rse-corpus-replay.json').read_text())
+        campaign = json.loads((ROOT / 'metrics' / ('fuzz-' + record['campaign'] + '.json')).read_text())
+        archive = (folder / 'array-rse-corpus.tar.gz').read_bytes()
+        log = gzip.decompress((folder / 'array-rse-corpus-replay.log.gz').read_bytes())
+        self.assertEqual(validate_array_replay(campaign, record, archive, log, kind='arrayrse'),
+                         (record['corpus_files'], record['executions']))
+        for field, value in (('included_in_campaign_totals', True),
+                             ('binary_sha256', '0' * 64), ('executions', record['executions'] + 1)):
+            with self.subTest(field=field):
+                modified = deepcopy(record)
+                modified[field] = value
+                with self.assertRaises(ValueError):
+                    validate_array_replay(campaign, modified, archive, log, kind='arrayrse')
+        with self.assertRaises(ValueError):
+            validate_array_replay(campaign, record, archive + b'x', log, kind='arrayrse')
 
     def check_generated(self, name, limit):
         path = self.folder / (name + '.json')
