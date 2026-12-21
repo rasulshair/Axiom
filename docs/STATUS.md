@@ -1223,6 +1223,28 @@ local leak detection disabled after the interrupted ASan stage was rerun;
 coverage remained 96.57% source lines and 92.74% branches. Formatting,
 static analysis and fresh clean test-disabled launcher/viewer smoke passed.
 
+## Quick-start source-located optimization inspection (December 21 Pacific)
+
+The shell launcher previously rejected the compiler's `--remarks` option,
+forcing a separate build or the local viewer for source-located inspection.
+The new flag is accepted only for `ir` and `asm` at O1–O3, including the
+default O2, on direct and graph routes. It leaves emitted IR/assembly on
+stdout and sends diagnostic remarks to stderr. The driver regressions
+exercise both routes, default/O1, duplicate options, incompatible modes,
+O0 rejection, all valid graph inspection flags and a source path with
+spaces. The pre-change launcher failed the new regression; the corrected
+launcher passed. This changes no language behavior or native default.
+
+```sh
+./axiom ir bench/kernels/saxpy.ax --via-ir -O3 --remarks
+```
+
+The [fresh test-disabled quickstart](../metrics/verification/launcher-remarks-quickstart.log)
+passed actual source-located inspection, editable examples, checked
+diagnostics and relocated installation on the supported LLVM 18 Linux
+toolchain; the real loopback viewer smoke also passed. No independent user
+report or adoption evidence is recorded. All five integrated configurations and the coverage build passed 125 groups each. ASan/UBSan passed (local leak detection disabled); source line coverage was 96.57%, branch coverage 92.74%. Formatting and static analysis passed.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1232,7 +1254,8 @@ with exact verified tree equality and four successful main CI jobs.
 The matched source-location study at [299167c](https://github.com/rasulshair/Axiom/commit/299167cb6b215d9ea0a1c6fbe09edf4c10218942)
 passed all eight exact-head CI checks and [PR #8](https://github.com/rasulshair/Axiom/pull/8)
 was merged at [312911a](https://github.com/rasulshair/Axiom/commit/312911a8ba1bbc47b0c05d26e4bfec6fcac46793)
-with verified matching tree. The padding experiment is subsequent.
+with verified matching tree. The [padding experiment](https://github.com/rasulshair/Axiom/commit/c59e935d471be79b91f15ef106aaf4e26a82c2e2)
+was published to development; its PR #9 was opened for exact-head CI.
 The extended targets remain open: 367 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
@@ -1240,10 +1263,9 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: expose source-located remarks in
-the quick-start launcher and test the supported inspection workflow. Then
-inspect initialization/data-flow differences that prevent full-width packing
-in the padding experiment before considering any policy change. Preserve ordered
+Keep all experimental paths opt-in. Next: integrate and replay the same-value
+array-store controls, then investigate which initialization/data-flow
+conditions prevent full-width packing before considering any policy change. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.
 Do not choose an automatic SLP or unroll policy without reproducible

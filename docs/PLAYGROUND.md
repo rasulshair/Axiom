@@ -131,6 +131,16 @@ in their provenance files. No independent user adoption has been established.
 
 ### Inspect optimization remarks
 
+The same source-located compiler diagnostics are available without starting
+the viewer. From the quick-start checkout:
+
+```sh
+./axiom ir bench/kernels/saxpy.ax --via-ir -O3 --remarks > saxpy.ll 2> remarks.txt
+```
+
+The emitted IR is unchanged by enabling remarks. Use `asm` in place of
+`ir` to inspect native assembly; diagnostics remain on stderr.
+
 Generate the repeated SAXPY example:
 
 ```sh
