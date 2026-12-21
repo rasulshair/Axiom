@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased · December 20, 2026
+## Unreleased · December 21, 2026
+
+- Compare physical storage and active padding on the same logical SAXPY length with interleaved native samples and complete numerical oracles. Preserve negative results and keep SLP opt-in.
 
 - Trace the short SAXPY regression using source-located vectorization remarks and exact replay of previously timed native binaries.
 
