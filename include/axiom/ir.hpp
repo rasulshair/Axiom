@@ -76,11 +76,11 @@ bool verify(const Function &fn, Diagnostics &d);
 bool verify(const Graphs &program, Diagnostics &d);
 /// Lower a type-checked scalar function, returning a locally verified graph.
 std::optional<Function> lower(const ax::Function &source, Diagnostics &d, bool dse = false,
-                              bool cprop = false);
+                              bool cprop = false, bool arrayRSE = false);
 /// Lower and verify all functions, including cross-function call signatures.
 std::optional<Graphs> lower(const ax::Program &source, Diagnostics &d, bool dse = false,
-                            bool cprop = false);
+                            bool cprop = false, bool arrayRSE = false);
 /// Print an analyzed program only if all functions lower and verify successfully.
 void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse = false,
-          bool cprop = false);
+          bool cprop = false, bool arrayRSE = false);
 } // namespace ax::ir

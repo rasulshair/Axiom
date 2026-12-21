@@ -608,3 +608,22 @@ The current browser recorder also runs
 it checks actual source navigation and exact output instead of relying on
 visual mockups. A successful clean test-disabled smoke record includes
 the located SAXPY kernel and initializer through the loopback endpoint.
+
+## Experimental initialization-store elimination
+
+Inspect or enable the independent graph pass explicitly with the low-level
+compiler; the launcher, viewer and default compiler route are unchanged.
+
+```sh
+build/release/axc your-program.ax --dump-ir --ir-array-rse
+build/release/axc your-program.ax --via-ir --ir-array-rse -O3 -o /tmp/axiom-rse
+ctest --test-dir build/release -R 'ArrayRSE|ir_array_rse|array_rse_evidence' --output-on-failure
+python3 tests/ir_array_rse.py build/release/axc \
+  --reference /path/to/accepted/build/release/axc --record /tmp/array-rse-paths.json
+```
+
+Use an unused output path and the accepted revision listed in the
+specification for the reference. The native suite checks independent
+expected output/status/diagnostics and verifies store removal counts and
+retained index checks. The pass refuses parallel-worker composition.
+Static shape observations do not establish run-time profitability.

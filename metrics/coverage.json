@@ -158,10 +158,10 @@
           "filename": "src/driver/main.cpp",
           "summary": {
             "branches": {
-              "count": 204,
-              "covered": 192,
+              "count": 220,
+              "covered": 208,
               "notcovered": 12,
-              "percent": 94.11764705882352
+              "percent": 94.54545454545455
             },
             "functions": {
               "count": 5,
@@ -174,9 +174,9 @@
               "percent": 100
             },
             "lines": {
-              "count": 216,
-              "covered": 215,
-              "percent": 99.53703703703704
+              "count": 226,
+              "covered": 225,
+              "percent": 99.5575221238938
             },
             "mcdc": {
               "count": 0,
@@ -185,10 +185,48 @@
               "percent": 0
             },
             "regions": {
-              "count": 270,
-              "covered": 265,
+              "count": 291,
+              "covered": 286,
               "notcovered": 5,
-              "percent": 98.14814814814815
+              "percent": 98.28178694158075
+            }
+          }
+        },
+        {
+          "filename": "src/ir/array_rse.cpp",
+          "summary": {
+            "branches": {
+              "count": 272,
+              "covered": 207,
+              "notcovered": 65,
+              "percent": 76.10294117647058
+            },
+            "functions": {
+              "count": 11,
+              "covered": 11,
+              "percent": 100
+            },
+            "instantiations": {
+              "count": 11,
+              "covered": 11,
+              "percent": 100
+            },
+            "lines": {
+              "count": 222,
+              "covered": 210,
+              "percent": 94.5945945945946
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0
+            },
+            "regions": {
+              "count": 312,
+              "covered": 298,
+              "notcovered": 14,
+              "percent": 95.51282051282051
             }
           }
         },
@@ -234,10 +272,10 @@
           "filename": "src/ir/ir.cpp",
           "summary": {
             "branches": {
-              "count": 768,
-              "covered": 687,
-              "notcovered": 81,
-              "percent": 89.453125
+              "count": 780,
+              "covered": 694,
+              "notcovered": 86,
+              "percent": 88.97435897435896
             },
             "functions": {
               "count": 35,
@@ -250,9 +288,9 @@
               "percent": 100
             },
             "lines": {
-              "count": 714,
-              "covered": 679,
-              "percent": 95.09803921568627
+              "count": 722,
+              "covered": 685,
+              "percent": 94.87534626038781
             },
             "mcdc": {
               "count": 0,
@@ -261,10 +299,10 @@
               "percent": 0
             },
             "regions": {
-              "count": 830,
-              "covered": 797,
-              "notcovered": 33,
-              "percent": 96.02409638554217
+              "count": 843,
+              "covered": 807,
+              "notcovered": 36,
+              "percent": 95.72953736654804
             }
           }
         },
@@ -349,9 +387,9 @@
           "summary": {
             "branches": {
               "count": 476,
-              "covered": 462,
-              "notcovered": 14,
-              "percent": 97.05882352941177
+              "covered": 463,
+              "notcovered": 13,
+              "percent": 97.26890756302521
             },
             "functions": {
               "count": 42,
@@ -537,25 +575,25 @@
       ],
       "totals": {
         "branches": {
-          "count": 2574,
-          "covered": 2387,
-          "notcovered": 187,
-          "percent": 92.73504273504274
+          "count": 2874,
+          "covered": 2618,
+          "notcovered": 256,
+          "percent": 91.09255393180237
         },
         "functions": {
-          "count": 177,
-          "covered": 177,
+          "count": 188,
+          "covered": 188,
           "percent": 100
         },
         "instantiations": {
-          "count": 178,
-          "covered": 178,
+          "count": 189,
+          "covered": 189,
           "percent": 100
         },
         "lines": {
-          "count": 3240,
-          "covered": 3129,
-          "percent": 96.57407407407408
+          "count": 3480,
+          "covered": 3355,
+          "percent": 96.4080459770115
         },
         "mcdc": {
           "count": 0,
@@ -564,10 +602,10 @@
           "percent": 0
         },
         "regions": {
-          "count": 2921,
-          "covered": 2841,
-          "notcovered": 80,
-          "percent": 97.26121191372818
+          "count": 3267,
+          "covered": 3170,
+          "notcovered": 97,
+          "percent": 97.03091521273339
         }
       }
     }

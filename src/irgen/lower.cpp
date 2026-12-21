@@ -770,7 +770,7 @@ public:
   bool run(const Program &p, Diagnostics &d) {
     std::optional<ir::Graphs> graphs;
     if (opts.viaIR) {
-      graphs = ir::lower(p, d, opts.irDSE, opts.irCProp);
+      graphs = ir::lower(p, d, opts.irDSE, opts.irCProp, opts.irArrayRSE);
       if (!graphs)
         return false;
       if (opts.parallelWorkers > 1) {

@@ -56,7 +56,11 @@ struct Driver {
         dump = a;
       else if (a == "--ir-dse")
         opts.irDSE = true;
-      else if (a == "--ir-cprop")
+      else if (a == "--ir-array-rse") {
+        if (opts.irArrayRSE)
+          throw std::invalid_argument("duplicate --ir-array-rse");
+        opts.irArrayRSE = true;
+      } else if (a == "--ir-cprop")
         opts.irCProp = true;
       else if (a == "--via-ir")
         opts.viaIR = true;
@@ -97,6 +101,12 @@ struct Driver {
     if (opts.irCProp && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
       throw std::invalid_argument(
           "--ir-cprop requires --dump-ir or native compilation with --via-ir");
+    if (opts.irArrayRSE && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
+      throw std::invalid_argument(
+          "--ir-array-rse requires --dump-ir or native compilation with --via-ir");
+    if (opts.irArrayRSE && opts.parallelWorkers)
+      throw std::invalid_argument(
+          "--ir-array-rse cannot be combined with --parallel-workers");
     if (opts.parallelWorkers && (!opts.viaIR || check || !dump.empty()))
       throw std::invalid_argument(
           "--parallel-workers requires native compilation with --via-ir");
@@ -171,7 +181,7 @@ struct Driver {
       return d.failed() ? error() : 0;
     }
     if (dump == "--dump-ir") {
-      ax::ir::dump(std::cout, p, d, opts.irDSE, opts.irCProp);
+      ax::ir::dump(std::cout, p, d, opts.irDSE, opts.irCProp, opts.irArrayRSE);
       return d.failed() ? error() : 0;
     }
     if (dump == "--dump-typed") {
@@ -213,7 +223,7 @@ int main(int argc, char **argv) {
                    "--parallel-workers N with --via-ir (experimental, 1..32)\n  "
                    "--ir-unroll=none|late with --via-ir and -O1..3 (experimental)\n  "
                    "--ir-slp with --via-ir and -O2..3 (experimental)\n  "
-                   "--ir-dse | --ir-cprop with --via-ir or --dump-ir\n  "
+                   "--ir-dse | --ir-cprop | --ir-array-rse with --via-ir or --dump-ir\n  "
                    "--dump-opt | "
                    "--[no-]fold | "
                    "--[no-]dce\n  --emit-llvm | --emit-asm | "

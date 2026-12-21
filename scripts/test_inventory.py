@@ -13,7 +13,7 @@ from collections import Counter
 # invalid non-whitespace characters; do not concatenate adjacent tokens.
 TOKEN = re.compile(r'//[^\n]*|[A-Za-z_][A-Za-z0-9_]*|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]*)?|->|\.\.|==|!=|<=|>=|&&|\|\||[^ \n\t\r]')
 PASS_LINE = re.compile(r'^\s*\d+/\d+ Test\s*#\s*\d+:\s+(\S+)\s+\.+\s+Passed\s+', re.M)
-PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks','matvec-fp','stencil-fp')
+PRIORITY = ('unit','golden','negative','example','scalar','constant','call','builtin','procedure','array','alias','parallel-generated','simd','tiling','row-blocks','matvec-fp','stencil-fp','array-rse')
 UNIT = re.compile(r'\bTEST\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)')
 
 
@@ -207,6 +207,15 @@ def _inventory(root):
         inv.axiom('stencil-fp',stencil_fp_source(h,w,pattern,steps),
                   f'metrics/verification/stencil-fp.json#{h}x{w}-{pattern}-{steps}',
                   json.dumps(row['expected'],separators=(',',':')))
+    from array_rse_evidence import validate_paths as validate_array_rse
+    from ir_array_rse import cases as array_rse_cases
+    count,_=validate_array_rse(json.loads((verification/'array-rse-paths.json').read_text()),root)
+    generated=list(array_rse_cases())
+    need(count==len(generated) and 'ir_array_rse' in groups,'array RSE identity inventory')
+    for name,src,_,answer in generated:
+        need(re.search(rf'(?m)^PASS {re.escape(name)}$',detail),'unverified array RSE case '+name)
+        inv.axiom('array-rse',src,'metrics/verification/array-rse-paths.json#'+name,
+                  json.dumps(answer,separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}
