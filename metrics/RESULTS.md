@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 125 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 126 CTest entries. The release configuration ran 384 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -110,15 +110,15 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,631 C++ code lines across src/ and include/. Tests have 6814 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,631 C++ code lines across src/ and include/. Tests have 6869 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|3096|
+|bench|3193|
 |include|233|
 |playground|623|
 |runtime|200|
-|scripts|3919|
+|scripts|3997|
 |src/ast|36|
 |src/backend|265|
 |src/diag|21|
@@ -129,7 +129,7 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|6814|
+|tests|6869|
 
 ## Compilation
 
@@ -1229,3 +1229,36 @@ The existing length-31 workload holds logical outputs and repeats fixed. Compact
 |runtime|active|slp|9.229|8.172–12.349|1.894|256|16 (16)|
 
 The source-level control is not a general legality or profitability rule: the additional active lane changes physical work, and arbitrary input values, signed zeros, aliases and bounds can make a transformation invalid. Large outliers remain in the raw samples. The Axiom compiler’s default is unchanged. [Raw evidence](verification/saxpy-padding-control.json.gz) · [Protocol](../bench/README.md#logical-length-31-with-a-physical-padding-lane) · [Archive checks](../tests/saxpy_padding_checks.py).
+
+## Same-value initialization store control
+
+Eight generated programs repeat neither, either, or both known same-value local array writes after uniform physical length-32 initialization. Both constant and runtime initialization use the same full logical oracle, including the natural final guard and checked zero bias. All 48 complete outputs (accepted direct and five current routes per program) passed. The typed graph retains each explicit store before and after the scalar passes, and checked O0 LLVM retains the corresponding explicit element addresses. This record includes no new timing comparison or workload identities; counts are static, whole-module LLVM IR.
+
+|Initialization|Repeat a|Repeat b|Route|Array stores in graph|Explicit index-31 addresses|Scalar fadds|Vector fadds (widths)|
+|---|---|---|---|---:|---:|---:|---|
+|constant|False|False|slp|3|0|0|64 (32)|
+|constant|False|False|late|3|0|0|64 (8)|
+|constant|False|False|slp-late|3|0|0|64 (8)|
+|constant|False|True|slp|4|1|208|16 (16)|
+|constant|False|True|late|4|1|0|64 (8)|
+|constant|False|True|slp-late|4|1|0|64 (8)|
+|constant|True|False|slp|4|1|208|16 (16)|
+|constant|True|False|late|4|1|0|64 (8)|
+|constant|True|False|slp-late|4|1|0|64 (8)|
+|constant|True|True|slp|5|2|208|16 (16)|
+|constant|True|True|late|5|2|0|64 (8)|
+|constant|True|True|slp-late|5|2|0|64 (8)|
+|runtime|False|False|slp|3|0|0|64 (32)|
+|runtime|False|False|late|3|0|0|64 (8)|
+|runtime|False|False|slp-late|3|0|0|64 (8)|
+|runtime|False|True|slp|4|1|256|16 (16)|
+|runtime|False|True|late|4|1|0|64 (8)|
+|runtime|False|True|slp-late|4|1|0|64 (8)|
+|runtime|True|False|slp|4|1|0|64 (32)|
+|runtime|True|False|late|4|1|0|64 (8)|
+|runtime|True|False|slp-late|4|1|0|64 (8)|
+|runtime|True|True|slp|5|2|256|16 (16)|
+|runtime|True|True|late|5|2|0|64 (8)|
+|runtime|True|True|slp-late|5|2|0|64 (8)|
+
+These source-controlled writes are redundant only under the explicit local initialization and bounds conditions. Late loop scheduling restores a different code shape, not a measured speedup. The default policy remains unchanged. [Raw evidence](verification/saxpy-redundant-store.json.gz) · [Protocol](../bench/README.md#isolate-same-value-initialization-stores) · [Archive checks](../tests/saxpy_store_checks.py).

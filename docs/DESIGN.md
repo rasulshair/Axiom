@@ -473,3 +473,24 @@ not an emitted debugging ABI, and missing remarks or locations do not
 prove that a loop was not optimized. The exact artifact comparisons and
 native output checks are recorded in
 [remarks-locations.json](../metrics/verification/remarks-locations.json).
+
+## Same-value array writes and optimization ownership
+
+The [controlled source study](../bench/README.md#isolate-same-value-initialization-stores)
+uses separate known local arrays, fixed in-bounds addresses, and exact
+same-value initializers. Optional redundant writes remain array stores
+in Axiom's typed graph before and after its scalar propagation and dead
+store passes. This is expected: those passes track scalar slots rather
+than proving array element values across induction-variable loops.
+Checked O0 LLVM retains the explicit element addresses.
+
+In the recorded host/toolchain, a redundant write can prevent large SLP
+packs even though all numerical outputs are identical. Deferring loop
+unrolling restores width-8 loop-vectorized code shape in the tested
+controls, but static counts neither establish execution cost nor authorize
+automatic schedule selection. Removing arbitrary array writes would
+require proofs of exact prior value on every path, in-bounds execution,
+absence of intervening aliasing or observable effects, and preservation
+of operand evaluation and traps. Keep the verified scalar passes and
+native default unchanged until that analysis and its counterexamples
+are independently validated.

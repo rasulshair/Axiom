@@ -2,6 +2,8 @@
 
 ## Unreleased · December 21, 2026
 
+- Isolate same-value initialization stores in the short SAXPY regression, comparing five native routes with full numerical oracles and preserving static code-shape evidence.
+
 - Expose source-located optimization remarks through the quick-start IR and assembly launcher without changing emitted artifacts.
 
 - Compare physical storage and active padding on the same logical SAXPY length with interleaved native samples and complete numerical oracles. Preserve negative results and keep SLP opt-in.

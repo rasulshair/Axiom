@@ -1245,6 +1245,38 @@ diagnostics and relocated installation on the supported LLVM 18 Linux
 toolchain; the real loopback viewer smoke also passed. No independent user
 report or adoption evidence is recorded. All five integrated configurations and the coverage build passed 125 groups each. ASan/UBSan passed (local leak detection disabled); source line coverage was 96.57%, branch coverage 92.74%. Formatting and static analysis passed.
 
+## Same-value array-store sensitivity (December 21 Pacific)
+
+The factorial control repeats neither, either or both of two element-31
+initialization assignments after uniform physical length-32 initialization
+with the existing formulas. Each is a same-value, in-bounds local store
+in these particular programs. Constant and runtime initialization each
+exercise four variants. All 48 full numerical outputs from the accepted
+direct compiler and five current native routes passed independently. The
+typed graph before/after scalar passes retains three base array stores
+plus the explicit repeated assignments, and checked O0 LLVM retains one
+explicit index-31 address per repetition.
+
+With no repetitions, SLP emits zero scalar fadds and 64 width-32 vector
+fadds. Constant initialization with either repetition emits 208 scalar
+and 16 width-16 vector fadds. Runtime initialization with only the repeated
+`a` write keeps the full packs; repeating `b` alone or both emits 256
+scalar and 16 width-16 vector fadds. Late and SLP-late each emit zero scalar
+and 64 width-8 vector fadds across all eight sources. These are static
+counts, not timing comparisons. No new workload identity or automatic
+optimization policy is justified. Raw artifacts and checked report:
+[archive](../metrics/verification/saxpy-redundant-store.json.gz),
+[generator](../bench/saxpy_store_study.py),
+[evidence tests](../tests/saxpy_store_checks.py).
+Eight focused archive checks passed. All five integrated build configurations
+and the coverage build passed 126 groups each; sanitizer checks used local
+leak detection disabled. Coverage remained 96.57% lines and 92.74% branches;
+formatting, static analysis, and clean test-disabled launcher/viewer smoke
+passed. Replay with the exact compiler/reference/runtime hashes matched all
+48 executable hashes, numerical outputs (excluding elapsed field), graph,
+assembly, and remarks; textual LLVM IR differed only in temporary source
+path spelling. No timing comparisons were made.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1255,7 +1287,10 @@ The matched source-location study at [299167c](https://github.com/rasulshair/Axi
 passed all eight exact-head CI checks and [PR #8](https://github.com/rasulshair/Axiom/pull/8)
 was merged at [312911a](https://github.com/rasulshair/Axiom/commit/312911a8ba1bbc47b0c05d26e4bfec6fcac46793)
 with verified matching tree. The [padding experiment](https://github.com/rasulshair/Axiom/commit/c59e935d471be79b91f15ef106aaf4e26a82c2e2)
-was published to development; its PR #9 was opened for exact-head CI.
+and the [launcher update](https://github.com/rasulshair/Axiom/commit/87b4cb1bf26aafe17f8502de6fb5b96b0e5ff8f8)
+passed all eight exact-head CI checks and [PR #9](https://github.com/rasulshair/Axiom/pull/9)
+was merged at [e121a8d](https://github.com/rasulshair/Axiom/commit/e121a8dcfa7c2cd8e97c35171f84c099012dc503)
+with exact matching tree. Post-merge CI is not yet confirmed.
 The extended targets remain open: 367 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
@@ -1263,9 +1298,11 @@ The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: integrate and replay the same-value
-array-store controls, then investigate which initialization/data-flow
-conditions prevent full-width packing before considering any policy change. Preserve ordered
+Keep all experimental paths opt-in. Next: investigate a conservative proof of same-value array stores across
+constant-bound initialization loops, with counterexamples covering prior
+values, aliases, bounds and operand evaluation. Do not remove array stores
+without establishing those conditions; do not infer a speedup from the static
+shape or change the default policy. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.
 Do not choose an automatic SLP or unroll policy without reproducible

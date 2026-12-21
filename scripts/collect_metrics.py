@@ -48,6 +48,7 @@ from saxpy_runtime_evidence import validate as validate_saxpy_runtime
 from remarks_evidence import validate as validate_remarks
 from saxpy_location_evidence import validate as validate_saxpy_locations
 from saxpy_padding_evidence import validate as validate_saxpy_padding
+from saxpy_store_evidence import validate as validate_saxpy_stores
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -1047,6 +1048,31 @@ def report():
               '[Raw evidence](verification/saxpy-padding-control.json.gz) · '
               '[Protocol](../bench/README.md#logical-length-31-with-a-physical-padding-lane) · '
               '[Archive checks](../tests/saxpy_padding_checks.py).']
+    stores = validate_saxpy_stores(
+        json.loads(gzip.decompress((METRICS / 'verification/saxpy-redundant-store.json.gz').read_bytes())), ROOT)
+    lines += ['', '## Same-value initialization store control', '',
+              'Eight generated programs repeat neither, either, or both known same-value local array writes '
+              'after uniform physical length-32 initialization. Both constant and runtime initialization '
+              'use the same full logical oracle, including the natural final guard and checked zero bias. '
+              'All 48 complete outputs (accepted direct and five current routes per program) passed. '
+              'The typed graph retains each explicit store before and after the scalar passes, and '
+              'checked O0 LLVM retains the corresponding explicit element addresses. This record includes '
+              'no new timing comparison or workload identities; counts are static, whole-module LLVM IR.', '',
+              '|Initialization|Repeat a|Repeat b|Route|Array stores in graph|Explicit index-31 addresses|Scalar fadds|Vector fadds (widths)|',
+              '|---|---|---|---|---:|---:|---:|---|']
+    for row in stores:
+        if row['mode'] not in ('slp','late','slp-late'):
+            continue
+        widths = row['vector_widths']
+        width_text = ', '.join(str(w) for w in sorted(set(widths))) or 'none'
+        lines.append(f"|{row['variant']}|{row['a_store']}|{row['b_store']}|{row['mode']}|"
+                     f"{row['array_stores']}|{row['explicit_o0_gep']}|{row['scalar_fadd']}|{len(widths)} ({width_text})|")
+    lines += ['', 'These source-controlled writes are redundant only under the explicit local initialization '
+              'and bounds conditions. Late loop scheduling restores a different code shape, not a measured '
+              'speedup. The default policy remains unchanged. '
+              '[Raw evidence](verification/saxpy-redundant-store.json.gz) · '
+              '[Protocol](../bench/README.md#isolate-same-value-initialization-stores) · '
+              '[Archive checks](../tests/saxpy_store_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'
