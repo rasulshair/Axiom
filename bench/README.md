@@ -689,3 +689,30 @@ cohort and do not add benchmark identities. Module-wide instruction
 counts are static, not a dynamic profile. Compare the three arms within
 the same initialization variant, interpret sample spread, and do not
 infer an automatic profitability policy.
+
+### Isolate same-value initialization stores
+
+Starting from the physical length-32 control, initialize all 32 elements
+in the same loop. The existing formulas yield `a[31] = bias` and
+`b[31] = -1`. A factorial control optionally repeats either assignment,
+both or neither. Thus the logical length-31 outputs, natural final guard
+and checked zero bias are identical across all eight sources. With the
+accepted direct compiler, current direct compiler, graph, SLP, late and
+SLP-late routes, compare complete native outputs. Capture typed graph
+before and after Axiom scalar passes, O0 checked LLVM, and O3 native IR,
+assembly and source remarks for each current route:
+
+```sh
+python3 bench/saxpy_store_study.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc \
+  --output /tmp/saxpy-redundant-store.json.gz
+python3 tests/saxpy_store_checks.py
+```
+
+The control records static module-wide counts; the elapsed field is
+read solely to validate successful output, not compared as a performance
+sample. The redundant stores are known same-value and in-bounds only for
+these explicit local sources. Do not generalize them to arbitrary arrays,
+aliasing, stores that might trap, or floating-point expressions with
+observable differences. Compare the alternative late schedule without
+changing any default.
