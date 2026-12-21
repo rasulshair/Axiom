@@ -49,6 +49,7 @@ from remarks_evidence import validate as validate_remarks
 from saxpy_location_evidence import validate as validate_saxpy_locations
 from saxpy_padding_evidence import validate as validate_saxpy_padding
 from saxpy_store_evidence import validate as validate_saxpy_stores
+from array_rse_evidence import validate_paths as validate_rse_paths, validate_shape as validate_rse_shape
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -1073,6 +1074,35 @@ def report():
               '[Raw evidence](verification/saxpy-redundant-store.json.gz) · '
               '[Protocol](../bench/README.md#isolate-same-value-initialization-stores) · '
               '[Archive checks](../tests/saxpy_store_checks.py).']
+    rse_cases,rse_runs = validate_rse_paths(
+        json.loads((METRICS/'verification/array-rse-paths.json').read_text()),ROOT)
+    rse_shape = validate_rse_shape(
+        json.loads(gzip.decompress((METRICS/'verification/saxpy-array-rse.json.gz').read_bytes())),
+        (METRICS/'verification/saxpy-redundant-store.json.gz').read_bytes(),ROOT)
+    lines += ['', '## Opt-in same-value local array store elimination', '',
+              f'{rse_cases} numerical and trapping source cases, {rse_runs} complete native comparisons '
+              'across the accepted direct compiler and four current routes at O0/O3. '
+              'Graph assertions check the number of proven removals and retain all index checks. '
+              'The narrow proof only recognizes a nonempty constant-bound, unit-stride '
+              'single-block loop writing separate local rank-one arrays at the exact induction index, '
+              'followed by an immediate uniquely reached exit. Unknown values, calls, interfering '
+              'writes, aliases and different signed zeros are not treated as redundant.', '',
+              f'{len(rse_shape)} native SLP observations compare the new switch off/on for the eight '
+              'existing same-value store controls. Flag-off native hashes exactly match the previous '
+              'cohort and all numerical outputs were independently checked. These static counts '
+              'do not establish runtime speedup or add benchmark identities.', '',
+              '|Initialization|Repeat a|Repeat b|RSE enabled|Proven graph stores removed|Scalar fadds|Vector fadds (widths)|',
+              '|---|---|---|---|---:|---:|---|']
+    for r in rse_shape:
+        widths=r['vector_widths']
+        width_text=', '.join(str(w) for w in sorted(set(widths))) or 'none'
+        lines.append(f"|{r['variant']}|{r['a_store']}|{r['b_store']}|{r['enabled']}|{r['removed']}|"
+                     f"{r['scalar_fadd']}|{len(widths)} ({width_text})|")
+    lines += ['', 'The pass remains explicit and cannot be combined with experimental parallel workers. '
+              'No default compiler or schedule changes. [Native evidence](verification/array-rse-paths.json) · '
+              '[Shape evidence](verification/saxpy-array-rse.json.gz) · '
+              '[Proof](../src/ir/array_rse.cpp) · [Counterexamples](../tests/ir_array_rse.py) · '
+              '[Reproduction](../bench/README.md#explicit-array-rse-control).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

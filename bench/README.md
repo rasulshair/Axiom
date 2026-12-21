@@ -716,3 +716,23 @@ these explicit local sources. Do not generalize them to arbitrary arrays,
 aliasing, stores that might trap, or floating-point expressions with
 observable differences. Compare the alternative late schedule without
 changing any default.
+
+### Explicit array RSE control
+
+After building the experimental proof, compare it off/on with the same
+eight short SAXPY programs. The runner requires all flag-off native
+binaries to match the previous same-value-store cohort byte-for-byte.
+Both samples must have complete correct output; inspect the graph, LLVM,
+assembly and remarks. No timing claim is made.
+
+```sh
+python3 bench/saxpy_rse_study.py --compiler build/release/axc \
+  --previous metrics/verification/saxpy-redundant-store.json.gz \
+  --output /tmp/saxpy-array-rse.json.gz
+python3 tests/array_rse_evidence_checks.py
+```
+
+This is a matched-host/toolchain protocol (including the earlier native
+target selection), not a portable requirement for identical machine
+code. Use the recorded compiler and reference revisions and a new output
+path. The direct and graph-without-switch baselines remain unchanged.

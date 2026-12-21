@@ -494,3 +494,33 @@ absence of intervening aliasing or observable effects, and preservation
 of operand evaluation and traps. Keep the verified scalar passes and
 native default unchanged until that analysis and its counterexamples
 are independently validated.
+
+## Restricted initialization-store proof
+
+The explicit `--ir-array-rse` pass matches a verified CFG with a nonempty
+constant half-open range, a scalar induction slot freshly initialized at a
+single preheader, exact load/less/branch header, one loop body with a unit
+increment and back edge, and an immediate exit reached only from the
+header. Each candidate array must be a separately owned rank-one local,
+written once in the body at the exact induction index and in bounds for
+the full range. Calls, other scalar stores, nested control flow, array
+lifetime changes and conflicting initialization stores prevent a match.
+A call or interfering write in the exit invalidates the fact. An operand
+proof substitutes the target constant index into the initialization
+expression and compares exact constants or unchanged dominating SSA
+snapshots. It recognizes only a bounded subset of checked integer
+arithmetic, exact integer-to-double conversion, literal sign and zero
+identities. It preserves distinct signed zeros and never assumes
+floating-point reassociation, arbitrary memory equality, or a
+profitability policy.
+
+Only the proven `ArrayStore` is removed, with all original bounds
+checks and operand computations retained. Instruction references and block
+starts are remapped and the result is verified before replacement. The
+pass is graph-only opt-in, after existing scalar passes when requested;
+parallel-worker composition is rejected pending verification. This
+approach is deliberately narrower than MemorySSA or general alias-aware
+value numbering, sacrificing opportunities to establish exact legality
+without an expensive memory model. [Proof](../src/ir/array_rse.cpp),
+[unit tests](../tests/unit/array_rse.cpp) and
+[native counterexamples](../tests/ir_array_rse.py).

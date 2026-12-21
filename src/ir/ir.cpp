@@ -1,4 +1,5 @@
 #include "axiom/ir.hpp"
+#include "axiom/array_rse.hpp"
 #include "axiom/constants.hpp"
 #include "axiom/liveness.hpp"
 #include <algorithm>
@@ -702,15 +703,16 @@ void print(std::ostream &out, const Function &fn) {
 }
 } // namespace
 std::optional<Function> lower(const ax::Function &source, Diagnostics &d, bool dse,
-                              bool cprop) {
+                              bool cprop, bool arrayRSE) {
   Builder builder{{source.name, source.result, source.loc, {}}, d, {}};
   if (!builder.build(source) || (cprop && !propagateConstants(builder.fn, d)) ||
-      (dse && !eliminateDeadStores(builder.fn, d)))
+      (dse && !eliminateDeadStores(builder.fn, d)) ||
+      (arrayRSE && !eliminateRedundantArrayStores(builder.fn, d)))
     return {};
   return std::move(builder.fn);
 }
-std::optional<Graphs> lower(const ax::Program &source, Diagnostics &d, bool dse,
-                            bool cprop) {
+std::optional<Graphs> lower(const ax::Program &source, Diagnostics &d, bool dse, bool cprop,
+                            bool arrayRSE) {
   Graphs functions;
   for (const auto &function : source) {
     auto graph = lower(function, d);
@@ -734,11 +736,19 @@ std::optional<Graphs> lower(const ax::Program &source, Diagnostics &d, bool dse,
     if (!verify(functions, d))
       return {};
   }
+  if (arrayRSE) {
+    for (auto &fn : functions)
+      if (!eliminateRedundantArrayStores(fn, d))
+        return {};
+    if (!verify(functions, d))
+      return {};
+  }
   return functions;
 }
 
-void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse, bool cprop) {
-  if (auto functions = lower(program, d, dse, cprop))
+void dump(std::ostream &out, const Program &program, Diagnostics &d, bool dse, bool cprop,
+          bool arrayRSE) {
+  if (auto functions = lower(program, d, dse, cprop, arrayRSE))
     for (const auto &fn : *functions)
       print(out, fn);
 }

@@ -12,7 +12,8 @@ struct Options {
   UnrollPolicy unroll = UnrollPolicy::Default;
   unsigned parallelWorkers = 0;
   bool noInline = false, unchecked = false, native = false, avx2 = false, remarks = false,
-       timing = false, viaIR = false, irDSE = false, irCProp = false, irSLP = false;
+       timing = false, viaIR = false, irDSE = false, irCProp = false, irSLP = false,
+       irArrayRSE = false;
   Output emit = Output::Executable;
   std::string input, output;
 };

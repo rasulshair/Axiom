@@ -1277,6 +1277,37 @@ passed. Replay with the exact compiler/reference/runtime hashes matched all
 assembly, and remarks; textual LLVM IR differed only in temporary source
 path spelling. No timing comparisons were made.
 
+## Opt-in local initialization-store elimination (December 21 Pacific)
+
+The new explicit `--ir-array-rse` proof is restricted to a verified
+single-body nonempty constant-bound unit-stride initialization loop,
+separately owned rank-one arrays, one exact induction-index write per
+array, and the immediate unique exit. It compares conservative exact
+values and removes only the array store, retaining operand computations,
+index checks, source locations and verified control flow. Unknown values,
+calls, aliases, inconsistent initialization and signed-zero differences
+do not authorize removal. Parallel composition is rejected. Default
+compilation, launcher and viewer policy are unchanged.
+
+The 31 numerical/trapping source cases passed across accepted
+direct and four current routes at O0/O3 (310 native comparisons), and
+four direct C++ proof/rewriting tests passed. The matched short SAXPY
+flag-off/on experiment checks all 16 complete outputs and all eight
+flag-off binary hashes equal to the prior recorded cohort. For those
+cases with a redundant `b` write, explicit RSE restores the full
+width-32 SLP shape (zero scalar fadds, 64 vector fadds). The constant
+redundant `a` write is also removed; runtime `a` remains conservative.
+No timing or automatic profitability claim. All five final matrix configurations
+and the coverage build passed 132 groups each, including ASan/UBSan
+(local leak detection disabled). Coverage: 96.41% source lines, 91.09%
+branches; quality (15 translation units) and fresh clean test-disabled
+launcher/viewer/native graph smoke passed. Seven proof evidence checks
+passed. Initial static-analysis diagnostics were fixed before the full
+reverification; no incomplete stage was treated as passing.
+[Native evidence](../metrics/verification/array-rse-paths.json) ·
+[SLP evidence](../metrics/verification/saxpy-array-rse.json.gz) ·
+[Proof and tradeoffs](DESIGN.md#restricted-initialization-store-proof).
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1290,19 +1321,22 @@ with verified matching tree. The [padding experiment](https://github.com/rasulsh
 and the [launcher update](https://github.com/rasulshair/Axiom/commit/87b4cb1bf26aafe17f8502de6fb5b96b0e5ff8f8)
 passed all eight exact-head CI checks and [PR #9](https://github.com/rasulshair/Axiom/pull/9)
 was merged at [e121a8d](https://github.com/rasulshair/Axiom/commit/e121a8dcfa7c2cd8e97c35171f84c099012dc503)
+with exact matching tree and all four main CI jobs successful.
+The [same-value store diagnostic](https://github.com/rasulshair/Axiom/commit/b78d801b09296484ef2d63f8bf287a6ce458e144)
+passed all eight exact-head checks and [PR #10](https://github.com/rasulshair/Axiom/pull/10)
+was merged at [4eab3e6](https://github.com/rasulshair/Axiom/commit/4eab3e60cc5831f022d2486bc1ea5a40b791ae4d)
 with exact matching tree. Post-merge CI is not yet confirmed.
-The extended targets remain open: 367 selected test identities are documented toward the 1,000 distinct
+The extended targets remain open: 402 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: investigate a conservative proof of same-value array stores across
-constant-bound initialization loops, with counterexamples covering prior
-values, aliases, bounds and operand evaluation. Do not remove array stores
-without establishing those conditions; do not infer a speedup from the static
-shape or change the default policy. Preserve ordered
+Keep all experimental paths opt-in. Next: evaluate the explicit array-store proof using paired, interleaved
+flag-off/on timing controls on the existing short SAXPY cohort (with full
+output oracles and adverse cases retained), without changing the default.
+Extend verification only when a proven legality or profitability gap requires it. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.
 Do not choose an automatic SLP or unroll policy without reproducible

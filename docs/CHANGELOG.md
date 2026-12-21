@@ -2,6 +2,8 @@
 
 ## Unreleased · December 21, 2026
 
+- Add an opt-in graph pass for provably redundant local rank-one array stores immediately after a narrow counted initialization loop. Preserve index checks and operand effects; compare accepted and experimental paths.
+
 - Isolate same-value initialization stores in the short SAXPY regression, comparing five native routes with full numerical oracles and preserving static code-shape evidence.
 
 - Expose source-located optimization remarks through the quick-start IR and assembly launcher without changing emitted artifacts.
