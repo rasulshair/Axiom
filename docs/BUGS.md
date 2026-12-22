@@ -130,3 +130,23 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [Measured baseline/candidate observations](../metrics/verification/stdout-identity-regression.json)
   compare exact stdout bytes, named alias refusal and real Linux ENOSPC
   stream errors without modifying the source.
+
+### BUG-010 — Object stdout failed or silently corrupted ELF output
+
+- Found by: test
+- Phase: backend
+- Severity: wrong-output
+- Minimal repro: `axc examples/dot.ax -O3 -c -o - | cat > dot.o`.
+  The old compiler reported a write error after producing incomplete
+  bytes. Append-mode or already-positioned stdout could instead return
+  success with incorrect object bytes.
+- Root cause: LLVM object emission patches earlier byte offsets. A pipe
+  cannot seek; append can append patches and stdout may have an offset.
+- Fix: Emit the entire object into a seekable memory buffer for object
+  stdout only, then write it to the stream. Named object emission remains
+  direct and retains its atomic sibling-file publication. Stream write
+  failures still report errors. Buffer memory is proportional to object size.
+- Regression test: tests/object_stream.py
+  [Measured observations](../metrics/verification/object-stream-regression.json)
+  include complete byte comparisons and actual linking and execution of
+  piped numerical objects.

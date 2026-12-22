@@ -995,5 +995,50 @@ class StdoutIdentityEvidence(unittest.TestCase):
 
 
 
+class ObjectStreamEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/object-stream-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_object_stream(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), (40, 32, 16, 2))
+
+    def test_missing_row(self):
+        self.record['rows'].pop()
+        with self.assertRaisesRegex(ValueError, 'observation inventory'):
+            self.check()
+
+    def test_mismatched_bytes(self):
+        row = next(r for r in self.record['rows'] if r.get('revision')=='candidate' and r['stream']=='pipe')
+        row['sha256']='0'*64
+        with self.assertRaisesRegex(ValueError, 'byte comparison'):
+            self.check()
+
+    def test_silent_baseline_mismatch(self):
+        row = next(r for r in self.record['rows'] if r.get('revision')=='baseline' and r['stream']=='append-prefix')
+        row['returncode']=1
+        with self.assertRaisesRegex(ValueError, 'baseline silent corruption'):
+            self.check()
+
+    def test_enospc_cannot_succeed(self):
+        row = next(r for r in self.record['rows'] if r['stream']=='full')
+        row['returncode']=0
+        with self.assertRaisesRegex(ValueError, 'ENOSPC disposition'):
+            self.check()
+
+    def test_linked_result(self):
+        row = next(r for r in self.record['rows'] if r['stream']=='linked-pipe')
+        row['stdout']='unexpected\n'
+        with self.assertRaisesRegex(ValueError, 'linked object or expected program output'):
+            self.check()
+
+    def test_requires_actual_release_execution(self):
+        with self.assertRaisesRegex(ValueError, 'green test'):
+            metrics.validate_object_stream(self.record, '', ROOT)
+
+
 if __name__ == '__main__':
     unittest.main()

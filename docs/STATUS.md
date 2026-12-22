@@ -1572,3 +1572,42 @@ Next: extend experimental initialization/store proof correctness evidence
 to a representative non-SAXPY numerical kernel with a complete independent
 oracle, preserving checked evaluation and the accepted default. Keep any
 profitability policy opt-in until supported by paired measurements.
+
+
+## December 22 — Complete object streams (BUG-010)
+
+The preceding stdout identity fix was published at
+[78df449](https://github.com/rasulshair/Axiom/commit/78df449b8172f901ecbd127c643237c2ecbb1df0).
+The new [object stdout regression](../tests/object_stream.py) caught
+partial output on pipes and silent corruption on append or positioned
+stdout. LLVM object emission patches earlier offsets; the fix uses a
+memory-backed seekable writer only for object stdout and transfers the
+complete bytes to the final stream. Named files retain direct emission
+and atomic replacement. Buffer memory is proportional to object size.
+No language or default optimizer change.
+
+[Measured raw observations](../metrics/verification/object-stream-regression.json)
+cover two numerical examples, both lowering paths and O0/O3. Eight
+baseline pipe attempts failed after emitting incomplete data; 24 append
+or positioned attempts silently returned success with incorrect bytes.
+All 40 candidate stream comparisons exactly matched named object bytes
+(including prefixes), and all 16 baseline/candidate ENOSPC probes failed
+with a write diagnostic. Both piped numerical objects were linked and
+executed against their checked example outputs. No timing or fuzz claim.
+
+The integrated [five-configuration matrix](../metrics/verification/matrix.json)
+and [coverage build](../metrics/coverage-tests.log) each passed 143 CTest
+entries. Coverage was 96.34% source lines and
+91.36% branches. Local ASan/UBSan passed with leak
+detection disabled. Formatting/static analysis passed (15 translation
+units, no actionable project diagnostics). The integrated release binary
+matched the measured candidate hash. A fresh test-disabled [quickstart,
+relocated install and piped object link](../metrics/verification/object-stream-quickstart.log)
+and [local viewer](../metrics/verification/object-stream-viewer-clean.json)
+passed with exact current source hashes.
+
+Next: correct another confirmed stream failure: frontend and graph dumps
+and version output return success on ENOSPC. Preserve normal output,
+source diagnostics and silent check behavior. Then extend the experimental
+initialization-store proof to a full one-dimensional stencil with a complete
+independent oracle; retain conservative refusal and index checks.

@@ -68,10 +68,14 @@ entries. Existing regular-file permission bits cannot broaden (the umask
 may restrict them further); ownership, ACLs and other metadata are not
 preserved. Directories, FIFOs and other special destinations are rejected.
 Use the explicit `-o -` stream route (for example, `--emit-llvm -o -`)
-for text pipelines or shell redirection to special devices. The native object
-writer requires seekable output; use a named regular object file for that mode.
+for pipelines or shell redirection to special devices. Object stdout
+(`-c -o -`) uses a seekable memory buffer because the ELF writer patches
+earlier offsets. This avoids invalid headers on pipes, append descriptors
+and positioned stdout; the complete object is then written at the caller's
+current stream position. Named objects emit directly to a temporary
+file. Prefer named output for large objects to avoid additional memory.
 The stream destination is not a pathname: even when a literal file named
-`-` aliases the input, IR/assembly and seekable object streams remain
+`-` aliases the input, IR/assembly and object streams remain
 available. Actual named hard links and symlinks to source files are
 rejected in all emission modes. Native executable `-o -` is a named
 path, not a stream. Shell redirection is the caller's responsibility.
@@ -94,6 +98,23 @@ output permissions. The three-example byte replay is recorded separately
 The 64-byte limit runs in a child process and does not change the
 environment's global limits. Atomic replacement assumes a local supported
 filesystem and does not imply power-loss durability.
+
+## Object stream verification
+
+```sh
+ctest --test-dir build/release -R '^object_stream$' --output-on-failure
+build/release/axc examples/dot.ax -O3 -c -o - | cat > /tmp/axiom-dot.o
+clang-18 /tmp/axiom-dot.o build/release/libaxiom_rt.a -lm -o /tmp/axiom-dot
+/tmp/axiom-dot  # 30
+```
+
+The [regression](../tests/object_stream.py) compares named, piped, regular,
+append-mode and nonzero-offset output, and checks a real ENOSPC error.
+The [measured evidence](../metrics/verification/object-stream-regression.json)
+also compares dot and matrix multiply through both paths at O0 and O3,
+and links and runs piped objects. A successful stream means exact bytes,
+not just ELF magic or zero exit status. The additional memory is
+proportional to object size; streams do not offer named-file rollback.
 
 ## Review and release
 

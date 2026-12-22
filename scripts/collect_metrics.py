@@ -35,6 +35,7 @@ from artifact_output_evidence import (validate as validate_named_artifacts,
                                       validate_replay as validate_artifact_replay)
 from input_path_evidence import validate as validate_source_paths
 from stdout_identity_evidence import validate as validate_stdout_identity
+from object_stream_evidence import validate as validate_object_stream
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -303,6 +304,11 @@ def report():
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     require(stdout_paths['baseline_run']['binary_sha256'] == source_paths['candidate_run']['binary_sha256'],
             'stdout identity baseline does not match verified source path compiler')
+    object_stream = read('verification/object-stream-regression.json')
+    good_streams, bad_streams, object_errors, linked_streams = validate_object_stream(object_stream,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    require(object_stream['baseline_sha256'] == stdout_paths['candidate_run']['binary_sha256'],
+            'object stream baseline does not match verified stdout identity compiler')
 
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
@@ -491,6 +497,13 @@ def report():
               'A literal dash alias no longer interferes with stdout and actual output bytes are unchanged; '
               'named source aliases remain protected. [Raw evidence](verification/stdout-identity-regression.json) '
               '· [Regression](../tests/stdout_identity.py).', '',
+              f'The object stdout regression captured {bad_streams} baseline byte mismatches, including '
+              'failed pipe writes and silently corrupted append or positioned output. '
+              f'All {good_streams} corrected stream comparisons matched named object bytes, '
+              f'{object_errors} actual ENOSPC probes returned errors, and {linked_streams} piped '
+              'numerical objects linked and ran with the expected output. '
+              '[Raw evidence](verification/object-stream-regression.json) '
+              '· [Regression](../tests/object_stream.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

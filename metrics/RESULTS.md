@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 142 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 143 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 142 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.36% of lines and 91.38% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.34% of lines and 91.36% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -111,7 +111,7 @@ The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. T
 The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) contains 120 files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) completed 121 executions, excluded from the campaign total. [Replay provenance](verification/array-rse-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 9 confirmed compiler defect(s) and 9 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 10 confirmed compiler defect(s) and 10 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -121,9 +121,11 @@ The source-path regression records 42 actual baseline/candidate probes for regul
 
 The stdout identity regression records 20 paired stream probes, 18 real named input-alias refusals and 4 stream-error probes. A literal dash alias no longer interferes with stdout and actual output bytes are unchanged; named source aliases remain protected. [Raw evidence](verification/stdout-identity-regression.json) · [Regression](../tests/stdout_identity.py).
 
+The object stdout regression captured 32 baseline byte mismatches, including failed pipe writes and silently corrupted append or positioned output. All 40 corrected stream comparisons matched named object bytes, 16 actual ENOSPC probes returned errors, and 2 piped numerical objects linked and ran with the expected output. [Raw evidence](verification/object-stream-regression.json) · [Regression](../tests/object_stream.py).
+
 ## Code inventory
 
-4,000 C++ code lines across src/ and include/. Tests have 7940 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,011 C++ code lines across src/ and include/. Tests have 8012 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -131,9 +133,9 @@ The stdout identity regression records 20 paired stream probes, 18 real named in
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|4771|
+|scripts|4867|
 |src/ast|36|
-|src/backend|316|
+|src/backend|327|
 |src/diag|21|
 |src/driver|272|
 |src/ir|1508|
@@ -142,7 +144,7 @@ The stdout identity regression records 20 paired stream probes, 18 real named in
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|7940|
+|tests|8012|
 
 ## Compilation
 

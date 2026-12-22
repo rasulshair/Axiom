@@ -91,9 +91,8 @@ bool verify(llvm::Module &m, Diagnostics &d) {
   d.error({}, "invalid LLVM IR: " + message);
   return false;
 }
-bool writeContents(llvm::Module &m, llvm::TargetMachine &tm, const Options &o,
-                   llvm::raw_fd_ostream &out, bool close, Diagnostics &d) {
-  bool emitted = true;
+bool emitContents(llvm::Module &m, llvm::TargetMachine &tm, const Options &o,
+                  llvm::raw_pwrite_stream &out, Diagnostics &d) {
   if (o.emit == Output::IR)
     m.print(out, nullptr);
   else {
@@ -102,11 +101,26 @@ bool writeContents(llvm::Module &m, llvm::TargetMachine &tm, const Options &o,
                                            : llvm::CodeGenFileType::ObjectFile;
     if (tm.addPassesToEmitFile(codegen, out, nullptr, kind)) {
       d.error({}, "target cannot emit output");
-      emitted = false;
-    } else {
-      codegen.run(m);
+      return false;
     }
+    codegen.run(m);
   }
+  return true;
+}
+bool writeContents(llvm::Module &m, llvm::TargetMachine &tm, const Options &o,
+                   llvm::raw_fd_ostream &out, bool close, Diagnostics &d) {
+  bool emitted;
+  if (o.emit == Output::Object && !close) {
+    // Object writers patch earlier offsets (e.g. the ELF header). Stdout
+    // may be a pipe, an append descriptor, or positioned after existing
+    // bytes. Build the complete object before streaming it at that offset.
+    llvm::SmallVector<char, 0> bytes;
+    llvm::raw_svector_ostream buffered(bytes);
+    emitted = emitContents(m, tm, o, buffered, d);
+    if (emitted)
+      out.write(bytes.data(), bytes.size());
+  } else
+    emitted = emitContents(m, tm, o, out, d);
   // Check close errors too, before a named artifact can replace its target.
   if (close)
     out.close();

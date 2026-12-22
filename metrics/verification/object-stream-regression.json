@@ -1,0 +1,1492 @@
+{
+  "schema": 1,
+  "baseline_sha256": "f3d60be64bf95676de6851f1eda7337c5d6ad9e42d145ae8b743e4232efd9350",
+  "candidate_sha256": "6e5e6ccbca4862c44b71c1e5769a575e1ffa5acfdf9c44c7d36a779076c48ec8",
+  "candidate_source_sha256": "8d3ee5a8ef8c39ce4e86fa0b265e78f1e9a176b3ad7d8de34888322447c56019",
+  "test_sha256": "a6af87d743ab610478ab91184334c15fc5e72334126b654489d5286e54a58fd7",
+  "rows": [
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "pipe",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n",
+      "bytes": 1602,
+      "sha256": "63d34dadaf7737fef06ebb8b5e7a94c0e60f8cd27e24aa10f87e5234e180479b",
+      "expected_bytes": 1592,
+      "expected_sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1592,
+      "sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "expected_bytes": 1592,
+      "expected_sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1602,
+      "sha256": "63d34dadaf7737fef06ebb8b5e7a94c0e60f8cd27e24aa10f87e5234e180479b",
+      "expected_bytes": 1592,
+      "expected_sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1634,
+      "sha256": "66a450597c844149cddc3f8b23cb8ca1cf703101b0e38144af06958c33a1bd42",
+      "expected_bytes": 1613,
+      "expected_sha256": "f8790530a72cb43f0d7ea13b6724e5093d913792295392e324504ae4b28f0ea1",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1624,
+      "sha256": "ef7b74f04f5bff2ff172d19e2b6803eddc8c7c8a058a016613799ec87c502b1f",
+      "expected_bytes": 1613,
+      "expected_sha256": "f8790530a72cb43f0d7ea13b6724e5093d913792295392e324504ae4b28f0ea1",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n"
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "pipe",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1592,
+      "sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "expected_bytes": 1592,
+      "expected_sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1592,
+      "sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "expected_bytes": 1592,
+      "expected_sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1592,
+      "sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "expected_bytes": 1592,
+      "expected_sha256": "2c2cc3091f9ca2cb10360ac4f921ff45d456e2bfe4a2b1183922972a098b13d7",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1613,
+      "sha256": "f8790530a72cb43f0d7ea13b6724e5093d913792295392e324504ae4b28f0ea1",
+      "expected_bytes": 1613,
+      "expected_sha256": "f8790530a72cb43f0d7ea13b6724e5093d913792295392e324504ae4b28f0ea1",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1613,
+      "sha256": "f8790530a72cb43f0d7ea13b6724e5093d913792295392e324504ae4b28f0ea1",
+      "expected_bytes": 1613,
+      "expected_sha256": "f8790530a72cb43f0d7ea13b6724e5093d913792295392e324504ae4b28f0ea1",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n"
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "pipe",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n",
+      "bytes": 1586,
+      "sha256": "80d03927861454caf2ca0fb1206f26b911c66f8d7ccf0a8faedd8a27949ff4ae",
+      "expected_bytes": 1576,
+      "expected_sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1576,
+      "sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "expected_bytes": 1576,
+      "expected_sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1586,
+      "sha256": "80d03927861454caf2ca0fb1206f26b911c66f8d7ccf0a8faedd8a27949ff4ae",
+      "expected_bytes": 1576,
+      "expected_sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1618,
+      "sha256": "f4255068a91e81d1a151ebdc14c8149159464bf764f4fa472ccce7d46c38ca9f",
+      "expected_bytes": 1597,
+      "expected_sha256": "03a25e29ee612a0d6a5aefeb4ec70ff4bee8b6f3f062aaceb07f98478d2fe20e",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1608,
+      "sha256": "d07e65353f2bb8dc1b7f0dc3ad9ce30beadcd975eb7c374cdb40400dd16e228a",
+      "expected_bytes": 1597,
+      "expected_sha256": "03a25e29ee612a0d6a5aefeb4ec70ff4bee8b6f3f062aaceb07f98478d2fe20e",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n"
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "pipe",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1576,
+      "sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "expected_bytes": 1576,
+      "expected_sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1576,
+      "sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "expected_bytes": 1576,
+      "expected_sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1576,
+      "sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "expected_bytes": 1576,
+      "expected_sha256": "636b55ef833b8613c6d8f69eed1c8c1fff181f2bc3b0ce1edf59088b7d9c1dce",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1597,
+      "sha256": "03a25e29ee612a0d6a5aefeb4ec70ff4bee8b6f3f062aaceb07f98478d2fe20e",
+      "expected_bytes": 1597,
+      "expected_sha256": "03a25e29ee612a0d6a5aefeb4ec70ff4bee8b6f3f062aaceb07f98478d2fe20e",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1597,
+      "sha256": "03a25e29ee612a0d6a5aefeb4ec70ff4bee8b6f3f062aaceb07f98478d2fe20e",
+      "expected_bytes": 1597,
+      "expected_sha256": "03a25e29ee612a0d6a5aefeb4ec70ff4bee8b6f3f062aaceb07f98478d2fe20e",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n"
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "pipe",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n",
+      "bytes": 1058,
+      "sha256": "7a7707a008e9d2282171c906d810da5003734726c119bbaa46e4c70393375731",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1048,
+      "sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1058,
+      "sha256": "7a7707a008e9d2282171c906d810da5003734726c119bbaa46e4c70393375731",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1090,
+      "sha256": "819c09348060abf26337100e8b3c7a1e75244900a70e9b2af139cd51c249329e",
+      "expected_bytes": 1069,
+      "expected_sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1080,
+      "sha256": "37a2448ed2f1652749014b39ec77d1b8290cba17da5a19c07881117955b0ba33",
+      "expected_bytes": 1069,
+      "expected_sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n"
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "pipe",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1048,
+      "sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1048,
+      "sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1048,
+      "sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1069,
+      "sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "expected_bytes": 1069,
+      "expected_sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1069,
+      "sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "expected_bytes": 1069,
+      "expected_sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n"
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "pipe",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n",
+      "bytes": 1058,
+      "sha256": "7a7707a008e9d2282171c906d810da5003734726c119bbaa46e4c70393375731",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1048,
+      "sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1058,
+      "sha256": "7a7707a008e9d2282171c906d810da5003734726c119bbaa46e4c70393375731",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1090,
+      "sha256": "819c09348060abf26337100e8b3c7a1e75244900a70e9b2af139cd51c249329e",
+      "expected_bytes": 1069,
+      "expected_sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1080,
+      "sha256": "37a2448ed2f1652749014b39ec77d1b8290cba17da5a19c07881117955b0ba33",
+      "expected_bytes": 1069,
+      "expected_sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "match": false
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n"
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "pipe",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1048,
+      "sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1048,
+      "sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1048,
+      "sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "expected_bytes": 1048,
+      "expected_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1069,
+      "sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "expected_bytes": 1069,
+      "expected_sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1069,
+      "sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "expected_bytes": 1069,
+      "expected_sha256": "7b27fdba62abe804d291e9b066f6295519b7fbd1ef15b744f5e8f0292ddfb903",
+      "match": true
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/dot.ax:1:1: error: cannot write output\nfn dot(a: [f64; 4], b: [f64; 4]) -> f64 {\n^\n"
+    },
+    {
+      "case": "dot.ax",
+      "source_sha256": "b99623f51a7a678e2d41ad8e91174adb483ff3884227b586408a2ba8be060001",
+      "stream": "linked-pipe",
+      "object_sha256": "6b53866e19ec7f16ed57769bbb5e02972695df184f543f1cc907a22769532cdf",
+      "stdout": "30\n",
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "pipe",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n",
+      "bytes": 3170,
+      "sha256": "ad24757352e33ba41db551a3d0997d4f1ab5e26874a9c7f38e36f70b8bbfe008",
+      "expected_bytes": 3160,
+      "expected_sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3160,
+      "sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "expected_bytes": 3160,
+      "expected_sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3170,
+      "sha256": "ad24757352e33ba41db551a3d0997d4f1ab5e26874a9c7f38e36f70b8bbfe008",
+      "expected_bytes": 3160,
+      "expected_sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3202,
+      "sha256": "4f6ef72313c9b7386cea5f53a882d23146369cc899237454399d4482740e590a",
+      "expected_bytes": 3181,
+      "expected_sha256": "f346a8c4525aa0a1c94ca39efde92ad86fea58f417b7a6fd88c22e6f64c0bca4",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3192,
+      "sha256": "56347578a2407be4ae3d1e099aff9be82ea66ed323ce88222ea1f15d08fc0eac",
+      "expected_bytes": 3181,
+      "expected_sha256": "f346a8c4525aa0a1c94ca39efde92ad86fea58f417b7a6fd88c22e6f64c0bca4",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "baseline",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n"
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "pipe",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3160,
+      "sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "expected_bytes": 3160,
+      "expected_sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3160,
+      "sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "expected_bytes": 3160,
+      "expected_sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3160,
+      "sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "expected_bytes": 3160,
+      "expected_sha256": "49c8da881d84831f8f791badedad73da2df23cf2e8d0055c0dc227e9442c55d4",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3181,
+      "sha256": "f346a8c4525aa0a1c94ca39efde92ad86fea58f417b7a6fd88c22e6f64c0bca4",
+      "expected_bytes": 3181,
+      "expected_sha256": "f346a8c4525aa0a1c94ca39efde92ad86fea58f417b7a6fd88c22e6f64c0bca4",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3181,
+      "sha256": "f346a8c4525aa0a1c94ca39efde92ad86fea58f417b7a6fd88c22e6f64c0bca4",
+      "expected_bytes": 3181,
+      "expected_sha256": "f346a8c4525aa0a1c94ca39efde92ad86fea58f417b7a6fd88c22e6f64c0bca4",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [],
+      "revision": "candidate",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n"
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "pipe",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n",
+      "bytes": 3026,
+      "sha256": "c7a864fe3311ec0077244f307089bc2ff45e663fadce9b9bdf8de04a55a208c7",
+      "expected_bytes": 3016,
+      "expected_sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3016,
+      "sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "expected_bytes": 3016,
+      "expected_sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3026,
+      "sha256": "c7a864fe3311ec0077244f307089bc2ff45e663fadce9b9bdf8de04a55a208c7",
+      "expected_bytes": 3016,
+      "expected_sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3058,
+      "sha256": "6860ad0fccf4ce7396c0c837505df7194be31ec9544bcfb129f1f269d6abb97f",
+      "expected_bytes": 3037,
+      "expected_sha256": "345c1da693f31d44a0118167a109f2474ef9cf779810f6bd2a5d2816d1e5c47f",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3048,
+      "sha256": "c885dae110f2589f12f51baea7a291bd8f1f1f8ff1aba4d65f6e13c39ad59dfb",
+      "expected_bytes": 3037,
+      "expected_sha256": "345c1da693f31d44a0118167a109f2474ef9cf779810f6bd2a5d2816d1e5c47f",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n"
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "pipe",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3016,
+      "sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "expected_bytes": 3016,
+      "expected_sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3016,
+      "sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "expected_bytes": 3016,
+      "expected_sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3016,
+      "sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "expected_bytes": 3016,
+      "expected_sha256": "00ef9a204e09c027858975e54a7c305d06c270befae1550b463fe0fd311226aa",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3037,
+      "sha256": "345c1da693f31d44a0118167a109f2474ef9cf779810f6bd2a5d2816d1e5c47f",
+      "expected_bytes": 3037,
+      "expected_sha256": "345c1da693f31d44a0118167a109f2474ef9cf779810f6bd2a5d2816d1e5c47f",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 3037,
+      "sha256": "345c1da693f31d44a0118167a109f2474ef9cf779810f6bd2a5d2816d1e5c47f",
+      "expected_bytes": 3037,
+      "expected_sha256": "345c1da693f31d44a0118167a109f2474ef9cf779810f6bd2a5d2816d1e5c47f",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O0",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n"
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "pipe",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n",
+      "bytes": 1978,
+      "sha256": "f6842b109b207d227b5a5286c0df1cea37f98bbfcc04ceb10f2e50aa770b0650",
+      "expected_bytes": 1968,
+      "expected_sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1968,
+      "sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "expected_bytes": 1968,
+      "expected_sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1978,
+      "sha256": "f6842b109b207d227b5a5286c0df1cea37f98bbfcc04ceb10f2e50aa770b0650",
+      "expected_bytes": 1968,
+      "expected_sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 2010,
+      "sha256": "0ceb52e992e09250d2f9cf913a59d37f80280f7cfe89e3a33230408be863f386",
+      "expected_bytes": 1989,
+      "expected_sha256": "83cbe9bd62d3dfe786da96ebdd53547f002dfbcffbfef01f667f7641ab7130a0",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 2000,
+      "sha256": "eda202f51d9cf6930e0bb9c82d7a25c3fb2e95c24c4fa4a7472945bf019b30db",
+      "expected_bytes": 1989,
+      "expected_sha256": "83cbe9bd62d3dfe786da96ebdd53547f002dfbcffbfef01f667f7641ab7130a0",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "baseline",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n"
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "pipe",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1968,
+      "sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "expected_bytes": 1968,
+      "expected_sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1968,
+      "sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "expected_bytes": 1968,
+      "expected_sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1968,
+      "sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "expected_bytes": 1968,
+      "expected_sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1989,
+      "sha256": "83cbe9bd62d3dfe786da96ebdd53547f002dfbcffbfef01f667f7641ab7130a0",
+      "expected_bytes": 1989,
+      "expected_sha256": "83cbe9bd62d3dfe786da96ebdd53547f002dfbcffbfef01f667f7641ab7130a0",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1989,
+      "sha256": "83cbe9bd62d3dfe786da96ebdd53547f002dfbcffbfef01f667f7641ab7130a0",
+      "expected_bytes": 1989,
+      "expected_sha256": "83cbe9bd62d3dfe786da96ebdd53547f002dfbcffbfef01f667f7641ab7130a0",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [],
+      "revision": "candidate",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n"
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "pipe",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n",
+      "bytes": 1594,
+      "sha256": "8512b45fb59d10c7cc75190553e3e63b649fbd61863150a34f88e9425f2aaf4c",
+      "expected_bytes": 1584,
+      "expected_sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1584,
+      "sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "expected_bytes": 1584,
+      "expected_sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1594,
+      "sha256": "8512b45fb59d10c7cc75190553e3e63b649fbd61863150a34f88e9425f2aaf4c",
+      "expected_bytes": 1584,
+      "expected_sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1626,
+      "sha256": "26a8b54c07c71c420f5fb7633344468f27b482c907f29154d2159a1d5600b3d9",
+      "expected_bytes": 1605,
+      "expected_sha256": "96c837aebffc3003e176247e6fc27e0a29757d0a1d201accbd278fdfbabe8b65",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1616,
+      "sha256": "f1b93ef90fe8e1ee3b7204c019cbeceb95780e8d553d3a5924a6de43094a56e3",
+      "expected_bytes": 1605,
+      "expected_sha256": "96c837aebffc3003e176247e6fc27e0a29757d0a1d201accbd278fdfbabe8b65",
+      "match": false
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "baseline",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n"
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "pipe",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1584,
+      "sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "expected_bytes": 1584,
+      "expected_sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "seekable",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1584,
+      "sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "expected_bytes": 1584,
+      "expected_sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "append-empty",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1584,
+      "sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "expected_bytes": 1584,
+      "expected_sha256": "277b74a354f46a6ac5196da714a4fdb97b57d67ec0a99e39feab65aa8b2b03d3",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "append-prefix",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1605,
+      "sha256": "96c837aebffc3003e176247e6fc27e0a29757d0a1d201accbd278fdfbabe8b65",
+      "expected_bytes": 1605,
+      "expected_sha256": "96c837aebffc3003e176247e6fc27e0a29757d0a1d201accbd278fdfbabe8b65",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "positioned",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 1605,
+      "sha256": "96c837aebffc3003e176247e6fc27e0a29757d0a1d201accbd278fdfbabe8b65",
+      "expected_bytes": 1605,
+      "expected_sha256": "96c837aebffc3003e176247e6fc27e0a29757d0a1d201accbd278fdfbabe8b65",
+      "match": true
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "level": "-O3",
+      "route": [
+        "--via-ir"
+      ],
+      "revision": "candidate",
+      "stream": "full",
+      "returncode": 1,
+      "stderr": "/tmp/axiom-object-observation-1fgtz02c/matmul.ax:1:1: error: cannot write output\nfn matmul(a: [f64; 256, 256], b: [f64; 256, 256], c: mut [f64; 256, 256]) {\n^\n"
+    },
+    {
+      "case": "matmul.ax",
+      "source_sha256": "c5bbf905b124ebe7498ec32a097edcca3b6f1f88e41f453f9c2dce7ace55bb0a",
+      "stream": "linked-pipe",
+      "object_sha256": "f9026ce0b0669e98d275df8a7d8eb26df90a896c679f1d1e7b151c8a3b96d623",
+      "stdout": "14\n0\n",
+      "returncode": 0,
+      "stderr": ""
+    }
+  ],
+  "red_test": {
+    "returncode": 1,
+    "log": "Traceback (most recent call last):\n  File \"/workspace/scratch/f08fee190b27/object-pipe-regression.py\", line 20, in <module>\n    assert pipe.returncode == 0 and not pipe.stderr, (opt, route, pipe.returncode, len(pipe.stdout), pipe.stderr)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('-O0', (), 1, 1290, b'/tmp/axiom object pipe oz_oycnp/source.ax:1:1: error: cannot write output\\nfn main()->i64 { let mut a:[f64;4]; for i in 0..4 { a[i]=i as f64; } print(a[3]); return 0; }\\n^\\n')\n"
+  },
+  "green_test": {
+    "returncode": 0,
+    "log": "Object pipe: direct and graph O0/O3 ELF streams match named/seekable/append/positioned output; ENOSPC is diagnosed PASS\n"
+  },
+  "baseline_revision": "78df449b8172f901ecbd127c643237c2ecbb1df0"
+}

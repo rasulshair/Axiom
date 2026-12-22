@@ -2,6 +2,10 @@
 
 ## Unreleased · December 22, 2026
 
+- Emit complete ELF objects to stdout instead of seeking the output
+  descriptor; support pipes, append and positioned stdout while preserving
+  named artifacts and stream-error diagnostics.
+
 - Correct stdout destination identity checks when a literal dash filename
   aliases the input; named input aliases and stream write errors remain
   protected.
