@@ -168,6 +168,10 @@ struct Driver {
       opts.output = opts.emit == ax::Output::Executable ? "a.out"
                     : opts.emit == ax::Output::Object   ? "a.o"
                                                         : "-";
+    // IR, assembly and object streams use stdout rather than a named path.
+    // Executable output still names a file, even when its name is "-".
+    if (opts.emit != ax::Output::Executable && opts.output == "-")
+      return true;
     std::error_code ec;
     if (std::filesystem::equivalent(opts.input, opts.output, ec))
       throw std::invalid_argument("input and output refer to the same file: " + opts.input);

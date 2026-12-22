@@ -34,6 +34,7 @@ from native_link_evidence import (validate as validate_native_link,
 from artifact_output_evidence import (validate as validate_named_artifacts,
                                       validate_replay as validate_artifact_replay)
 from input_path_evidence import validate as validate_source_paths
+from stdout_identity_evidence import validate as validate_stdout_identity
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -297,6 +298,11 @@ def report():
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     require(source_paths['baseline_run']['binary_sha256'] == named_artifacts['candidate_run']['compiler_sha256'],
             'source path baseline does not match verified named artifact compiler')
+    stdout_paths = read('verification/stdout-identity-regression.json')
+    stream_probes, alias_probes, stream_errors = validate_stdout_identity(stdout_paths,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    require(stdout_paths['baseline_run']['binary_sha256'] == source_paths['candidate_run']['binary_sha256'],
+            'stdout identity baseline does not match verified source path compiler')
 
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
@@ -480,6 +486,11 @@ def report():
               'the corrected compiler rejects them without touching the output. '
               f'All {source_pairs} valid source-path/mode pairs retained identical output bytes. '
               '[Raw evidence](verification/input-path-regression.json) · [Regression](../tests/input_path.py).', '',
+              f'The stdout identity regression records {stream_probes} paired stream probes, '
+              f'{alias_probes} real named input-alias refusals and {stream_errors} stream-error probes. '
+              'A literal dash alias no longer interferes with stdout and actual output bytes are unchanged; '
+              'named source aliases remain protected. [Raw evidence](verification/stdout-identity-regression.json) '
+              '· [Regression](../tests/stdout_identity.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

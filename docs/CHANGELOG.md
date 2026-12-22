@@ -2,6 +2,10 @@
 
 ## Unreleased · December 22, 2026
 
+- Correct stdout destination identity checks when a literal dash filename
+  aliases the input; named input aliases and stream write errors remain
+  protected.
+
 - Diagnose directories and unread FIFOs passed as raw source input without
   blocking; preserve ordinary source symlinks and handle long files.
 

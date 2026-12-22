@@ -110,3 +110,23 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [Measured baseline/candidate observations](../metrics/verification/input-path-regression.json)
   cover check, dump and artifact emission, including bounded FIFO attempts
   and valid source/output byte comparisons.
+
+### BUG-009 — Stdout incorrectly consulted a literal dash pathname
+
+- Found by: test
+- Phase: driver
+- Severity: rejects-valid
+- Minimal repro: In a scratch directory, create a valid Axiom source and
+  a hard link named `-` to it. Compile the source with `--emit-llvm`
+  (default stdout) or `--emit-llvm -o -`. The old compiler rejected the
+  source as its own output although stdout was not a named artifact.
+- Root cause: The driver's input/output pathname equivalence check also
+  ran for non-executable stdout destinations.
+- Fix: Skip pathname equivalence only for the actual IR, assembly and
+  object stdout routes. Native executable output still names a file and
+  all named input aliases are rejected. Text stream write failures still
+  produce the write diagnostic; seekable object stdout remains supported.
+- Regression test: tests/stdout_identity.py
+  [Measured baseline/candidate observations](../metrics/verification/stdout-identity-regression.json)
+  compare exact stdout bytes, named alias refusal and real Linux ENOSPC
+  stream errors without modifying the source.

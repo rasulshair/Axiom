@@ -954,5 +954,46 @@ class SourcePathEvidence(unittest.TestCase):
 
 
 
+class StdoutIdentityEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/stdout-identity-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_stdout_identity(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), (20, 18, 4))
+
+    def test_false_rejection_not_success(self):
+        row = next(row for row in self.record['observations']
+                   if row['compiler'] == 'baseline' and row['dash_alias'])
+        row['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'false identity rejection'):
+            self.check()
+
+    def test_changed_stream_bytes(self):
+        row = next(row for row in self.record['observations']
+                   if row['compiler'] == 'candidate' and row['dash_alias'])
+        row['stream_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'stream bytes changed'):
+            self.check()
+
+    def test_named_alias_must_stay_protected(self):
+        self.record['named_alias_observations'][-1]['source_preserved'] = False
+        with self.assertRaisesRegex(ValueError, 'named source protection'):
+            self.check()
+
+    def test_stream_write_failure_still_reported(self):
+        self.record['stream_error_observations'][-1]['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'stream error diagnostic'):
+            self.check()
+
+    def test_requires_actual_release_execution(self):
+        with self.assertRaisesRegex(ValueError, 'green run'):
+            metrics.validate_stdout_identity(self.record, '', ROOT)
+
+
+
 if __name__ == '__main__':
     unittest.main()

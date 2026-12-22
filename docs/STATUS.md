@@ -1537,3 +1537,38 @@ Next: correct the real stdout destination identity error found when a
 literal dash filename aliases the input. Check text and seekable object
 streams and preserve real named alias rejection and write diagnostics.
 Retain conservative graph legality and profitability gates.
+
+## December 22 — Stdout destination identity (BUG-009)
+
+The source-input hardening was published at
+[53875cf](https://github.com/rasulshair/Axiom/commit/53875cf38aeb74481c188490ef37a95873c72322).
+The [stdout regression](../tests/stdout_identity.py) isolates a literal
+dash file that is a hard link to the source. The old driver's path
+identity check incorrectly refused LLVM IR, assembly and seekable
+object stdout. It now skips that check only for non-executable stdout
+routes; actual named output aliases remain rejected, native executable
+`-o -` remains a named path, and real stream write failures are reported.
+
+[Raw observations](../metrics/verification/stdout-identity-regression.json)
+cover 20 stream probes, 18 named alias refusals and four stream-error
+probes. The five prior false identity rejections are corrected; successful
+candidate output bytes exactly match the previous compiler's ordinary
+stdout. The source remained intact in every probe. The real Linux
+ENOSPC stream errors report write failures rather than false path aliases.
+No change to code generation or numerical language semantics is intended.
+
+The integrated [five-configuration matrix](../metrics/verification/matrix.json)
+and [coverage build](../metrics/coverage-tests.log) each passed 142 CTest
+entries. Coverage was 96.36% source lines and
+91.38% branches. Local ASan/UBSan passed with
+leak detection disabled. Formatting/static analysis passed (15 translation
+units, no actionable project diagnostics). The integrated release binary
+matched the measured candidate hash. The fresh test-disabled [quickstart
+and relocated installation](../metrics/verification/stdout-identity-quickstart.log)
+and [local viewer](../metrics/verification/stdout-identity-viewer-clean.json)
+passed with exact current source hashes. No new benchmark or fuzz results.
+
+Next: extend experimental initialization/store proof correctness evidence
+to a representative non-SAXPY numerical kernel with a complete independent
+oracle, preserving checked evaluation and the accepted default. Keep any
+profitability policy opt-in until supported by paired measurements.

@@ -70,6 +70,16 @@ preserved. Directories, FIFOs and other special destinations are rejected.
 Use the explicit `-o -` stream route (for example, `--emit-llvm -o -`)
 for text pipelines or shell redirection to special devices. The native object
 writer requires seekable output; use a named regular object file for that mode.
+The stream destination is not a pathname: even when a literal file named
+`-` aliases the input, IR/assembly and seekable object streams remain
+available. Actual named hard links and symlinks to source files are
+rejected in all emission modes. Native executable `-o -` is a named
+path, not a stream. Shell redirection is the caller's responsibility.
+
+```sh
+ctest --test-dir build/release -R '^stdout_identity$' --output-on-failure
+```
+
 
 ```sh
 ctest --test-dir build/release -R '^artifact_output$' --output-on-failure

@@ -165,7 +165,8 @@ build/release/axc bench/kernels/saxpy.ax -O3 -march=native --emit-asm --remarks
 Named IR, assembly and object files are replaced only after successful
 emission. Output symlinks are replaced as paths and named special files
 are rejected. For text inspection in a pipeline, keep output on stdout
-(`--emit-llvm -o -` or `--emit-asm -o -`). Use a regular file for object
+(`--emit-llvm -o -` or `--emit-asm -o -`). These streams do not
+refer to a literal filename named `-`. Use a regular file for object
 output. Source input must be a regular local file (a symlink to a regular
 file is also supported); nonregular and missing source paths are diagnosed.
 
