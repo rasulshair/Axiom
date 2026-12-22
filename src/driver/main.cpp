@@ -248,11 +248,21 @@ struct Driver {
     return 0;
   }
 };
+/// iostream write failures can otherwise be observed only during process
+/// shutdown, after a successful exit status has already been chosen.
+int finishStdout() {
+  std::cout.flush();
+  if (!std::cout) {
+    std::clog << "axc: cannot write output\n";
+    return 1;
+  }
+  return 0;
+}
 } // namespace
 int main(int argc, char **argv) {
   if (argc == 2 && std::string_view(argv[1]) == "--version") {
     std::cout << "axc " AX_VERSION " (LLVM " LLVM_VERSION_STRING ")\n";
-    return 0;
+    return finishStdout();
   }
   bool help = argc == 2 && std::string_view(argv[1]) == "--help";
   Driver driver;
@@ -273,7 +283,8 @@ int main(int argc, char **argv) {
                    "-c | --time-passes | --unchecked\n";
       return help ? 0 : 1;
     }
-    return driver.run();
+    const int status = driver.run();
+    return status == 0 && !driver.dump.empty() ? finishStdout() : status;
   } catch (const std::exception &e) {
     std::clog << "axc: " << e.what() << '\n';
     return 1;

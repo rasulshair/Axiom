@@ -1611,3 +1611,42 @@ and version output return success on ENOSPC. Preserve normal output,
 source diagnostics and silent check behavior. Then extend the experimental
 initialization-store proof to a full one-dimensional stencil with a complete
 independent oracle; retain conservative refusal and index checks.
+
+
+## December 22 — Inspection stdout error status (BUG-011)
+
+The preceding object stream fix was published at
+[0b2a289](https://github.com/rasulshair/Axiom/commit/0b2a28993417dd92696d3c8a36a43321f09c0d81).
+The first five December 22 changes were squash-merged in
+[PR #13](https://github.com/rasulshair/Axiom/pull/13) at
+[245fb9c](https://github.com/rasulshair/Axiom/commit/245fb9cd4d52010890cf00d6449bca6690c9bb31)
+after all eight exact-head checks passed ([push](https://github.com/rasulshair/Axiom/actions/runs/51055314356),
+[PR](https://github.com/rasulshair/Axiom/actions/runs/51055323719)).
+The main tree matched the verified development head; main's post-merge
+checks were pending at readback.
+The [inspection regression](../tests/dump_output.py) found nine silent
+write failures on Linux ENOSPC: all seven dump modes, version and a
+large token dump. The driver now flushes and checks successful stdout
+inspection before selecting its exit status. Failed source analysis
+retains its diagnostic and exit status, while silent check does not
+require writable stdout. No numerical or lowering changes.
+
+[Actual baseline/candidate evidence](../metrics/verification/dump-output-regression.json)
+records 44 observations. All nine prior false-success ENOSPC outcomes
+now report failure; all nine ordinary inspection output pairs are byte
+identical, and check/source-diagnostic cases retain behavior.
+
+The integrated [five-configuration matrix](../metrics/verification/matrix.json)
+and [coverage build](../metrics/coverage-tests.log) each passed 144 CTest
+entries. Coverage was 96.35% source lines and
+91.38% branches. Local ASan/UBSan passed with leak
+detection disabled. Formatting/static analysis passed (15 translation
+units, no actionable project diagnostics). The integrated release binary
+matched the actual measured candidate hash. A fresh test-disabled
+[quickstart, relocated installation and launcher inspection failure check](../metrics/verification/dump-output-quickstart.log)
+and [local viewer](../metrics/verification/dump-output-viewer-clean.json)
+passed with exact current source hashes. No new benchmark or fuzz results.
+
+Next: integrate the complete-array stencil proof cases, compare accepted
+reference and current routes, retain all index checks and conservative
+refusals. Keep experimental optimization opt-in.

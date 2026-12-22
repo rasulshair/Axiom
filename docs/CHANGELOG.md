@@ -2,6 +2,9 @@
 
 ## Unreleased · December 22, 2026
 
+- Report failed stdout writes for inspection dumps and version output,
+  preserving ordinary text, silent checks and source diagnostics.
+
 - Emit complete ELF objects to stdout instead of seeking the output
   descriptor; support pipes, append and positioned stdout while preserving
   named artifacts and stream-error diagnostics.

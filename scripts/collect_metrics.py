@@ -36,6 +36,7 @@ from artifact_output_evidence import (validate as validate_named_artifacts,
 from input_path_evidence import validate as validate_source_paths
 from stdout_identity_evidence import validate as validate_stdout_identity
 from object_stream_evidence import validate as validate_object_stream
+from dump_output_evidence import validate as validate_dump_output
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -309,6 +310,11 @@ def report():
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     require(object_stream['baseline_sha256'] == stdout_paths['candidate_run']['binary_sha256'],
             'object stream baseline does not match verified stdout identity compiler')
+    dump_output = read('verification/dump-output-regression.json')
+    dump_observations, false_dump_success, corrected_dumps = validate_dump_output(dump_output,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    require(dump_output['baseline_sha256'] == object_stream['candidate_sha256'],
+            'inspection baseline does not match verified object stream compiler')
 
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
@@ -504,6 +510,11 @@ def report():
               'numerical objects linked and ran with the expected output. '
               '[Raw evidence](verification/object-stream-regression.json) '
               '· [Regression](../tests/object_stream.py).', '',
+              f'The inspection stdout regression records {dump_observations} real observations. '
+              f'{false_dump_success} baseline false-success write failures were corrected '
+              f'({corrected_dumps} candidate failures reported); ordinary dump bytes and source diagnostics '
+              'are unchanged. [Raw evidence](verification/dump-output-regression.json) '
+              '· [Regression](../tests/dump_output.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

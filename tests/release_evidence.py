@@ -1040,5 +1040,50 @@ class ObjectStreamEvidence(unittest.TestCase):
             metrics.validate_object_stream(self.record, '', ROOT)
 
 
+class DumpOutputEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/dump-output-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_dump_output(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), (44, 9, 9))
+
+    def test_missing_row(self):
+        self.record['rows'].pop()
+        with self.assertRaisesRegex(ValueError, 'observation inventory'):
+            self.check()
+
+    def test_changed_stream_bytes(self):
+        row = next(r for r in self.record['rows'] if r['compiler']=='candidate' and r['destination']=='pipe')
+        row['stdout_sha256']='0'*64
+        with self.assertRaisesRegex(ValueError, 'ordinary bytes changed'):
+            self.check()
+
+    def test_false_success_not_allowed(self):
+        row = next(r for r in self.record['rows'] if r['compiler']=='candidate' and r['destination']=='full')
+        row['returncode']=0
+        with self.assertRaisesRegex(ValueError, 'write error'):
+            self.check()
+
+    def test_silent_check(self):
+        row = next(r for r in self.record['rows'] if r['case']=='check')
+        row['returncode']=1
+        with self.assertRaisesRegex(ValueError, 'silent check'):
+            self.check()
+
+    def test_diagnostic_precedence(self):
+        row = next(r for r in self.record['rows'] if r['case']=='invalid')
+        row['stderr']='axc: cannot write output\n'
+        with self.assertRaisesRegex(ValueError, 'source diagnostic'):
+            self.check()
+
+    def test_requires_actual_release_execution(self):
+        with self.assertRaisesRegex(ValueError, 'candidate green test'):
+            metrics.validate_dump_output(self.record, '', ROOT)
+
+
 if __name__ == '__main__':
     unittest.main()
