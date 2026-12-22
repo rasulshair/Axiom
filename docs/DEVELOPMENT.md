@@ -747,6 +747,41 @@ python3 tests/array_rse_generated_checks.py
 Count each generated source once, not each function or native mode. This
 is a differential regression suite, not a new coverage-guided fuzz campaign.
 
+## Full-array stencil initialization proof
+
+The [four stencil controls](../tests/ir_array_rse.py) use exact dyadic
+arithmetic, six sweeps and complete array output. They distinguish a same
+boundary write from a changed one, a tail-first reassertion followed by a
+changed boundary, and a runtime-dependent initialization that must refuse.
+The graph assertions preserve all 13 index-check locations and both
+sweep calls, remove only the first reassertion in the two proven cases,
+and require identical graphs on refusal. Native results are independently
+modeled in Python and compared across direct and opt-in graph routes.
+
+```sh
+work=$(mktemp -d)
+PYTHONPATH=tests python3 -c 'from ir_array_rse import stencil_cases; print(next(stencil_cases())[1], end="")' > "$work/stencil.ax"
+./axiom graph "$work/stencil.ax" | grep -c 'array_store '
+./axiom graph "$work/stencil.ax" --ir-array-rse | grep -c 'array_store '
+./axiom run "$work/stencil.ax" --via-ir --ir-array-rse
+# 7 then 6 graph stores; output -3, -2, -1 on separate lines.
+```
+
+To inspect the complete matched LLVM pairs without making a speed claim:
+
+```sh
+python3 scripts/stencil_rse_shape.py build/release/axc "$work/stencil-llvm.json.gz"
+```
+
+The [compressed LLVM archive](../metrics/verification/stencil-rse-llvm.json.gz)
+keeps both flag-off/on streams at O0 and O3, byte identities and scalar
+or fixed-vector double store-site counts. A removed static store site is
+not a runtime count or measured speedup.
+
+The [native and raw graph evidence](../metrics/verification/array-rse-paths.json)
+records these along with earlier boundary and trapping controls. It is a
+correctness comparison, not an inference of speed or a new benchmark.
+
 ## Coverage-guided initialization proof
 
 The [array proof target](../tests/fuzz/arrayrse_oracle.hpp) consumes up to

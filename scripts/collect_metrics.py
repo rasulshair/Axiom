@@ -55,7 +55,7 @@ from remarks_evidence import validate as validate_remarks
 from saxpy_location_evidence import validate as validate_saxpy_locations
 from saxpy_padding_evidence import validate as validate_saxpy_padding
 from saxpy_store_evidence import validate as validate_saxpy_stores
-from array_rse_evidence import validate_paths as validate_rse_paths, validate_shape as validate_rse_shape
+from array_rse_evidence import validate_paths as validate_rse_paths, validate_shape as validate_rse_shape, validate_stencil_llvm
 from array_rse_generated_evidence import validate as validate_generated_rse
 from saxpy_rse_timing_evidence import validate as validate_rse_timing
 from saxpy_rse_long_evidence import validate as validate_rse_long
@@ -1164,15 +1164,33 @@ def report():
               '[Raw evidence](verification/saxpy-redundant-store.json.gz) · '
               '[Protocol](../bench/README.md#isolate-same-value-initialization-stores) · '
               '[Archive checks](../tests/saxpy_store_checks.py).']
-    rse_cases,rse_runs = validate_rse_paths(
-        json.loads((METRICS/'verification/array-rse-paths.json').read_text()),ROOT)
+    rse_paths=json.loads((METRICS/'verification/array-rse-paths.json').read_text())
+    rse_cases,rse_runs=validate_rse_paths(rse_paths,ROOT)
+    stencil_llvm=validate_stencil_llvm(json.loads(gzip.decompress(
+        (METRICS/'verification/stencil-rse-llvm.json.gz').read_bytes())),rse_paths,ROOT)
+    lines += ['', '## Stencil initialization-store LLVM shape controls', '',
+              '|Source case|Optimization|Graph stores removed|Float store sites off/on|Identical LLVM IR|',
+              '|---|---|---:|---|---|']
+    for row in stencil_llvm:
+        off,on=row['modes']
+        lines.append(f"|{row['case']}|{row['level']}|{row['graph_removed']}|"
+                     f"{off['float_store_sites']} / {on['float_store_sites']}|{row['identical_llvm']}|")
+    lines += ['', 'Store sites are static scalar or fixed-vector double LLVM store instructions, '
+              'not executed stores or timing. Each pair uses the same checked graph path and changes '
+              'only the opt-in proof flag. An identical O3 IR result illustrates an optimization '
+              'already achieved by LLVM; reduced store sites are not evidence of speedup. '
+              '[Raw LLVM pairs](verification/stencil-rse-llvm.json.gz) · '
+              '[Reproduction](../scripts/stencil_rse_shape.py).']
     rse_shape = validate_rse_shape(
         json.loads(gzip.decompress((METRICS/'verification/saxpy-array-rse.json.gz').read_bytes())),
         (METRICS/'verification/saxpy-redundant-store.json.gz').read_bytes(),ROOT)
     lines += ['', '## Opt-in same-value local array store elimination', '',
               f'{rse_cases} numerical and trapping source cases, {rse_runs} complete native comparisons '
               'across the accepted direct compiler and four current routes at O0/O3. '
-              'Graph assertions check the number of proven removals and retain all index checks. '
+              'Graph assertions check proven removals and retain all index checks. The four full-array '
+              'stencil controls (widths 3, 17, 65 and 257, six sweeps each) also archive the '
+              'actual before/after graph text: all 13 index-check source locations and both sweep calls '
+              'are retained, and both refusal graphs remain identical. '
               'The narrow proof only recognizes a nonempty constant-bound, unit-stride '
               'single-block loop writing separate local rank-one arrays at the exact induction index, '
               'followed by an immediate uniquely reached exit. Unknown values, calls, interfering '

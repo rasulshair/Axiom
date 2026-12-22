@@ -2,6 +2,10 @@
 
 ## Unreleased · December 22, 2026
 
+- Verify the optional initialization-store proof on complete one-dimensional
+  ping-pong stencils with independent per-cell answers, exact removed
+  boundary store locations, preserved index checks and unchanged refusals.
+
 - Report failed stdout writes for inspection dumps and version output,
   preserving ordinary text, silent checks and source diagnostics.
 

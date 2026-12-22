@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import tempfile
 
@@ -94,6 +95,38 @@ def boundary_cases():
     yield 'proof-budget', text, 0, (0, '0\n1\n2\n3\n', '')
 
 
+def stencil_cases():
+    """Full-array dyadic reference for a six-sweep ping-pong stencil."""
+    # Exact dyadic values avoid floating tolerance or compiler-generated
+    # expectations. Reassert each boundary in both ordering variants.
+    for name,n,first_tail,changed,delta,unknown,removed in (
+        ('stencil-single-interior',3,False,False,0.0,False,1),
+        ('stencil-changed-boundary',17,False,True,0.0,False,0),
+        ('stencil-tail-first',65,True,True,0.0,False,1),
+        ('stencil-runtime-initialization',257,False,False,0.5,True,0),
+    ):
+        left=-3.0+delta
+        right=float((n-1)%7-3)+delta
+        if changed:left+=1.0
+        init='((i%7)-3) as f64'+(' + delta' if unknown else '')
+        stores=[f'a[0]={left:.1f};',f'a[{n-1}]={right:.1f};']
+        if first_tail:stores.reverse()
+        body=(f'let mut a:[f64;{n}]; let mut b:[f64;{n}];\n'
+              f'for i in 0..{n} {{ a[i]={init}; b[i]=0.0; }}\n'
+              +' '.join(stores)+
+              '\nfor pass in 0..3 { sweep(a,b); sweep(b,a); }\n'
+              f'for i in 0..{n} {{ print(a[i]); }}\n')
+        sweep=(f'fn sweep(a:[f64;{n}], b:mut [f64;{n}]) {{\n'
+               f'  b[0]=a[0]; for i in 1..{n-1} {{ b[i]=(a[i-1]+2.0*a[i]+a[i+1])*0.25; }}'
+               f' b[{n-1}]=a[{n-1}];\n}}\n')
+        text=sweep+('fn run(delta:f64) {\n'+body+'}\nfn main()->i64 { run(0.5); return 0; }\n'
+                    if unknown else 'fn main()->i64 {\n'+body+'return 0;\n}\n')
+        values=[float(i%7-3)+delta for i in range(n)]
+        values[0]=left;values[-1]=right
+        for _ in range(6):
+            values=[values[0]]+[(values[i-1]+2.0*values[i]+values[i+1])*0.25 for i in range(1,n-1)]+[values[-1]]
+        yield name, text, removed, (0, ''.join(format(v, '.17g')+'\n' for v in values), '')
+
 def cases():
     # A trap must preserve its source position and evaluation order.
     trapping = [
@@ -118,11 +151,14 @@ def cases():
         text=functions+'\nfn main()->i64 { '+body+' return 0; }\n'
         yield name,text,removed,trap_expected.get(name,(0,out,''))
     yield from boundary_cases()
+    yield from stencil_cases()
 
 
 def check(compiler, reference, folder):
     rows=[]
+    graphs=[]
     boundary_names = {case[0] for case in boundary_cases()}
+    stencil_names = {case[0] for case in stencil_cases()}
     for name, text, removed, expected_result in cases():
         file = folder / (name+'.ax')
         file.write_text(text)
@@ -134,6 +170,27 @@ def check(compiler, reference, folder):
             assert before.count('array_store ') == 2, name
         assert before.count('array_store ') - after.count('array_store ') == removed, name
         assert before.count('check_index ') == after.count('check_index '), name
+        if name in stencil_names:
+            # Value IDs are renumbered after removal. Match source locations
+            # and dimensions instead of IDs; keep every original index check.
+            def locations(graph, operation):
+                return re.findall(r'\b'+operation+r' .*?(@[0-9]+:[0-9]+)$', graph, re.M)
+            checks = 'check_index dim=0'
+            assert len(locations(before, checks)) == 13, name
+            assert locations(before, checks) == locations(after, checks), name
+            stores = locations(before, 'array_store')
+            assert len(stores) == 7, name
+            # Only the first post-initialization boundary store may be removed.
+            # The changed boundary and every sweep store must survive.
+            wanted = stores[:-2]+stores[-1:] if removed else stores
+            assert locations(after, 'array_store') == wanted, name
+            if not removed:
+                assert before == after, name
+            calls = locations(before, 'call_void sweep')
+            assert len(calls) == 2 and calls == locations(after, 'call_void sweep'), name
+            if reference:
+                graphs.append(dict(case=name,source_sha256=hashlib.sha256(file.read_bytes()).hexdigest(),
+                                    before=before,after=after,removed=removed))
         routes=[(compiler,[]),(compiler,['--via-ir']),
                 (compiler,['--via-ir','--ir-array-rse']),
                 (compiler,['--via-ir','--ir-cprop','--ir-dse','--ir-array-rse'])]
@@ -157,7 +214,7 @@ def check(compiler, reference, folder):
                   ['--dump-ir','--ir-array-rse','--ir-array-rse']):
         x=run([compiler,file,*flags])
         assert x.returncode==1 and '--ir-array-rse' in x.stderr, flags
-    return rows
+    return rows, graphs
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
@@ -170,7 +227,7 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='axiom-array-rse-') as tmp:
         compiler=args.compiler.resolve()
         reference=args.reference.resolve() if args.reference else None
-        rows=check(compiler,reference,Path(tmp))
+        rows,graphs=check(compiler,reference,Path(tmp))
     if args.record:
         def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
         def rev(p):
@@ -181,5 +238,5 @@ if __name__ == '__main__':
         data=dict(schema=1,accepted=accepted,base_revision=rev(Path(__file__).resolve().parents[1]),
                   compiler_sha256=sha(compiler),reference_sha256=sha(reference),
                   runtime_sha256=sha(compiler.parent/'libaxiom_rt.a'),
-                  test_sha256=sha(Path(__file__)),rows=rows)
+                  test_sha256=sha(Path(__file__)),rows=rows,stencil_graphs=graphs)
         args.record.write_text(json.dumps(data,indent=2)+'\n')

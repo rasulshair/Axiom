@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "unique_test_identities": 419,
+  "unique_test_identities": 423,
   "categories": {
     "alias": 1,
     "array": 4,
-    "array-rse": 37,
+    "array-rse": 41,
     "array-rse-generated": 6,
     "builtin": 3,
     "call": 5,
@@ -2354,6 +2354,19 @@
       ]
     },
     {
+      "id": "axiom:8d711a08e2a9dbe639183646d27de353d01a51541daa614133e58fc15f3460fa",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#stencil-changed-boundary",
+          "source_sha256": "b669c3693d0809f5ff74610417dc0af6e75408ce4b57a95037b29714f2eedee0",
+          "expected_sha256": "1ec2f34b42585148547c0c1f776e75c96ee1aa1f8fa7adabac431a6a12549c47",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:8e8400262dd06fd571a7f463fe2abeb453639ef91b36c1e7e856383cb56c8ecc",
       "primary_category": "golden",
       "observations": [
@@ -2368,6 +2381,19 @@
           "category": "golden",
           "evidence": "tests/lit/run/alias.ax",
           "source_sha256": "754a005e423df18162b738fe56253bbe8b65f03aed6daf7637de6f31d4ac73fa"
+        }
+      ]
+    },
+    {
+      "id": "axiom:8ff8324a8dba1fb220ed327615415e35ee420cd2a6ec98431b51ffefe40650e4",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#stencil-tail-first",
+          "source_sha256": "babe0fae2df1f358546efbd463b30ed025cd1c9f061ebb7332073b8f27d8b86f",
+          "expected_sha256": "a492004810940e129d8d15702bcf9f8e7bacc62d4cd3af80ee6870bef74e13fe",
+          "expected_kind": "utf8-oracle"
         }
       ]
     },
@@ -3149,6 +3175,19 @@
       ]
     },
     {
+      "id": "axiom:bfc47b933cee5412b80d56e0e98735b7a6eff7f3d6e7c37e58ba539c3f15a779",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#stencil-single-interior",
+          "source_sha256": "aead3c8d2aa579f30c2e16974f3a4e27d90b59c942911e8f751b82fc8525a801",
+          "expected_sha256": "e260fbcf6c423dc0fa12bdd1cacd4197cbff63e229b896fb6abb6380b80d45ee",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:bfca5f1f2880b53e9d85f364f3bc899a8f9911ef26e35a05645d2ba08d21a874",
       "primary_category": "golden",
       "observations": [
@@ -3674,6 +3713,19 @@
           "source_sha256": "1329d1aff5138fdf4770afd02235bf863279a10187bb40b5b514be7cf0d0ee8c",
           "expected_sha256": "992749621b5e0a6b69b1b59d91e42637db2e243f4b781417c9c193890b2b82d5",
           "expected_kind": "binary64-sequence"
+        }
+      ]
+    },
+    {
+      "id": "axiom:de236ee5562b906dbaf313805888f0391af7d990d970feb26e302fd378549255",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#stencil-runtime-initialization",
+          "source_sha256": "f599ab80e83c9e983fe9aba5b8a2fc4b58a4a8fc9db5096e15139b0a9f22157c",
+          "expected_sha256": "39f690ac4db886602e74e01e565c5441ffcf4e61df1862fb488a7a3cdb02487d",
+          "expected_kind": "utf8-oracle"
         }
       ]
     },
@@ -5320,8 +5372,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "724efefb2625436ac3ae63e9483f840968daea3645171244c8059a90da288abe",
-    "release-detail.log": "b218974ac07b4bd0038cab6e9a838aed3cf25b764d733457fdd5efc7a77908fc",
-    "matrix.json": "8bb49957d15bd82d5f00d15379957bf1bb780d6a4900e22a40b7cd58fd6488a7"
+    "release.log": "fe76b69397603d4843255290953765ab43ccd4e0ec7fd9a4e4f2abefcd49b9ca",
+    "release-detail.log": "c6f334f7a83445baf7cf0ada3fe5b58f5e59b74f8ab26eb2e1e2f2091c14bd59",
+    "matrix.json": "26d93813c25c371ac9e4c6de5ff3368e433de8d64964135bece58de15817d22b"
   }
 }

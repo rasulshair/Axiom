@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 144 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.35% of lines and 91.38% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.35% of lines and 91.41% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -62,14 +62,14 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 419 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 423 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
 |---|---:|
 |alias|1|
 |array|4|
-|array-rse|37|
+|array-rse|41|
 |array-rse-generated|6|
 |builtin|3|
 |call|5|
@@ -127,7 +127,7 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 
 ## Code inventory
 
-4,020 C++ code lines across src/ and include/. Tests have 8085 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,020 C++ code lines across src/ and include/. Tests have 8169 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -135,7 +135,7 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|4954|
+|scripts|5086|
 |src/ast|36|
 |src/backend|327|
 |src/diag|21|
@@ -146,7 +146,7 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|8085|
+|tests|8169|
 
 ## Compilation
 
@@ -1280,9 +1280,24 @@ Eight generated programs repeat neither, either, or both known same-value local 
 
 These source-controlled writes are redundant only under the explicit local initialization and bounds conditions. Late loop scheduling restores a different code shape, not a measured speedup. The default policy remains unchanged. [Raw evidence](verification/saxpy-redundant-store.json.gz) · [Protocol](../bench/README.md#isolate-same-value-initialization-stores) · [Archive checks](../tests/saxpy_store_checks.py).
 
+## Stencil initialization-store LLVM shape controls
+
+|Source case|Optimization|Graph stores removed|Float store sites off/on|Identical LLVM IR|
+|---|---|---:|---|---|
+|stencil-single-interior|-O0|1|7 / 6|False|
+|stencil-single-interior|-O3|1|0 / 0|True|
+|stencil-changed-boundary|-O0|0|7 / 7|True|
+|stencil-changed-boundary|-O3|0|0 / 0|True|
+|stencil-tail-first|-O0|1|7 / 6|False|
+|stencil-tail-first|-O3|1|31 / 30|False|
+|stencil-runtime-initialization|-O0|0|7 / 7|True|
+|stencil-runtime-initialization|-O3|0|44 / 44|True|
+
+Store sites are static scalar or fixed-vector double LLVM store instructions, not executed stores or timing. Each pair uses the same checked graph path and changes only the opt-in proof flag. An identical O3 IR result illustrates an optimization already achieved by LLVM; reduced store sites are not evidence of speedup. [Raw LLVM pairs](verification/stencil-rse-llvm.json.gz) · [Reproduction](../scripts/stencil_rse_shape.py).
+
 ## Opt-in same-value local array store elimination
 
-37 numerical and trapping source cases, 370 complete native comparisons across the accepted direct compiler and four current routes at O0/O3. Graph assertions check the number of proven removals and retain all index checks. The narrow proof only recognizes a nonempty constant-bound, unit-stride single-block loop writing separate local rank-one arrays at the exact induction index, followed by an immediate uniquely reached exit. Unknown values, calls, interfering writes, aliases and different signed zeros are not treated as redundant.
+41 numerical and trapping source cases, 410 complete native comparisons across the accepted direct compiler and four current routes at O0/O3. Graph assertions check proven removals and retain all index checks. The four full-array stencil controls (widths 3, 17, 65 and 257, six sweeps each) also archive the actual before/after graph text: all 13 index-check source locations and both sweep calls are retained, and both refusal graphs remain identical. The narrow proof only recognizes a nonempty constant-bound, unit-stride single-block loop writing separate local rank-one arrays at the exact induction index, followed by an immediate uniquely reached exit. Unknown values, calls, interfering writes, aliases and different signed zeros are not treated as redundant.
 
 16 native SLP observations compare the new switch off/on for the eight existing same-value store controls. Flag-off native hashes exactly match the previous cohort and all numerical outputs were independently checked. These static counts do not establish runtime speedup or add benchmark identities.
 
