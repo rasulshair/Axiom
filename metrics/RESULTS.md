@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 140 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 141 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 140 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.34% of lines and 91.49% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.24% of lines and 91.33% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -111,15 +111,17 @@ The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. T
 The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) contains 120 files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) completed 121 executions, excluded from the campaign total. [Replay provenance](verification/array-rse-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 7 confirmed compiler defect(s) and 7 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 8 confirmed compiler defect(s) and 8 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
 All 72 paired artifacts were byte-identical across three examples, three compiler routes, two optimization levels and four output modes, with identical native outputs. [Raw replay](verification/named-artifact-binary-replay.json).
 
+The source-path regression records 42 actual baseline/candidate probes for regular, symlinked, special and missing inputs. The prior FIFO trials timed out; the corrected compiler rejects them without touching the output. All 6 valid source-path/mode pairs retained identical output bytes. [Raw evidence](verification/input-path-regression.json) · [Regression](../tests/input_path.py).
+
 ## Code inventory
 
-3,963 C++ code lines across src/ and include/. Tests have 7786 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,998 C++ code lines across src/ and include/. Tests have 7861 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -127,18 +129,18 @@ All 72 paired artifacts were byte-identical across three examples, three compile
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|4596|
+|scripts|4682|
 |src/ast|36|
 |src/backend|316|
 |src/diag|21|
-|src/driver|235|
+|src/driver|270|
 |src/ir|1508|
 |src/irgen|807|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|7786|
+|tests|7861|
 
 ## Compilation
 

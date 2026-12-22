@@ -4,15 +4,59 @@
 #include "axiom/opt.hpp"
 #include "axiom/parallel.hpp"
 #include "axiom/sema.hpp"
+#include <array>
+#include <cerrno>
 #include <charconv>
 #include <chrono>
+#include <fcntl.h>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
+#include <llvm/ADT/ScopeExit.h>
 #include <llvm/Config/llvm-config.h>
 #include <optional>
 #include <stdexcept>
+#include <sys/stat.h>
+#include <system_error>
+#include <unistd.h>
 namespace {
+/// Only ordinary regular files are supported as compiler input. Check the
+/// opened descriptor too: a path may have changed since the initial lookup.
+/// O_NONBLOCK prevents a replaced FIFO from stalling the open.
+std::string readSource(const std::string &path) {
+  auto readError = [&](const std::error_code &e) {
+    return std::runtime_error("cannot read " + path + ": " + e.message());
+  };
+  auto nonregular = [&] {
+    return std::runtime_error("input must be a regular file: " + path);
+  };
+  std::error_code ec;
+  auto status = std::filesystem::status(path, ec);
+  if (ec)
+    throw readError(ec);
+  if (!std::filesystem::is_regular_file(status))
+    throw nonregular();
+  const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NONBLOCK);
+  if (fd < 0)
+    throw readError({errno, std::generic_category()});
+  auto close = llvm::make_scope_exit([&] { ::close(fd); });
+  struct stat opened {};
+  if (::fstat(fd, &opened) != 0)
+    throw readError({errno, std::generic_category()});
+  if (!S_ISREG(opened.st_mode))
+    throw nonregular();
+  std::string source;
+  std::array<char, 16384> buffer;
+  for (;;) {
+    auto size = ::read(fd, buffer.data(), buffer.size());
+    if (size == 0)
+      return source;
+    if (size > 0)
+      source.append(buffer.data(), static_cast<size_t>(size));
+    else if (errno != EINTR)
+      throw readError({errno, std::generic_category()});
+  }
+}
+
 struct Driver {
   ax::Options opts;
   std::string dump;
@@ -132,12 +176,7 @@ struct Driver {
   /// Stop on a failed phase so later phases only consume validated data.
   int run() {
     ax::Diagnostics d;
-    std::ifstream in(opts.input, std::ios::binary);
-    if (!in) {
-      std::clog << "axc: cannot read " << opts.input << '\n';
-      return 1;
-    }
-    std::string source((std::istreambuf_iterator<char>(in)), {});
+    std::string source = readSource(opts.input);
     auto error = [&] {
       d.render(std::clog, opts.input, source);
       return 1;

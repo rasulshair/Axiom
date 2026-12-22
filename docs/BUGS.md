@@ -89,3 +89,24 @@ The graph remains experimental; this defect did not affect the accepted direct c
   record real size-limit failures, symlink replacement and FIFO behavior for
   all three artifact types, including private permission bits. Each baseline FIFO trial was bounded by a
   two-second timeout; no timeout is claimed as a successful compiler run.
+
+### BUG-008 — Raw compiler blocked on nonregular source input
+
+- Found by: test
+- Phase: driver
+- Severity: blocked-process
+- Minimal repro: `mkfifo input.ax` in an isolated scratch directory, then
+  invoke `axc input.ax --check` when no process writes the FIFO (bound the
+  reproduction with a timeout). A directory instead produced a low-level
+  file-buffer exception.
+- Root cause: The raw driver opened arbitrary paths with an input stream,
+  unlike the launcher which checks that the source is a file.
+- Fix: Require a regular source path, open nonblocking and close-on-exec,
+  verify the opened descriptor is regular, then read until EOF with
+  interrupted-read handling. Regular source symlinks remain supported.
+  This is local usability hardening, not a general sandbox for untrusted
+  or adversarial filesystems.
+- Regression test: tests/input_path.py
+  [Measured baseline/candidate observations](../metrics/verification/input-path-regression.json)
+  cover check, dump and artifact emission, including bounded FIFO attempts
+  and valid source/output byte comparisons.

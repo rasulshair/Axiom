@@ -39,6 +39,24 @@ scripts/coverage.sh
 
 Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated LLVM modules must pass verification before and after optimization. Record any disabled checks and environment limitations alongside the results. The [measurement protocol](../bench/README.md) describes timing and correctness comparisons.
 
+## Source path verification
+
+The raw compiler, like the launcher, requires a regular source file. A
+symlink to an ordinary file is valid. Directories, FIFOs and other
+nonregular source paths are rejected. Opening nonblocking and inspecting
+the actual descriptor prevents a replaced FIFO from blocking the open;
+file contents are read until EOF, including inputs spanning buffers.
+This does not make the compiler an adversarial filesystem sandbox.
+
+```sh
+ctest --test-dir build/release -R '^input_path$' --output-on-failure
+python3 tests/input_path.py build/release/axc
+```
+
+The [real source-path observations](../metrics/verification/input-path-regression.json)
+retain exact output and bounded baseline timeout dispositions. No timed
+out run is represented as a successful compiler exit.
+
 ## Named output verification
 
 Named LLVM IR, assembly and object outputs use the same sibling-file

@@ -2,6 +2,9 @@
 
 ## Unreleased · December 22, 2026
 
+- Diagnose directories and unread FIFOs passed as raw source input without
+  blocking; preserve ordinary source symlinks and handle long files.
+
 - Preserve named LLVM IR, assembly and object artifacts on write failure;
   use exclusive sibling files, replace output symlinks as paths, preserve
   private access bits, and reject special destinations without blocking.

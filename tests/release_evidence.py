@@ -916,5 +916,43 @@ class NamedArtifactEvidence(unittest.TestCase):
 
 
 
+class SourcePathEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/input-path-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_source_paths(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), (42, 6))
+
+    def test_timeout_is_not_success(self):
+        row = next(row for row in self.record['observations'] if row['timed_out'])
+        row['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'interrupted run'):
+            self.check()
+
+    def test_failed_emission_preserves_output(self):
+        row = next(row for row in self.record['observations']
+                   if row['compiler'] == 'candidate' and row['path'] == 'fifo')
+        row['output_preserved'] = False
+        with self.assertRaisesRegex(ValueError, 'output/source preservation'):
+            self.check()
+
+    def test_valid_artifact_divergence(self):
+        row = next(row for row in self.record['observations']
+                   if row['compiler'] == 'candidate' and row['path'] == 'source.ax'
+                   and row['args'][0] == '--emit-llvm')
+        row['output_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'valid input changed'):
+            self.check()
+
+    def test_requires_actual_release_execution(self):
+        with self.assertRaisesRegex(ValueError, 'green run'):
+            metrics.validate_source_paths(self.record, '', ROOT)
+
+
+
 if __name__ == '__main__':
     unittest.main()

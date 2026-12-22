@@ -1504,3 +1504,36 @@ reproduction); regular source symlinks and missing-file diagnostics must
 remain supported. Test direct --check, dump and emission paths before
 changing the input reader; preserve checked language semantics and all
 acceptance gates.
+
+## December 22 — Source input diagnostics (BUG-008)
+
+The named-artifact work was published on development at
+[669218a](https://github.com/rasulshair/Axiom/commit/669218af6c79e208d414c2c8eb6ac44c595c4276).
+The raw compiler previously opened arbitrary paths: directory input
+produced a low-level exception and an unread source FIFO blocked.
+The [regression](../tests/input_path.py) now checks regular files, regular
+symlinks, directories, FIFOs and missing inputs in check, dump and emission
+modes. The implementation checks the source path and opened descriptor,
+opens nonblocking, then reads until EOF while handling EINTR and closing
+via RAII. The test exercises a source spanning multiple read buffers and
+native expected output. It does not establish adversarial filesystem
+security or concurrent-source mutation semantics.
+
+[Raw observations](../metrics/verification/input-path-regression.json)
+contain 42 actual baseline/candidate path-mode probes (including six
+bounded baseline FIFO timeouts) and six valid output byte comparisons.
+The source and unrelated output remained intact for invalid inputs.
+No change to language or numerical semantics is intended. All five local
+configurations and coverage passed 141 CTest groups each; source line
+coverage 96.24%, branch coverage 91.33%. ASan/UBSan passed locally with
+leak detection disabled. Formatting/static analysis passed (15 translation
+units, no actionable diagnostics). The integrated release binary matched
+the measured candidate hash. A fresh test-disabled [quickstart and relocated
+install](../metrics/verification/input-path-quickstart.log) and [local
+viewer](../metrics/verification/input-path-viewer-clean.json) passed with
+exact current source hashes.
+
+Next: correct the real stdout destination identity error found when a
+literal dash filename aliases the input. Check text and seekable object
+streams and preserve real named alias rejection and write diagnostics.
+Retain conservative graph legality and profitability gates.

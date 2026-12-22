@@ -33,6 +33,7 @@ from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
 from artifact_output_evidence import (validate as validate_named_artifacts,
                                       validate_replay as validate_artifact_replay)
+from input_path_evidence import validate as validate_source_paths
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -291,6 +292,11 @@ def report():
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     artifact_replays = validate_artifact_replay(read('verification/named-artifact-binary-replay.json'),
                                               named_artifacts, ROOT)
+    source_paths = read('verification/input-path-regression.json')
+    source_observations, source_pairs = validate_source_paths(source_paths,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    require(source_paths['baseline_run']['binary_sha256'] == named_artifacts['candidate_run']['compiler_sha256'],
+            'source path baseline does not match verified named artifact compiler')
 
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
@@ -469,6 +475,11 @@ def report():
               f'All {artifact_replays} paired artifacts were byte-identical across three examples, '
               'three compiler routes, two optimization levels and four output modes, with identical '
               'native outputs. [Raw replay](verification/named-artifact-binary-replay.json).', '',
+              f'The source-path regression records {source_observations} actual baseline/candidate probes '
+              'for regular, symlinked, special and missing inputs. The prior FIFO trials timed out; '
+              'the corrected compiler rejects them without touching the output. '
+              f'All {source_pairs} valid source-path/mode pairs retained identical output bytes. '
+              '[Raw evidence](verification/input-path-regression.json) · [Regression](../tests/input_path.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

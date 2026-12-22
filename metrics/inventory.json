@@ -4,25 +4,25 @@
     "include": 241,
     "playground": 623,
     "runtime": 200,
-    "scripts": 4596,
+    "scripts": 4682,
     "src/ast": 36,
     "src/backend": 316,
     "src/diag": 21,
-    "src/driver": 235,
+    "src/driver": 270,
     "src/ir": 1508,
     "src/irgen": 807,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 7786
+    "tests": 7861
   },
   "axiom_lines": {
     "tests": 632,
     "bench": 120,
     "examples": 141
   },
-  "source": 3963,
+  "source": 3998,
   "ast": [
     "Block",
     "Let",
