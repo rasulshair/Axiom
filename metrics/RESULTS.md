@@ -36,11 +36,11 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 136 CTest entries. The release configuration ran 390 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 139 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|91|
+|unit|94|
 |lit|42|
 |negative|86|
 |differential|70|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 136 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.44% of lines and 91.41% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.55% of lines and 91.58% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -62,14 +62,14 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 410 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 419 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
 |---|---:|
 |alias|1|
 |array|4|
-|array-rse|31|
+|array-rse|37|
 |array-rse-generated|6|
 |builtin|3|
 |call|5|
@@ -85,7 +85,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |simd|9|
 |stencil-fp|6|
 |tiling|20|
-|unit|91|
+|unit|94|
 
 [Inventory method and replay](../docs/DEVELOPMENT.md#distinct-test-identities).
 
@@ -115,7 +115,7 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 
 ## Code inventory
 
-3,912 C++ code lines across src/ and include/. Tests have 7583 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,912 C++ code lines across src/ and include/. Tests have 7665 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -134,7 +134,7 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|7583|
+|tests|7665|
 
 ## Compilation
 
@@ -1270,7 +1270,7 @@ These source-controlled writes are redundant only under the explicit local initi
 
 ## Opt-in same-value local array store elimination
 
-31 numerical and trapping source cases, 310 complete native comparisons across the accepted direct compiler and four current routes at O0/O3. Graph assertions check the number of proven removals and retain all index checks. The narrow proof only recognizes a nonempty constant-bound, unit-stride single-block loop writing separate local rank-one arrays at the exact induction index, followed by an immediate uniquely reached exit. Unknown values, calls, interfering writes, aliases and different signed zeros are not treated as redundant.
+37 numerical and trapping source cases, 370 complete native comparisons across the accepted direct compiler and four current routes at O0/O3. Graph assertions check the number of proven removals and retain all index checks. The narrow proof only recognizes a nonempty constant-bound, unit-stride single-block loop writing separate local rank-one arrays at the exact induction index, followed by an immediate uniquely reached exit. Unknown values, calls, interfering writes, aliases and different signed zeros are not treated as redundant.
 
 16 native SLP observations compare the new switch off/on for the eight existing same-value store controls. Flag-off native hashes exactly match the previous cohort and all numerical outputs were independently checked. These static counts do not establish runtime speedup or add benchmark identities.
 

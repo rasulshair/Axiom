@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 21, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 22, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -1409,18 +1409,15 @@ was published to development with matching verified tree and
 The [launcher proof example](https://github.com/rasulshair/Axiom/commit/81b7fa7aae4863c9db96540acf075ab3b3befe86)
 was published to development; PR #12 now tracks the updated exact head.
 The earlier evaluation head was not merged while checks were pending.
-The extended targets remain open: 410 selected test identities are documented toward the 1,000 distinct
+The extended targets remain open: 419 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, ten distinct campaigns total 19,572,144 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: integrate five independently
-checked wrap-add/subtract/multiply and trapping remainder counterexamples
-into the initialization proof oracle; add evaluator budget exhaustion and
-check exact native/bit-level comparisons and proof refusal. Coverage shows the arithmetic overflow fallback branches are
-not yet exercised; this is a verification gap, not a confirmed miscompile.
+Keep all experimental paths opt-in. The six integer-boundary and proof-budget
+regressions are integrated in the December 22 review below.
 Keep the default route unchanged before evaluating broader numerical kernels.
 Extend verification only when a proven legality or profitability gap requires it. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
@@ -1431,3 +1428,38 @@ static counts or measure progress by repeated runs.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.
+
+## December 22 — Integer-boundary proof verification
+
+[PR #12](https://github.com/rasulshair/Axiom/pull/12) merged at
+[15e2de47](https://github.com/rasulshair/Axiom/commit/15e2de47f5e6b897dd4361b8fba355fe641aef8b)
+after all eight checks on its exact head passed. The merge tree matches
+`995c048`; all four main CI jobs passed on the merge revision.
+The v1.0 accepted reference remains `d0daefd`.
+
+The [native oracle](../tests/ir_array_rse.py) includes wrapping add, subtract
+and multiply, two reachable loop remainder traps, and bounded proof
+evaluation with a balanced expression. All 37 source cases and 370 native
+comparisons passed against the reference and four current routes at O0/O3.
+The six new inputs check exact output, trap status/location, store counts
+and preserved index checks. Three new unit tests assert complete graph
+preservation on refusal. [Raw native comparisons](../metrics/verification/array-rse-paths.json)
+and [annotated proof coverage](../metrics/verification/array-rse-boundary-coverage.txt)
+show all three overflow fallbacks executed seven times each and the budget
+exhaustion path executed ten times. The proof remains conservative and
+opt-in; no compiler or language semantics changed in this verification.
+The coverage build ran 139 CTest groups and reached 96.55% source line and
+91.58% branch coverage. The proof file reached 96.85% line and 81.25%
+branch coverage. All five local configurations passed 139 CTest groups
+each, including Clang debug, GCC debug and optimized Clang ASan/UBSan
+with leak detection disabled locally. GCC 13 used the host-compatible
+shared libstdc++ for local linking. Formatting and static analysis passed
+(15 translation units, no actionable diagnostics). The selected identity
+inventory is 419; no new timing measurements or fuzz campaigns were run.
+
+Next: harden named LLVM IR, assembly and object emission. Isolated tests
+reproduced truncated existing output after a real file-size-limit write
+failure, followed output symlinks, and blocked on a FIFO without a reader.
+Use the native linker's established temporary-sibling publication rule and
+verify all three artifact modes plus the existing stdout and input identity
+checks. Keep release and experimental acceptance criteria intact.

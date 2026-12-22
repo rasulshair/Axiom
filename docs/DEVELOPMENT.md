@@ -628,6 +628,16 @@ Use an unused output path and the accepted revision listed in the
 specification for the reference. The native suite checks independent
 expected output/status/diagnostics and verifies store removal counts and
 retained index checks. The pass refuses parallel-worker composition.
+The boundary regressions generate exact expected values with unbounded host
+integers masked to signed 64 bits, then apply truncating signed remainder.
+They cover wrapping addition, subtraction and multiplication at the selected
+index, preserving both stores when the proof cannot establish equality with
+checked host arithmetic. Two loop remainder traps retain prior output, exit
+status and the source position, and a balanced expression exceeds the proof
+evaluator's work budget without exceeding parser depth. The corresponding
+unit tests verify that refusal leaves every instruction and block unchanged.
+The accepted route and all four current routes must agree with the independent
+oracle, including the remainder trap diagnostics.
 Static shape observations do not establish run-time profitability.
 
 The generated RSE checks use six fixed seeds, each with eight loop and

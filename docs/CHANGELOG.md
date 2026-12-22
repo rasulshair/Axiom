@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · December 22, 2026
+
+- Harden the optional initialization-store proof against signed integer wrap,
+  trapping remainder and bounded expression evaluation. Verify complete native
+  output, exact trap diagnostics and untouched graphs on refusal.
+
 ## Unreleased · December 21, 2026
 
 - Explore initialization-store legality with a sanitizer-instrumented
