@@ -2,6 +2,10 @@
 
 ## Unreleased · December 22, 2026
 
+- Preserve named LLVM IR, assembly and object artifacts on write failure;
+  use exclusive sibling files, replace output symlinks as paths, preserve
+  private access bits, and reject special destinations without blocking.
+
 - Harden the optional initialization-store proof against signed integer wrap,
   trapping remainder and bounded expression evaluation. Verify complete native
   output, exact trap diagnostics and untouched graphs on refusal.

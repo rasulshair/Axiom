@@ -31,6 +31,8 @@ from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
+from artifact_output_evidence import (validate as validate_named_artifacts,
+                                      validate_replay as validate_artifact_replay)
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -284,6 +286,11 @@ def report():
     native_link = read('verification/native-link-regression.json')
     validate_native_link(native_link, (METRICS/'verification/release-detail.log').read_text(), ROOT)
     validate_native_link_binary(read('verification/native-link-binary-replay.json'), native_link, ROOT)
+    named_artifacts = read('verification/named-artifact-regression.json')
+    artifact_observations = validate_named_artifacts(named_artifacts,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    artifact_replays = validate_artifact_replay(read('verification/named-artifact-binary-replay.json'),
+                                              named_artifacts, ROOT)
 
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
@@ -452,6 +459,16 @@ def report():
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
               f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
+              f'The named-artifact regression records {artifact_observations} red/green observations '
+              'for IR, assembly and object emission. A real bounded write failure preserves '
+              'the requested old file after the fix; named FIFOs are refused and output symlinks '
+              'are replaced without altering their targets. Private permission bits are not broadened. '
+              'Baseline FIFO attempts timed out '
+              'and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) '
+              '· [Regression](../tests/artifact_output.py).', '',
+              f'All {artifact_replays} paired artifacts were byte-identical across three examples, '
+              'three compiler routes, two optimization levels and four output modes, with identical '
+              'native outputs. [Raw replay](verification/named-artifact-binary-replay.json).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

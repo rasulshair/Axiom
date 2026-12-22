@@ -869,6 +869,52 @@ class NativeLinkEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'native link regression'):
             metrics.validate_native_link(self.record, '', ROOT)
 
+class NamedArtifactEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/named-artifact-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def test_complete(self):
+        self.assertEqual(metrics.validate_named_artifacts(self.record, self.detail, ROOT), 24)
+
+    def test_failed_candidate_write_preservation(self):
+        row = next(r for r in self.record['observations']
+                   if r['compiler'] == 'candidate' and r['scenario'] == 'file-size-limit')
+        row['preserved'] = False
+        with self.assertRaisesRegex(ValueError, 'output preservation'):
+            metrics.validate_named_artifacts(self.record, self.detail, ROOT)
+
+    def test_timeout_is_not_success(self):
+        row = next(r for r in self.record['observations']
+                   if r['compiler'] == 'baseline' and r['scenario'] == 'fifo')
+        row['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'interrupted FIFO'):
+            metrics.validate_named_artifacts(self.record, self.detail, ROOT)
+
+    def test_missing_release_run(self):
+        with self.assertRaisesRegex(ValueError, 'green run'):
+            metrics.validate_named_artifacts(self.record, '', ROOT)
+
+    def test_private_permissions(self):
+        row = next(r for r in self.record['observations']
+                   if r['scenario'] == 'private-permissions')
+        row['mode_after'] = 0o644
+        with self.assertRaisesRegex(ValueError, 'private output permissions'):
+            metrics.validate_named_artifacts(self.record, self.detail, ROOT)
+
+    def test_exact_artifact_replay(self):
+        replay = json.loads((ROOT/'metrics/verification/named-artifact-binary-replay.json').read_text())
+        self.assertEqual(metrics.validate_artifact_replay(replay, self.record, ROOT), 72)
+        replay['observations'][0]['candidate']['sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'artifact identity'):
+            metrics.validate_artifact_replay(replay, self.record, ROOT)
+
+    def test_duplicate_observation(self):
+        self.record['observations'][-1] = self.record['observations'][0]
+        with self.assertRaisesRegex(ValueError, 'scenario inventory'):
+            metrics.validate_named_artifacts(self.record, self.detail, ROOT)
+
+
 
 if __name__ == '__main__':
     unittest.main()

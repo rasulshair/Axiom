@@ -39,6 +39,34 @@ scripts/coverage.sh
 
 Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated LLVM modules must pass verification before and after optimization. Record any disabled checks and environment limitations alongside the results. The [measurement protocol](../bench/README.md) describes timing and correctness comparisons.
 
+## Named output verification
+
+Named LLVM IR, assembly and object outputs use the same sibling-file
+publication rule as native executables. The compiler writes and closes
+an exclusive temporary file before replacing the requested destination.
+A size-limit error preserves a pre-existing artifact or leaves a fresh
+destination absent. Named output symlinks are replaced as directory
+entries. Existing regular-file permission bits cannot broaden (the umask
+may restrict them further); ownership, ACLs and other metadata are not
+preserved. Directories, FIFOs and other special destinations are rejected.
+Use the explicit `-o -` stream route (for example, `--emit-llvm -o -`)
+for text pipelines or shell redirection to special devices. The native object
+writer requires seekable output; use a named regular object file for that mode.
+
+```sh
+ctest --test-dir build/release -R '^artifact_output$' --output-on-failure
+python3 tests/artifact_output.py build/release/axc
+```
+
+The regression issues real limited writes, verifies temporary-file cleanup,
+compares successful artifacts byte for byte, and checks that the original
+source and unrelated symlink targets survive without broadening private
+output permissions. The three-example byte replay is recorded separately
+[here](../metrics/verification/named-artifact-binary-replay.json). See [BUG-007](BUGS.md#bug-007--failed-named-artifact-emission-damaged-existing-output).
+The 64-byte limit runs in a child process and does not change the
+environment's global limits. Atomic replacement assumes a local supported
+filesystem and does not imply power-loss durability.
+
 ## Review and release
 
 - Address wrong output, broken builds and regressions first. Language changes require explicit maintainer approval. Document significant decisions and alternatives in [DESIGN.md](DESIGN.md).

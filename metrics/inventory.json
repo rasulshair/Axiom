@@ -4,9 +4,9 @@
     "include": 241,
     "playground": 623,
     "runtime": 200,
-    "scripts": 4484,
+    "scripts": 4596,
     "src/ast": 36,
-    "src/backend": 265,
+    "src/backend": 316,
     "src/diag": 21,
     "src/driver": 235,
     "src/ir": 1508,
@@ -15,14 +15,14 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 7665
+    "tests": 7786
   },
   "axiom_lines": {
     "tests": 632,
     "bench": 120,
     "examples": 141
   },
-  "source": 3912,
+  "source": 3963,
   "ast": [
     "Block",
     "Let",
@@ -68,6 +68,7 @@
     "cannot initialize target",
     "cannot inspect native output: ",
     "cannot install native executable: ",
+    "cannot install output: ",
     "cannot modify '",
     "cannot open output: ",
     "cannot resolve native output: ",
@@ -127,6 +128,7 @@
     "native output must be a regular file or a replaceable path",
     "only array parameters may be mutable",
     "operand requires an earlier definition",
+    "output must be a regular file or a replaceable path",
     "owned array remains live at return",
     "parameter follows a computation",
     "reserved builtin '",

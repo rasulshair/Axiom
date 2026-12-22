@@ -63,3 +63,29 @@ The graph remains experimental; this defect did not affect the accepted direct c
 - Regression test: tests/native_link.py
 
 [Red/green evidence](../metrics/verification/native-link-regression.json) records the failing baseline and passing candidate test against real isolated linker invocations. The regression also checks missing runtimes, missing linker driver, temporary-file cleanup, and successful replacement. The rename is atomic on a supported local filesystem, not a crash-durability guarantee.
+
+### BUG-007 — Failed named artifact emission damaged existing output
+
+- Found by: test
+- Phase: backend
+- Severity: data-loss
+- Minimal repro: Emit LLVM IR, assembly or an object to an existing regular
+  file while imposing a file-size limit of 64 bytes and ignoring SIGXFSZ.
+  The old compiler fails and leaves a truncated file. An output symlink
+  also follows its target, and an output FIFO blocks with no reader.
+- Root cause: Non-executable emission opened the requested path directly,
+  unlike the native linker, and only checked the stream after writing.
+- Fix: Validate a named destination, emit into an exclusively opened temporary
+  sibling, check stream write and close success, and rename only on success.
+  The direct stdout route remains available. Named FIFOs, directories and
+  other special destinations fail promptly. Output symlinks are replaced
+  as paths without following their targets. Input/output identity protection
+  remains in the driver. Replacement cannot broaden existing regular-file
+  permission bits (the umask may restrict them further). Ownership, ACLs and
+  other metadata are not preserved. This is local-filesystem atomic replacement, not
+  a crash-durability guarantee.
+- Regression test: tests/artifact_output.py — [artifact output](../tests/artifact_output.py).
+  [Raw red/green observations](../metrics/verification/named-artifact-regression.json)
+  record real size-limit failures, symlink replacement and FIFO behavior for
+  all three artifact types, including private permission bits. Each baseline FIFO trial was bounded by a
+  two-second timeout; no timeout is claimed as a successful compiler run.

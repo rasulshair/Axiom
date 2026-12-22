@@ -162,6 +162,12 @@ build/release/axc examples/dot.ax -O2 --emit-llvm
 build/release/axc bench/kernels/saxpy.ax -O3 -march=native --emit-asm --remarks
 ```
 
+Named IR, assembly and object files are replaced only after successful
+emission. Output symlinks are replaced as paths and named special files
+are rejected. For text inspection in a pipeline, keep output on stdout
+(`--emit-llvm -o -` or `--emit-asm -o -`). Use a regular file for object
+output.
+
 ```mermaid
 flowchart TD
     A["Axiom program"] --> B["Lexer and parser"]
