@@ -4,12 +4,12 @@ set -euo pipefail
 
 usage() {
     cat <<'HELP'
-Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [--ir-dse] [--parallel-workers=N] [--ir-unroll=none|late] [--ir-slp]
-       ./axiom graph file.ax [--ir-cprop] [--ir-dse]
+Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [--ir-dse] [--ir-array-rse] [--parallel-workers=N] [--ir-unroll=none|late] [--ir-slp]
+       ./axiom graph file.ax [--ir-cprop] [--ir-dse] [--ir-array-rse]
        ./axiom <check|live|parallel> file.ax
   run    Compile and run a trusted local program with bounds checks
   check  Check syntax, types and array shapes without running the program
-  graph  Print the experimental typed graph (optional scalar passes)
+  graph  Print the experimental typed graph (optional experimental passes)
   live   Show scalar slot liveness and potential traps by instruction index
   parallel  Inspect conservative loop parallelism candidates (no code generation)
   ir     Print LLVM IR
@@ -78,19 +78,22 @@ for arg in "$@"; do
             [[ $arg == --ir-unroll=none || $arg == --ir-unroll=late ]] || fail "expected --ir-unroll=none or --ir-unroll=late"
             unroll=("$arg")
             ;;
-        --ir-cprop|--ir-dse)
+        --ir-cprop|--ir-dse|--ir-array-rse)
             [[ $mode != check && $mode != live && $mode != parallel ]] || fail "$arg requires graph, run, ir or asm"
             [[ " ${passes[*]} " != *" $arg "* ]] || fail "duplicate $arg"
             passes+=("$arg")
             ;;
-        *) fail "expected an optimization level, --via-ir, --ir-cprop, --ir-dse, --parallel-workers=N, --ir-unroll=none|late --ir-slp or --remarks" ;;
+        *) fail "expected an optimization level, --via-ir, --ir-cprop, --ir-dse, --ir-array-rse, --parallel-workers=N, --ir-unroll=none|late --ir-slp or --remarks" ;;
     esac
 done
 if [[ ${#passes[@]} -ne 0 && $mode != graph && ${#route[@]} -eq 0 ]]; then
-    fail "scalar passes require --via-ir or graph"
+    fail "graph passes require --via-ir or graph"
 fi
 if [[ ${#parallel[@]} -ne 0 && ${#route[@]} -eq 0 ]]; then
     fail "--parallel-workers requires --via-ir"
+fi
+if [[ ${#parallel[@]} -ne 0 && " ${passes[*]} " == *" --ir-array-rse "* ]]; then
+    fail "--ir-array-rse cannot be combined with --parallel-workers"
 fi
 level=${level:--O2}
 if [[ ${#remarks[@]} -ne 0 && $level == -O0 ]]; then

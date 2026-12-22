@@ -36,12 +36,12 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 132 CTest entries. The release configuration ran 388 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 136 CTest entries. The release configuration ran 390 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|90|
-|lit|41|
+|unit|91|
+|lit|42|
 |negative|86|
 |differential|70|
 |graph_differential|70|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 132 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.41% of lines and 91.09% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.44% of lines and 91.41% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 402 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 410 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -70,11 +70,12 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |alias|1|
 |array|4|
 |array-rse|31|
+|array-rse-generated|6|
 |builtin|3|
 |call|5|
 |constant|15|
 |example|8|
-|golden|41|
+|golden|42|
 |matvec-fp|6|
 |negative|86|
 |parallel-generated|56|
@@ -84,7 +85,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |simd|9|
 |stencil-fp|6|
 |tiling|20|
-|unit|90|
+|unit|91|
 
 [Inventory method and replay](../docs/DEVELOPMENT.md#distinct-test-identities).
 
@@ -96,30 +97,33 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |[parser](fuzz-parser.json)|[gzip](fuzz-parser.log.gz)|1801.1|1795.8|4,332,677|1347|0|
 |[frontend](fuzz-frontend.json)|[gzip](fuzz-frontend.log.gz)|901.1|899.3|3,376,496|1553|0|
 |[array-20261217T112106Z](fuzz-array-20261217T112106Z.json)|[gzip](fuzz-array-20261217T112106Z.log.gz)|901.4|898.1|253,106|813|0|
+|[arrayrse-20261221T114317Z](fuzz-arrayrse-20261221T114317Z.json)|[gzip](fuzz-arrayrse-20261221T114317Z.log.gz)|91.0|89.7|47,567|120|0|
 |[execute-20261217T102844Z](fuzz-execute-20261217T102844Z.json)|[gzip](fuzz-execute-20261217T102844Z.log.gz)|601.1|599.4|228,124|745|0|
 |[execute-20261217T105050Z](fuzz-execute-20261217T105050Z.json)|[gzip](fuzz-execute-20261217T105050Z.log.gz)|601.1|598.6|206,577|770|0|
 |[flow-20261216T115912Z](fuzz-flow-20261216T115912Z.json)|[gzip](fuzz-flow-20261216T115912Z.log.gz)|601.1|599.2|169,667|467|0|
 |[frontend-20261216](fuzz-frontend-20261216.json)|[gzip](fuzz-frontend-20261216.log.gz)|601.1|598.1|2,694,625|1453|0|
 |[logic-20261216T111813Z](fuzz-logic-20261216T111813Z.json)|[gzip](fuzz-logic-20261216T111813Z.log.gz)|601.1|598.7|831,947|320|0|
 
-19,524,577 executions in approximately 1.996 CPU-hours. Source inputs accounted for 17,835,156 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, and [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
+19,572,144 executions in approximately 2.021 CPU-hours. Source inputs accounted for 17,835,156 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106, and [initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for 47,567. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
 The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. The [replay log](verification/array-corpus-replay.log.gz) records 814 executions with the current graph frontend and sanitizer-instrumented interpreter. Those replay executions are deliberately excluded from the campaign total. [Replay provenance](verification/array-corpus-replay.json).
+
+The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) contains 120 files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) completed 121 executions, excluded from the campaign total. [Replay provenance](verification/array-rse-corpus-replay.json).
 
 
 The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) and 6 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 ## Code inventory
 
-3,912 C++ code lines across src/ and include/. Tests have 7110 lines recognized by tokei and 623 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+3,912 C++ code lines across src/ and include/. Tests have 7583 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|3256|
+|bench|3435|
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|4108|
+|scripts|4484|
 |src/ast|36|
 |src/backend|265|
 |src/diag|21|
@@ -130,7 +134,7 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|7110|
+|tests|7583|
 
 ## Compilation
 
@@ -1290,3 +1294,39 @@ These source-controlled writes are redundant only under the explicit local initi
 |runtime|True|True|True|1|0|64 (32)|
 
 The pass remains explicit and cannot be combined with experimental parallel workers. No default compiler or schedule changes. [Native evidence](verification/array-rse-paths.json) · [Shape evidence](verification/saxpy-array-rse.json.gz) · [Proof](../src/ir/array_rse.cpp) · [Counterexamples](../tests/ir_array_rse.py) · [Reproduction](../bench/README.md#explicit-array-rse-control).
+
+## Array RSE generated counterexamples and paired timing
+
+6 independently generated complete source programs cover 48 loop/mutation classes in total, with 60 complete accepted/current native comparisons and graph proof checks. The selected test inventory counts source programs, not individual functions, route reruns or fuzz executions. [Generated evidence](verification/array-rse-generated.json.gz).
+
+On the recorded pinned core, each of the eight existing SAXPY controls was run with the exact previously recorded flag-off/on executable hashes. Each pair was adjacent, with its orientation alternated and its place in the round rotated; one warmup and ten measured pairs per case. Every complete numerical output, including the natural guard and checked bias, passed. The paired ratio is the median of per-round kernel time ratios (enabled/disabled), not a confidence interval. Process medians include launch/capture. Identical-native-binary pairs are controls for timing noise.
+
+|Initialization|Repeat a|Repeat b|Identical binaries|Off median (µs)|On median (µs)|Off min–max (µs)|On min–max (µs)|Paired on/off median (range)|Process off/on medians (ms)|
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+|constant|False|False|True|3.045|3.030|2.865–3.315|2.864–3.145|0.979× (0.918–1.041)|1.903/1.833|
+|constant|False|True|False|5.518|2.984|5.348–22.614|2.854–3.154|0.534× (0.132–0.578)|1.808/1.899|
+|constant|True|False|False|5.458|3.030|5.308–24.978|2.884–3.375|0.546× (0.135–0.572)|1.812/1.889|
+|constant|True|True|False|5.533|2.929|5.328–5.619|2.844–3.104|0.534× (0.510–0.583)|1.794/1.828|
+|runtime|False|False|True|2.358|2.363|2.253–2.504|2.243–2.644|1.004× (0.896–1.124)|1.913/1.886|
+|runtime|False|True|False|9.394|2.354|8.323–10.266|2.233–25.208|0.248× (0.229–3.029)|1.780/1.769|
+|runtime|True|False|True|2.363|2.359|2.333–2.374|2.243–2.554|0.996× (0.958–1.095)|2.072/1.782|
+|runtime|True|True|False|8.954|2.359|8.423–15.233|2.254–2.434|0.263× (0.156–0.287)|1.857/1.761|
+
+Extremely short kernels and shared-host scheduling limit causal conclusions. Retain outliers and adverse cases; this experiment does not justify an automatic profitability policy or add distinct Hyperfine workload identities. [Raw paired samples](verification/saxpy-array-rse-timing.json.gz) · [Protocol](../bench/README.md#paired-array-rse-timing).
+
+## Initialization proof repeat-length sensitivity
+
+Repeat the same eight source controls with 1,048,576 in-process kernel iterations instead of 2,048. The compiler/runtime hashes, CPU model, pinned core and LLVM version agree with the short control. The source changes only the repeat bound; each recompiled arm retains its own native binary hash and complete LLVM/assembly. Eight accepted direct runs and every flag-off/on observation passed the full numerical oracle; one warmup plus ten balanced adjacent pairs per case. No new comparable Hyperfine workload identity is counted.
+
+|Initialization|Repeat a|Repeat b|Identical binaries|Off median (ms)|On median (ms)|Paired on/off median (range)|Scalar fadds off/on|Vector fadds off/on|
+|---|---|---|---|---:|---:|---:|---:|---:|
+|constant|False|False|True|1.275|1.290|1.008× (0.293–1.289)|0/0|64/64|
+|constant|False|True|False|2.614|1.207|0.469× (0.432–0.493)|208/0|16/64|
+|constant|True|False|False|2.747|1.352|0.481× (0.318–1.210)|208/0|16/64|
+|constant|True|True|False|2.554|1.175|0.462× (0.307–0.478)|208/0|16/64|
+|runtime|False|False|True|1.178|1.266|1.066× (0.982–1.251)|0/0|64/64|
+|runtime|False|True|False|4.920|1.264|0.251× (0.216–0.305)|256/0|16/64|
+|runtime|True|False|True|1.273|1.357|1.074× (0.916–1.436)|0/0|64/64|
+|runtime|True|True|False|4.986|1.326|0.277× (0.207–0.388)|256/0|16/64|
+
+The longer control reduces timer resolution concerns, but unchanged-binary controls still vary and some changed-binary pairs are adverse. No samples are discarded. These are existing short-width kernels on one shared host, not a general profitability rule. [Raw longer-repeat observations and code shape](verification/saxpy-array-rse-long.json.gz) · [Reproduction](../bench/README.md#repeat-length-sensitivity).

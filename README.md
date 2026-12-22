@@ -30,6 +30,20 @@ The [rectangular matrix-vector example](examples/matvec.ax) multiplies a 3×4 ma
 
 Expect `6`, `14`, and `22`. Change `x[1]` from `0.0` to `3.0` to get `12`, `32`, and `52`. The experimental SLP flag enables LLVM's vectorization pass for optimized graph code; it is not a language requirement or guaranteed speedup. Remove the flags to run the verified default backend.
 
+To inspect a redundant numerical initialization, try the [calibration table](tests/lit/ir/initialize.ax):
+
+```sh
+./axiom graph tests/lit/ir/initialize.ax
+./axiom graph tests/lit/ir/initialize.ax --ir-array-rse
+./axiom run tests/lit/ir/initialize.ax --via-ir --ir-array-rse
+```
+
+Both graphs represent the same observable result, `64`. The explicitly
+selected graph pass removes one repeated array store without removing
+bounds checks. Copy the source and edit `coefficients[6] = 13.0` to
+`14.0`: the graph retains the second store and execution prints `65`.
+[See the proof and limitations](docs/IR.md#inspecting-redundant-initialization).
+
 ### Install locally (optional)
 
 After the quick start, install into a dedicated directory you own. Choose an unused prefix and run the example from a scratch directory.

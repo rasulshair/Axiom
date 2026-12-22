@@ -2,6 +2,16 @@
 
 ## Unreleased · December 21, 2026
 
+- Explore initialization-store legality with a sanitizer-instrumented
+  independent bit-level oracle, archive/replay the corpus, and validate
+  longer-repeat timing controls with all adverse observations retained.
+
+- Expose the explicit array initialization-store proof in the quick-start
+  graph and native commands; include an editable numerical calibration
+  regression with retained bounds checks.
+
+- Stress the restricted local-array proof with seeded numerical counterexamples and compare exact matched flag-off/on native binaries using balanced paired timings.
+
 - Add an opt-in graph pass for provably redundant local rank-one array stores immediately after a narrow counted initialization loop. Preserve index checks and operand effects; compare accepted and experimental paths.
 
 - Isolate same-value initialization stores in the short SAXPY regression, comparing five native routes with full numerical oracles and preserving static code-shape evidence.

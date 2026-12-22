@@ -736,3 +736,50 @@ This is a matched-host/toolchain protocol (including the earlier native
 target selection), not a portable requirement for identical machine
 code. Use the recorded compiler and reference revisions and a new output
 path. The direct and graph-without-switch baselines remain unchanged.
+
+### Paired array RSE timing
+
+Use the exact compiler/runtime hashes from the preceding shape archive
+on the same supported native target. Stop concurrent builds and local
+verification before this short-kernel experiment. Choose a permitted
+CPU and a fresh output path.
+
+```sh
+python3 bench/saxpy_rse_timing.py --compiler build/release/axc \
+  --shape metrics/verification/saxpy-array-rse.json.gz \
+  --core 0 --output /tmp/saxpy-array-rse-timing.json.gz
+python3 tests/saxpy_rse_timing_checks.py
+```
+
+All sixteen timed executables must match the raw code-shape hashes. One
+warmup and ten measured adjacent flag-off/on pairs per source, with balanced
+orientation and rotated order, check the complete output in every process.
+Report kernel and end-to-end process medians and retain every observation.
+Identical-binary pairs measure host noise, not an optimization. The short
+kernel and shared host do not establish a portable policy or new workload.
+
+## Repeat-length sensitivity
+
+The shorter paired control used 2,048 in-process kernel repetitions.
+The [longer control](saxpy_rse_long.py) changes only that bound to
+1,048,576. It retains the same eight existing inputs and explicit SLP
+flag-off/on policy, runs the accepted compiler for the full numerical
+oracle, and captures the recompiled binary hashes, LLVM IR, assembly and
+every balanced adjacent timing pair. Run from the repository root with
+the accepted compiler built at the revision in the specification:
+
+```sh
+python3 bench/saxpy_rse_long.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --core 0 \
+  --output /tmp/saxpy-rse-long.json.gz
+python3 tests/saxpy_rse_long_checks.py
+```
+
+Choose an available CPU and unused output path. The archived evidence
+was collected with the same compiler/runtime hashes, CPU model, core and
+LLVM version as the short control. The generated report validates the
+recorded observations and retained code shape. A long repeat improves
+timer resolution but does not remove shared-host scheduling variation.
+Retain identical-binary controls, outliers and adverse pairs. This is a
+repeat-count sensitivity analysis, not another Hyperfine workload identity
+or an automatic policy.

@@ -612,7 +612,9 @@ the located SAXPY kernel and initializer through the loopback endpoint.
 ## Experimental initialization-store elimination
 
 Inspect or enable the independent graph pass explicitly with the low-level
-compiler; the launcher, viewer and default compiler route are unchanged.
+compiler or quick-start launcher; the viewer and default compiler route
+are unchanged. The launcher accepts the proof only for graph inspection
+or native commands using the typed graph backend.
 
 ```sh
 build/release/axc your-program.ax --dump-ir --ir-array-rse
@@ -627,3 +629,53 @@ specification for the reference. The native suite checks independent
 expected output/status/diagnostics and verifies store removal counts and
 retained index checks. The pass refuses parallel-worker composition.
 Static shape observations do not establish run-time profitability.
+
+The generated RSE checks use six fixed seeds, each with eight loop and
+mutation classes and two owned arrays. They compare every output element
+against an independent integer oracle, expected graph removal counts and
+retained index checks, including full/partial/empty initialization,
+outside-range and differing stores, a prior clobber and runtime invariant
+cases. Reference comparisons use the same accepted compiler.
+
+```sh
+python3 tests/ir_array_rse_generated.py build/release/axc \
+  --reference /path/to/accepted/build/release/axc --record /tmp/generated-rse.json.gz
+python3 tests/array_rse_generated_checks.py
+```
+
+Count each generated source once, not each function or native mode. This
+is a differential regression suite, not a new coverage-guided fuzz campaign.
+
+## Coverage-guided initialization proof
+
+The [array proof target](../tests/fuzz/arrayrse_oracle.hpp) consumes up to
+eight bytes as a legal local-array initialization program, varying array
+length, initialized range, selected index, bounded arithmetic, same or
+changed values, signed zero, prior clobber, duplicate loop writes, dynamic
+bounds and conversion beyond exact integer-to-f64 range. It compares every
+output bit to the independently calculated source model. Four graph
+configurations compare the actual transformed trace, preserve index-check
+counts and verify the remapped graph. Fixed seeds run through the standard
+unit suite even without libFuzzer.
+
+```sh
+cmake --preset fuzz
+cmake --build --preset fuzz --target fuzz_arrayrse
+scripts/fuzz.sh arrayrse 90
+# Use the actual new campaign filename printed in metrics/.
+work=$(mktemp -d)
+python3 scripts/replay_array_rse.py metrics/fuzz-arrayrse-REPLACE_WITH_TIMESTAMP.json \
+  --output-prefix "$work/corpus"
+```
+
+Replace the timestamp with the recorded filename. Use a fresh build
+directory for replay; the script refuses to overwrite a previous replay
+or archive. It requires the exact binary and source file hashes from
+the campaign. The recorded compiler revision is the verified base;
+the harness and build changes are recorded by source digest. The
+[completed campaign](../metrics/fuzz-arrayrse-20261221T114317Z.json) and
+[raw log](../metrics/fuzz-arrayrse-20261221T114317Z.log.gz) are independent
+of the [saved corpus replay](../metrics/verification/array-rse-corpus-replay.json).
+Replay, preliminary exploration and repeated seed tests are excluded
+from cumulative campaign totals. Local sanitizer runs disabled leak
+detection.

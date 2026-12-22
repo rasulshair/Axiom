@@ -449,3 +449,24 @@ measurements on one shared host do not establish general profitability.
 This repeated-shape control is not counted as an extra benchmark workload,
 and it motivates preserving optional schedules rather than choosing an
 automatic rule.
+
+### Restricted local-array store proof
+
+A narrow graph pass removes a repeated element store after a canonical
+constant counted initialization loop only when the prior value can be
+proved identical. It preserves bounds checks and all operand computations.
+The direct route remains the accepted reference. The [proof evaluation](../metrics/RESULTS.md#array-rse-generated-counterexamples-and-paired-timing)
+includes changed values, clobbers, signed zero, dynamic bounds and independent
+full numerical comparisons; [generated legality exploration](../metrics/RESULTS.md#fuzz-campaigns)
+retains the exact source and sanitizer-instrumented binary provenance.
+
+The [repeat-length sensitivity](../metrics/RESULTS.md#initialization-proof-repeat-length-sensitivity)
+runs the same short-width inputs with 1,048,576 repetitions instead of 2,048.
+For changed-binary constant-initialization controls the median paired
+enabled/disabled ratio was 0.462–0.481; for runtime initialization repeating
+b it was 0.251–0.277. Identical-binary medians ranged 1.008–1.074, and an
+individual changed-binary pair had ratio 1.210. Static fadd shape improved
+in the same five variants, but elapsed samples and identical-binary
+variation preclude an unconditional policy. The results are from a single
+pinned core on a shared host, not a portable claim or additional
+benchmark identities.

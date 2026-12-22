@@ -1308,6 +1308,80 @@ reverification; no incomplete stage was treated as passing.
 [SLP evidence](../metrics/verification/saxpy-array-rse.json.gz) ·
 [Proof and tradeoffs](DESIGN.md#restricted-initialization-store-proof).
 
+## Array RSE evaluation (December 21 Pacific)
+
+The generated oracle covers six source programs with eight distinct
+loop/mutation classes each, two local arrays, varied constant ranges
+and runtime snapshots. It compares the full output across five routes at
+O0/O3, with explicit expected removal and retained index-check counts.
+The timing protocol uses exact matched flag-off/on SLP binary hashes,
+adjacent balanced pairs on one pinned core, and independent complete
+numerical outputs. All 60 complete native comparisons from the six generated
+programs passed (48 internal loop/mutation combinations, not separate
+source-test identities). The eight paired controls completed 176 observations
+(16 warmups plus 160 measured executions). Five pairs changed the native
+binary: median paired enabled/disabled kernel-time ratios were 0.534–0.546
+for constant initialization and 0.248–0.263 for runtime initialization with
+repeated b stores. Three identical-binary controls ranged 0.979–1.004.
+One runtime pair had a 3.029 ratio; process wall times are launch-dominated.
+These are short, shared-host measurements on a pinned AMD EPYC core, not
+a claim of portable speedup or a default profitability policy. The raw
+[generated oracle](../metrics/verification/array-rse-generated.json.gz) and
+[paired timing](../metrics/verification/saxpy-array-rse-timing.json.gz)
+retain full evidence. All 135 CTest groups passed in the five
+[verification configurations](../metrics/verification/matrix.json) and
+coverage build (96.44% source lines, 91.34% branches); local ASan/UBSan
+passed with leak detection disabled. Formatting and static analysis passed
+with zero project diagnostics. The clean test-disabled quick-start,
+relocated install and local viewer workflow passed.
+
+## Launcher proof inspection (December 21 Pacific)
+
+The root launcher now accepts the explicit array-store proof for graph
+inspection and for native commands selecting the typed graph backend.
+The editable calibration fixture distinguishes a redundant repeated
+value (64 total, one static store) from a required change (65 total, two
+static stores). Both preserve checked indexing; no backend defaults
+changed. The fresh test-disabled checkout passed the actual [quick-start
+walkthrough](../metrics/verification/array-rse-quickstart.log) and
+relocated installation, including the edited example and source-located
+remarks. This is a reproduced local obstacle, not external user feedback.
+All 135 CTest groups passed in five configurations and coverage;
+line coverage was 96.44%, branch coverage 91.37%. Local ASan/UBSan
+passed with leak detection disabled. Formatting and static analysis
+passed with zero project diagnostics.
+
+
+## Initialization proof legality and repeat-length sensitivity (December 21 Pacific)
+
+The coverage-guided target independently models complete bit-level output
+for ten legal loop and mutation classes, including signed zero and
+non-exact integer conversion. The [campaign](../metrics/fuzz-arrayrse-20261221T114317Z.json)
+finished 47,567 executions with ASan/UBSan and no crash or sanitizer
+finding (local leak detection off). The same binary replayed all 120
+saved inputs in 121 executions, excluded from campaign totals.
+The archived provenance includes exact compiler base and source/binary
+hashes. Campaign accounting and corrupt-replay checks passed.
+
+The longer paired control reused the same short-width inputs with
+1,048,576 kernel repetitions rather than 2,048. All eight accepted
+reference executions and 176 flag-off/on observations (16 warmups and
+160 measured) passed full output verification. Median paired on/off
+ratios in the five changed-binary arms were 0.462–0.481 for constant
+initialization and 0.251–0.277 for runtime initialization repeating b.
+Identical-binary controls had medians 1.008–1.074; an adverse changed
+constant pair was 1.210 and the identified identical controls still
+varied. Preserve all observations: this is isolated evidence, no
+automatic policy or additional Hyperfine identity. [Raw data and
+code shape](../metrics/verification/saxpy-array-rse-long.json.gz).
+All 136 CTest groups passed in each of the five [verification
+configurations](../metrics/verification/matrix.json) and coverage
+build; source line coverage 96.44%, branch coverage 91.41%.
+Local ASan/UBSan passed with leak detection disabled. Formatting,
+static analysis and a clean test-disabled first run/relocated
+install/viewer inspection passed. The source digest in the campaign
+record matches every integrated compiler and fuzz input file.
+
 ## Remaining gates and next objective
 
 The accepted v1.0 compiler remains the reference; the experimental graph is
@@ -1325,17 +1399,29 @@ with exact matching tree and all four main CI jobs successful.
 The [same-value store diagnostic](https://github.com/rasulshair/Axiom/commit/b78d801b09296484ef2d63f8bf287a6ce458e144)
 passed all eight exact-head checks and [PR #10](https://github.com/rasulshair/Axiom/pull/10)
 was merged at [4eab3e6](https://github.com/rasulshair/Axiom/commit/4eab3e60cc5831f022d2486bc1ea5a40b791ae4d)
-with exact matching tree. Post-merge CI is not yet confirmed.
-The extended targets remain open: 402 selected test identities are documented toward the 1,000 distinct
-meaningful-test goal; the target is not established, nine distinct campaigns total 19,524,577 of 500 million
+with exact matching tree and four successful main CI jobs.
+The [restricted proof](https://github.com/rasulshair/Axiom/commit/dff52eea3075432652a7cc913c8e382dde0a90a7) was published to development and [PR #11](https://github.com/rasulshair/Axiom/pull/11) passed all eight exact-head CI jobs and was squash merged at
+[b1e4280](https://github.com/rasulshair/Axiom/commit/b1e42809f25382aef0ecadf9fa80c2b664a294c7)
+with matching source tree and all four post-merge CI jobs successful.
+The [paired evaluation](https://github.com/rasulshair/Axiom/commit/8ab50b1f3cb9bc95e3cc00891998c0ee7cae592b)
+was published to development with matching verified tree and
+[PR #12](https://github.com/rasulshair/Axiom/pull/12) opened.
+The [launcher proof example](https://github.com/rasulshair/Axiom/commit/81b7fa7aae4863c9db96540acf075ab3b3befe86)
+was published to development; PR #12 now tracks the updated exact head.
+The earlier evaluation head was not merged while checks were pending.
+The extended targets remain open: 410 selected test identities are documented toward the 1,000 distinct
+meaningful-test goal; the target is not established, ten distinct campaigns total 19,572,144 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: evaluate the explicit array-store proof using paired, interleaved
-flag-off/on timing controls on the existing short SAXPY cohort (with full
-output oracles and adverse cases retained), without changing the default.
+Keep all experimental paths opt-in. Next: integrate five independently
+checked wrap-add/subtract/multiply and trapping remainder counterexamples
+into the initialization proof oracle; add evaluator budget exhaustion and
+check exact native/bit-level comparisons and proof refusal. Coverage shows the arithmetic overflow fallback branches are
+not yet exercised; this is a verification gap, not a confirmed miscompile.
+Keep the default route unchanged before evaluating broader numerical kernels.
 Extend verification only when a proven legality or profitability gap requires it. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
 comparative correctness and profitability evidence.

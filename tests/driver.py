@@ -80,6 +80,27 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     for mode in ('run', 'check', 'graph', 'live', 'parallel'):
         failure = launch(mode, src, '--remarks', status=2)
         assert '--remarks requires ir or asm' in failure.stderr and not failure.stdout
+    # The opt-in proof must be inspectable from the first-run launcher,
+    # including an edited counterexample and all compatible graph options.
+    control = work / 'initialization control.ax'
+    control.write_text((root/'tests/lit/ir/initialize.ax').read_text())
+    original=launch('graph',control.name).stdout
+    proven=launch('graph',control.name,'--ir-array-rse').stdout
+    assert original.count('array_store ') == 2 and proven.count('array_store ') == 1
+    assert original.count('check_index ') == proven.count('check_index ')
+    assert launch('run',control.name,'--via-ir','--ir-array-rse','-O3').stdout == '64\n'
+    compatible=('-O3','--via-ir','--ir-cprop','--ir-dse','--ir-array-rse','--ir-unroll=late','--ir-slp','--remarks')
+    assert 'define ' in launch('ir',control.name,*compatible).stdout
+    assert 'main:' in launch('asm',control.name,'--via-ir','--ir-array-rse').stdout
+    control.write_text(control.read_text().replace('= 13.0;', '= 14.0;'))
+    assert launch('graph',control.name,'--ir-array-rse').stdout.count('array_store ') == 2
+    assert launch('run',control.name,'--via-ir','--ir-array-rse').stdout == '65\n'
+    for mode in ('run','ir','asm','check','live','parallel'):
+        launch(mode,control.name,'--ir-array-rse',status=2)
+    launch('graph',control.name,'--ir-array-rse','--ir-array-rse',status=2)
+    invalid=launch('run',control.name,'--ir-array-rse','--via-ir','--parallel-workers=1',status=2)
+    assert 'cannot be combined' in invalid.stderr
+    control.unlink()
     mean = root / 'examples' / 'mean.ax'
     expected = mean.with_suffix('.out').read_text()
     assert launch('run', mean, '--via-ir').stdout == expected
