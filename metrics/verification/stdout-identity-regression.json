@@ -1,0 +1,524 @@
+{
+  "schema": 1,
+  "utc": "2026-12-22T11:47:06.549249+00:00",
+  "test_sha256": "fb113d8fd9661e6602c7a7163c9d539a63343dfe684d76897c6ce6ac557e34e2",
+  "baseline_driver_sha256": "b544b18d6b1f938e8ada62295068e03554adad97bf5a53f127d6d7b09900e204",
+  "candidate_driver_sha256": "9c7d1a6d7af54e2a1b907881f1af0867cdd16f0db09b633935243500176acbe8",
+  "baseline_run": {
+    "binary_sha256": "1641ee12f1ef50c184572c29c9504fd10a0c741343c3b74cd31b93a3a3520eae",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"./stdout-identity-regression.py\", line 32, in <module>\n    result = run(*opts, stdout=subprocess.PIPE)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"./stdout-identity-regression.py\", line 18, in run\n    assert p.returncode == status, (opts, p.returncode, p.stderr)\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (('--emit-llvm',), 1, b'axc: input and output refer to the same file: source.ax\\n')\n"
+  },
+  "candidate_run": {
+    "binary_sha256": "f3d60be64bf95676de6851f1eda7337c5d6ad9e42d145ae8b743e4232efd9350",
+    "returncode": 0,
+    "stdout": "Stdout identity: text and seekable object streams ignore a literal dash, named input aliases remain protected PASS\n",
+    "stderr": ""
+  },
+  "observations": [
+    {
+      "compiler": "baseline",
+      "dash_alias": false,
+      "args": [
+        "--emit-llvm"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 415,
+      "stream_sha256": "0cd7d69e9b4cf87a8674bdc619d35886c3fd60707936c68bd0415a06fb9d92bb",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": false,
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 415,
+      "stream_sha256": "0cd7d69e9b4cf87a8674bdc619d35886c3fd60707936c68bd0415a06fb9d92bb",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": false,
+      "args": [
+        "--emit-asm"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 556,
+      "stream_sha256": "d5a64aa8f221c2d042763f4dec0274d419400d7d92af5f5e8ae4e9a79cab827f",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": false,
+      "args": [
+        "--emit-asm",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 556,
+      "stream_sha256": "d5a64aa8f221c2d042763f4dec0274d419400d7d92af5f5e8ae4e9a79cab827f",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": false,
+      "args": [
+        "-c",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 984,
+      "stream_sha256": "f7b140b444ddf58e323b91f148c96b7e0cfa4810534852982df94dec34d560c7",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": true,
+      "args": [
+        "--emit-llvm"
+      ],
+      "returncode": 1,
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "stream_bytes": 0,
+      "stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": true,
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "-"
+      ],
+      "returncode": 1,
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "stream_bytes": 0,
+      "stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": true,
+      "args": [
+        "--emit-asm"
+      ],
+      "returncode": 1,
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "stream_bytes": 0,
+      "stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": true,
+      "args": [
+        "--emit-asm",
+        "-o",
+        "-"
+      ],
+      "returncode": 1,
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "stream_bytes": 0,
+      "stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "dash_alias": true,
+      "args": [
+        "-c",
+        "-o",
+        "-"
+      ],
+      "returncode": 1,
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "stream_bytes": 0,
+      "stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": false,
+      "args": [
+        "--emit-llvm"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 415,
+      "stream_sha256": "0cd7d69e9b4cf87a8674bdc619d35886c3fd60707936c68bd0415a06fb9d92bb",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": false,
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 415,
+      "stream_sha256": "0cd7d69e9b4cf87a8674bdc619d35886c3fd60707936c68bd0415a06fb9d92bb",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": false,
+      "args": [
+        "--emit-asm"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 556,
+      "stream_sha256": "d5a64aa8f221c2d042763f4dec0274d419400d7d92af5f5e8ae4e9a79cab827f",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": false,
+      "args": [
+        "--emit-asm",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 556,
+      "stream_sha256": "d5a64aa8f221c2d042763f4dec0274d419400d7d92af5f5e8ae4e9a79cab827f",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": false,
+      "args": [
+        "-c",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 984,
+      "stream_sha256": "f7b140b444ddf58e323b91f148c96b7e0cfa4810534852982df94dec34d560c7",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": true,
+      "args": [
+        "--emit-llvm"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 415,
+      "stream_sha256": "0cd7d69e9b4cf87a8674bdc619d35886c3fd60707936c68bd0415a06fb9d92bb",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": true,
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 415,
+      "stream_sha256": "0cd7d69e9b4cf87a8674bdc619d35886c3fd60707936c68bd0415a06fb9d92bb",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": true,
+      "args": [
+        "--emit-asm"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 556,
+      "stream_sha256": "d5a64aa8f221c2d042763f4dec0274d419400d7d92af5f5e8ae4e9a79cab827f",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": true,
+      "args": [
+        "--emit-asm",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 556,
+      "stream_sha256": "d5a64aa8f221c2d042763f4dec0274d419400d7d92af5f5e8ae4e9a79cab827f",
+      "source_preserved": true,
+      "alias_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "dash_alias": true,
+      "args": [
+        "-c",
+        "-o",
+        "-"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stream_bytes": 984,
+      "stream_sha256": "f7b140b444ddf58e323b91f148c96b7e0cfa4810534852982df94dec34d560c7",
+      "source_preserved": true,
+      "alias_preserved": true
+    }
+  ],
+  "stream_error_observations": [
+    {
+      "compiler": "baseline",
+      "flag": "--emit-llvm",
+      "returncode": 1,
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "flag": "--emit-asm",
+      "returncode": 1,
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "flag": "--emit-llvm",
+      "returncode": 1,
+      "stderr": "source.ax:1:1: error: cannot write output\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "flag": "--emit-asm",
+      "returncode": 1,
+      "stderr": "source.ax:1:1: error: cannot write output\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "source_preserved": true
+    }
+  ],
+  "named_alias_observations": [
+    {
+      "compiler": "baseline",
+      "mode": [],
+      "alias": "hardlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "mode": [],
+      "alias": "symlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "mode": [
+        "--emit-llvm"
+      ],
+      "alias": "hardlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "mode": [
+        "--emit-llvm"
+      ],
+      "alias": "symlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "mode": [
+        "--emit-asm"
+      ],
+      "alias": "hardlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "mode": [
+        "--emit-asm"
+      ],
+      "alias": "symlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "mode": [
+        "-c"
+      ],
+      "alias": "hardlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "mode": [
+        "-c"
+      ],
+      "alias": "symlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "baseline",
+      "mode": [],
+      "alias": "-",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [],
+      "alias": "hardlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [],
+      "alias": "symlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [
+        "--emit-llvm"
+      ],
+      "alias": "hardlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [
+        "--emit-llvm"
+      ],
+      "alias": "symlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [
+        "--emit-asm"
+      ],
+      "alias": "hardlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [
+        "--emit-asm"
+      ],
+      "alias": "symlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [
+        "-c"
+      ],
+      "alias": "hardlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [
+        "-c"
+      ],
+      "alias": "symlink",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    },
+    {
+      "compiler": "candidate",
+      "mode": [],
+      "alias": "-",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "axc: input and output refer to the same file: source.ax\n",
+      "source_preserved": true
+    }
+  ],
+  "baseline_revision": "53875cf38aeb74481c188490ef37a95873c72322"
+}

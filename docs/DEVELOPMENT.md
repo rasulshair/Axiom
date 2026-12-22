@@ -39,6 +39,83 @@ scripts/coverage.sh
 
 Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated LLVM modules must pass verification before and after optimization. Record any disabled checks and environment limitations alongside the results. The [measurement protocol](../bench/README.md) describes timing and correctness comparisons.
 
+## Source path verification
+
+The raw compiler, like the launcher, requires a regular source file. A
+symlink to an ordinary file is valid. Directories, FIFOs and other
+nonregular source paths are rejected. Opening nonblocking and inspecting
+the actual descriptor prevents a replaced FIFO from blocking the open;
+file contents are read until EOF, including inputs spanning buffers.
+This does not make the compiler an adversarial filesystem sandbox.
+
+```sh
+ctest --test-dir build/release -R '^input_path$' --output-on-failure
+python3 tests/input_path.py build/release/axc
+```
+
+The [real source-path observations](../metrics/verification/input-path-regression.json)
+retain exact output and bounded baseline timeout dispositions. No timed
+out run is represented as a successful compiler exit.
+
+## Named output verification
+
+Named LLVM IR, assembly and object outputs use the same sibling-file
+publication rule as native executables. The compiler writes and closes
+an exclusive temporary file before replacing the requested destination.
+A size-limit error preserves a pre-existing artifact or leaves a fresh
+destination absent. Named output symlinks are replaced as directory
+entries. Existing regular-file permission bits cannot broaden (the umask
+may restrict them further); ownership, ACLs and other metadata are not
+preserved. Directories, FIFOs and other special destinations are rejected.
+Use the explicit `-o -` stream route (for example, `--emit-llvm -o -`)
+for pipelines or shell redirection to special devices. Object stdout
+(`-c -o -`) uses a seekable memory buffer because the ELF writer patches
+earlier offsets. This avoids invalid headers on pipes, append descriptors
+and positioned stdout; the complete object is then written at the caller's
+current stream position. Named objects emit directly to a temporary
+file. Prefer named output for large objects to avoid additional memory.
+The stream destination is not a pathname: even when a literal file named
+`-` aliases the input, IR/assembly and object streams remain
+available. Actual named hard links and symlinks to source files are
+rejected in all emission modes. Native executable `-o -` is a named
+path, not a stream. Shell redirection is the caller's responsibility.
+
+```sh
+ctest --test-dir build/release -R '^stdout_identity$' --output-on-failure
+```
+
+
+```sh
+ctest --test-dir build/release -R '^artifact_output$' --output-on-failure
+python3 tests/artifact_output.py build/release/axc
+```
+
+The regression issues real limited writes, verifies temporary-file cleanup,
+compares successful artifacts byte for byte, and checks that the original
+source and unrelated symlink targets survive without broadening private
+output permissions. The three-example byte replay is recorded separately
+[here](../metrics/verification/named-artifact-binary-replay.json). See [BUG-007](BUGS.md#bug-007--failed-named-artifact-emission-damaged-existing-output).
+The 64-byte limit runs in a child process and does not change the
+environment's global limits. Atomic replacement assumes a local supported
+filesystem and does not imply power-loss durability.
+
+## Object stream verification
+
+```sh
+ctest --test-dir build/release -R '^object_stream$' --output-on-failure
+build/release/axc examples/dot.ax -O3 -c -o - | cat > /tmp/axiom-dot.o
+clang-18 /tmp/axiom-dot.o build/release/libaxiom_rt.a -lm -o /tmp/axiom-dot
+/tmp/axiom-dot  # 30
+```
+
+The [regression](../tests/object_stream.py) compares named, piped, regular,
+append-mode and nonzero-offset output, and checks a real ENOSPC error.
+The [measured evidence](../metrics/verification/object-stream-regression.json)
+also compares dot and matrix multiply through both paths at O0 and O3,
+and links and runs piped objects. A successful stream means exact bytes,
+not just ELF magic or zero exit status. The additional memory is
+proportional to object size; streams do not offer named-file rollback.
+
 ## Review and release
 
 - Address wrong output, broken builds and regressions first. Language changes require explicit maintainer approval. Document significant decisions and alternatives in [DESIGN.md](DESIGN.md).
@@ -628,6 +705,16 @@ Use an unused output path and the accepted revision listed in the
 specification for the reference. The native suite checks independent
 expected output/status/diagnostics and verifies store removal counts and
 retained index checks. The pass refuses parallel-worker composition.
+The boundary regressions generate exact expected values with unbounded host
+integers masked to signed 64 bits, then apply truncating signed remainder.
+They cover wrapping addition, subtraction and multiplication at the selected
+index, preserving both stores when the proof cannot establish equality with
+checked host arithmetic. Two loop remainder traps retain prior output, exit
+status and the source position, and a balanced expression exceeds the proof
+evaluator's work budget without exceeding parser depth. The corresponding
+unit tests verify that refusal leaves every instruction and block unchanged.
+The accepted route and all four current routes must agree with the independent
+oracle, including the remainder trap diagnostics.
 Static shape observations do not establish run-time profitability.
 
 The generated RSE checks use six fixed seeds, each with eight loop and

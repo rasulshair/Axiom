@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "unique_test_identities": 410,
+  "unique_test_identities": 419,
   "categories": {
     "alias": 1,
     "array": 4,
-    "array-rse": 31,
+    "array-rse": 37,
     "array-rse-generated": 6,
     "builtin": 3,
     "call": 5,
@@ -20,7 +20,7 @@
     "simd": 9,
     "stencil-fp": 6,
     "tiling": 20,
-    "unit": 91
+    "unit": 94
   },
   "entries": [
     {
@@ -32,6 +32,19 @@
           "evidence": "metrics/verification/parallel-generated.jsonl#dynamic-7",
           "source_sha256": "82979f2409d093fb53c5dda4f4646db7822600e9b697f55d2b1f54591c4965c1",
           "expected_sha256": "82bdac22432c2b311d87eac555760daf0ec407e05257cf9b5e9120163796286e",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:02855bf37cc67ca75d61b41fbdb461343a449653773d0842e38f1bd7c6e6c590",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#loop-rem-overflow",
+          "source_sha256": "9a84a42d494401ba7c10cb9c101f0159a36892af93115e3a073d92369ec761a6",
+          "expected_sha256": "5b6520cf17f7b5615f612d049668d993dd3f1514db80745021a9e32ad844f4ea",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -973,6 +986,19 @@
       ]
     },
     {
+      "id": "axiom:3c6ed89d53d3684d836e472a401aff551d06044bc938eea945b6230d7deabae9",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#wrap-sub",
+          "source_sha256": "288c256ec0bc45ae8c2b6bf0634801820d6e7440bd525b94022d66416d181cf9",
+          "expected_sha256": "c746ea0678c6d62358de8a6bc8953d4c4a8195b8cea497a543fd7d32b921478a",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:3d1e4be9d040ca9bfabf2a4a29181ec76e04970266bd2e18834d40cb228411a4",
       "primary_category": "negative",
       "observations": [
@@ -1710,6 +1736,19 @@
       ]
     },
     {
+      "id": "axiom:6afa0ef25825ce9b9b5ebde9b24acc3abb99c347428cde24e9e8e81734c425ef",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#proof-budget",
+          "source_sha256": "aab2ff8187f256ed6379ea39dbee3d98a16b8945c52367655a25e6b09b80f558",
+          "expected_sha256": "022761882e97ca8b7f37b4cbb51360eec96e3eb5486100c63a8e7b804590d04b",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:6b12d60093178c64f0ea7eb70ad3e410ad17986aea745309eed0d225ee7dfde7",
       "primary_category": "negative",
       "observations": [
@@ -1770,6 +1809,19 @@
           "evidence": "metrics/verification/array-rse-generated.json.gz#17",
           "source_sha256": "53683f4b9b0e7a81a73dc8b06bce26c199f1319de2084b2402b52bc0127d4a04",
           "expected_sha256": "9c087fa5aeb0fe82ca29fb0b487537125aec2b47a2c289d15a42bbe6ee980d78",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:6d91fd3c9466e7ca81b65a494c773322e0e37f849ac0a9eea744629b38f9b33a",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#wrap-add",
+          "source_sha256": "4ae77f07656c6a15f6cfc85f7872377e618a0c4d6ac46df2a4b07cb9d3a53cc5",
+          "expected_sha256": "1ae1bbc7cb063f6baea7bccbfe56f2669987462722ef71747b05ba02384bfd8b",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -3448,6 +3500,19 @@
       ]
     },
     {
+      "id": "axiom:d541b607310780006846771e0be2216ca1ae3f42582bca58f2fe1edd69dae2e7",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#loop-rem-zero",
+          "source_sha256": "f960b037a647df3454d944cae5b8e58ba657b0bb1295efa18419c36595c0e86c",
+          "expected_sha256": "04d8d46272f1dbc8e3be60f3d4d77e6f701480796bf2c8830ea93dd9ab368ccf",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:d67394590f5807e8268297264782cb35c3d3c28f39efec902e994f2994827a16",
       "primary_category": "row-blocks",
       "observations": [
@@ -3621,6 +3686,19 @@
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-8",
           "source_sha256": "4b56540f8b1bb44203d45a33ff48a15953a33fc402e6d9ecb1ef0d29b83dedff",
           "expected_sha256": "ff5c074316b57ec622b4844b23bb3dfaa313852d199f269725a18604eecf403a",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:e04405fc546af43fa15319da9f17b26938818f23d39e3322055bb8c7cabad422",
+      "primary_category": "array-rse",
+      "observations": [
+        {
+          "category": "array-rse",
+          "evidence": "metrics/verification/array-rse-paths.json#wrap-mul",
+          "source_sha256": "95c03120017ca6f04ee5feb1e12ccc90eb369534e4191a4d2eb33cf488eac9c5",
+          "expected_sha256": "6b55a4e8512e8995e3ef624161c26d2ad75dbee1317b92079f813309fbf66430",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -4212,7 +4290,40 @@
         {
           "category": "unit",
           "evidence": "tests/unit/array_rse.cpp#ArrayRSE.KeepsUnknownPriorElementValue",
-          "source_sha256": "246303f601aff3d7486def5a6a70efc61d5894ae2c60d2400d33cd1542999344"
+          "source_sha256": "267505d2abf1166b1eb907696b37d4be5eabf3c269908d6cb21e3cadb914b716"
+        }
+      ]
+    },
+    {
+      "id": "unit:ArrayRSE.RefusesExpressionBeyondProofBudget",
+      "primary_category": "unit",
+      "observations": [
+        {
+          "category": "unit",
+          "evidence": "tests/unit/array_rse.cpp#ArrayRSE.RefusesExpressionBeyondProofBudget",
+          "source_sha256": "267505d2abf1166b1eb907696b37d4be5eabf3c269908d6cb21e3cadb914b716"
+        }
+      ]
+    },
+    {
+      "id": "unit:ArrayRSE.RefusesIntegerOverflowInProof",
+      "primary_category": "unit",
+      "observations": [
+        {
+          "category": "unit",
+          "evidence": "tests/unit/array_rse.cpp#ArrayRSE.RefusesIntegerOverflowInProof",
+          "source_sha256": "267505d2abf1166b1eb907696b37d4be5eabf3c269908d6cb21e3cadb914b716"
+        }
+      ]
+    },
+    {
+      "id": "unit:ArrayRSE.RefusesTrappingRemainderInProof",
+      "primary_category": "unit",
+      "observations": [
+        {
+          "category": "unit",
+          "evidence": "tests/unit/array_rse.cpp#ArrayRSE.RefusesTrappingRemainderInProof",
+          "source_sha256": "267505d2abf1166b1eb907696b37d4be5eabf3c269908d6cb21e3cadb914b716"
         }
       ]
     },
@@ -4223,7 +4334,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/array_rse.cpp#ArrayRSE.RejectsMalformedGraphWithoutPartialRewrite",
-          "source_sha256": "246303f601aff3d7486def5a6a70efc61d5894ae2c60d2400d33cd1542999344"
+          "source_sha256": "267505d2abf1166b1eb907696b37d4be5eabf3c269908d6cb21e3cadb914b716"
         }
       ]
     },
@@ -4234,7 +4345,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/array_rse.cpp#ArrayRSE.RejectsNonunitInduction",
-          "source_sha256": "246303f601aff3d7486def5a6a70efc61d5894ae2c60d2400d33cd1542999344"
+          "source_sha256": "267505d2abf1166b1eb907696b37d4be5eabf3c269908d6cb21e3cadb914b716"
         }
       ]
     },
@@ -4245,7 +4356,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/array_rse.cpp#ArrayRSE.RemovesOnlyProvenStoreAndPreservesChecks",
-          "source_sha256": "246303f601aff3d7486def5a6a70efc61d5894ae2c60d2400d33cd1542999344"
+          "source_sha256": "267505d2abf1166b1eb907696b37d4be5eabf3c269908d6cb21e3cadb914b716"
         }
       ]
     },
@@ -5209,8 +5320,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "60514efb0abcd55f3659c951010697520941670767a1645714578fbcac7c7b52",
-    "release-detail.log": "0619d174fee52adc7ec82f6b39140af061455e079be35b0d834f31921ee74d68",
-    "matrix.json": "542d9574f3d783b9d2bfb8d58dc386601a1c94283c0b6fd9c2040a549cf486ea"
+    "release.log": "7b049d7acfc9f6e53f34c9970b660d262da442fc1a3a9da630a56c8ec9d860f4",
+    "release-detail.log": "bba2fe2ff3d5e701a79e48a64e746e04101d35bd195801d87d0e6147ed706b37",
+    "matrix.json": "d5f68dbe34153618c4f961807a621109abd84a760f47fc9e7051985455926bdf"
   }
 }

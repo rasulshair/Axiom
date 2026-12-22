@@ -36,11 +36,11 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 136 CTest entries. The release configuration ran 390 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 143 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
-|unit|91|
+|unit|94|
 |lit|42|
 |negative|86|
 |differential|70|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 136 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.44% of lines and 91.41% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.34% of lines and 91.36% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -62,14 +62,14 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 410 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 419 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
 |---|---:|
 |alias|1|
 |array|4|
-|array-rse|31|
+|array-rse|37|
 |array-rse-generated|6|
 |builtin|3|
 |call|5|
@@ -85,7 +85,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |simd|9|
 |stencil-fp|6|
 |tiling|20|
-|unit|91|
+|unit|94|
 
 [Inventory method and replay](../docs/DEVELOPMENT.md#distinct-test-identities).
 
@@ -111,11 +111,21 @@ The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. T
 The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) contains 120 files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) completed 121 executions, excluded from the campaign total. [Replay provenance](verification/array-rse-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) and 6 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 10 confirmed compiler defect(s) and 10 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+
+The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
+
+All 72 paired artifacts were byte-identical across three examples, three compiler routes, two optimization levels and four output modes, with identical native outputs. [Raw replay](verification/named-artifact-binary-replay.json).
+
+The source-path regression records 42 actual baseline/candidate probes for regular, symlinked, special and missing inputs. The prior FIFO trials timed out; the corrected compiler rejects them without touching the output. All 6 valid source-path/mode pairs retained identical output bytes. [Raw evidence](verification/input-path-regression.json) · [Regression](../tests/input_path.py).
+
+The stdout identity regression records 20 paired stream probes, 18 real named input-alias refusals and 4 stream-error probes. A literal dash alias no longer interferes with stdout and actual output bytes are unchanged; named source aliases remain protected. [Raw evidence](verification/stdout-identity-regression.json) · [Regression](../tests/stdout_identity.py).
+
+The object stdout regression captured 32 baseline byte mismatches, including failed pipe writes and silently corrupted append or positioned output. All 40 corrected stream comparisons matched named object bytes, 16 actual ENOSPC probes returned errors, and 2 piped numerical objects linked and ran with the expected output. [Raw evidence](verification/object-stream-regression.json) · [Regression](../tests/object_stream.py).
 
 ## Code inventory
 
-3,912 C++ code lines across src/ and include/. Tests have 7583 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 89 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,011 C++ code lines across src/ and include/. Tests have 8012 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -123,18 +133,18 @@ The [defect register](../docs/BUGS.md) contains 6 confirmed compiler defect(s) a
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|4484|
+|scripts|4867|
 |src/ast|36|
-|src/backend|265|
+|src/backend|327|
 |src/diag|21|
-|src/driver|235|
+|src/driver|272|
 |src/ir|1508|
 |src/irgen|807|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|7583|
+|tests|8012|
 
 ## Compilation
 
@@ -1270,7 +1280,7 @@ These source-controlled writes are redundant only under the explicit local initi
 
 ## Opt-in same-value local array store elimination
 
-31 numerical and trapping source cases, 310 complete native comparisons across the accepted direct compiler and four current routes at O0/O3. Graph assertions check the number of proven removals and retain all index checks. The narrow proof only recognizes a nonempty constant-bound, unit-stride single-block loop writing separate local rank-one arrays at the exact induction index, followed by an immediate uniquely reached exit. Unknown values, calls, interfering writes, aliases and different signed zeros are not treated as redundant.
+37 numerical and trapping source cases, 370 complete native comparisons across the accepted direct compiler and four current routes at O0/O3. Graph assertions check the number of proven removals and retain all index checks. The narrow proof only recognizes a nonempty constant-bound, unit-stride single-block loop writing separate local rank-one arrays at the exact induction index, followed by an immediate uniquely reached exit. Unknown values, calls, interfering writes, aliases and different signed zeros are not treated as redundant.
 
 16 native SLP observations compare the new switch off/on for the eight existing same-value store controls. Flag-off native hashes exactly match the previous cohort and all numerical outputs were independently checked. These static counts do not establish runtime speedup or add benchmark identities.
 

@@ -1,0 +1,574 @@
+    1|       |#include "axiom/array_rse.hpp"
+    2|       |#include <charconv>
+    3|       |#include <map>
+    4|       |
+    5|       |namespace ax::ir {
+    6|       |namespace {
+    7|  19.4k|size_t end(const Function &fn, size_t b) {
+    8|  19.4k|  return b + 1 < fn.starts.size() ? fn.starts[b + 1] : fn.code.size();
+  ------------------
+  |  Branch (8:10): [True: 17.1k, False: 2.25k]
+  ------------------
+    9|  19.4k|}
+   10|  10.3k|std::optional<int64_t> integer(std::string_view literal) {
+   11|  10.3k|  int64_t n = 0;
+   12|  10.3k|  auto result = std::from_chars(literal.data(), literal.data() + literal.size(), n);
+   13|  10.3k|  if (result.ec != std::errc{} || result.ptr != literal.data() + literal.size())
+  ------------------
+  |  Branch (13:7): [True: 0, False: 10.3k]
+  |  Branch (13:35): [True: 10, False: 10.3k]
+  ------------------
+   14|     10|    return {};
+   15|  10.3k|  return n;
+   16|  10.3k|}
+   17|  5.03k|std::optional<int64_t> constant(const Function &fn, size_t id) {
+   18|  5.03k|  auto &inst = fn.code[id];
+   19|  5.03k|  return inst.op == Op::Constant && inst.type == I64 ? integer(inst.literal) : std::nullopt;
+  ------------------
+  |  Branch (19:10): [True: 5.01k, False: 13]
+  |  Branch (19:37): [True: 5.01k, False: 0]
+  ------------------
+   20|  5.03k|}
+   21|       |constexpr int64_t exactDouble = INT64_C(1) << 53;
+   22|       |enum class Kind : uint8_t {
+   23|       |  Integer,
+   24|       |  IntegerSnapshot,
+   25|       |  FloatLiteral,
+   26|       |  FloatSnapshot,
+   27|       |  ConvertedSnapshot
+   28|       |};
+   29|       |struct Fact {
+   30|       |  Kind kind;
+   31|       |  std::string key;
+   32|  1.51k|  bool operator==(const Fact &) const = default;
+   33|  3.37k|  std::optional<int64_t> number() const {
+   34|  3.37k|    return kind == Kind::Integer ? integer(key) : std::nullopt;
+  ------------------
+  |  Branch (34:12): [True: 3.21k, False: 162]
+  ------------------
+   35|  3.37k|  }
+   36|       |};
+   37|  2.95k|Fact integerFact(int64_t n) { return {Kind::Integer, std::to_string(n)}; }
+   38|       |// Canonicalize only exact integer-valued spellings, not decimal floats
+   39|       |// that would require a host-dependent rounding comparison. Keep -0 distinct.
+   40|    673|std::string floatLiteral(std::string spelling) {
+   41|    673|  auto shortened = spelling;
+   42|    673|  if (shortened.ends_with(".0"))
+  ------------------
+  |  Branch (42:7): [True: 663, False: 10]
+  ------------------
+   43|    663|    shortened.resize(shortened.size() - 2);
+   44|    673|  if (auto n = integer(shortened); n && *n >= -exactDouble && *n <= exactDouble)
+  ------------------
+  |  Branch (44:36): [True: 663, False: 10]
+  |  Branch (44:41): [True: 663, False: 0]
+  |  Branch (44:63): [True: 647, False: 16]
+  ------------------
+   45|    647|    return *n == 0 && spelling.starts_with('-') ? "-0" : std::to_string(*n);
+  ------------------
+  |  Branch (45:12): [True: 117, False: 530]
+  |  Branch (45:23): [True: 0, False: 117]
+  ------------------
+   46|     26|  return spelling;
+   47|    673|}
+   48|       |
+   49|       |// Evaluate a small expression at one known induction value, or compare
+   50|       |// opaque SSA snapshots defined before the loop. No mutable slot facts,
+   51|       |// floating arithmetic, arbitrary calls or algebraic reassociation.
+   52|       |struct Evaluator {
+   53|       |  const Function &fn;
+   54|       |  size_t header, index;
+   55|       |  std::optional<int64_t> iteration;
+   56|       |  unsigned budget = 128;
+   57|       |
+   58|  5.10k|  std::optional<Fact> eval(size_t id) {
+   59|  5.10k|    if (!budget)
+  ------------------
+  |  Branch (59:9): [True: 10, False: 5.09k]
+  ------------------
+   60|     10|      return {};
+   61|  5.09k|    --budget;
+   62|  5.09k|    auto &inst = fn.code[id];
+   63|  5.09k|    if (id == index && iteration)
+  ------------------
+  |  Branch (63:9): [True: 538, False: 4.55k]
+  |  Branch (63:24): [True: 538, False: 0]
+  ------------------
+   64|    538|      return integerFact(*iteration);
+   65|  4.55k|    if (inst.op == Op::Constant) {
+  ------------------
+  |  Branch (65:9): [True: 2.10k, False: 2.45k]
+  ------------------
+   66|  2.10k|      if (inst.type == I64) {
+  ------------------
+  |  Branch (66:11): [True: 1.42k, False: 673]
+  ------------------
+   67|  1.42k|        if (auto n = integer(inst.literal))
+  ------------------
+  |  Branch (67:18): [True: 1.42k, False: 0]
+  ------------------
+   68|  1.42k|          return integerFact(*n);
+   69|      0|        return {};
+   70|  1.42k|      }
+   71|    673|      if (inst.type == F64)
+  ------------------
+  |  Branch (71:11): [True: 673, False: 0]
+  ------------------
+   72|    673|        return Fact{Kind::FloatLiteral, floatLiteral(inst.literal)};
+   73|    673|    }
+   74|  2.45k|    if (inst.op == Op::ToF64) {
+  ------------------
+  |  Branch (74:9): [True: 628, False: 1.82k]
+  ------------------
+   75|    628|      auto arg = eval(inst.operands[0]);
+   76|    628|      if (arg) {
+  ------------------
+  |  Branch (76:11): [True: 512, False: 116]
+  ------------------
+   77|    512|        if (auto n = arg->number(); n && *n >= -exactDouble && *n <= exactDouble)
+  ------------------
+  |  Branch (77:37): [True: 442, False: 70]
+  |  Branch (77:42): [True: 442, False: 0]
+  |  Branch (77:64): [True: 421, False: 21]
+  ------------------
+   78|    421|          return Fact{Kind::FloatLiteral, std::to_string(*n)};
+   79|     91|        if (arg->kind == Kind::IntegerSnapshot)
+  ------------------
+  |  Branch (79:13): [True: 70, False: 21]
+  ------------------
+   80|     70|          return Fact{Kind::ConvertedSnapshot, arg->key};
+   81|     91|      }
+   82|    628|    }
+   83|  1.96k|    if (inst.op == Op::Negate && inst.type == F64) {
+  ------------------
+  |  Branch (83:9): [True: 165, False: 1.79k]
+  |  Branch (83:34): [True: 156, False: 9]
+  ------------------
+   84|    156|      auto arg = eval(inst.operands[0]);
+   85|    156|      if (arg && arg->kind == Kind::FloatLiteral)
+  ------------------
+  |  Branch (85:11): [True: 156, False: 0]
+  |  Branch (85:18): [True: 156, False: 0]
+  ------------------
+   86|    156|        return Fact{Kind::FloatLiteral,
+   87|    156|                    arg->key.starts_with('-') ? arg->key.substr(1) : "-" + arg->key};
+  ------------------
+  |  Branch (87:21): [True: 0, False: 156]
+  ------------------
+   88|    156|    }
+   89|  1.80k|    if (inst.type == I64 && (inst.op == Op::Add || inst.op == Op::Sub ||
+  ------------------
+  |  Branch (89:9): [True: 1.64k, False: 160]
+  |  Branch (89:30): [True: 778, False: 870]
+  |  Branch (89:52): [True: 173, False: 697]
+  ------------------
+   90|  1.64k|                             inst.op == Op::Mul || inst.op == Op::Rem)) {
+  ------------------
+  |  Branch (90:30): [True: 251, False: 446]
+  |  Branch (90:52): [True: 296, False: 150]
+  ------------------
+   91|  1.49k|      auto lhs = eval(inst.operands[0]);
+   92|  1.49k|      auto rhs = eval(inst.operands[1]);
+   93|  1.49k|      if (lhs && rhs) {
+  ------------------
+  |  Branch (93:11): [True: 1.46k, False: 32]
+  |  Branch (93:18): [True: 1.43k, False: 33]
+  ------------------
+   94|  1.43k|        auto l = lhs->number(), r = rhs->number();
+   95|       |        // No overflow assumption is necessary for these exact identities.
+   96|  1.43k|        if ((inst.op == Op::Add || inst.op == Op::Sub) && r == 0)
+  ------------------
+  |  Branch (96:13): [True: 291, False: 1.14k]
+  |  Branch (96:14): [True: 740, False: 693]
+  |  Branch (96:36): [True: 170, False: 523]
+  |  Branch (96:59): [True: 291, False: 619]
+  ------------------
+   97|    291|          return lhs;
+   98|  1.14k|        if (inst.op == Op::Add && l == 0)
+  ------------------
+  |  Branch (98:13): [True: 449, False: 693]
+  |  Branch (98:13): [True: 60, False: 1.08k]
+  |  Branch (98:35): [True: 60, False: 389]
+  ------------------
+   99|     60|          return rhs;
+  100|  1.08k|        if (l && r) {
+  ------------------
+  |  Branch (100:13): [True: 1.05k, False: 27]
+  |  Branch (100:18): [True: 1.02k, False: 30]
+  ------------------
+  101|  1.02k|          int64_t result = 0;
+  102|  1.02k|          switch (inst.op) {
+  103|    332|          case Op::Add:
+  ------------------
+  |  Branch (103:11): [True: 332, False: 693]
+  ------------------
+  104|    332|            if (!__builtin_add_overflow(*l, *r, &result))
+  ------------------
+  |  Branch (104:17): [True: 325, False: 7]
+  ------------------
+  105|    325|              return integerFact(result);
+  106|      7|            break;
+  107|    170|          case Op::Sub:
+  ------------------
+  |  Branch (107:11): [True: 170, False: 855]
+  ------------------
+  108|    170|            if (!__builtin_sub_overflow(*l, *r, &result))
+  ------------------
+  |  Branch (108:17): [True: 163, False: 7]
+  ------------------
+  109|    163|              return integerFact(result);
+  110|      7|            break;
+  111|    251|          case Op::Mul:
+  ------------------
+  |  Branch (111:11): [True: 251, False: 774]
+  ------------------
+  112|    251|            if (!__builtin_mul_overflow(*l, *r, &result))
+  ------------------
+  |  Branch (112:17): [True: 244, False: 7]
+  ------------------
+  113|    244|              return integerFact(result);
+  114|      7|            break;
+  115|    272|          case Op::Rem:
+  ------------------
+  |  Branch (115:11): [True: 272, False: 753]
+  ------------------
+  116|    272|            if (*r && !(*l == INT64_MIN && *r == -1))
+  ------------------
+  |  Branch (116:17): [True: 265, False: 7]
+  |  Branch (116:25): [True: 9, False: 256]
+  |  Branch (116:44): [True: 9, False: 0]
+  ------------------
+  117|    256|              return integerFact(*l % *r);
+  118|     16|            break;
+  119|     16|          default:
+  ------------------
+  |  Branch (119:11): [True: 0, False: 1.02k]
+  ------------------
+  120|      0|            break;
+  121|  1.02k|          }
+  122|  1.02k|        }
+  123|  1.08k|      }
+  124|  1.49k|    }
+  125|       |    // Verified dominance and SSA snapshot semantics guarantee that an
+  126|       |    // earlier scalar result read in both regions denotes the same value.
+  127|       |    // Never use the storage slot itself as such a result.
+  128|    469|    if (id < header && inst.op != Op::Slot) {
+  ------------------
+  |  Branch (128:9): [True: 143, False: 326]
+  |  Branch (128:24): [True: 143, False: 0]
+  ------------------
+  129|    143|      if (inst.type == I64)
+  ------------------
+  |  Branch (129:11): [True: 130, False: 13]
+  ------------------
+  130|    130|        return Fact{Kind::IntegerSnapshot, std::to_string(id)};
+  131|     13|      if (inst.type == F64)
+  ------------------
+  |  Branch (131:11): [True: 13, False: 0]
+  ------------------
+  132|     13|        return Fact{Kind::FloatSnapshot, std::to_string(id)};
+  133|     13|    }
+  134|    326|    return {};
+  135|    469|  }
+  136|       |};
+  137|       |
+  138|       |struct Loop {
+  139|       |  size_t header, index, exit;
+  140|       |  int64_t low, high;
+  141|       |  std::map<size_t, size_t> value; // owned array -> initializing value instruction
+  142|       |};
+  143|       |
+  144|       |// Require the exact three-block counted-loop shape. In particular, a
+  145|       |// nonempty constant half-open range and a sole unit increment ensure
+  146|       |// each element in the range is initialized on all paths reaching exit.
+  147|       |std::optional<Loop> match(const Function &fn, size_t h,
+  148|  3.18k|                          const std::vector<std::set<size_t>> &pred) {
+  149|  3.18k|  auto start = fn.starts[h], tail = end(fn, h);
+  150|  3.18k|  if (tail - start != 3 || fn.code[start].op != Op::Load || fn.code[start].type != I64 ||
+  ------------------
+  |  Branch (150:7): [True: 1.71k, False: 1.47k]
+  |  Branch (150:28): [True: 5, False: 1.47k]
+  |  Branch (150:61): [True: 0, False: 1.47k]
+  ------------------
+  151|  3.18k|      fn.code[start + 1].op != Op::Less || fn.code[tail - 1].op != Op::Branch)
+  ------------------
+  |  Branch (151:7): [True: 0, False: 1.47k]
+  |  Branch (151:44): [True: 0, False: 1.47k]
+  ------------------
+  152|  1.71k|    return {};
+  153|  1.47k|  auto slot = fn.code[start].operands[0];
+  154|  1.47k|  auto &less = fn.code[start + 1];
+  155|  1.47k|  auto &branch = fn.code[tail - 1];
+  156|  1.47k|  if (less.operands[0] != start || branch.operands[0] != start + 1)
+  ------------------
+  |  Branch (156:7): [True: 0, False: 1.47k]
+  |  Branch (156:36): [True: 0, False: 1.47k]
+  ------------------
+  157|      0|    return {};
+  158|  1.47k|  auto body = branch.targets[0], exit = branch.targets[1];
+  159|  1.47k|  if (body != h + 1 || exit != body + 1 || pred[h].size() != 2 ||
+  ------------------
+  |  Branch (159:7): [True: 0, False: 1.47k]
+  |  Branch (159:7): [True: 10, False: 1.46k]
+  |  Branch (159:24): [True: 10, False: 1.46k]
+  |  Branch (159:44): [True: 0, False: 1.46k]
+  ------------------
+  160|  1.47k|      pred[body] != std::set<size_t>{h} || pred[exit] != std::set<size_t>{h})
+  ------------------
+  |  Branch (160:7): [True: 0, False: 1.46k]
+  |  Branch (160:44): [True: 0, False: 1.46k]
+  ------------------
+  161|     10|    return {};
+  162|  1.46k|  auto pre = *pred[h].begin();
+  163|  1.46k|  if (pre >= h || pred[h] != std::set<size_t>{pre, body})
+  ------------------
+  |  Branch (163:7): [True: 0, False: 1.46k]
+  |  Branch (163:7): [True: 0, False: 1.46k]
+  |  Branch (163:19): [True: 0, False: 1.46k]
+  ------------------
+  164|      0|    return {};
+  165|  1.46k|  auto preEnd = end(fn, pre);
+  166|  1.46k|  if (preEnd - fn.starts[pre] < 2 || slot != preEnd - 2 ||
+  ------------------
+  |  Branch (166:7): [True: 0, False: 1.46k]
+  |  Branch (166:7): [True: 0, False: 1.46k]
+  |  Branch (166:38): [True: 0, False: 1.46k]
+  ------------------
+  167|  1.46k|      fn.code[preEnd - 1].op != Op::Goto ||
+  ------------------
+  |  Branch (167:7): [True: 0, False: 1.46k]
+  ------------------
+  168|  1.46k|      fn.code[preEnd - 1].targets != std::vector<size_t>{h})
+  ------------------
+  |  Branch (168:7): [True: 0, False: 1.46k]
+  ------------------
+  169|      0|    return {};
+  170|  1.46k|  auto low = constant(fn, fn.code[slot].operands[0]);
+  171|  1.46k|  auto high = constant(fn, less.operands[1]);
+  172|  1.46k|  if (!low || !high || *low < 0 || *high <= *low)
+  ------------------
+  |  Branch (172:7): [True: 0, False: 1.46k]
+  |  Branch (172:15): [True: 13, False: 1.44k]
+  |  Branch (172:24): [True: 0, False: 1.44k]
+  |  Branch (172:36): [True: 51, False: 1.39k]
+  ------------------
+  173|     64|    return {};
+  174|  1.39k|  auto bodyEnd = end(fn, body);
+  175|  1.39k|  if (bodyEnd - fn.starts[body] < 4)
+  ------------------
+  |  Branch (175:7): [True: 0, False: 1.39k]
+  ------------------
+  176|      0|    return {};
+  177|  1.39k|  auto one = bodyEnd - 4, increment = bodyEnd - 3;
+  178|  1.39k|  if (constant(fn, one) != 1 || fn.code[increment].op != Op::Add ||
+  ------------------
+  |  Branch (178:7): [True: 2, False: 1.39k]
+  |  Branch (178:7): [True: 2, False: 1.39k]
+  |  Branch (178:33): [True: 0, False: 1.39k]
+  ------------------
+  179|  1.39k|      fn.code[increment].operands != std::vector<size_t>{start, one} ||
+  ------------------
+  |  Branch (179:7): [True: 0, False: 1.39k]
+  ------------------
+  180|  1.39k|      fn.code[bodyEnd - 2].op != Op::Store ||
+  ------------------
+  |  Branch (180:7): [True: 0, False: 1.39k]
+  ------------------
+  181|  1.39k|      fn.code[bodyEnd - 2].operands != std::vector<size_t>{slot, increment} ||
+  ------------------
+  |  Branch (181:7): [True: 0, False: 1.39k]
+  ------------------
+  182|  1.39k|      fn.code[bodyEnd - 1].op != Op::Back ||
+  ------------------
+  |  Branch (182:7): [True: 0, False: 1.39k]
+  ------------------
+  183|  1.39k|      fn.code[bodyEnd - 1].targets != std::vector<size_t>{h})
+  ------------------
+  |  Branch (183:7): [True: 0, False: 1.39k]
+  ------------------
+  184|      2|    return {};
+  185|  1.39k|  Loop loop{start, start, exit, *low, *high, {}};
+  186|  10.6k|  for (size_t i = fn.starts[body]; i < one; ++i) {
+  ------------------
+  |  Branch (186:36): [True: 9.70k, False: 917]
+  ------------------
+  187|  9.70k|    auto &inst = fn.code[i];
+  188|  9.70k|    if (inst.op == Op::Call || inst.op == Op::CallVoid || inst.op == Op::Clock ||
+  ------------------
+  |  Branch (188:9): [True: 5, False: 9.70k]
+  |  Branch (188:32): [True: 0, False: 9.70k]
+  |  Branch (188:59): [True: 0, False: 9.70k]
+  ------------------
+  189|  9.70k|        inst.op == Op::Print || inst.op == Op::Store || inst.op == Op::Slot ||
+  ------------------
+  |  Branch (189:9): [True: 428, False: 9.27k]
+  |  Branch (189:33): [True: 9, False: 9.26k]
+  |  Branch (189:57): [True: 0, False: 9.26k]
+  ------------------
+  190|  9.70k|        inst.op == Op::ArrayLocal || inst.op == Op::ArrayEnd)
+  ------------------
+  |  Branch (190:9): [True: 0, False: 9.26k]
+  |  Branch (190:38): [True: 0, False: 9.26k]
+  ------------------
+  191|    442|      return {};
+  192|  9.26k|    if (inst.op != Op::ArrayStore)
+  ------------------
+  |  Branch (192:9): [True: 7.83k, False: 1.42k]
+  ------------------
+  193|  7.83k|      continue;
+  194|  1.42k|    auto ref = inst.operands[0];
+  195|  1.42k|    auto &array = fn.code[ref];
+  196|  1.42k|    if (array.op != Op::ArrayLocal || array.type.cols || ref >= start ||
+  ------------------
+  |  Branch (196:9): [True: 10, False: 1.41k]
+  |  Branch (196:9): [True: 36, False: 1.39k]
+  |  Branch (196:39): [True: 5, False: 1.41k]
+  |  Branch (196:58): [True: 0, False: 1.41k]
+  ------------------
+  197|  1.42k|        uint64_t(*high) > array.type.rows ||
+  ------------------
+  |  Branch (197:9): [True: 0, False: 1.41k]
+  ------------------
+  198|  1.42k|        fn.code[inst.operands[1]].operands[1] != start ||
+  ------------------
+  |  Branch (198:9): [True: 0, False: 1.41k]
+  ------------------
+  199|  1.42k|        !loop.value.emplace(ref, inst.operands.back()).second)
+  ------------------
+  |  Branch (199:9): [True: 21, False: 1.39k]
+  ------------------
+  200|     36|      return {};
+  201|  1.42k|  }
+  202|    917|  return loop;
+  203|  1.39k|}
+  204|       |} // namespace
+  205|       |
+  206|    692|std::optional<std::set<size_t>> redundantArrayStores(const Function &fn, Diagnostics &d) {
+  207|    692|  if (!verify(fn, d))
+  ------------------
+  |  Branch (207:7): [True: 1, False: 691]
+  ------------------
+  208|      1|    return {};
+  209|    691|  std::set<size_t> redundant;
+  210|    691|  std::vector<std::set<size_t>> pred(fn.starts.size());
+  211|  5.81k|  for (size_t block = 0; block < fn.starts.size(); ++block)
+  ------------------
+  |  Branch (211:26): [True: 5.11k, False: 691]
+  ------------------
+  212|  5.11k|    for (auto target : fn.code[end(fn, block) - 1].targets)
+  ------------------
+  |  Branch (212:22): [True: 5.90k, False: 5.11k]
+  ------------------
+  213|  5.90k|      pred[target].insert(block);
+  214|  3.87k|  for (size_t h = 1; h + 2 < fn.starts.size(); ++h) {
+  ------------------
+  |  Branch (214:22): [True: 3.18k, False: 691]
+  ------------------
+  215|  3.18k|    auto matched = match(fn, h, pred);
+  216|  3.18k|    if (!matched.has_value())
+  ------------------
+  |  Branch (216:9): [True: 2.26k, False: 917]
+  ------------------
+  217|  2.26k|      continue;
+  218|    917|    auto loop = std::move(matched).value();
+  219|  8.29k|    for (size_t i = fn.starts[loop.exit]; i < end(fn, loop.exit); ++i) {
+  ------------------
+  |  Branch (219:43): [True: 7.38k, False: 907]
+  ------------------
+  220|  7.38k|      auto &inst = fn.code[i];
+  221|  7.38k|      if (inst.op == Op::Call || inst.op == Op::CallVoid)
+  ------------------
+  |  Branch (221:11): [True: 5, False: 7.37k]
+  |  Branch (221:34): [True: 5, False: 7.37k]
+  ------------------
+  222|     10|        break; // Unknown interprocedural effects.
+  223|  7.37k|      if (inst.op == Op::ArrayEnd) {
+  ------------------
+  |  Branch (223:11): [True: 137, False: 7.23k]
+  ------------------
+  224|    137|        loop.value.erase(inst.operands[0]);
+  225|    137|        continue;
+  226|    137|      }
+  227|  7.23k|      if (inst.op != Op::ArrayStore)
+  ------------------
+  |  Branch (227:11): [True: 6.47k, False: 764]
+  ------------------
+  228|  6.47k|        continue;
+  229|    764|      auto ref = inst.operands[0];
+  230|    764|      auto found = loop.value.find(ref);
+  231|    764|      if (found == loop.value.end())
+  ------------------
+  |  Branch (231:11): [True: 51, False: 713]
+  ------------------
+  232|     51|        continue;
+  233|    713|      auto valueID = found->second;
+  234|    713|      loop.value.erase(found); // A later write is not covered by this proof.
+  235|    713|      auto idx = constant(fn, fn.code[inst.operands[1]].operands[1]);
+  236|    713|      if (!idx || *idx < loop.low || *idx >= loop.high)
+  ------------------
+  |  Branch (236:11): [True: 0, False: 713]
+  |  Branch (236:19): [True: 46, False: 667]
+  |  Branch (236:38): [True: 5, False: 662]
+  ------------------
+  237|     51|        continue;
+  238|    662|      auto prior = Evaluator{fn, loop.header, loop.index, idx}.eval(valueID);
+  239|    662|      auto next =
+  240|    662|          Evaluator{fn, loop.header, loop.index, std::nullopt}.eval(inst.operands.back());
+  241|    662|      if (prior && next && *prior == *next)
+  ------------------
+  |  Branch (241:11): [True: 561, False: 101]
+  |  Branch (241:20): [True: 548, False: 13]
+  |  Branch (241:28): [True: 419, False: 129]
+  ------------------
+  242|    419|        redundant.insert(i);
+  243|    662|    }
+  244|    917|  }
+  245|    691|  return redundant;
+  246|    692|}
+  247|       |
+  248|    597|bool eliminateRedundantArrayStores(Function &fn, Diagnostics &d) {
+  249|    597|  auto redundant = redundantArrayStores(fn, d);
+  250|    597|  if (!redundant)
+  ------------------
+  |  Branch (250:7): [True: 1, False: 596]
+  ------------------
+  251|      1|    return false;
+  252|    596|  if (redundant->empty())
+  ------------------
+  |  Branch (252:7): [True: 297, False: 299]
+  ------------------
+  253|    297|    return true;
+  254|    299|  Function next{fn.name, fn.result, fn.loc, {}, fn.starts};
+  255|    299|  next.code.reserve(fn.code.size() - redundant->size());
+  256|    299|  std::vector<size_t> remap(fn.code.size());
+  257|  19.2k|  for (size_t i = 0; i < fn.code.size(); ++i) {
+  ------------------
+  |  Branch (257:22): [True: 18.9k, False: 299]
+  ------------------
+  258|  18.9k|    remap[i] = next.code.size();
+  259|  18.9k|    if (redundant->contains(i))
+  ------------------
+  |  Branch (259:9): [True: 394, False: 18.5k]
+  ------------------
+  260|    394|      continue;
+  261|  18.5k|    auto &inst = next.code.emplace_back(fn.code[i]);
+  262|  18.5k|    for (auto &arg : inst.operands)
+  ------------------
+  |  Branch (262:20): [True: 19.3k, False: 18.5k]
+  ------------------
+  263|  19.3k|      arg = remap[arg];
+  264|  18.5k|  }
+  265|    299|  for (auto &start : next.starts)
+  ------------------
+  |  Branch (265:20): [True: 2.64k, False: 299]
+  ------------------
+  266|  2.64k|    start = remap[start];
+  267|    299|  if (!verify(next, d))
+  ------------------
+  |  Branch (267:7): [True: 0, False: 299]
+  ------------------
+  268|      0|    return false;
+  269|    299|  fn = std::move(next);
+  270|    299|  return true;
+  271|    299|}
+  272|       |} // namespace ax::ir

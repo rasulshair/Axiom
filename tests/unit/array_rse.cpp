@@ -68,4 +68,52 @@ TEST(ArrayRSE, KeepsUnknownPriorElementValue) {
   ASSERT_TRUE(ir::redundantArrayStores(fn, d));
   EXPECT_TRUE(ir::redundantArrayStores(fn, d)->empty());
 }
+
+// A refusal must leave the graph intact, including the operations which
+// may trap. Checking only store count would miss an accidental partial edit.
+void expectUnchanged(std::string body) {
+  auto fn = graph(std::move(body));
+  auto original = fn;
+  Diagnostics d;
+  auto facts = ir::redundantArrayStores(fn, d);
+  ASSERT_TRUE(facts);
+  EXPECT_TRUE(facts->empty());
+  ASSERT_TRUE(ir::eliminateRedundantArrayStores(fn, d));
+  ASSERT_TRUE(ir::verify(fn, d));
+  EXPECT_EQ(fn.starts, original.starts);
+  ASSERT_EQ(fn.code.size(), original.code.size());
+  for (size_t i = 0; i < fn.code.size(); ++i) {
+    const auto &a = fn.code[i];
+    const auto &b = original.code[i];
+    EXPECT_EQ(a.op, b.op);
+    EXPECT_EQ(a.type, b.type);
+    EXPECT_EQ(a.loc.line, b.loc.line);
+    EXPECT_EQ(a.loc.column, b.loc.column);
+    EXPECT_EQ(a.operands, b.operands);
+    EXPECT_EQ(a.literal, b.literal);
+    EXPECT_EQ(a.targets, b.targets);
+    EXPECT_EQ(a.writable, b.writable);
+    EXPECT_EQ(a.dimension, b.dimension);
+  }
+}
+TEST(ArrayRSE, RefusesIntegerOverflowInProof) {
+  expectUnchanged("let mut a:[f64;4]; for i in 0..4 {a[i]=((9223372036854775807+i)%7) as "
+                  "f64;} a[1]=-1.0;");
+  expectUnchanged("let mut a:[f64;4]; for i in 0..4 {a[i]=((-9223372036854775808-i)%7) as "
+                  "f64;} a[1]=0.0;");
+  expectUnchanged("let mut a:[f64;4]; for i in 0..4 {a[i]=((9223372036854775807*i)%7) as "
+                  "f64;} a[2]=-2.0;");
+}
+TEST(ArrayRSE, RefusesTrappingRemainderInProof) {
+  expectUnchanged("let mut a:[f64;4]; for i in 0..4 {a[i]=(7%(i-1)) as f64;} a[1]=0.0;");
+  expectUnchanged("let mut a:[f64;4]; for i in 0..4 {a[i]=(-9223372036854775808%(i-2)) as "
+                  "f64;} a[1]=0.0;");
+}
+TEST(ArrayRSE, RefusesExpressionBeyondProofBudget) {
+  std::string zero = "0";
+  for (int depth = 0; depth < 7; ++depth)
+    zero = "(" + zero + "+" + zero + ")";
+  expectUnchanged("let mut a:[f64;4]; for i in 0..4 {a[i]=(i+" + zero +
+                  ") as f64;} a[2]=2.0;");
+}
 } // namespace

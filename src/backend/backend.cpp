@@ -91,14 +91,8 @@ bool verify(llvm::Module &m, Diagnostics &d) {
   d.error({}, "invalid LLVM IR: " + message);
   return false;
 }
-bool write(llvm::Module &m, llvm::TargetMachine &tm, const Options &o, llvm::StringRef path,
-           Diagnostics &d) {
-  std::error_code ec;
-  llvm::raw_fd_ostream out(path, ec);
-  if (ec) {
-    d.error({}, "cannot open output: " + ec.message());
-    return false;
-  }
+bool emitContents(llvm::Module &m, llvm::TargetMachine &tm, const Options &o,
+                  llvm::raw_pwrite_stream &out, Diagnostics &d) {
   if (o.emit == Output::IR)
     m.print(out, nullptr);
   else {
@@ -111,12 +105,89 @@ bool write(llvm::Module &m, llvm::TargetMachine &tm, const Options &o, llvm::Str
     }
     codegen.run(m);
   }
-  out.flush();
+  return true;
+}
+bool writeContents(llvm::Module &m, llvm::TargetMachine &tm, const Options &o,
+                   llvm::raw_fd_ostream &out, bool close, Diagnostics &d) {
+  bool emitted;
+  if (o.emit == Output::Object && !close) {
+    // Object writers patch earlier offsets (e.g. the ELF header). Stdout
+    // may be a pipe, an append descriptor, or positioned after existing
+    // bytes. Build the complete object before streaming it at that offset.
+    llvm::SmallVector<char, 0> bytes;
+    llvm::raw_svector_ostream buffered(bytes);
+    emitted = emitContents(m, tm, o, buffered, d);
+    if (emitted)
+      out.write(bytes.data(), bytes.size());
+  } else
+    emitted = emitContents(m, tm, o, out, d);
+  // Check close errors too, before a named artifact can replace its target.
+  if (close)
+    out.close();
+  else
+    out.flush();
   if (out.has_error()) {
     d.error({}, "cannot write output");
     out.clear_error();
     return false;
   }
+  return emitted;
+}
+bool write(llvm::Module &m, llvm::TargetMachine &tm, const Options &o, llvm::StringRef path,
+           Diagnostics &d) {
+  std::error_code ec;
+  llvm::raw_fd_ostream out(path, ec);
+  if (ec) {
+    d.error({}, "cannot open output: " + ec.message());
+    return false;
+  }
+  return writeContents(m, tm, o, out, path != "-", d);
+}
+bool writeArtifact(llvm::Module &m, llvm::TargetMachine &tm, const Options &o,
+                   Diagnostics &d) {
+  if (o.output == "-")
+    return write(m, tm, o, o.output, d);
+  std::error_code ec;
+  auto output = fs::absolute(o.output, ec);
+  if (ec) {
+    d.error({}, "cannot open output: " + ec.message());
+    return false;
+  }
+  auto status = fs::symlink_status(output, ec);
+  if (ec && ec != std::errc::no_such_file_or_directory) {
+    d.error({}, "cannot open output: " + ec.message());
+    return false;
+  }
+  if (!ec && fs::exists(status) && !fs::is_regular_file(status) &&
+      !fs::is_symlink(status)) {
+    d.error({}, "output must be a regular file or a replaceable path");
+    return false;
+  }
+  // Named IR, assembly and object files have the same publication rule as a
+  // native executable. Open the exclusive sibling, not a user-controlled
+  // symlink or FIFO, and rename only after all writes and close succeed.
+  llvm::SmallString<128> temporary;
+  int fd = -1;
+  const auto pattern = output.parent_path() / ".axiom-artifact-%%%%%%";
+  // Do not broaden the permissions of an existing private regular file.
+  // The process umask may further restrict the replacement.
+  const unsigned mode = !ec && fs::is_regular_file(status)
+                            ? static_cast<unsigned>(status.permissions()) & 0777u
+                            : 0666u;
+  if (auto error = llvm::sys::fs::createUniqueFile(pattern.native(), fd, temporary,
+                                                   llvm::sys::fs::OF_None, mode)) {
+    d.error({}, "cannot open output: " + error.message());
+    return false;
+  }
+  llvm::FileRemover cleanup(temporary);
+  llvm::raw_fd_ostream stream(fd, true);
+  if (!writeContents(m, tm, o, stream, true, d))
+    return false;
+  if (auto error = llvm::sys::fs::rename(temporary, output.native())) {
+    d.error({}, "cannot install output: " + error.message());
+    return false;
+  }
+  cleanup.releaseFile();
   return true;
 }
 } // namespace
@@ -179,7 +250,7 @@ bool compile(const Program &p, const Options &o, Diagnostics &d) {
     return false;
   tick("llvm");
   if (o.emit != Output::Executable) {
-    bool ok = write(module, *machine, o, o.output, d);
+    bool ok = writeArtifact(module, *machine, o, d);
     tick("emit");
     return ok;
   }

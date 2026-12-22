@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 21, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 22, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -1409,18 +1409,15 @@ was published to development with matching verified tree and
 The [launcher proof example](https://github.com/rasulshair/Axiom/commit/81b7fa7aae4863c9db96540acf075ab3b3befe86)
 was published to development; PR #12 now tracks the updated exact head.
 The earlier evaluation head was not merged while checks were pending.
-The extended targets remain open: 410 selected test identities are documented toward the 1,000 distinct
+The extended targets remain open: 419 selected test identities are documented toward the 1,000 distinct
 meaningful-test goal; the target is not established, ten distinct campaigns total 19,572,144 of 500 million
 executions, and the benchmark inventory has 54 comparable cases (12 original, 15 repeated SAXPY shapes, nine rectangular matrix-vector shapes, nine repeated dot lengths and nine stencil widths); all 54 have ten-run Hyperfine cohorts, meeting the numerical inventory target without establishing the other release gates. The earlier exploratory trials are not distinct workloads.
 The paired alias and three-axis tiling comparisons include regressions. The
 full-width j variant is a useful source-level alternative but is not a
 validated compiler profitability policy. The explicit worker experiment
 likewise contains adverse cases, fallback and unmeasured actual worker counts.
-Keep all experimental paths opt-in. Next: integrate five independently
-checked wrap-add/subtract/multiply and trapping remainder counterexamples
-into the initialization proof oracle; add evaluator budget exhaustion and
-check exact native/bit-level comparisons and proof refusal. Coverage shows the arithmetic overflow fallback branches are
-not yet exercised; this is a verification gap, not a confirmed miscompile.
+Keep all experimental paths opt-in. The six integer-boundary and proof-budget
+regressions are integrated in the December 22 review below.
 Keep the default route unchanged before evaluating broader numerical kernels.
 Extend verification only when a proven legality or profitability gap requires it. Preserve ordered
 arithmetic and the baseline. No automatic policy without repeated
@@ -1431,3 +1428,186 @@ static counts or measure progress by repeated runs.
 Preserve the original reference and do not count reruns as distinct cases. The viewer remains local, not a deployed
 service or independently audited security boundary. No release declaration
 until all relevant evidence and permissions are confirmed.
+
+## December 22 — Integer-boundary proof verification
+
+[PR #12](https://github.com/rasulshair/Axiom/pull/12) merged at
+[15e2de47](https://github.com/rasulshair/Axiom/commit/15e2de47f5e6b897dd4361b8fba355fe641aef8b)
+after all eight checks on its exact head passed. The merge tree matches
+`995c048`; all four main CI jobs passed on the merge revision.
+The v1.0 accepted reference remains `d0daefd`.
+
+The [native oracle](../tests/ir_array_rse.py) includes wrapping add, subtract
+and multiply, two reachable loop remainder traps, and bounded proof
+evaluation with a balanced expression. All 37 source cases and 370 native
+comparisons passed against the reference and four current routes at O0/O3.
+The six new inputs check exact output, trap status/location, store counts
+and preserved index checks. Three new unit tests assert complete graph
+preservation on refusal. [Raw native comparisons](../metrics/verification/array-rse-paths.json)
+and [annotated proof coverage](../metrics/verification/array-rse-boundary-coverage.txt)
+show all three overflow fallbacks executed seven times each and the budget
+exhaustion path executed ten times. The proof remains conservative and
+opt-in; no compiler or language semantics changed in this verification.
+The coverage build ran 139 CTest groups and reached 96.55% source line and
+91.58% branch coverage. The proof file reached 96.85% line and 81.25%
+branch coverage. All five local configurations passed 139 CTest groups
+each, including Clang debug, GCC debug and optimized Clang ASan/UBSan
+with leak detection disabled locally. GCC 13 used the host-compatible
+shared libstdc++ for local linking. Formatting and static analysis passed
+(15 translation units, no actionable diagnostics). The selected identity
+inventory is 419; no new timing measurements or fuzz campaigns were run.
+
+Next: harden named LLVM IR, assembly and object emission. Isolated tests
+reproduced truncated existing output after a real file-size-limit write
+failure, followed output symlinks, and blocked on a FIFO without a reader.
+Use the native linker's established temporary-sibling publication rule and
+verify all three artifact modes plus the existing stdout and input identity
+checks. Keep release and experimental acceptance criteria intact.
+
+The boundary verification was published at [0470971](https://github.com/rasulshair/Axiom/commit/0470971cd851cfd8b36dd3bca60b338472f0c94e);
+[PR #13](https://github.com/rasulshair/Axiom/pull/13) opened with CI
+in progress. The report archive regenerated byte-for-byte twice and
+passed 128 release-evidence tests.
+
+## December 22 — Named artifact output safety (BUG-007)
+
+The [regression](../tests/artifact_output.py) fails on the previous compiler:
+a real file-size limit damages an existing artifact. Output symlinks also
+modify unrelated targets and an unread FIFO blocks. All three named IR,
+assembly and object modes now stage output in an exclusive temporary
+sibling, check write and close errors, then atomically rename the successful
+artifact. Failure preserves the old contents or leaves a new path absent.
+Private regular-file permission bits cannot broaden under the umask;
+ownership, ACLs and other metadata are not retained. Named nonregular
+destinations fail promptly. Text stdout remains available; native object
+stdout to a nonseekable pipe was unsupported before and remains so.
+
+[Raw red/green evidence](../metrics/verification/named-artifact-regression.json)
+records 24 real observations, including bounded failed FIFO attempts and
+mode-0600 preservation. [Exact artifact comparisons](../metrics/verification/named-artifact-binary-replay.json)
+record 72 byte-identical pairs across three example sources, three direct
+and graph routes, two optimization levels and four emission modes;
+native output matched the checked-in answers. [Clean first run and relocated
+installation](../metrics/verification/named-artifact-quickstart.log) and
+[local viewer](../metrics/verification/named-artifact-viewer-clean.json)
+passed from a fresh test-disabled build. This does not establish independent
+user adoption or a crash-durable storage guarantee. All five local
+configurations passed 140 CTest groups each, as did coverage with 96.34%
+source lines and 91.49% branches. Local fatal ASan/UBSan had leak detection
+disabled; formatting and static analysis passed (15 translation units,
+zero actionable diagnostics). The exact integrated release binary matches
+the recorded candidate binary hash.
+
+Next: handle raw compiler input paths consistently. A directory produces
+a low-level file-buffer error and an unread source FIFO blocks (bounded
+reproduction); regular source symlinks and missing-file diagnostics must
+remain supported. Test direct --check, dump and emission paths before
+changing the input reader; preserve checked language semantics and all
+acceptance gates.
+
+## December 22 — Source input diagnostics (BUG-008)
+
+The named-artifact work was published on development at
+[669218a](https://github.com/rasulshair/Axiom/commit/669218af6c79e208d414c2c8eb6ac44c595c4276).
+The raw compiler previously opened arbitrary paths: directory input
+produced a low-level exception and an unread source FIFO blocked.
+The [regression](../tests/input_path.py) now checks regular files, regular
+symlinks, directories, FIFOs and missing inputs in check, dump and emission
+modes. The implementation checks the source path and opened descriptor,
+opens nonblocking, then reads until EOF while handling EINTR and closing
+via RAII. The test exercises a source spanning multiple read buffers and
+native expected output. It does not establish adversarial filesystem
+security or concurrent-source mutation semantics.
+
+[Raw observations](../metrics/verification/input-path-regression.json)
+contain 42 actual baseline/candidate path-mode probes (including six
+bounded baseline FIFO timeouts) and six valid output byte comparisons.
+The source and unrelated output remained intact for invalid inputs.
+No change to language or numerical semantics is intended. All five local
+configurations and coverage passed 141 CTest groups each; source line
+coverage 96.24%, branch coverage 91.33%. ASan/UBSan passed locally with
+leak detection disabled. Formatting/static analysis passed (15 translation
+units, no actionable diagnostics). The integrated release binary matched
+the measured candidate hash. A fresh test-disabled [quickstart and relocated
+install](../metrics/verification/input-path-quickstart.log) and [local
+viewer](../metrics/verification/input-path-viewer-clean.json) passed with
+exact current source hashes.
+
+Next: correct the real stdout destination identity error found when a
+literal dash filename aliases the input. Check text and seekable object
+streams and preserve real named alias rejection and write diagnostics.
+Retain conservative graph legality and profitability gates.
+
+## December 22 — Stdout destination identity (BUG-009)
+
+The source-input hardening was published at
+[53875cf](https://github.com/rasulshair/Axiom/commit/53875cf38aeb74481c188490ef37a95873c72322).
+The [stdout regression](../tests/stdout_identity.py) isolates a literal
+dash file that is a hard link to the source. The old driver's path
+identity check incorrectly refused LLVM IR, assembly and seekable
+object stdout. It now skips that check only for non-executable stdout
+routes; actual named output aliases remain rejected, native executable
+`-o -` remains a named path, and real stream write failures are reported.
+
+[Raw observations](../metrics/verification/stdout-identity-regression.json)
+cover 20 stream probes, 18 named alias refusals and four stream-error
+probes. The five prior false identity rejections are corrected; successful
+candidate output bytes exactly match the previous compiler's ordinary
+stdout. The source remained intact in every probe. The real Linux
+ENOSPC stream errors report write failures rather than false path aliases.
+No change to code generation or numerical language semantics is intended.
+
+The integrated [five-configuration matrix](../metrics/verification/matrix.json)
+and [coverage build](../metrics/coverage-tests.log) each passed 142 CTest
+entries. Coverage was 96.36% source lines and
+91.38% branches. Local ASan/UBSan passed with
+leak detection disabled. Formatting/static analysis passed (15 translation
+units, no actionable project diagnostics). The integrated release binary
+matched the measured candidate hash. The fresh test-disabled [quickstart
+and relocated installation](../metrics/verification/stdout-identity-quickstart.log)
+and [local viewer](../metrics/verification/stdout-identity-viewer-clean.json)
+passed with exact current source hashes. No new benchmark or fuzz results.
+
+Next: extend experimental initialization/store proof correctness evidence
+to a representative non-SAXPY numerical kernel with a complete independent
+oracle, preserving checked evaluation and the accepted default. Keep any
+profitability policy opt-in until supported by paired measurements.
+
+
+## December 22 — Complete object streams (BUG-010)
+
+The preceding stdout identity fix was published at
+[78df449](https://github.com/rasulshair/Axiom/commit/78df449b8172f901ecbd127c643237c2ecbb1df0).
+The new [object stdout regression](../tests/object_stream.py) caught
+partial output on pipes and silent corruption on append or positioned
+stdout. LLVM object emission patches earlier offsets; the fix uses a
+memory-backed seekable writer only for object stdout and transfers the
+complete bytes to the final stream. Named files retain direct emission
+and atomic replacement. Buffer memory is proportional to object size.
+No language or default optimizer change.
+
+[Measured raw observations](../metrics/verification/object-stream-regression.json)
+cover two numerical examples, both lowering paths and O0/O3. Eight
+baseline pipe attempts failed after emitting incomplete data; 24 append
+or positioned attempts silently returned success with incorrect bytes.
+All 40 candidate stream comparisons exactly matched named object bytes
+(including prefixes), and all 16 baseline/candidate ENOSPC probes failed
+with a write diagnostic. Both piped numerical objects were linked and
+executed against their checked example outputs. No timing or fuzz claim.
+
+The integrated [five-configuration matrix](../metrics/verification/matrix.json)
+and [coverage build](../metrics/coverage-tests.log) each passed 143 CTest
+entries. Coverage was 96.34% source lines and
+91.36% branches. Local ASan/UBSan passed with leak
+detection disabled. Formatting/static analysis passed (15 translation
+units, no actionable project diagnostics). The integrated release binary
+matched the measured candidate hash. A fresh test-disabled [quickstart,
+relocated install and piped object link](../metrics/verification/object-stream-quickstart.log)
+and [local viewer](../metrics/verification/object-stream-viewer-clean.json)
+passed with exact current source hashes.
+
+Next: correct another confirmed stream failure: frontend and graph dumps
+and version output return success on ENOSPC. Preserve normal output,
+source diagnostics and silent check behavior. Then extend the experimental
+initialization-store proof to a full one-dimensional stencil with a complete
+independent oracle; retain conservative refusal and index checks.

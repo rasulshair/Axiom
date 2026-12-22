@@ -869,6 +869,176 @@ class NativeLinkEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'native link regression'):
             metrics.validate_native_link(self.record, '', ROOT)
 
+class NamedArtifactEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/named-artifact-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def test_complete(self):
+        self.assertEqual(metrics.validate_named_artifacts(self.record, self.detail, ROOT), 24)
+
+    def test_failed_candidate_write_preservation(self):
+        row = next(r for r in self.record['observations']
+                   if r['compiler'] == 'candidate' and r['scenario'] == 'file-size-limit')
+        row['preserved'] = False
+        with self.assertRaisesRegex(ValueError, 'output preservation'):
+            metrics.validate_named_artifacts(self.record, self.detail, ROOT)
+
+    def test_timeout_is_not_success(self):
+        row = next(r for r in self.record['observations']
+                   if r['compiler'] == 'baseline' and r['scenario'] == 'fifo')
+        row['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'interrupted FIFO'):
+            metrics.validate_named_artifacts(self.record, self.detail, ROOT)
+
+    def test_missing_release_run(self):
+        with self.assertRaisesRegex(ValueError, 'green run'):
+            metrics.validate_named_artifacts(self.record, '', ROOT)
+
+    def test_private_permissions(self):
+        row = next(r for r in self.record['observations']
+                   if r['scenario'] == 'private-permissions')
+        row['mode_after'] = 0o644
+        with self.assertRaisesRegex(ValueError, 'private output permissions'):
+            metrics.validate_named_artifacts(self.record, self.detail, ROOT)
+
+    def test_exact_artifact_replay(self):
+        replay = json.loads((ROOT/'metrics/verification/named-artifact-binary-replay.json').read_text())
+        self.assertEqual(metrics.validate_artifact_replay(replay, self.record, ROOT), 72)
+        replay['observations'][0]['candidate']['sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'artifact identity'):
+            metrics.validate_artifact_replay(replay, self.record, ROOT)
+
+    def test_duplicate_observation(self):
+        self.record['observations'][-1] = self.record['observations'][0]
+        with self.assertRaisesRegex(ValueError, 'scenario inventory'):
+            metrics.validate_named_artifacts(self.record, self.detail, ROOT)
+
+
+
+class SourcePathEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/input-path-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_source_paths(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), (42, 6))
+
+    def test_timeout_is_not_success(self):
+        row = next(row for row in self.record['observations'] if row['timed_out'])
+        row['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'interrupted run'):
+            self.check()
+
+    def test_failed_emission_preserves_output(self):
+        row = next(row for row in self.record['observations']
+                   if row['compiler'] == 'candidate' and row['path'] == 'fifo')
+        row['output_preserved'] = False
+        with self.assertRaisesRegex(ValueError, 'output/source preservation'):
+            self.check()
+
+    def test_valid_artifact_divergence(self):
+        row = next(row for row in self.record['observations']
+                   if row['compiler'] == 'candidate' and row['path'] == 'source.ax'
+                   and row['args'][0] == '--emit-llvm')
+        row['output_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'valid input changed'):
+            self.check()
+
+    def test_requires_actual_release_execution(self):
+        with self.assertRaisesRegex(ValueError, 'green run'):
+            metrics.validate_source_paths(self.record, '', ROOT)
+
+
+
+class StdoutIdentityEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/stdout-identity-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_stdout_identity(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), (20, 18, 4))
+
+    def test_false_rejection_not_success(self):
+        row = next(row for row in self.record['observations']
+                   if row['compiler'] == 'baseline' and row['dash_alias'])
+        row['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'false identity rejection'):
+            self.check()
+
+    def test_changed_stream_bytes(self):
+        row = next(row for row in self.record['observations']
+                   if row['compiler'] == 'candidate' and row['dash_alias'])
+        row['stream_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'stream bytes changed'):
+            self.check()
+
+    def test_named_alias_must_stay_protected(self):
+        self.record['named_alias_observations'][-1]['source_preserved'] = False
+        with self.assertRaisesRegex(ValueError, 'named source protection'):
+            self.check()
+
+    def test_stream_write_failure_still_reported(self):
+        self.record['stream_error_observations'][-1]['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'stream error diagnostic'):
+            self.check()
+
+    def test_requires_actual_release_execution(self):
+        with self.assertRaisesRegex(ValueError, 'green run'):
+            metrics.validate_stdout_identity(self.record, '', ROOT)
+
+
+
+class ObjectStreamEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/object-stream-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_object_stream(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), (40, 32, 16, 2))
+
+    def test_missing_row(self):
+        self.record['rows'].pop()
+        with self.assertRaisesRegex(ValueError, 'observation inventory'):
+            self.check()
+
+    def test_mismatched_bytes(self):
+        row = next(r for r in self.record['rows'] if r.get('revision')=='candidate' and r['stream']=='pipe')
+        row['sha256']='0'*64
+        with self.assertRaisesRegex(ValueError, 'byte comparison'):
+            self.check()
+
+    def test_silent_baseline_mismatch(self):
+        row = next(r for r in self.record['rows'] if r.get('revision')=='baseline' and r['stream']=='append-prefix')
+        row['returncode']=1
+        with self.assertRaisesRegex(ValueError, 'baseline silent corruption'):
+            self.check()
+
+    def test_enospc_cannot_succeed(self):
+        row = next(r for r in self.record['rows'] if r['stream']=='full')
+        row['returncode']=0
+        with self.assertRaisesRegex(ValueError, 'ENOSPC disposition'):
+            self.check()
+
+    def test_linked_result(self):
+        row = next(r for r in self.record['rows'] if r['stream']=='linked-pipe')
+        row['stdout']='unexpected\n'
+        with self.assertRaisesRegex(ValueError, 'linked object or expected program output'):
+            self.check()
+
+    def test_requires_actual_release_execution(self):
+        with self.assertRaisesRegex(ValueError, 'green test'):
+            metrics.validate_object_stream(self.record, '', ROOT)
+
 
 if __name__ == '__main__':
     unittest.main()

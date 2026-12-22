@@ -45,6 +45,55 @@ def run(args, **kwargs):
     return subprocess.run([str(a) for a in args], capture_output=True, text=True, timeout=45, **kwargs)
 
 
+
+def signed_i64(n):
+    """Independent two's-complement model (Python integers do not overflow)."""
+    unsigned = n % (1 << 64)
+    return unsigned if unsigned < (1 << 63) else unsigned - (1 << 64)
+
+
+def signed_remainder(n, divisor):
+    # Axiom truncates signed division toward zero; Python's % alone differs.
+    assert divisor and (n, divisor) != (-(1 << 63), -1)
+    return (-1 if n < 0 else 1) * (abs(n) % abs(divisor))
+
+
+def zero_tree(depth):
+    return '0' if depth == 0 else '('+zero_tree(depth-1)+'+'+zero_tree(depth-1)+')'
+
+
+def boundary_cases():
+    high, low = (1 << 63)-1, -(1 << 63)
+    # All four outputs are checked, including the element before and after
+    # wraparound. The proof cannot use overflowing host signed arithmetic.
+    for name, expr, model, idx in (
+        ('wrap-add', '(9223372036854775807+i)', lambda i: high+i, 1),
+        ('wrap-sub', '(-9223372036854775808-i)', lambda i: low-i, 1),
+        ('wrap-mul', '(9223372036854775807*i)', lambda i: high*i, 2),
+    ):
+        values = [signed_remainder(signed_i64(model(i)), 7) for i in range(4)]
+        text = (f'fn main()->i64 {{\n    let mut a:[f64;4];\n'
+                f'    for i in 0..4 {{ a[i]=({expr}%7) as f64; }}\n'
+                f'    a[{idx}]={values[idx]}.0;\n'
+                '    for j in 0..4 { print(a[j]); }\n    return 0;\n}\n')
+        yield name, text, 0, (0, ''.join(f'{v}\n' for v in values), '')
+    # The first invalid remainder must trap in the loop, before the later
+    # redundant-looking write or print. Preserve earlier stdout and location.
+    for name, expr in (('loop-rem-zero', '7%(i-1)'),
+                       ('loop-rem-overflow', '-9223372036854775808%(i-2)')):
+        line = f'    for i in 0..4 {{ a[i]=({expr}) as f64; }}'
+        text = ('fn main()->i64 {\n    let mut a:[f64;4];\n    print(42);\n'+line+
+                '\n    a[1]=0.0;\n    print(a[1]);\n    return 0;\n}\n')
+        yield name, text, 0, (2, '42\n',
+                             f'axiom:4:{line.index("%")+1}: invalid i64 division\n')
+    # A balanced expression stays within the parser depth bound while
+    # exceeding the proof evaluator's work budget. Refusal must be harmless.
+    text = ('fn main()->i64 {\n    let mut a:[f64;4];\n'+
+            f'    for i in 0..4 {{ a[i]=(i+{zero_tree(7)}) as f64; }}\n'
+            '    a[2]=2.0;\n    for j in 0..4 { print(a[j]); }\n    return 0;\n}\n')
+    yield 'proof-budget', text, 0, (0, '0\n1\n2\n3\n', '')
+
+
 def cases():
     # A trap must preserve its source position and evaluation order.
     trapping = [
@@ -68,10 +117,12 @@ def cases():
     for name, functions, body, removed, out in cases:
         text=functions+'\nfn main()->i64 { '+body+' return 0; }\n'
         yield name,text,removed,trap_expected.get(name,(0,out,''))
+    yield from boundary_cases()
 
 
 def check(compiler, reference, folder):
     rows=[]
+    boundary_names = {case[0] for case in boundary_cases()}
     for name, text, removed, expected_result in cases():
         file = folder / (name+'.ax')
         file.write_text(text)
@@ -79,6 +130,8 @@ def check(compiler, reference, folder):
         result=run([compiler,file,'--dump-ir','--ir-array-rse'])
         assert result.returncode == 0, (name, result.stderr)
         after=result.stdout
+        if name in boundary_names:
+            assert before.count('array_store ') == 2, name
         assert before.count('array_store ') - after.count('array_store ') == removed, name
         assert before.count('check_index ') == after.count('check_index '), name
         routes=[(compiler,[]),(compiler,['--via-ir']),

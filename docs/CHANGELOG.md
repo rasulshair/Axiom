@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased · December 22, 2026
+
+- Emit complete ELF objects to stdout instead of seeking the output
+  descriptor; support pipes, append and positioned stdout while preserving
+  named artifacts and stream-error diagnostics.
+
+- Correct stdout destination identity checks when a literal dash filename
+  aliases the input; named input aliases and stream write errors remain
+  protected.
+
+- Diagnose directories and unread FIFOs passed as raw source input without
+  blocking; preserve ordinary source symlinks and handle long files.
+
+- Preserve named LLVM IR, assembly and object artifacts on write failure;
+  use exclusive sibling files, replace output symlinks as paths, preserve
+  private access bits, and reject special destinations without blocking.
+
+- Harden the optional initialization-store proof against signed integer wrap,
+  trapping remainder and bounded expression evaluation. Verify complete native
+  output, exact trap diagnostics and untouched graphs on refusal.
+
 ## Unreleased · December 21, 2026
 
 - Explore initialization-store legality with a sanitizer-instrumented

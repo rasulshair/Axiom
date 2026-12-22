@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "utc": "2026-12-22T11:15:32.044620+00:00",
+  "baseline_revision": "995c048ed800a8650793b898835bf0592a2048ac",
+  "test_sha256": "d1527966dc755618b2c996206a0bffb483f3753e4dfa01c332f68e683d3176bd",
+  "backend_sha256": "53855f137e37aa7cf21beeb40b0356b2427799fcd7103d798cfd177971a28890",
+  "baseline_run": {
+    "compiler_sha256": "28db24f1509cc42e2fe02483f2f6dd1dc92653ca2e50250e58dbfaa64934b100",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"./tests/artifact_output.py\", line 98, in <module>\n    verify(Path(sys.argv[1]))\n  File \"./tests/artifact_output.py\", line 57, in verify\n    assert ordinary.read_bytes() == sentinel, 'failed emission damaged output'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: failed emission damaged output\n"
+  },
+  "candidate_run": {
+    "compiler_sha256": "86a616e61cfe30ea7e199a6ff844c68769e424dfb9f3762de99edc3289800f00",
+    "returncode": 0,
+    "stdout": "Named artifacts: write failure isolation, replacement, symlink and FIFO safety, stdout PASS\n",
+    "stderr": ""
+  },
+  "observations": [
+    {
+      "mode": "--emit-llvm",
+      "compiler": "baseline",
+      "scenario": "file-size-limit",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: cannot write output\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "preserved": false
+    },
+    {
+      "mode": "--emit-llvm",
+      "compiler": "baseline",
+      "scenario": "symlink",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "preserved": false,
+      "symlink": true
+    },
+    {
+      "mode": "--emit-llvm",
+      "compiler": "baseline",
+      "scenario": "fifo",
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "preserved": true
+    },
+    {
+      "mode": "--emit-llvm",
+      "compiler": "baseline",
+      "scenario": "private-permissions",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "mode_before": 384,
+      "mode_after": 384,
+      "preserved": true
+    },
+    {
+      "mode": "--emit-llvm",
+      "compiler": "candidate",
+      "scenario": "file-size-limit",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: cannot write output\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "preserved": true
+    },
+    {
+      "mode": "--emit-llvm",
+      "compiler": "candidate",
+      "scenario": "symlink",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "preserved": true,
+      "symlink": false
+    },
+    {
+      "mode": "--emit-llvm",
+      "compiler": "candidate",
+      "scenario": "fifo",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: output must be a regular file or a replaceable path\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "timed_out": false,
+      "preserved": true
+    },
+    {
+      "mode": "--emit-llvm",
+      "compiler": "candidate",
+      "scenario": "private-permissions",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "mode_before": 384,
+      "mode_after": 384,
+      "preserved": true
+    },
+    {
+      "mode": "--emit-asm",
+      "compiler": "baseline",
+      "scenario": "file-size-limit",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: cannot write output\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "preserved": false
+    },
+    {
+      "mode": "--emit-asm",
+      "compiler": "baseline",
+      "scenario": "symlink",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "preserved": false,
+      "symlink": true
+    },
+    {
+      "mode": "--emit-asm",
+      "compiler": "baseline",
+      "scenario": "fifo",
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "preserved": true
+    },
+    {
+      "mode": "--emit-asm",
+      "compiler": "baseline",
+      "scenario": "private-permissions",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "mode_before": 384,
+      "mode_after": 384,
+      "preserved": true
+    },
+    {
+      "mode": "--emit-asm",
+      "compiler": "candidate",
+      "scenario": "file-size-limit",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: cannot write output\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "preserved": true
+    },
+    {
+      "mode": "--emit-asm",
+      "compiler": "candidate",
+      "scenario": "symlink",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "preserved": true,
+      "symlink": false
+    },
+    {
+      "mode": "--emit-asm",
+      "compiler": "candidate",
+      "scenario": "fifo",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: output must be a regular file or a replaceable path\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "timed_out": false,
+      "preserved": true
+    },
+    {
+      "mode": "--emit-asm",
+      "compiler": "candidate",
+      "scenario": "private-permissions",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "mode_before": 384,
+      "mode_after": 384,
+      "preserved": true
+    },
+    {
+      "mode": "-c",
+      "compiler": "baseline",
+      "scenario": "file-size-limit",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: cannot write output\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "preserved": false
+    },
+    {
+      "mode": "-c",
+      "compiler": "baseline",
+      "scenario": "symlink",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "preserved": false,
+      "symlink": true
+    },
+    {
+      "mode": "-c",
+      "compiler": "baseline",
+      "scenario": "fifo",
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "preserved": true
+    },
+    {
+      "mode": "-c",
+      "compiler": "baseline",
+      "scenario": "private-permissions",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "mode_before": 384,
+      "mode_after": 384,
+      "preserved": true
+    },
+    {
+      "mode": "-c",
+      "compiler": "candidate",
+      "scenario": "file-size-limit",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: cannot write output\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "preserved": true
+    },
+    {
+      "mode": "-c",
+      "compiler": "candidate",
+      "scenario": "symlink",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "preserved": true,
+      "symlink": false
+    },
+    {
+      "mode": "-c",
+      "compiler": "candidate",
+      "scenario": "fifo",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "./tiny.ax:1:1: error: output must be a regular file or a replaceable path\nfn main()->i64 { print(42); return 0; }\n^\n",
+      "timed_out": false,
+      "preserved": true
+    },
+    {
+      "mode": "-c",
+      "compiler": "candidate",
+      "scenario": "private-permissions",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "mode_before": 384,
+      "mode_after": 384,
+      "preserved": true
+    }
+  ]
+}

@@ -1,0 +1,662 @@
+{
+  "schema": 1,
+  "utc": "2026-12-22T11:32:04.293214+00:00",
+  "test_sha256": "53c2e95d526485dc51875a30aa4f53dbc4ceca2e29fa72692c2782216ee63d66",
+  "candidate_driver_sha256": "b544b18d6b1f938e8ada62295068e03554adad97bf5a53f127d6d7b09900e204",
+  "baseline_driver_sha256": "ec9ecabd0a5d16563d3e01ec492164e201d7b21929e44a42a0deff9b232ddd94",
+  "baseline_run": {
+    "binary_sha256": "86a616e61cfe30ea7e199a6ff844c68769e424dfb9f3762de99edc3289800f00",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"./input-path-regression.py\", line 40, in <module>\n    raise AssertionError(f'compiler blocked on nonregular source: {path.name}') from None\nAssertionError: compiler blocked on nonregular source: no writer\n"
+  },
+  "candidate_run": {
+    "binary_sha256": "1641ee12f1ef50c184572c29c9504fd10a0c741343c3b74cd31b93a3a3520eae",
+    "returncode": 0,
+    "stdout": "Source input: ordinary and symlinked files pass; special and missing paths fail without emission PASS\n",
+    "stderr": ""
+  },
+  "observations": [
+    {
+      "compiler": "baseline",
+      "path": "source.ax",
+      "args": [
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "source.ax",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "8bfa5ed2b8d1d9e49b57db5ac9a47c8674aecc2f0ed7cd21b39fbec2b52e0ea9",
+      "stdout_bytes": 87,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "source.ax",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": false,
+      "output_sha256": "0cd7d69e9b4cf87a8674bdc619d35886c3fd60707936c68bd0415a06fb9d92bb",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "alias",
+      "args": [
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "alias",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "8bfa5ed2b8d1d9e49b57db5ac9a47c8674aecc2f0ed7cd21b39fbec2b52e0ea9",
+      "stdout_bytes": 87,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "alias",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": false,
+      "output_sha256": "79083739219fed407ed99ff6071233d92eaba099fbd854fea5a67c370457b2fa",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "directory",
+      "args": [
+        "--check"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: basic_filebuf::underflow error reading the file: Is a directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "directory",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: basic_filebuf::underflow error reading the file: Is a directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "directory",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: basic_filebuf::underflow error reading the file: Is a directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "fifo",
+      "args": [
+        "--check"
+      ],
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "fifo",
+      "args": [
+        "--dump-ast"
+      ],
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "fifo",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "fifo link",
+      "args": [
+        "--check"
+      ],
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "fifo link",
+      "args": [
+        "--dump-ast"
+      ],
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "fifo link",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "timed_out": true,
+      "timeout_seconds": 2,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "missing.ax",
+      "args": [
+        "--check"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing.ax\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "missing.ax",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing.ax\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "missing.ax",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing.ax\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "missing link",
+      "args": [
+        "--check"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing link\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "missing link",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing link\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "baseline",
+      "path": "missing link",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing link\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "source.ax",
+      "args": [
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "source.ax",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "8bfa5ed2b8d1d9e49b57db5ac9a47c8674aecc2f0ed7cd21b39fbec2b52e0ea9",
+      "stdout_bytes": 87,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "source.ax",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": false,
+      "output_sha256": "0cd7d69e9b4cf87a8674bdc619d35886c3fd60707936c68bd0415a06fb9d92bb",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "alias",
+      "args": [
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "alias",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "8bfa5ed2b8d1d9e49b57db5ac9a47c8674aecc2f0ed7cd21b39fbec2b52e0ea9",
+      "stdout_bytes": 87,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "alias",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "",
+      "timed_out": false,
+      "output_preserved": false,
+      "output_sha256": "79083739219fed407ed99ff6071233d92eaba099fbd854fea5a67c370457b2fa",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "directory",
+      "args": [
+        "--check"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "directory",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "directory",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "fifo",
+      "args": [
+        "--check"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: fifo\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "fifo",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: fifo\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "fifo",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: fifo\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "fifo link",
+      "args": [
+        "--check"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: fifo link\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "fifo link",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: fifo link\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "fifo link",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: input must be a regular file: fifo link\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "missing.ax",
+      "args": [
+        "--check"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing.ax: No such file or directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "missing.ax",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing.ax: No such file or directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "missing.ax",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing.ax: No such file or directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "missing link",
+      "args": [
+        "--check"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing link: No such file or directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "missing link",
+      "args": [
+        "--dump-ast"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing link: No such file or directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    },
+    {
+      "compiler": "candidate",
+      "path": "missing link",
+      "args": [
+        "--emit-llvm",
+        "-o",
+        "existing.ll"
+      ],
+      "returncode": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": "axc: cannot read missing link: No such file or directory\n",
+      "timed_out": false,
+      "output_preserved": true,
+      "output_sha256": "d4aa2db9f91b000557b5868dc1a3fc4d9ceec662ae627e065f068d1ccfc5c36a",
+      "source_sha256": "44e630888cb141a57c07c4109cb4b0ecc8ceb38051e988a03e3a30518c735e84"
+    }
+  ],
+  "baseline_revision": "669218af6c79e208d414c2c8eb6ac44c595c4276"
+}

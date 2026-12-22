@@ -63,3 +63,90 @@ The graph remains experimental; this defect did not affect the accepted direct c
 - Regression test: tests/native_link.py
 
 [Red/green evidence](../metrics/verification/native-link-regression.json) records the failing baseline and passing candidate test against real isolated linker invocations. The regression also checks missing runtimes, missing linker driver, temporary-file cleanup, and successful replacement. The rename is atomic on a supported local filesystem, not a crash-durability guarantee.
+
+### BUG-007 — Failed named artifact emission damaged existing output
+
+- Found by: test
+- Phase: backend
+- Severity: data-loss
+- Minimal repro: Emit LLVM IR, assembly or an object to an existing regular
+  file while imposing a file-size limit of 64 bytes and ignoring SIGXFSZ.
+  The old compiler fails and leaves a truncated file. An output symlink
+  also follows its target, and an output FIFO blocks with no reader.
+- Root cause: Non-executable emission opened the requested path directly,
+  unlike the native linker, and only checked the stream after writing.
+- Fix: Validate a named destination, emit into an exclusively opened temporary
+  sibling, check stream write and close success, and rename only on success.
+  The direct stdout route remains available. Named FIFOs, directories and
+  other special destinations fail promptly. Output symlinks are replaced
+  as paths without following their targets. Input/output identity protection
+  remains in the driver. Replacement cannot broaden existing regular-file
+  permission bits (the umask may restrict them further). Ownership, ACLs and
+  other metadata are not preserved. This is local-filesystem atomic replacement, not
+  a crash-durability guarantee.
+- Regression test: tests/artifact_output.py — [artifact output](../tests/artifact_output.py).
+  [Raw red/green observations](../metrics/verification/named-artifact-regression.json)
+  record real size-limit failures, symlink replacement and FIFO behavior for
+  all three artifact types, including private permission bits. Each baseline FIFO trial was bounded by a
+  two-second timeout; no timeout is claimed as a successful compiler run.
+
+### BUG-008 — Raw compiler blocked on nonregular source input
+
+- Found by: test
+- Phase: driver
+- Severity: blocked-process
+- Minimal repro: `mkfifo input.ax` in an isolated scratch directory, then
+  invoke `axc input.ax --check` when no process writes the FIFO (bound the
+  reproduction with a timeout). A directory instead produced a low-level
+  file-buffer exception.
+- Root cause: The raw driver opened arbitrary paths with an input stream,
+  unlike the launcher which checks that the source is a file.
+- Fix: Require a regular source path, open nonblocking and close-on-exec,
+  verify the opened descriptor is regular, then read until EOF with
+  interrupted-read handling. Regular source symlinks remain supported.
+  This is local usability hardening, not a general sandbox for untrusted
+  or adversarial filesystems.
+- Regression test: tests/input_path.py
+  [Measured baseline/candidate observations](../metrics/verification/input-path-regression.json)
+  cover check, dump and artifact emission, including bounded FIFO attempts
+  and valid source/output byte comparisons.
+
+### BUG-009 — Stdout incorrectly consulted a literal dash pathname
+
+- Found by: test
+- Phase: driver
+- Severity: rejects-valid
+- Minimal repro: In a scratch directory, create a valid Axiom source and
+  a hard link named `-` to it. Compile the source with `--emit-llvm`
+  (default stdout) or `--emit-llvm -o -`. The old compiler rejected the
+  source as its own output although stdout was not a named artifact.
+- Root cause: The driver's input/output pathname equivalence check also
+  ran for non-executable stdout destinations.
+- Fix: Skip pathname equivalence only for the actual IR, assembly and
+  object stdout routes. Native executable output still names a file and
+  all named input aliases are rejected. Text stream write failures still
+  produce the write diagnostic; seekable object stdout remains supported.
+- Regression test: tests/stdout_identity.py
+  [Measured baseline/candidate observations](../metrics/verification/stdout-identity-regression.json)
+  compare exact stdout bytes, named alias refusal and real Linux ENOSPC
+  stream errors without modifying the source.
+
+### BUG-010 — Object stdout failed or silently corrupted ELF output
+
+- Found by: test
+- Phase: backend
+- Severity: wrong-output
+- Minimal repro: `axc examples/dot.ax -O3 -c -o - | cat > dot.o`.
+  The old compiler reported a write error after producing incomplete
+  bytes. Append-mode or already-positioned stdout could instead return
+  success with incorrect object bytes.
+- Root cause: LLVM object emission patches earlier byte offsets. A pipe
+  cannot seek; append can append patches and stdout may have an offset.
+- Fix: Emit the entire object into a seekable memory buffer for object
+  stdout only, then write it to the stream. Named object emission remains
+  direct and retains its atomic sibling-file publication. Stream write
+  failures still report errors. Buffer memory is proportional to object size.
+- Regression test: tests/object_stream.py
+  [Measured observations](../metrics/verification/object-stream-regression.json)
+  include complete byte comparisons and actual linking and execution of
+  piped numerical objects.

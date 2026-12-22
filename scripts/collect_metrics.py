@@ -31,6 +31,11 @@ from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
+from artifact_output_evidence import (validate as validate_named_artifacts,
+                                      validate_replay as validate_artifact_replay)
+from input_path_evidence import validate as validate_source_paths
+from stdout_identity_evidence import validate as validate_stdout_identity
+from object_stream_evidence import validate as validate_object_stream
 from parallel_generated_evidence import validate_parallel_generated
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -284,6 +289,26 @@ def report():
     native_link = read('verification/native-link-regression.json')
     validate_native_link(native_link, (METRICS/'verification/release-detail.log').read_text(), ROOT)
     validate_native_link_binary(read('verification/native-link-binary-replay.json'), native_link, ROOT)
+    named_artifacts = read('verification/named-artifact-regression.json')
+    artifact_observations = validate_named_artifacts(named_artifacts,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    artifact_replays = validate_artifact_replay(read('verification/named-artifact-binary-replay.json'),
+                                              named_artifacts, ROOT)
+    source_paths = read('verification/input-path-regression.json')
+    source_observations, source_pairs = validate_source_paths(source_paths,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    require(source_paths['baseline_run']['binary_sha256'] == named_artifacts['candidate_run']['compiler_sha256'],
+            'source path baseline does not match verified named artifact compiler')
+    stdout_paths = read('verification/stdout-identity-regression.json')
+    stream_probes, alias_probes, stream_errors = validate_stdout_identity(stdout_paths,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    require(stdout_paths['baseline_run']['binary_sha256'] == source_paths['candidate_run']['binary_sha256'],
+            'stdout identity baseline does not match verified source path compiler')
+    object_stream = read('verification/object-stream-regression.json')
+    good_streams, bad_streams, object_errors, linked_streams = validate_object_stream(object_stream,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    require(object_stream['baseline_sha256'] == stdout_paths['candidate_run']['binary_sha256'],
+            'object stream baseline does not match verified stdout identity compiler')
 
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
@@ -452,6 +477,33 @@ def report():
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
               f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
+              f'The named-artifact regression records {artifact_observations} red/green observations '
+              'for IR, assembly and object emission. A real bounded write failure preserves '
+              'the requested old file after the fix; named FIFOs are refused and output symlinks '
+              'are replaced without altering their targets. Private permission bits are not broadened. '
+              'Baseline FIFO attempts timed out '
+              'and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) '
+              '· [Regression](../tests/artifact_output.py).', '',
+              f'All {artifact_replays} paired artifacts were byte-identical across three examples, '
+              'three compiler routes, two optimization levels and four output modes, with identical '
+              'native outputs. [Raw replay](verification/named-artifact-binary-replay.json).', '',
+              f'The source-path regression records {source_observations} actual baseline/candidate probes '
+              'for regular, symlinked, special and missing inputs. The prior FIFO trials timed out; '
+              'the corrected compiler rejects them without touching the output. '
+              f'All {source_pairs} valid source-path/mode pairs retained identical output bytes. '
+              '[Raw evidence](verification/input-path-regression.json) · [Regression](../tests/input_path.py).', '',
+              f'The stdout identity regression records {stream_probes} paired stream probes, '
+              f'{alias_probes} real named input-alias refusals and {stream_errors} stream-error probes. '
+              'A literal dash alias no longer interferes with stdout and actual output bytes are unchanged; '
+              'named source aliases remain protected. [Raw evidence](verification/stdout-identity-regression.json) '
+              '· [Regression](../tests/stdout_identity.py).', '',
+              f'The object stdout regression captured {bad_streams} baseline byte mismatches, including '
+              'failed pipe writes and silently corrupted append or positioned output. '
+              f'All {good_streams} corrected stream comparisons matched named object bytes, '
+              f'{object_errors} actual ENOSPC probes returned errors, and {linked_streams} piped '
+              'numerical objects linked and ran with the expected output. '
+              '[Raw evidence](verification/object-stream-regression.json) '
+              '· [Regression](../tests/object_stream.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "
