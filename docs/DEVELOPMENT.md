@@ -116,6 +116,20 @@ and links and runs piped objects. A successful stream means exact bytes,
 not just ELF magic or zero exit status. The additional memory is
 proportional to object size; streams do not offer named-file rollback.
 
+## Inspection output errors
+
+```sh
+ctest --test-dir build/release -R '^dump_output$' --output-on-failure
+build/release/axc examples/dot.ax --dump-ir >/dev/full  # Linux; must fail
+```
+
+The [inspection regression](../tests/dump_output.py) tests real ENOSPC
+with all seven dump modes, version and a large token stream. Successful
+inspection now flushes stdout and checks the stream state before choosing
+the exit status. It does not change ordinary dump bytes, successful
+silent `--check`, or source diagnostic failures.
+[Raw observations](../metrics/verification/dump-output-regression.json).
+
 ## Review and release
 
 - Address wrong output, broken builds and regressions first. Language changes require explicit maintainer approval. Document significant decisions and alternatives in [DESIGN.md](DESIGN.md).

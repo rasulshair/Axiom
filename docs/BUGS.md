@@ -150,3 +150,21 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [Measured observations](../metrics/verification/object-stream-regression.json)
   include complete byte comparisons and actual linking and execution of
   piped numerical objects.
+
+### BUG-011 — Inspection stdout write failures returned success
+
+- Found by: test
+- Phase: driver
+- Severity: wrong-output
+- Minimal repro: `axc examples/dot.ax --dump-ir >/dev/full` (Linux).
+  The old driver returned success even though no inspection output was
+  written.
+- Root cause: The dump and version paths did not check the C++ stdout
+  state after the last write; buffered failure could be noticed only
+  during shutdown, after the exit code was selected.
+- Fix: Flush and check stdout before returning success for inspection
+  dumps or version. Keep source errors and silent check behavior.
+- Regression test: tests/dump_output.py
+  [Measured observations](../metrics/verification/dump-output-regression.json)
+  verify all seven dump modes, version, a large token stream, ordinary
+  output byte identity and diagnostic precedence.

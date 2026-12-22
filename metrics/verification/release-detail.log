@@ -394,11 +394,11 @@ Note: Google Test filter = ExecuteArrays.DetectArrayDataChange
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteArrays
 [ RUN      ] ExecuteArrays.DetectArrayDataChange
-[       OK ] ExecuteArrays.DetectArrayDataChange (0 ms)
-[----------] 1 test from ExecuteArrays (0 ms total)
+[       OK ] ExecuteArrays.DetectArrayDataChange (2 ms)
+[----------] 1 test from ExecuteArrays (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
+[==========] 1 test from 1 test suite ran. (2 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -407,11 +407,11 @@ Note: Google Test filter = ExecuteArrays.InitializationProofOracle
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteArrays
 [ RUN      ] ExecuteArrays.InitializationProofOracle
-[       OK ] ExecuteArrays.InitializationProofOracle (9 ms)
-[----------] 1 test from ExecuteArrays (9 ms total)
+[       OK ] ExecuteArrays.InitializationProofOracle (3 ms)
+[----------] 1 test from ExecuteArrays (3 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (9 ms total)
+[==========] 1 test from 1 test suite ran. (3 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -485,11 +485,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (28 ms)
-[----------] 1 test from Constants (28 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (21 ms)
+[----------] 1 test from Constants (21 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (28 ms total)
+[==========] 1 test from 1 test suite ran. (21 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1310,9 +1310,9 @@ type8.ax PASS
 type9.ax PASS
 
 -- Testing: 42 tests, 2 workers --
-Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96
+Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 23.50s
+Testing Time: 29.95s
 
 Total Discovered Tests: 42
   Passed: 42 (100.00%)
@@ -1505,6 +1505,8 @@ Stdout identity: text and seekable object streams ignore a literal dash, named i
 
 Object pipe: direct and graph O0/O3 ELF streams match named/seekable/append/positioned output; ENOSPC is diagnosed PASS
 
+Inspect stdout: seven dumps, version and large output report write errors; silent check and source diagnostics retained PASS
+
 PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='direct-o0' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
 PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='graph-o0' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
 PASS tiling n=1 tile=4 pattern='ordinary' tiled=False route='direct-checked' input=0e8c6f6db23b69781cefeaedcae609792ba2f17769731fb2bd4cd015e7e2424e output=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
@@ -1695,7 +1697,7 @@ PASS 56 distinct generated programs across 5 native modes; exact full outputs an
 
 .................
 ----------------------------------------------------------------------
-Ran 17 tests in 2.198s
+Ran 17 tests in 2.681s
 
 OK
 
@@ -1705,7 +1707,7 @@ Constant propagation graph and native comparisons PASS
 
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 4.615s
+Ran 15 tests in 6.547s
 
 OK
 
@@ -1777,7 +1779,7 @@ PASS explicit unroll policies, checked and unchecked numerical cases, strict FP,
 
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.002s
+Ran 6 tests in 0.017s
 
 OK
 
@@ -1805,13 +1807,13 @@ PASS precision stencil oracle rejects reordered native neighbor addition
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.058s
+Ran 13 tests in 0.075s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.503s
+Ran 12 tests in 0.441s
 
 OK
 
@@ -1819,19 +1821,19 @@ Source-located vectorization remarks and artifact transparency PASS
 
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.023s
+Ran 7 tests in 0.050s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.149s
+Ran 8 tests in 0.162s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.364s
+Ran 12 tests in 0.272s
 
 OK
 
@@ -1875,7 +1877,7 @@ PASS proof-budget
 
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.120s
+Ran 7 tests in 0.253s
 
 OK
 
@@ -1894,31 +1896,31 @@ OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.100s
+Ran 12 tests in 0.349s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.071s
+Ran 8 tests in 0.091s
 
 OK
 
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.236s
+Ran 20 tests in 0.180s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.230s
+Ran 11 tests in 0.705s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.131s
+Ran 11 tests in 0.314s
 
 OK
 
@@ -1930,19 +1932,19 @@ OK
 
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 1.277s
+Ran 29 tests in 1.087s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.158s
+Ran 14 tests in 0.096s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.344s
+Ran 14 tests in 0.288s
 
 OK
 

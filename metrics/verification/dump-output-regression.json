@@ -1,0 +1,631 @@
+{
+  "schema": 1,
+  "baseline_sha256": "6e5e6ccbca4862c44b71c1e5769a575e1ffa5acfdf9c44c7d36a779076c48ec8",
+  "candidate_sha256": "b03736f2d5768f66d1865fda2c31b731ab4aad87c0c2b6b765d8c81af2ca1874",
+  "baseline_driver_sha256": "9c7d1a6d7af54e2a1b907881f1af0867cdd16f0db09b633935243500176acbe8",
+  "candidate_driver_sha256": "b2cc80aaf6d31be1aef6d5f6b5a56059b105bf9ac967ef30e529503c70c35e5b",
+  "test_sha256": "752e3af33cce948752cd42a7dac5060e11573fa6666b5791eaba4c5a6c32f90e",
+  "rows": [
+    {
+      "case": "--dump-tokens",
+      "args": [
+        "source.ax",
+        "--dump-tokens"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 677,
+      "stdout_sha256": "63aea2d91b5bf65f294955d234d66e7be368c543ca01f1fb7077077dcf2aa817",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-tokens",
+      "args": [
+        "source.ax",
+        "--dump-tokens"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "--dump-tokens",
+      "args": [
+        "source.ax",
+        "--dump-tokens"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 677,
+      "stdout_sha256": "63aea2d91b5bf65f294955d234d66e7be368c543ca01f1fb7077077dcf2aa817",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-tokens",
+      "args": [
+        "source.ax",
+        "--dump-tokens"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "--dump-ast",
+      "args": [
+        "source.ax",
+        "--dump-ast"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 265,
+      "stdout_sha256": "8c9647b3fed6aafd3776baaebafe4d2faf11a0eb4a3259264572acbe09eea342",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-ast",
+      "args": [
+        "source.ax",
+        "--dump-ast"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "--dump-ast",
+      "args": [
+        "source.ax",
+        "--dump-ast"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 265,
+      "stdout_sha256": "8c9647b3fed6aafd3776baaebafe4d2faf11a0eb4a3259264572acbe09eea342",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-ast",
+      "args": [
+        "source.ax",
+        "--dump-ast"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "--dump-typed",
+      "args": [
+        "source.ax",
+        "--dump-typed"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 340,
+      "stdout_sha256": "897ceb0493700cc24d14eb0c323937f98cdc673b02f59c43831dd30c8b6f071f",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-typed",
+      "args": [
+        "source.ax",
+        "--dump-typed"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "--dump-typed",
+      "args": [
+        "source.ax",
+        "--dump-typed"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 340,
+      "stdout_sha256": "897ceb0493700cc24d14eb0c323937f98cdc673b02f59c43831dd30c8b6f071f",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-typed",
+      "args": [
+        "source.ax",
+        "--dump-typed"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "--dump-opt",
+      "args": [
+        "source.ax",
+        "--dump-opt"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 340,
+      "stdout_sha256": "897ceb0493700cc24d14eb0c323937f98cdc673b02f59c43831dd30c8b6f071f",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-opt",
+      "args": [
+        "source.ax",
+        "--dump-opt"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "--dump-opt",
+      "args": [
+        "source.ax",
+        "--dump-opt"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 340,
+      "stdout_sha256": "897ceb0493700cc24d14eb0c323937f98cdc673b02f59c43831dd30c8b6f071f",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-opt",
+      "args": [
+        "source.ax",
+        "--dump-opt"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "--dump-ir",
+      "args": [
+        "source.ax",
+        "--dump-ir"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 639,
+      "stdout_sha256": "cf5ec379b89f4d3b479b731aac40ab7a5d0dbb0ae7f0953be90183737cb39a3e",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-ir",
+      "args": [
+        "source.ax",
+        "--dump-ir"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "--dump-ir",
+      "args": [
+        "source.ax",
+        "--dump-ir"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 639,
+      "stdout_sha256": "cf5ec379b89f4d3b479b731aac40ab7a5d0dbb0ae7f0953be90183737cb39a3e",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-ir",
+      "args": [
+        "source.ax",
+        "--dump-ir"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "--dump-liveness",
+      "args": [
+        "source.ax",
+        "--dump-liveness"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 131,
+      "stdout_sha256": "1ec0d9cf37136981261cb498ed1d4b089d68410ce3f018610d1af7b3658f3db9",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-liveness",
+      "args": [
+        "source.ax",
+        "--dump-liveness"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "--dump-liveness",
+      "args": [
+        "source.ax",
+        "--dump-liveness"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 131,
+      "stdout_sha256": "1ec0d9cf37136981261cb498ed1d4b089d68410ce3f018610d1af7b3658f3db9",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-liveness",
+      "args": [
+        "source.ax",
+        "--dump-liveness"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "--dump-parallel",
+      "args": [
+        "source.ax",
+        "--dump-parallel"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 128,
+      "stdout_sha256": "5e30d4f1ce4bee0cc5b03928991424d53d982d0d96e4c7e380200ab5e5f25201",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-parallel",
+      "args": [
+        "source.ax",
+        "--dump-parallel"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "--dump-parallel",
+      "args": [
+        "source.ax",
+        "--dump-parallel"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 128,
+      "stdout_sha256": "5e30d4f1ce4bee0cc5b03928991424d53d982d0d96e4c7e380200ab5e5f25201",
+      "stderr": ""
+    },
+    {
+      "case": "--dump-parallel",
+      "args": [
+        "source.ax",
+        "--dump-parallel"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "version",
+      "args": [
+        "--version"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": null,
+      "stdout_bytes": 24,
+      "stdout_sha256": "13753dab72610d30580affb69f26752ca85e822aaba8e935af0b51f56769484e",
+      "stderr": ""
+    },
+    {
+      "case": "version",
+      "args": [
+        "--version"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": null,
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "version",
+      "args": [
+        "--version"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": null,
+      "stdout_bytes": 24,
+      "stdout_sha256": "13753dab72610d30580affb69f26752ca85e822aaba8e935af0b51f56769484e",
+      "stderr": ""
+    },
+    {
+      "case": "version",
+      "args": [
+        "--version"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": null,
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "large",
+      "args": [
+        "large.ax",
+        "--dump-tokens"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "339eb84e3b7a180fad931889f2a18f1d7d683a95b570cfc9e32551018a720212",
+      "stdout_bytes": 81705,
+      "stdout_sha256": "e56341515a5bc6ed1ab3b1f38286f5f11926ab994eb5076d7dbcd5a912fb486f",
+      "stderr": ""
+    },
+    {
+      "case": "large",
+      "args": [
+        "large.ax",
+        "--dump-tokens"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "339eb84e3b7a180fad931889f2a18f1d7d683a95b570cfc9e32551018a720212",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "large",
+      "args": [
+        "large.ax",
+        "--dump-tokens"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "339eb84e3b7a180fad931889f2a18f1d7d683a95b570cfc9e32551018a720212",
+      "stdout_bytes": 81705,
+      "stdout_sha256": "e56341515a5bc6ed1ab3b1f38286f5f11926ab994eb5076d7dbcd5a912fb486f",
+      "stderr": ""
+    },
+    {
+      "case": "large",
+      "args": [
+        "large.ax",
+        "--dump-tokens"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "339eb84e3b7a180fad931889f2a18f1d7d683a95b570cfc9e32551018a720212",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "axc: cannot write output\n"
+    },
+    {
+      "case": "check",
+      "args": [
+        "source.ax",
+        "--check"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "case": "check",
+      "args": [
+        "source.ax",
+        "--check"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "check",
+      "args": [
+        "source.ax",
+        "--check"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "case": "check",
+      "args": [
+        "source.ax",
+        "--check"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 0,
+      "source_sha256": "f8dc82aa4e6377bfe7f6ca06c625c79a522ff89e2e1e498093c564fffd734fd4",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": ""
+    },
+    {
+      "case": "invalid",
+      "args": [
+        "invalid.ax",
+        "--dump-ir"
+      ],
+      "compiler": "baseline",
+      "destination": "pipe",
+      "returncode": 1,
+      "source_sha256": "0aae088667f65f0056645a4223035e90e677833db7e4ca0fb658e34cbee65bda",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "invalid.ax:1:24: error: unknown binding 'missing'\nfn main()->i64 { print(missing); return 0; }\n                       ^\ninvalid.ax:1:24: error: expected a scalar\nfn main()->i64 { print(missing); return 0; }\n                       ^\n"
+    },
+    {
+      "case": "invalid",
+      "args": [
+        "invalid.ax",
+        "--dump-ir"
+      ],
+      "compiler": "baseline",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "0aae088667f65f0056645a4223035e90e677833db7e4ca0fb658e34cbee65bda",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "invalid.ax:1:24: error: unknown binding 'missing'\nfn main()->i64 { print(missing); return 0; }\n                       ^\ninvalid.ax:1:24: error: expected a scalar\nfn main()->i64 { print(missing); return 0; }\n                       ^\n"
+    },
+    {
+      "case": "invalid",
+      "args": [
+        "invalid.ax",
+        "--dump-ir"
+      ],
+      "compiler": "candidate",
+      "destination": "pipe",
+      "returncode": 1,
+      "source_sha256": "0aae088667f65f0056645a4223035e90e677833db7e4ca0fb658e34cbee65bda",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "invalid.ax:1:24: error: unknown binding 'missing'\nfn main()->i64 { print(missing); return 0; }\n                       ^\ninvalid.ax:1:24: error: expected a scalar\nfn main()->i64 { print(missing); return 0; }\n                       ^\n"
+    },
+    {
+      "case": "invalid",
+      "args": [
+        "invalid.ax",
+        "--dump-ir"
+      ],
+      "compiler": "candidate",
+      "destination": "full",
+      "returncode": 1,
+      "source_sha256": "0aae088667f65f0056645a4223035e90e677833db7e4ca0fb658e34cbee65bda",
+      "stdout_bytes": null,
+      "stdout_sha256": null,
+      "stderr": "invalid.ax:1:24: error: unknown binding 'missing'\nfn main()->i64 { print(missing); return 0; }\n                       ^\ninvalid.ax:1:24: error: expected a scalar\nfn main()->i64 { print(missing); return 0; }\n                       ^\n"
+    }
+  ],
+  "red_test": {
+    "returncode": 1,
+    "log": "Traceback (most recent call last):\n  File \"/workspace/scratch/f08fee190b27/dump-output-regression.py\", line 22, in <module>\n    assert bad.returncode == 1 and b'cannot write output' in bad.stderr, (args,bad.returncode,bad.stderr)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (('source.ax', '--dump-tokens'), 0, b'')\n"
+  },
+  "green_test": {
+    "returncode": 0,
+    "log": "Inspect stdout: seven dumps, version and large output report write errors; silent check and source diagnostics retained PASS\n"
+  },
+  "baseline_revision": "0b2a28993417dd92696d3c8a36a43321f09c0d81"
+}
