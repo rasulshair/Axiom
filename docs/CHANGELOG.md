@@ -2,6 +2,10 @@
 
 ## Unreleased · December 23, 2026
 
+- Preserve literal percent signs in native temporary directories and output
+  paths for all named artifact modes; retain exclusive creation, cleanup
+  and existing permission constraints.
+
 - Archive and verify a focused frontend sanitizer fuzz campaign on binary64
   boundary and malformed-exponent seeds, including same-binary corpus replay
   excluded from cumulative totals.

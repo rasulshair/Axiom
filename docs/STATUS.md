@@ -1838,3 +1838,48 @@ test and cumulative fuzz targets remain open. No new release claim.
 Next: fix a reproducible user workflow failure when an output directory or
 TMPDIR includes a literal percent sign. Preserve exclusive temporary-file
 creation, file permissions, cleanup, and byte-identical generated outputs.
+
+## December 23 — Literal temporary directory and output paths
+
+The focused fuzz campaign was published at [6f21c29](https://github.com/rasulshair/Axiom/commit/6f21c29983954c6460e0dffd974e4713d8f90e8a);
+[PR #18](https://github.com/rasulshair/Axiom/pull/18) tracks integration.
+PR #17 merged after its exact head passed all eight checks at
+[7a471ed](https://github.com/rasulshair/Axiom/commit/7a471edeb7f5ddf15adf188e93fae388e7a85093).
+[BUG-013](BUGS.md) reproduces failures when either the named output
+directory or the native TMPDIR contains percent signs. LLVM's unique
+filename model substituted literal parent path characters. Generate the
+random basename separately, use exclusive creation with the original
+mode and bounded collision retries, then preserve cleanup and atomic
+publication. Write the transient native object through the held private
+descriptor. Language semantics and optional optimization policy remain
+unchanged.
+
+The [regression](../tests/literal_temp_paths.py) recorded 18 genuine
+baseline failures and 14 controls. All 32 candidate observations passed,
+separating output-only, TMPDIR-only, combined and ordinary metacharacter
+paths across two compiler routes and four output modes. Every candidate
+artifact matched its ordinary-path reference and all archived baseline
+and candidate reference hashes matched. Private access and cleanup were
+preserved; native runs printed 42. The integrated compiler reproduced
+the isolated candidate's complete observations. See the
+[raw record](../metrics/verification/literal-path-regression.json).
+The [fresh test-disabled workflow](../metrics/verification/literal-path-quickstart.log)
+passed editable examples, viewer, relocated install and the documented
+percent-directory dot product (30, no remaining scratch files). An
+additional install test initially received a relative build path; since
+that test changes its working directory it failed to find the build.
+Rerunning with the absolute build path passed, as did the quickstart's
+original relocation check. No independent user feedback.
+
+All five [local build configurations](../metrics/verification/matrix.json)
+and [coverage](../metrics/coverage-tests.log) passed 148/148 entries,
+including the new literal path CTest. Source line coverage was 96.18%,
+branch coverage 91.31%; local ASan/UBSan passed with leak detection disabled.
+Formatting/static analysis and seven [archive checks](../metrics/verification/literal-path-evidence-tests.log)
+passed. No new timing or fuzz claim; no new unique numerical source
+identity counted for repeating one input over path combinations.
+
+Next: verify stack/heap storage boundaries, zero initialization,
+recursive ownership, forwarded aliasing and nested early-return cleanup
+using exact numerical outputs and a test-only native allocation observer
+against the accepted compiler and both current lowering implementations.

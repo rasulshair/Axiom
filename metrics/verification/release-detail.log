@@ -407,11 +407,11 @@ Note: Google Test filter = ExecuteArrays.InitializationProofOracle
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteArrays
 [ RUN      ] ExecuteArrays.InitializationProofOracle
-[       OK ] ExecuteArrays.InitializationProofOracle (2 ms)
-[----------] 1 test from ExecuteArrays (2 ms total)
+[       OK ] ExecuteArrays.InitializationProofOracle (4 ms)
+[----------] 1 test from ExecuteArrays (4 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
+[==========] 1 test from 1 test suite ran. (4 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -485,11 +485,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (13 ms)
-[----------] 1 test from Constants (13 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (14 ms)
+[----------] 1 test from Constants (14 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (13 ms total)
+[==========] 1 test from 1 test suite ran. (14 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1312,7 +1312,7 @@ type9.ax PASS
 -- Testing: 42 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 11.92s
+Testing Time: 12.04s
 
 Total Discovered Tests: 42
   Passed: 42 (100.00%)
@@ -1523,6 +1523,39 @@ Checked trap 5 % 0 PASS
 ('--via-ir',) umask=077 previous=711 fresh=700 replacement=700 PASS
 Native executable mode, umask, graph/direct routes and replacement PASS
 
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "direct", "scenario": "output-only", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "direct", "scenario": "temp-only", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "direct", "scenario": "combined", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "direct", "scenario": "control", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "returncode": 0, "route": "direct", "scenario": "output-only", "sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "returncode": 0, "route": "direct", "scenario": "temp-only", "sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "returncode": 0, "route": "direct", "scenario": "combined", "sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "returncode": 0, "route": "direct", "scenario": "control", "sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "direct", "scenario": "output-only", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "direct", "scenario": "temp-only", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "direct", "scenario": "combined", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "direct", "scenario": "control", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "direct", "scenario": "output-only", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "direct", "scenario": "temp-only", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "direct", "scenario": "combined", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "direct", "scenario": "control", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "graph", "scenario": "output-only", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "graph", "scenario": "temp-only", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "graph", "scenario": "combined", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "graph", "scenario": "control", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "returncode": 0, "route": "graph", "scenario": "output-only", "sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "returncode": 0, "route": "graph", "scenario": "temp-only", "sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "returncode": 0, "route": "graph", "scenario": "combined", "sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "returncode": 0, "route": "graph", "scenario": "control", "sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "graph", "scenario": "output-only", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "graph", "scenario": "temp-only", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "graph", "scenario": "combined", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "graph", "scenario": "control", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "graph", "scenario": "output-only", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "graph", "scenario": "temp-only", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "graph", "scenario": "combined", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "graph", "scenario": "control", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+
 Named artifacts: write failure isolation, replacement, symlink and FIFO safety, stdout PASS
 
 Source input: ordinary and symlinked files pass; special and missing paths fail without emission PASS
@@ -1723,7 +1756,7 @@ PASS 56 distinct generated programs across 5 native modes; exact full outputs an
 
 .................
 ----------------------------------------------------------------------
-Ran 17 tests in 1.473s
+Ran 17 tests in 1.577s
 
 OK
 
@@ -1830,7 +1863,7 @@ Constant propagation graph and native comparisons PASS
 
 ..........................
 ----------------------------------------------------------------------
-Ran 26 tests in 3.977s
+Ran 26 tests in 3.917s
 
 OK
 
@@ -1916,7 +1949,7 @@ PASS ordered matvec oracle rejects reversed native reduction
 
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.006s
+Ran 6 tests in 0.005s
 
 OK
 
@@ -1930,13 +1963,13 @@ PASS precision stencil oracle rejects reordered native neighbor addition
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.014s
+Ran 13 tests in 0.013s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.199s
+Ran 12 tests in 0.215s
 
 OK
 
@@ -1944,19 +1977,19 @@ Source-located vectorization remarks and artifact transparency PASS
 
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.014s
+Ran 7 tests in 0.012s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.073s
+Ran 8 tests in 0.074s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.170s
+Ran 12 tests in 0.142s
 
 OK
 
@@ -2004,7 +2037,7 @@ PASS stencil-runtime-initialization
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.077s
+Ran 14 tests in 0.076s
 
 OK
 
@@ -2016,7 +2049,7 @@ test_raw_graph_replay (__main__.Replay.test_raw_graph_replay) ... ok
 test_timer_exceeds_process (__main__.Replay.test_timer_exceeds_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.234s
+Ran 6 tests in 0.211s
 
 OK
 
@@ -2029,13 +2062,13 @@ PASS 359 eight independent loop and mutation classes, all full outputs
 
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 0.004s
+Ran 4 tests in 0.005s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.067s
+Ran 12 tests in 0.064s
 
 OK
 
@@ -2047,43 +2080,43 @@ OK
 
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.100s
+Ran 20 tests in 0.102s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.177s
+Ran 11 tests in 0.167s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.073s
+Ran 11 tests in 0.071s
 
 OK
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.115s
+Ran 10 tests in 0.116s
 
 OK
 
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 0.662s
+Ran 29 tests in 0.710s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.078s
+Ran 14 tests in 0.105s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.144s
+Ran 14 tests in 0.118s
 
 OK
 

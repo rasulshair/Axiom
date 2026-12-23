@@ -941,3 +941,29 @@ separate from the native numerical checks. New runs have different
 seeds, duration and execution counts. The original local environment
 disabled leak detection; this is not proof of leak absence. Replaying
 the saved corpus does not increase cumulative campaign totals.
+
+## Literal temporary and output paths
+
+Output directories and the native scratch directory may contain percent
+signs, spaces and shell metacharacters. The compiler uses exclusive
+temporary files with generated basenames and joins them to literal paths,
+rather than expanding a template across the whole directory. For example:
+
+```sh
+mkdir -p 'results 100%' 'scratch 100%'
+TMPDIR="$PWD/scratch 100%" build/release/axc examples/dot.ax -o 'results 100%/dot'
+'results 100%/dot'  # prints 30
+```
+
+The [regression](../tests/literal_temp_paths.py) checks named output
+and scratch paths independently, both routes and all four output modes,
+cleanup, prior private access and byte-for-byte equality with a normal
+path. Reproduce the archived red/green evidence with a separately built
+`5fde18b` compiler and a candidate:
+
+```sh
+python3 scripts/literal_path_evidence.py "$scratch/reference/build/release/axc" \
+  build/release/axc "$scratch/literal-path-regression.json"
+```
+
+The named file's normal replacement and umask rules are unchanged.

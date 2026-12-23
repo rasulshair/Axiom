@@ -1,0 +1,95 @@
+-- The C compiler identification is Clang 18.1.8
+-- The CXX compiler identification is Clang 18.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /workspace/scratch/f08fee190b27/deps/root/usr/bin/clang-18 - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /workspace/scratch/f08fee190b27/deps/root/usr/bin/clang++-18 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test HAVE_FFI_CALL
+-- Performing Test HAVE_FFI_CALL - Success
+-- Found FFI: /workspace/scratch/f08fee190b27/deps/root/usr/lib/x86_64-linux-gnu/libffi.a
+-- Could NOT find LibEdit (missing: LibEdit_INCLUDE_DIRS LibEdit_LIBRARIES)
+-- Performing Test Terminfo_LINKABLE
+-- Performing Test Terminfo_LINKABLE - Success
+-- Found Terminfo: /workspace/scratch/f08fee190b27/deps/root/usr/lib/x86_64-linux-gnu/libtinfo.a
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3.1")
+-- Found zstd: /usr/lib/x86_64-linux-gnu/libzstd.so
+-- Found LibXml2: /workspace/scratch/f08fee190b27/deps/root/usr/lib/x86_64-linux-gnu/libxml2.a (found version "2.9.14")
+-- Found CURL: /usr/lib/x86_64-linux-gnu/libcurl.so (found version "8.14.1")
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: ./build/quickstart
+First build and line fit passed
+Type check, LLVM IR and native assembly passed
+Source-located optimization inspection through the launcher passed
+Opt-in initialization-store proof and edited counterexample passed
+Edited prediction and incorrect array shape passed
+Running mean, typed graph and experimental code generation passed
+Constant scale and conflicting branch passed
+Verified scalar calls, recursion and edited arguments passed
+Scalar magnitude, clipping, monotonic clock and edited input passed
+Void procedures, recursion and edited countdown passed
+Array graph line fit and edited prediction passed
+Discarded local and borrowed array references passed
+Disjoint and forwarded array reference examples passed
+Checked row-tail example and explicit AVX2 inspection passed
+-- Install configuration: "Release"
+-- Installing: /tmp/tmp.qCEldmfZEQ/stage/bin/axc
+-- Set non-toolchain portion of runtime path of "/tmp/tmp.qCEldmfZEQ/stage/bin/axc" to ""
+-- Installing: /tmp/tmp.qCEldmfZEQ/stage/bin/libaxiom_rt.a
+-- Installing: /tmp/tmp.qCEldmfZEQ/stage/share/axiom/examples/fit.ax
+-- Installing: /tmp/tmp.qCEldmfZEQ/stage/share/axiom/examples/fit.out
+-- Installing: /tmp/tmp.qCEldmfZEQ/stage/share/axiom/examples/matvec.ax
+-- Installing: /tmp/tmp.qCEldmfZEQ/stage/share/axiom/examples/matvec.out
+axc 0.1.0 (LLVM 18.1.8)
+Relocated installation and native execution passed
+PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, source-located remarks, loopback server
+CMake Error: Not a file: /tmp/axiom install ifr6g9la/build/quickstart/cmake_install.cmake
+CMake Error: Error processing file: /tmp/axiom install ifr6g9la/build/quickstart/cmake_install.cmake
+Traceback (most recent call last):
+  File "./tests/install.py", line 11, in <module>
+    subprocess.run([cmake, '--install', build, '--prefix', prefix], check=True,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['cmake', '--install', 'build/quickstart', '--prefix', PosixPath('/tmp/axiom install ifr6g9la/stage')]' returned non-zero exit status 1.
+Retry with absolute build path (test harness changes cwd):
+Relocated compiler, runtime, fit and rectangular matvec examples PASS
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "direct", "scenario": "output-only", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "direct", "scenario": "temp-only", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "direct", "scenario": "combined", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "direct", "scenario": "control", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "returncode": 0, "route": "direct", "scenario": "output-only", "sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "returncode": 0, "route": "direct", "scenario": "temp-only", "sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "returncode": 0, "route": "direct", "scenario": "combined", "sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "returncode": 0, "route": "direct", "scenario": "control", "sha256": "6fe01a7ffcaf4f6701b9f79dd676301db5b3ab052fb4751ddc88caee9b868154", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "direct", "scenario": "output-only", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "direct", "scenario": "temp-only", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "direct", "scenario": "combined", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "direct", "scenario": "control", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "direct", "scenario": "output-only", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "direct", "scenario": "temp-only", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "direct", "scenario": "combined", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "direct", "scenario": "control", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "graph", "scenario": "output-only", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "graph", "scenario": "temp-only", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "graph", "scenario": "combined", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "native", "native": {"status": 0, "stderr": "", "stdout": "42\n"}, "permissions": 448, "reference_sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "returncode": 0, "route": "graph", "scenario": "control", "sha256": "02524debc90ae3f0d40b93307b0aa05fd49c2fafde9139cbd122ee4b0cd852dd", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "returncode": 0, "route": "graph", "scenario": "output-only", "sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "returncode": 0, "route": "graph", "scenario": "temp-only", "sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "returncode": 0, "route": "graph", "scenario": "combined", "sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "ll", "native": null, "permissions": 384, "reference_sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "returncode": 0, "route": "graph", "scenario": "control", "sha256": "a00fac244c9beef4184b559ff9d54802028c1959e54fba0e1cb503687634ca88", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "graph", "scenario": "output-only", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "graph", "scenario": "temp-only", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "graph", "scenario": "combined", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "s", "native": null, "permissions": 384, "reference_sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "returncode": 0, "route": "graph", "scenario": "control", "sha256": "110e00934b7cdee4bb2494d25c88b2a3d4159adfeaca652c52ac17d848d8632b", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "graph", "scenario": "output-only", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "graph", "scenario": "temp-only", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "graph", "scenario": "combined", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+{"cleaned": true, "mode": "o", "native": null, "permissions": 384, "reference_sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "returncode": 0, "route": "graph", "scenario": "control", "sha256": "4394a698552e372df9e6d8b26399c08e035f9d2208265bd3b9d7dcadd2ac33f0", "stderr": "", "stdout": ""}
+30
+Literal percent directory quickstart: dot output matched, temp directory empty

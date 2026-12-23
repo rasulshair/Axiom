@@ -1161,6 +1161,7 @@ class FloatEdgeEvidence(unittest.TestCase):
 
 from stencil_profitability_checks import Replay as StencilProfitabilityEvidence
 from frontend_boundary_checks import FrontendBoundaryEvidence
+from literal_path_checks import LiteralPathEvidence
 
 
 if __name__ == '__main__':

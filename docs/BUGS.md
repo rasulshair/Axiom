@@ -189,3 +189,24 @@ The graph remains experimental; this defect did not affect the accepted direct c
 - Regression test: tests/native_mode.py
   [Red/green output](../metrics/verification/native-mode-regression.log)
   checks real permissions, execution and symlink replacement.
+
+### BUG-013 — Percent signs in output or temporary directory names
+
+- Found by: test
+- Phase: backend
+- Severity: wrong-output
+- Minimal repro: `mkdir -p 'results 100%'; axc examples/dot.ax -o 'results 100%/dot'`.
+  The old compiler fails to create its sibling temporary file. Native
+  compilation also fails with a valid TMPDIR containing a literal percent.
+- Root cause: LLVM expands all percent placeholders in its unique-file
+  model, including literal parent directory characters.
+- Fix: Generate a random basename independently and join it to the literal
+  directory. Exclusively create the file with the original mode, retry
+  collisions without overwriting existing files, and retain cleanup and
+  atomic named publication. Write the transient native object directly
+  through its already-open private descriptor. No new hostile-directory
+  concurrency guarantee is made.
+- Regression test: tests/literal_temp_paths.py
+  [Raw observations](../metrics/verification/literal-path-regression.json)
+  retain 18 failures and 14 controls on the previous compiler and verify
+  all 32 cases on the candidate.

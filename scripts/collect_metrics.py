@@ -30,6 +30,7 @@ from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
 from native_mode_evidence import validate as validate_native_mode
+from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
 from frontend_boundary_evidence import validate as validate_frontend_boundary
 from native_link_evidence import (validate as validate_native_link,
@@ -321,6 +322,9 @@ def report():
     require(dump_output['baseline_sha256'] == object_stream['candidate_sha256'],
             'inspection baseline does not match verified object stream compiler')
 
+    literal_path_failures, literal_path_cases = validate_literal_path(
+        read('verification/literal-path-regression.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_mode_record = read('verification/native-mode-regression.json')
     native_mode_cases = validate_native_mode(native_mode_record,
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
@@ -553,6 +557,13 @@ def report():
               '[Regression data](verification/native-mode-regression.json) '
               '· [Artifact replay](verification/native-mode-binary-replay.json) '
               '· [Test](../tests/native_mode.py).', '',
+              f'The literal temporary-path regression recorded {literal_path_failures} baseline failures '
+              f'and {literal_path_cases} successful candidate cases across direct/graph routes, native, '
+              'LLVM, assembly and object output. The percent-bearing directory or TMPDIR remains literal. '
+              'All ordinary-path artifact hashes match across the two compiler builds; the candidate '
+              'preserves private access, cleanup and native output. '
+              '[Raw observations](verification/literal-path-regression.json) '
+              '· [Test](../tests/literal_temp_paths.py).', '',
               f'{float_edge_cases} distinct floating boundary programs passed {float_edge_rows} exact native comparisons '
               'with the accepted compiler and six current routes at O0/O1/O2/O3. '
               'The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, '

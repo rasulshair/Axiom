@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 147 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 148 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 147 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.27% of lines and 91.39% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.18% of lines and 91.31% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -115,7 +115,7 @@ The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) co
 The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.json) completed 1,381,333 executions with six additional seeds for decimal rounding, integer conversion, signed zeros, unordered values and malformed/extreme exponents. The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains 1204 files; the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed 1205 executions, excluded from the campaign total. No sanitizer failure was reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. [Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 12 confirmed compiler defect(s) and 12 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 13 confirmed compiler defect(s) and 13 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -131,11 +131,13 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 
 The native permission regression reproduces a private 0700 executable being replaced with 0755. 24 actual replacement cases across direct/graph routes and two umasks preserve the previous group/other access ceiling and run successfully. All 6 representative native binary/output pairs match. [Regression data](verification/native-mode-regression.json) · [Artifact replay](verification/native-mode-binary-replay.json) · [Test](../tests/native_mode.py).
 
+The literal temporary-path regression recorded 18 baseline failures and 32 successful candidate cases across direct/graph routes, native, LLVM, assembly and object output. The percent-bearing directory or TMPDIR remains literal. All ordinary-path artifact hashes match across the two compiler builds; the candidate preserves private access, cleanup and native output. [Raw observations](verification/literal-path-regression.json) · [Test](../tests/literal_temp_paths.py).
+
 4 distinct floating boundary programs passed 112 exact native comparisons with the accepted compiler and six current routes at O0/O1/O2/O3. The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. [Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).
 
 ## Code inventory
 
-4,031 C++ code lines across src/ and include/. Tests have 8543 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 92 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,056 C++ code lines across src/ and include/. Tests have 8653 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -143,9 +145,9 @@ The native permission regression reproduces a private 0700 executable being repl
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|5573|
+|scripts|5666|
 |src/ast|36|
-|src/backend|338|
+|src/backend|363|
 |src/diag|21|
 |src/driver|281|
 |src/ir|1508|
@@ -154,7 +156,7 @@ The native permission regression reproduces a private 0700 executable being repl
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|8543|
+|tests|8653|
 
 ## Compilation
 
