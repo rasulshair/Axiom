@@ -30,6 +30,7 @@ from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
 from native_mode_evidence import validate as validate_native_mode
+from float_edges_evidence import validate as validate_float_edges
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
 from artifact_output_evidence import (validate as validate_named_artifacts,
@@ -325,6 +326,9 @@ def report():
     native_mode_binary = read('verification/native-mode-binary-replay.json')
     validate_native_link_binary(native_mode_binary, native_mode_record, ROOT)
 
+    float_edge_cases, float_edge_rows = validate_float_edges(read('verification/float-edges.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
@@ -531,6 +535,11 @@ def report():
               '[Regression data](verification/native-mode-regression.json) '
               '· [Artifact replay](verification/native-mode-binary-replay.json) '
               '· [Test](../tests/native_mode.py).', '',
+              f'{float_edge_cases} distinct floating boundary programs passed {float_edge_rows} exact native comparisons '
+              'with the accepted compiler and six current routes at O0/O1/O2/O3. '
+              'The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, '
+              'and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. '
+              '[Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

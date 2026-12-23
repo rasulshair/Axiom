@@ -882,3 +882,26 @@ of the [saved corpus replay](../metrics/verification/array-rse-corpus-replay.jso
 Replay, preliminary exploration and repeated seed tests are excluded
 from cumulative campaign totals. Local sanitizer runs disabled leak
 detection.
+
+## Floating-point boundary verification
+
+The exact boundary runner checks decimal ties and subnormal values,
+integer-to-binary64 conversions around half-way values, signed-zero joins
+and loop back edges, and ordered comparisons/arithmetic with NaN and
+infinity. Expectations are exact Boolean outputs derived from binary64
+rounding and classification, avoiding platform-specific formatting of
+nonfinite or subnormal values. The current direct backend (normal and
+without AST folding/dead-code elimination) and four graph settings run at
+all four optimization levels. With a separately built accepted reference
+compiler, the complete native observations can be recreated:
+
+```sh
+python3 tests/float_edges.py build/release/axc \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/float-edges.jsonl"
+```
+
+Without `--reference`, the same runner is a CTest gate for all current
+routes. The [saved archive](../metrics/verification/float-edges.json)
+includes distinct source hashes and exact outcomes; report replay checks
+that the complete live release observations also match. Repeated routes
+and optimization levels are not counted as separate source identities.

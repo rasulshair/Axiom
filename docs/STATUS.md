@@ -1773,3 +1773,31 @@ boundaries, signed zero across joins/loops, and unordered/infinite operations
 across all optimization levels, comparing direct and experimental paths
 against the accepted compiler. The initial independent oracle probe passed;
 integrate a durable regression and archive only after full verification.
+
+## December 23 — Binary64 boundaries across optimization levels
+
+The native mode fix at [d30830c](https://github.com/rasulshair/Axiom/commit/d30830cffd4601ab8cc975a77f221c6b9e588b86)
+was published to development; [PR #16](https://github.com/rasulshair/Axiom/pull/16)
+continues to track the verified changes.
+The [new boundary test](../tests/float_edges.py) adds four independently
+specified sources: decimal ties and subnormal rounding; integer conversion
+at binary64 halfway values and i64 limits; signed-zero joins/back edges;
+and unordered comparisons and arithmetic with NaN/infinity. Expected
+Boolean outputs avoid unstable nonfinite number formatting. All 112
+[archived native observations](../metrics/verification/float-edges.json)
+compared the accepted reference and six current routes at O0/O1/O2/O3.
+Each current route is now exercised by CTest; the release evidence validator
+requires all 96 live current observations and the independent exact answers.
+Four unique source identities, not 112 separate tests, are added. All five
+[local configurations](../metrics/verification/matrix.json) and
+[coverage build](../metrics/coverage-tests.log) passed 147/147 entries.
+Coverage remained 96.27% lines and 91.39% branches; local ASan/UBSan passed
+with leak detection disabled. Formatting/static analysis and the five new
+[archive checks](../metrics/verification/float-edges-evidence-tests.log) passed.
+A [clean test-disabled build](../metrics/verification/float-edges-quickstart.log)
+ran the current boundary suite, quickstart and viewer. No production compiler or language-contract
+change. No new timing claims or external user feedback.
+
+Next: replay the newly added numerical boundary inputs under sanitizer
+fuzzing with a focused frontend corpus, covering extreme exponents,
+subnormals and malformed tokens; record the actual campaign and findings.

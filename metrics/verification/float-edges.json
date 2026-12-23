@@ -1,0 +1,1019 @@
+{
+  "schema": 1,
+  "utc": "2026-12-23T11:17:22.626551+00:00",
+  "accepted": "d0daefdde1502682b19a494c4e697a227745a6b8",
+  "candidate": "d30830cffd4601ab8cc975a77f221c6b9e588b86",
+  "test_sha256": "705088cb33263b76c1386baa07e2877f385f6ddd2e033c58d29dfab45185884a",
+  "compiler_sha256": "6742da55545cccec4efea43389825a743bf2e5c9b6a7c309b3603ca0bbcbe008",
+  "reference_sha256": "8559f76c91984e585401f1ea33890514897ab3002215d2ee9b84eb20682c3c05",
+  "rows": [
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O0",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O0",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O0",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O1",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O1",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O1",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O1",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O1",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O1",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O1",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O2",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O2",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O2",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O2",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O2",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O2",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O2",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O3",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O3",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O3",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "decimal-rounding",
+      "source_sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O0",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O0",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O0",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O1",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O1",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O1",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O1",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O1",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O1",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O1",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O2",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O2",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O2",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O2",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O2",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O2",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O2",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O3",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O3",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O3",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "conversion-ties",
+      "source_sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O0",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O0",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O0",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O1",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O1",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O1",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O1",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O1",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O1",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O1",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O2",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O2",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O2",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O2",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O2",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O2",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O2",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O3",
+      "route": "reference",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O3",
+      "route": "direct",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O3",
+      "route": "graph",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "signed-zero-join",
+      "source_sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "true\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O0",
+      "route": "reference",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O0",
+      "route": "direct",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O0",
+      "route": "graph",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O1",
+      "route": "reference",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O1",
+      "route": "direct",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O1",
+      "route": "graph",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O1",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O1",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O1",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O1",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O2",
+      "route": "reference",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O2",
+      "route": "direct",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O2",
+      "route": "graph",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O2",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O2",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O2",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O2",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O3",
+      "route": "reference",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O3",
+      "route": "direct",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O3",
+      "route": "graph",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "case": "unordered-and-infinity",
+      "source_sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -227,6 +227,14 @@ def _inventory(root):
              'unverified generated array RSE source')
         inv.axiom('array-rse-generated',text,f'metrics/verification/array-rse-generated.json.gz#{seed}',
                   json.dumps((0,out,''),separators=(',',':')))
+    from float_edges_evidence import validate as validate_float_edges
+    from float_edges import cases as float_edge_cases
+    float_edges=json.loads((verification/'float-edges.json').read_text())
+    count,_=validate_float_edges(float_edges,detail,root)
+    need(count==len(list(float_edge_cases())) and 'float_edges' in groups,'float edge identity inventory')
+    for name,src,answer in float_edge_cases():
+        inv.axiom('float-edges',src,'metrics/verification/float-edges.json#'+name,
+                  json.dumps((0,answer,''),separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}
