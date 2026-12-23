@@ -990,3 +990,41 @@ empty ownership stacks at exit. It is not a general leak detector or
 proof about arbitrary programs. Without `--reference`, CTest checks the
 current direct and experimental routes at O0/O3. The six distinct inputs
 are counted once each, not once per route, level or observation.
+
+## Editable numerical example: population variance
+
+Try the following commands:
+
+```sh
+./axiom run examples/variance.ax
+./axiom graph examples/variance.ax --ir-cprop
+```
+
+The first output is
+the mean and the second is population variance, not sample variance. The
+running centered update avoids subtracting two large squared values.
+Changing the last reading to `1000000000011.0` gives exactly
+`1000000000005` and `14` in the verified example. The independent rational
+oracle derives five cases and the C++ reference computes the original
+variance using a shifted two-pass formula. To reproduce the six-route
+native observations, use:
+
+```sh
+python3 tests/variance_example.py build/release/axc \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/variance.jsonl"
+build/release/variance_example_reference
+```
+
+The [archive](../metrics/verification/variance-example.json) distinguishes
+actual execution from the rational expected values. This is not a bound on
+arbitrary floating-point error or a benchmark. The source and expected
+answer are distributed with the relocated install. The historical source
+remarks archive contains only the 14 sources measured with its original
+revision (56 comparison modes), not newly added examples; its validator
+checks those exact names and hashes. Current example and differential
+suites still discover new examples automatically.
+
+The separate C++ variance executable keeps the shared timed kernel
+reference byte-for-byte unchanged, so archived graph/runtime and alias
+benchmark provenance remains valid. Adding a user example must not
+retroactively alter which compiled C++ source was measured.

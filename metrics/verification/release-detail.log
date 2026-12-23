@@ -368,11 +368,11 @@ Note: Google Test filter = ExecuteGraph.CompareAllPasses
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteGraph
 [ RUN      ] ExecuteGraph.CompareAllPasses
-[       OK ] ExecuteGraph.CompareAllPasses (2 ms)
-[----------] 1 test from ExecuteGraph (2 ms total)
+[       OK ] ExecuteGraph.CompareAllPasses (0 ms)
+[----------] 1 test from ExecuteGraph (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
+[==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -407,11 +407,11 @@ Note: Google Test filter = ExecuteArrays.InitializationProofOracle
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteArrays
 [ RUN      ] ExecuteArrays.InitializationProofOracle
-[       OK ] ExecuteArrays.InitializationProofOracle (4 ms)
-[----------] 1 test from ExecuteArrays (4 ms total)
+[       OK ] ExecuteArrays.InitializationProofOracle (2 ms)
+[----------] 1 test from ExecuteArrays (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (4 ms total)
+[==========] 1 test from 1 test suite ran. (2 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -485,11 +485,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (18 ms)
-[----------] 1 test from Constants (18 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (13 ms)
+[----------] 1 test from Constants (13 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (18 ms total)
+[==========] 1 test from 1 test suite ran. (13 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1310,9 +1310,9 @@ type8.ax PASS
 type9.ax PASS
 
 -- Testing: 42 tests, 2 workers --
-Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96
+Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 12.06s
+Testing Time: 16.00s
 
 Total Discovered Tests: 42
   Passed: 42 (100.00%)
@@ -1345,6 +1345,9 @@ mean.ax ['-O2', '--unchecked'] PASS
 parallel.ax ['-O0'] PASS
 parallel.ax ['-O3'] PASS
 parallel.ax ['-O2', '--unchecked'] PASS
+variance.ax ['-O0'] PASS
+variance.ax ['-O3'] PASS
+variance.ax ['-O2', '--unchecked'] PASS
 
 PASS examples branches -O0
 PASS examples branches -O1
@@ -1386,6 +1389,11 @@ PASS examples parallel -O1
 PASS examples parallel -O2 --no-fold
 PASS examples parallel -O3 --no-dce
 PASS examples parallel -O3 --unchecked -march=native
+PASS examples variance -O0
+PASS examples variance -O1
+PASS examples variance -O2 --no-fold
+PASS examples variance -O3 --no-dce
+PASS examples variance -O3 --unchecked -march=native
 PASS bench/kernels dot -O0
 PASS bench/kernels dot -O1
 PASS bench/kernels dot -O2 --no-fold
@@ -1457,6 +1465,11 @@ PASS examples parallel -O0 --via-ir --ir-cprop
 PASS examples parallel -O0 --via-ir --ir-dse
 PASS examples parallel -O3 --via-ir --ir-cprop --ir-dse
 PASS examples parallel -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
+PASS examples variance -O0 --via-ir
+PASS examples variance -O0 --via-ir --ir-cprop
+PASS examples variance -O0 --via-ir --ir-dse
+PASS examples variance -O3 --via-ir --ir-cprop --ir-dse
+PASS examples variance -O3 --via-ir --ir-cprop --ir-dse --unchecked -march=native
 PASS bench/kernels dot -O0 --via-ir
 PASS bench/kernels dot -O0 --via-ir --ir-cprop
 PASS bench/kernels dot -O0 --via-ir --ir-dse
@@ -1756,7 +1769,7 @@ PASS 56 distinct generated programs across 5 native modes; exact full outputs an
 
 .................
 ----------------------------------------------------------------------
-Ran 17 tests in 1.515s
+Ran 17 tests in 1.176s
 
 OK
 
@@ -1956,11 +1969,62 @@ PASS inspect-only candidate and rejection diagnostics, edited native outputs, sa
 {"case": "zero-trip-stack-and-heap", "kind": "native", "level": "-O3", "route": "graph-both", "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e", "status": 0, "stderr": "", "stdout": "0\n0\n0\n3\n"}
 {"case": "zero-trip-stack-and-heap", "kind": "allocation-audit", "level": "-O3", "route": "graph-both", "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e", "status": 0, "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n", "stdout": "0\n0\n0\n3\n"}
 
+{"case": "large-offset", "level": "-O0", "route": "direct", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O0", "route": "graph", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O0", "route": "graph-dse", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O0", "route": "graph-cprop", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O0", "route": "graph-both", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "direct", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "graph", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "graph-dse", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "graph-cprop", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "graph-both", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "direct", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "graph", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "graph-dse", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "graph-cprop", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "graph-both", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "direct", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "graph", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "graph-dse", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "graph-cprop", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "graph-both", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "constant", "level": "-O0", "route": "direct", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O0", "route": "graph", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O0", "route": "graph-dse", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O0", "route": "graph-cprop", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O0", "route": "graph-both", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "direct", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "graph", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "graph-dse", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "graph-cprop", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "graph-both", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "negative-offset", "level": "-O0", "route": "direct", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O0", "route": "graph", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O0", "route": "graph-dse", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O0", "route": "graph-cprop", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O0", "route": "graph-both", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "direct", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "graph", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "graph-dse", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "graph-cprop", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "graph-both", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "direct", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "graph", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "graph-dse", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "graph-cprop", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "graph-both", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "direct", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "graph", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "graph-dse", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "graph-cprop", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "graph-both", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+
 Constant propagation graph and native comparisons PASS
 
 ..........................
 ----------------------------------------------------------------------
-Ran 26 tests in 4.073s
+Ran 26 tests in 4.380s
 
 OK
 
@@ -2046,7 +2110,7 @@ PASS ordered matvec oracle rejects reversed native reduction
 
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.004s
+Ran 6 tests in 0.005s
 
 OK
 
@@ -2060,33 +2124,33 @@ PASS precision stencil oracle rejects reordered native neighbor addition
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.013s
+Ran 13 tests in 0.012s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.211s
+Ran 12 tests in 0.225s
 
 OK
 
 Source-located vectorization remarks and artifact transparency PASS
 
-.......
+.........
 ----------------------------------------------------------------------
-Ran 7 tests in 0.012s
+Ran 9 tests in 0.016s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.073s
+Ran 8 tests in 0.071s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.142s
+Ran 12 tests in 0.167s
 
 OK
 
@@ -2134,7 +2198,7 @@ PASS stencil-runtime-initialization
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.071s
+Ran 14 tests in 0.074s
 
 OK
 
@@ -2146,7 +2210,7 @@ test_raw_graph_replay (__main__.Replay.test_raw_graph_replay) ... ok
 test_timer_exceeds_process (__main__.Replay.test_timer_exceeds_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.220s
+Ran 6 tests in 0.295s
 
 OK
 
@@ -2159,13 +2223,13 @@ PASS 359 eight independent loop and mutation classes, all full outputs
 
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 0.004s
+Ran 4 tests in 0.005s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.062s
+Ran 12 tests in 0.066s
 
 OK
 
@@ -2177,46 +2241,46 @@ OK
 
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.093s
+Ran 20 tests in 0.091s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.196s
+Ran 11 tests in 0.248s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.074s
+Ran 11 tests in 0.075s
 
 OK
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.114s
+Ran 10 tests in 0.109s
 
 OK
 
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 0.651s
+Ran 29 tests in 0.767s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.076s
+Ran 14 tests in 0.096s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.151s
+Ran 14 tests in 0.172s
 
 OK
 
 Inventory order, record preservation and failed scan recovery PASS
 
-Relocated compiler, runtime, fit and rectangular matvec examples PASS
+Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS

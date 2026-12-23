@@ -1163,6 +1163,7 @@ from stencil_profitability_checks import Replay as StencilProfitabilityEvidence
 from frontend_boundary_checks import FrontendBoundaryEvidence
 from literal_path_checks import LiteralPathEvidence
 from heap_boundary_checks import HeapBoundaryEvidence
+from variance_evidence_checks import VarianceEvidence
 
 
 if __name__ == '__main__':

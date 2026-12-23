@@ -243,6 +243,14 @@ def _inventory(root):
     for name,src,answer in heap_cases():
         inv.axiom('heap-boundary',src,'metrics/verification/heap-boundaries.json#'+name,
                   json.dumps(answer,separators=(',',':')))
+    from variance_example_evidence import validate as validate_variance_example
+    from variance_example import cases as variance_cases
+    variance=json.loads((verification/'variance-example.json').read_text())
+    count,_=validate_variance_example(variance,detail,root)
+    need(count==len(list(variance_cases())) and 'variance_example' in groups,'variance example identity inventory')
+    for name,src,answer in variance_cases():
+        inv.axiom('variance-example',src,'metrics/verification/variance-example.json#'+name,
+                  json.dumps(answer,separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}

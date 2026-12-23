@@ -1,7 +1,7 @@
 {
-  "distinct_test_identities": 433,
+  "distinct_test_identities": 438,
   "source": 4056,
-  "checks": 393,
+  "checks": 406,
   "line_coverage": 96.18468343931434,
   "branch_coverage": 91.3102511880516,
   "fuzz_executions": 20953477,

@@ -36,16 +36,16 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 149 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 150 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
 |unit|94|
 |lit|42|
 |negative|86|
-|differential|70|
-|graph_differential|70|
-|examples|24|
+|differential|75|
+|graph_differential|75|
+|examples|27|
 |driver|1|
 |inventory|1|
 |version|1|
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 433 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 438 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -74,7 +74,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |builtin|3|
 |call|5|
 |constant|15|
-|example|8|
+|example|9|
 |float-edges|4|
 |golden|42|
 |heap-boundary|6|
@@ -88,6 +88,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |stencil-fp|6|
 |tiling|20|
 |unit|94|
+|variance-example|4|
 
 [Inventory method and replay](../docs/DEVELOPMENT.md#distinct-test-identities).
 
@@ -138,17 +139,19 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 
 6 distinct storage/ownership programs passed 72 complete native comparisons and 48 separately linked allocation-audit comparisons against the accepted reference and current direct/graph routes at O0/O3. Rank-one and rank-two storage thresholds, zeroing, recursion, forwarded aliases, early returns and zero-trip loops retain exact outputs. A GNU-link wrapper around the real runtime requires exact allocation sizes and LIFO lifetimes; repeat routes and audits do not multiply the source count. [Raw observations](verification/heap-boundaries.json) · [Test](../tests/heap_boundaries.py).
 
+5 distinct population-variance inputs passed 60 complete native comparisons against the accepted reference and current direct/graph routes at O0/O3. The exact rational oracle includes large common offsets, an edited outlier, constant data, negative offset and reversed order. A separately built C++ shifted two-pass reference matched the original example. This is a checked example, not a timing or general error bound. [Raw observations](verification/variance-example.json) · [Example](../examples/variance.ax).
+
 ## Code inventory
 
-4,056 C++ code lines across src/ and include/. Tests have 8855 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,056 C++ code lines across src/ and include/. Tests have 8975 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|3765|
+|bench|3784|
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|5734|
+|scripts|5801|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -159,7 +162,7 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|8855|
+|tests|8975|
 
 ## Compilation
 

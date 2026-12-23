@@ -33,6 +33,7 @@ from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
 from heap_boundaries_evidence import validate as validate_heap_boundaries
+from variance_example_evidence import validate as validate_variance_example
 from frontend_boundary_evidence import validate as validate_frontend_boundary
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
@@ -332,6 +333,9 @@ def report():
     native_mode_binary = read('verification/native-mode-binary-replay.json')
     validate_native_link_binary(native_mode_binary, native_mode_record, ROOT)
 
+    variance_cases, variance_rows = validate_variance_example(
+        read('verification/variance-example.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     heap_cases, heap_native, heap_audits = validate_heap_boundaries(
         read('verification/heap-boundaries.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
@@ -581,6 +585,12 @@ def report():
               'the real runtime requires exact allocation sizes and LIFO lifetimes; repeat routes '
               'and audits do not multiply the source count. '
               '[Raw observations](verification/heap-boundaries.json) · [Test](../tests/heap_boundaries.py).', '',
+              f'{variance_cases} distinct population-variance inputs passed {variance_rows} complete native '
+              'comparisons against the accepted reference and current direct/graph routes at O0/O3. '
+              'The exact rational oracle includes large common offsets, an edited outlier, constant data, '
+              'negative offset and reversed order. A separately built C++ shifted two-pass reference '
+              'matched the original example. This is a checked example, not a timing or general error bound. '
+              '[Raw observations](verification/variance-example.json) · [Example](../examples/variance.ax).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

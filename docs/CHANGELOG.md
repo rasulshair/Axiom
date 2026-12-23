@@ -2,6 +2,10 @@
 
 ## Unreleased · December 23, 2026
 
+- Add an editable large-offset population variance example and its relocated
+  install, exact rational oracle and independent C++ reference. Pin prior
+  remark-evidence corpus to the original measured sources.
+
 - Verify 64 KiB storage thresholds, zero initialization, recursive and
   forwarded array ownership, nested early returns, and zero-trip loops
   against exact native output and independent allocation event traces.

@@ -1916,3 +1916,52 @@ baseline and opt-in policy. No new release claim.
 Next: add an editable, stable population-variance example, check exact
 large-offset cases against an independent oracle and C++ reference, and
 verify the documented clean and relocated installed workflows.
+
+## December 23 — Editable large-offset variance example
+
+The ownership checks were published at
+[1ff4411](https://github.com/rasulshair/Axiom/commit/1ff44112e162221c802baae34151bbb841903565),
+with [PR #18](https://github.com/rasulshair/Axiom/pull/18) tracking integration.
+An editable [population variance example](../examples/variance.ax)
+computes centered squared deviations using Welford's update, with an
+independent shifted two-pass C++ example and a rational arithmetic oracle.
+The five numerical cases, including large common offsets, an outlier edit,
+constant and reversed inputs, matched 60 complete native comparisons
+across the accepted compiler and five current routes at O0/O3. The
+[raw record](../metrics/verification/variance-example.json) includes
+actual results and the C++ reference result; no general numerical error
+bound, timing or new fuzz measurement is claimed. Compiler semantics and
+experimental defaults are unchanged.
+
+Run `./axiom run examples/variance.ax` to obtain 1000000000004 and 5;
+edit the last reading to 1000000000011.0 to obtain 1000000000005 and 14.
+The [fresh test-disabled workflow](../metrics/verification/variance-quickstart.log)
+checked original and edited runs, graph inspection, local viewer and
+relocated installation. The initial test matrix and coverage gate failed
+because the historical remarks validator globbed today's examples instead
+of its original measured set. Pin the 14 historical sources from the
+original archive and retain their actual 56 comparisons unchanged. The
+[regression checks](../metrics/verification/variance-remarks-scope-tests.log)
+pass 9/9, including rejection of a missing historical comparison. No
+independent user feedback yet.
+
+PR #18 subsequently passed all eight checks on 1ff4411 and merged as
+[82d3d51](https://github.com/rasulshair/Axiom/commit/82d3d516021d87c7447b8a4ac8754ae90a8e1693),
+with byte-identical verified tree. Report preflight also caught that
+adding the example to the shared C++ benchmark reference would invalidate
+historical reference digests. Use a separate `variance_example_reference`
+executable like the existing specialized examples; the measured shared
+C++ reference remains byte-identical. The final local workflow reruns
+both differential suites with the separate reference.
+
+Final five local build configurations and coverage passed 150/150,
+including current direct/graph differential tests and the relocated
+install. Source line coverage remained 96.18%, branch coverage 91.31%;
+ASan/UBSan passed with local leak detection disabled. Formatting/static
+analysis and five [archive checks](../metrics/verification/variance-evidence-tests.log)
+passed. Distinct test and cumulative fuzz targets remain open. No new
+release or independent adoption claim.
+
+Next: make malformed local inspection requests reliably return bounded
+JSON errors, with real HTTP red/green regression and recovery evidence.
+Keep the viewer local and preserve earlier browser provenance.
