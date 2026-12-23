@@ -1650,3 +1650,47 @@ passed with exact current source hashes. No new benchmark or fuzz results.
 Next: integrate the complete-array stencil proof cases, compare accepted
 reference and current routes, retain all index checks and conservative
 refusals. Keep experimental optimization opt-in.
+
+
+## December 22 — Full-array stencil proof controls
+
+The preceding inspection-output fix was published at
+[7349ddf](https://github.com/rasulshair/Axiom/commit/7349ddf483c98a1e695198aa11b01a21d019eb60).
+The [new stencil cases](../tests/ir_array_rse.py) use a ping-pong
+one-dimensional kernel with three passes (six sweeps) at widths 3, 17,
+65 and 257. An independent exact dyadic model checks every cell.
+A same-value first boundary reassertion and a tail-first reassertion with
+a subsequent changed boundary permit one removal each; a changed first
+boundary and runtime-dependent initialization must refuse. Graph
+checks preserve all 13 bounds-check source locations and both calls to
+the sweep function, keep every other store and require byte-identical
+graphs on refusal. No production compiler or default-policy change.
+
+The [actual native and graph record](../metrics/verification/array-rse-paths.json)
+contains 41 source cases and 410 complete accepted-reference/current-route
+comparisons, including 40 complete stencil comparisons. The [eight
+matched LLVM pairs](../metrics/verification/stencil-rse-llvm.json.gz)
+retain both flags at O0/O3. At O0 each proven case removes one static
+double store site (7 to 6); the refusals are identical. At O3 the width-3
+pair is identical (0 sites), the width-65 pair changes from 31 to 30
+scalar/fixed-vector double store sites, and the width-17 and width-257
+refusals are identical (0 and 44 sites respectively). These are static
+IR counts, not executed stores or timing. The documented [launcher
+inspection workflow](../metrics/verification/stencil-rse-user-workflow.log)
+actually printed the three expected values and showed seven versus six
+graph store sites. The accepted compiler remains the reference.
+
+Publication: the prior inspection-stream change (7349ddf) passed all eight
+CI jobs and was squash-merged through PR #14 as 3f5dfd0; the published
+main tree exactly matched that development head.
+
+Verification: all five build configurations passed 144/144 CTest entries;
+coverage passed 144/144 with 96.35% source-line and 91.41% branch coverage.
+Local ASan/UBSan passed (leak detection disabled in this environment).
+Formatting and static analysis passed. No new benchmark timing or fuzz
+executions are claimed.
+
+Next: investigate whether the existing opt-in initialization-store proof
+has a measurable profitability benefit outside SAXPY, with a matched
+numerical stencil comparison and all adverse results retained. Avoid any
+default-policy change until supported by legality and measurements.

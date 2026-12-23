@@ -1,10 +1,12 @@
 """Validate exact source identities and flag-off/on array RSE evidence."""
 import gzip
 import json
+import re
 from pathlib import Path
 
 from boundary_bench import ACCEPTED, digest, parse_output
-from ir_array_rse import cases
+from ir_array_rse import cases, stencil_cases
+from stencil_rse_shape import float_store_sites
 from saxpy_padding_study import static_counts
 from saxpy_rse_study import SOURCES
 from saxpy_store_evidence import body, need, sha
@@ -28,7 +30,65 @@ def validate_paths(data, root=Path('.')):
                 want.append(dict(case=name,source_sha256=digest(text.encode()),
                                  level=level,route=route,result=list(result),removed=removed))
     need(data.get('rows')==want,'array RSE native case inventory or oracle')
+    graphs = data.get('stencil_graphs')
+    expected = list(stencil_cases())
+    need(isinstance(graphs,list) and len(graphs)==len(expected),'stencil graph inventory')
+    for record,(name,text,removed,_) in zip(graphs,expected):
+        need(isinstance(record,dict) and record.get('case')==name and
+             record.get('source_sha256')==digest(text.encode()) and
+             type(record.get('removed')) is int and record['removed']==removed,'stencil graph source identity')
+        before,after=record.get('before'),record.get('after')
+        need(isinstance(before,str) and isinstance(after,str) and
+             before.startswith('fn sweep -> void\n') and after.startswith('fn sweep -> void\n'),
+             'stencil graph text')
+        def locations(graph, operation):
+            return re.findall(r'\b'+operation+r' .*?(@[0-9]+:[0-9]+)$',graph,re.M)
+        indices=locations(before,'check_index dim=0')
+        need(len(indices)==13 and before.count('check_index ')==after.count('check_index ')==13 and
+             indices==locations(after,'check_index dim=0'),'stencil index locations')
+        stores=locations(before,'array_store')
+        need(len(stores)==7 and locations(after,'array_store')==
+             (stores[:-2]+stores[-1:] if removed else stores),'stencil exact boundary store')
+        calls=locations(before,'call_void sweep')
+        need(len(calls)==2 and calls==locations(after,'call_void sweep'),'stencil sweep calls')
+        if not removed:
+            need(before==after,'stencil refusal changed graph')
     return len(list(cases())),len(want)
+
+
+def validate_stencil_llvm(data, paths, root=Path('.')):
+    need(isinstance(data,dict) and type(data.get('schema')) is int and data['schema']==1 and
+         sha(data.get('base_revision'),40) and data['base_revision']==paths['base_revision'] and
+         data.get('compiler_sha256')==paths['compiler_sha256'] and
+         data.get('test_sha256')==digest((root/'tests/ir_array_rse.py').read_bytes()),
+         'stencil LLVM provenance')
+    expected=[(name,digest(text.encode()),level,removed)
+              for name,text,removed,_ in stencil_cases() for level in ('-O0','-O3')]
+    rows=data.get('rows')
+    need(isinstance(rows,list) and all(isinstance(row,dict) for row in rows) and
+         [(row.get('case'),row.get('source_sha256'),row.get('level'),row.get('graph_removed'))
+          for row in rows]==expected,'stencil LLVM inventory')
+    for row in rows:
+        modes=row.get('modes')
+        need(isinstance(modes,list) and len(modes)==2 and
+             all(isinstance(m,dict) for m in modes) and
+             [m.get('enabled') for m in modes]==[False,True] and
+             all(type(m['enabled']) is bool for m in modes),'stencil LLVM modes')
+        for mode in modes:
+            ir=mode.get('llvm')
+            need(isinstance(ir,str) and ir.startswith('; ModuleID') and
+                 mode.get('llvm_sha256')==digest(ir.encode()),'stencil LLVM artifact')
+            need(type(mode.get('float_store_sites')) is int and
+                 mode['float_store_sites']==float_store_sites(ir),'stencil LLVM store count')
+        same=modes[0]['llvm']==modes[1]['llvm']
+        need(type(row.get('identical_llvm')) is bool and row['identical_llvm']==same,
+             'stencil LLVM identity')
+        if row['graph_removed']==0:
+            need(same,'stencil refusal LLVM identity')
+        if row['level']=='-O0':
+            need(modes[0]['float_store_sites']-modes[1]['float_store_sites']==row['graph_removed'],
+                 'stencil O0 store disposition')
+    return rows
 
 
 def validate_shape(data, previous, root=Path('.')):
