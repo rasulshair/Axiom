@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 22, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 23, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -1694,3 +1694,46 @@ Next: investigate whether the existing opt-in initialization-store proof
 has a measurable profitability benefit outside SAXPY, with a matched
 numerical stencil comparison and all adverse results retained. Avoid any
 default-policy change until supported by legality and measurements.
+
+## December 23 — Matched stencil profitability evidence
+
+The prior full-array proof change at [48a9685](https://github.com/rasulshair/Axiom/commit/48a96850b1534715e0c7d1866ec492a0f2e41314)
+passed both [development](https://github.com/rasulshair/Axiom/actions/runs/51060366377)
+and [pull request](https://github.com/rasulshair/Axiom/actions/runs/51060427619)
+workflows and was squash-merged through [PR #15](https://github.com/rasulshair/Axiom/pull/15)
+as `8ec9d82`; all four [main jobs](https://github.com/rasulshair/Axiom/actions/runs/51313684815) passed.
+
+The three timer-instrumented sources independently verify every output
+cell on the accepted reference, direct backend and both graph proof routes.
+The [matched measurements](../metrics/verification/stencil-profitability-timing.json.gz),
+recorded December 22 Pacific, preserve all 66 complete observations including
+warmups, plus [raw graph proofs](../metrics/verification/stencil-profitability-proof.json.gz),
+[LLVM shape](../metrics/verification/stencil-profitability-shape.json),
+reference output bodies, recompiled binary identities and before/after host
+snapshots. Today's integration validates exact provenance and within-round
+on-minus-off differences rather than comparing unpaired medians alone.
+At the measured sizes the off/on timing ranges overlap, and an identical-binary
+refusal control also varies. The study is exploratory; no speedup or automatic
+policy change is justified. All adverse outcomes remain in the archive.
+No new compiler functionality, benchmark workloads or fuzz executions are claimed.
+Today's rebuilt accepted and current compiler binaries have distinct compiler
+hashes from the original measured binaries. The [independent replay](../metrics/verification/stencil-profitability-replay.log)
+matched all twelve native executable/output digests, all six LLVM dumps,
+and every graph proof and reference body. The two recorded source revisions
+have identical compiler, runtime and CMake files. No timings were replayed.
+
+The six [focused replay tests](../tests/stencil_profitability_checks.py) cover
+provenance, sample pairing and tampered numerical records; they now run in
+CTest. All five [local configurations](../metrics/verification/matrix.json)
+and the [coverage suite](../metrics/coverage-tests.log) passed 145/145 entries;
+96.35% source lines and 91.41% branches. ASan/UBSan passed with local leak
+detection disabled. Formatting and static analysis passed.
+[Reproduction instructions](DEVELOPMENT.md) retain the independent
+reference and warmup controls. A [fresh test-disabled quickstart and relocated
+installation](../metrics/verification/stencil-profitability-quickstart.log)
+and local viewer passed. No independent user feedback is available.
+
+Next: fix the observed native executable replacement mode broadening;
+retain the linker's owner-executable mode while preventing new group/other
+permissions on a pre-existing regular file. Then verify the reduced regression,
+full compiler matrix, baseline equivalence and the documented workflow.

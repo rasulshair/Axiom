@@ -1085,5 +1085,8 @@ class DumpOutputEvidence(unittest.TestCase):
             metrics.validate_dump_output(self.record, '', ROOT)
 
 
+from stencil_profitability_checks import Replay as StencilProfitabilityEvidence
+
+
 if __name__ == '__main__':
     unittest.main()

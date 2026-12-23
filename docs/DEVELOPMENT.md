@@ -782,6 +782,54 @@ The [native and raw graph evidence](../metrics/verification/array-rse-paths.json
 records these along with earlier boundary and trapping controls. It is a
 correctness comparison, not an inference of speed or a new benchmark.
 
+### Matched stencil timing
+
+The exploratory protocol holds each complete stencil source and the checked
+graph route fixed while switching only the initialization-store proof. Two
+cases permit the first boundary reassertion to be removed; the runtime-valued
+case refuses and its binary is identical. The exact dyadic oracle checks
+every output element. The reported clock interval covers initialization and
+six sweeps, excluding output; the outer process interval includes launch
+and capture. These small intervals and shared-host scheduling prevent a
+causal profitability conclusion. Keep adverse results, and do not change
+the default proof policy on this evidence.
+
+After preparing the accepted reference worktree as described above, run
+from the repository root with the actual reference path and a fresh output
+directory. Verify-only performs exact binary and result checks, not timing:
+
+```sh
+work=$(mktemp -d)
+python3 bench/stencil_profitability_shape.py --compiler build/release/axc \
+  --reference "$ref/build/release/axc" --reference-root "$ref" \
+  --output "$work/shape.json"
+python3 bench/stencil_profitability_proof.py "$work/shape.json" \
+  --compiler build/release/axc --reference "$ref/build/release/axc" \
+  --output "$work/proof.json.gz"
+python3 bench/stencil_profitability_timing.py --compiler build/release/axc \
+  --shape "$work/shape.json" --core 0 --verify-only
+```
+
+Use an allowed logical core (see the process affinity) and only run the
+timing campaign after observing no concurrent local build, fuzz, or other
+benchmark activity. Pinning does not guarantee exclusive physical CPU
+access. Capture load and process snapshots before and after, and replace
+`--verify-only` with `--idle-confirmed --output "$work/timing.json.gz"`.
+The runner records every warmup and measured sample and complete output,
+with ten balanced adjacent pairs. An incomplete record is not valid
+evidence. Replay using:
+
+```sh
+python3 scripts/stencil_profitability_evidence.py "$work/shape.json" \
+  --archive "$work/timing.json.gz"
+python3 bench/stencil_profitability_proof.py "$work/shape.json" \
+  --output "$work/proof.json.gz" --replay
+```
+
+[Archived result](../metrics/RESULTS.md#matched-stencil-initialization-proof-timing-exploratory)
+includes the actual measurements and limitations. The cohort does not add
+to the comparable Hyperfine benchmark count.
+
 ## Coverage-guided initialization proof
 
 The [array proof target](../tests/fuzz/arrayrse_oracle.hpp) consumes up to

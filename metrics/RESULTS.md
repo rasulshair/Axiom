@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 144 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 145 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -127,15 +127,15 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 
 ## Code inventory
 
-4,020 C++ code lines across src/ and include/. Tests have 8169 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,020 C++ code lines across src/ and include/. Tests have 8270 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|3435|
+|bench|3765|
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|5086|
+|scripts|5274|
 |src/ast|36|
 |src/backend|327|
 |src/diag|21|
@@ -146,7 +146,7 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|8169|
+|tests|8270|
 
 ## Compilation
 
@@ -1294,6 +1294,18 @@ These source-controlled writes are redundant only under the explicit local initi
 |stencil-runtime-initialization|-O3|0|44 / 44|True|
 
 Store sites are static scalar or fixed-vector double LLVM store instructions, not executed stores or timing. Each pair uses the same checked graph path and changes only the opt-in proof flag. An identical O3 IR result illustrates an optimization already achieved by LLVM; reduced store sites are not evidence of speedup. [Raw LLVM pairs](verification/stencil-rse-llvm.json.gz) · [Reproduction](../scripts/stencil_rse_shape.py).
+
+## Matched stencil initialization-proof timing (exploratory)
+
+One warmup and ten adjacent balanced off/on pairs per case; all cells checked against an exact integer oracle. The timer covers initialization plus six sweeps; process time includes launch and capture. Paired differences are calculated within each round and are not confidence intervals. The logical core was pinned, but shared physical-host isolation is not established. The shape archive retains all matched LLVM IR, while the proof archive retains exact graph pairs and accepted/current-direct output bodies. These are exploratory comparisons, not new Hyperfine workload identities.
+
+|Case|Identical binaries|Off median (µs)|On median (µs)|Off min–max (µs)|On min–max (µs)|Paired on−off median (range, µs)|Process off/on medians (ms)|
+|---|---|---:|---:|---:|---:|---:|---:|
+|tail65|False|1.185|1.154|1.098–1.238|1.096–1.243|+0.003 (-0.108 to +0.052)|2.266/2.312|
+|heap8193|False|26.591|26.424|26.330–191.497|26.357–43.775|-0.123 (-165.068 to +17.162)|4.312/4.231|
+|runtime257|True|1.845|1.843|1.781–2.166|1.764–2.090|-0.006 (-0.285 to +0.099)|2.266/2.192|
+
+The observed intervals overlap, and the identical-binary control also varies. Keep the outliers and adverse process-time outcome. This record does not establish a speedup or justify changing the default proof policy. [Shape](verification/stencil-profitability-shape.json) · [Graphs and reference bodies](verification/stencil-profitability-proof.json.gz) · [Raw observations](verification/stencil-profitability-timing.json.gz).
 
 ## Opt-in same-value local array store elimination
 
