@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 146 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 147 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 423 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 427 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -75,6 +75,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |call|5|
 |constant|15|
 |example|8|
+|float-edges|4|
 |golden|42|
 |matvec-fp|6|
 |negative|86|
@@ -127,9 +128,11 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 
 The native permission regression reproduces a private 0700 executable being replaced with 0755. 24 actual replacement cases across direct/graph routes and two umasks preserve the previous group/other access ceiling and run successfully. All 6 representative native binary/output pairs match. [Regression data](verification/native-mode-regression.json) · [Artifact replay](verification/native-mode-binary-replay.json) · [Test](../tests/native_mode.py).
 
+4 distinct floating boundary programs passed 112 exact native comparisons with the accepted compiler and six current routes at O0/O1/O2/O3. The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. [Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).
+
 ## Code inventory
 
-4,031 C++ code lines across src/ and include/. Tests have 8350 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 92 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,031 C++ code lines across src/ and include/. Tests have 8473 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 92 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -137,7 +140,7 @@ The native permission regression reproduces a private 0700 executable being repl
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|5355|
+|scripts|5413|
 |src/ast|36|
 |src/backend|338|
 |src/diag|21|
@@ -148,7 +151,7 @@ The native permission regression reproduces a private 0700 executable being repl
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|8350|
+|tests|8473|
 
 ## Compilation
 

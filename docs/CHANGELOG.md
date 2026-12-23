@@ -2,6 +2,9 @@
 
 ## Unreleased · December 23, 2026
 
+- Verify decimal-to-binary64 and integer conversion boundaries, signed-zero
+  joins and nonfinite math across four optimization levels and six routes.
+
 - Retain the prior group/other access ceiling when replacing an existing
   regular native executable, without changing linker-selected owner mode,
   new output mode or symlink replacement.

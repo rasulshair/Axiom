@@ -1127,6 +1127,38 @@ class NativeModeEvidence(unittest.TestCase):
             metrics.validate_native_link_binary(record, self.record, ROOT)
 
 
+class FloatEdgeEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/float-edges.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_float_edges(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), (4,112))
+
+    def test_missing_level(self):
+        self.record['rows'].pop()
+        with self.assertRaisesRegex(ValueError, 'observation inventory'):
+            self.check()
+
+    def test_duplicate_route(self):
+        self.record['rows'][1] = self.record['rows'][0]
+        with self.assertRaisesRegex(ValueError, 'wrong source, route or exact result'):
+            self.check()
+
+    def test_wrong_rounding(self):
+        self.record['rows'][0]['stdout'] = self.record['rows'][0]['stdout'].replace('true','false',1)
+        with self.assertRaisesRegex(ValueError, 'wrong source, route or exact result'):
+            self.check()
+
+    def test_no_live_execution(self):
+        self.detail=''
+        with self.assertRaisesRegex(ValueError, 'live release results'):
+            self.check()
+
+
 from stencil_profitability_checks import Replay as StencilProfitabilityEvidence
 
 
