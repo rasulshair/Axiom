@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased · December 23, 2026
+
+- Retain the prior group/other access ceiling when replacing an existing
+  regular native executable, without changing linker-selected owner mode,
+  new output mode or symlink replacement.
+- Archive matched stencil profitability observations and exact proof/LLVM
+  evidence, keeping the optional optimization policy unchanged.
+
 ## Unreleased · December 22, 2026
 
 - Verify the optional initialization-store proof on complete one-dimensional

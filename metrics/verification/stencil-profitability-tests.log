@@ -1,0 +1,11 @@
+test_actual (__main__.Replay.test_actual) ... ok
+test_bad_archive (__main__.Replay.test_bad_archive) ... ok
+test_bad_shape (__main__.Replay.test_bad_shape) ... ok
+test_pair_deltas (__main__.Replay.test_pair_deltas) ... ok
+test_raw_graph_replay (__main__.Replay.test_raw_graph_replay) ... ok
+test_timer_exceeds_process (__main__.Replay.test_timer_exceeds_process) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.213s
+
+OK

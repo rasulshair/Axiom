@@ -1,0 +1,14 @@
+tail65 65 four native oracles passed; graph removed 1 O3 stores 31 30 IR identical False
+heap8193 8193 four native oracles passed; graph removed 1 O3 stores 54 53 IR identical False
+runtime257 257 four native oracles passed; graph removed 0 O3 stores 43 43 IR identical True
+12 full native-output comparisons; timer fields validated but no timing values retained
+Recorded exact graph pairs and reference bodies: 3
+Historical shape revision 7349ddf483c98a1e695198aa11b01a21d019eb60 fresh shape revision 48a96850b1534715e0c7d1866ec492a0f2e41314
+Compiler source, runtime, build configuration identical at the two revisions.
+compiler_sha256 historical b03736f2d5768f66d1865fda2c31b731ab4aad87c0c2b6b765d8c81af2ca1874 fresh 4e1f5957efe9042b0ae9418d1a8506950ca29fd6ebe29ec247930a1552f1a2de
+reference_sha256 historical c3f3c906da6315d7c56db7a7fd256ec6f60fe3a28fb14d1e0a8fc9786f9b6fd0 fresh 8559f76c91984e585401f1ea33890514897ab3002215d2ee9b84eb20682c3c05
+runtime_sha256 historical d87bce7c81d8b44200deb28d2df1bf833811f1dc289650ba5c4fd36572dab97f fresh d87bce7c81d8b44200deb28d2df1bf833811f1dc289650ba5c4fd36572dab97f
+tail65 full shape, four native digests and expected output matched
+heap8193 full shape, four native digests and expected output matched
+runtime257 full shape, four native digests and expected output matched
+All raw graph pairs and accepted/direct reference bodies match (no new timings).

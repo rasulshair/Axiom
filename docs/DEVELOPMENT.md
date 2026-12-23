@@ -243,6 +243,25 @@ pairs also match the baseline exactly using the [binary replay](../tests/native_
 with an independently built baseline compiler and the current release compiler.
 It compares bytes and expected output, not timing.
 
+A successful native rebuild of an existing regular file also treats its
+previous group/other access bits as an upper bound. The linker's owner mode
+is retained so the new program can be run; a stricter process umask still
+applies. This does not copy ownership, ACLs or special permission bits, and
+an output symlink is not used as a permissions template. To reproduce the
+private replacement regression and verify both compiler paths:
+
+```sh
+python3 tests/native_mode.py build/release/axc
+# Optionally capture actual red/green evidence with a separately built prior compiler:
+# python3 scripts/native_mode_evidence.py "$prior/axc" build/release/axc "$scratch/native-mode.json"
+umask 022
+: > private-program
+chmod 700 private-program
+./build/release/axc examples/dot.ax -o private-program
+stat -c %a private-program  # 700
+./private-program          # 30
+```
+
 ## Comparing native scalar paths
 
 Build the reference in a separate directory. The following commands use the accepted compiler and the release build from the current checkout.
@@ -781,6 +800,54 @@ not a runtime count or measured speedup.
 The [native and raw graph evidence](../metrics/verification/array-rse-paths.json)
 records these along with earlier boundary and trapping controls. It is a
 correctness comparison, not an inference of speed or a new benchmark.
+
+### Matched stencil timing
+
+The exploratory protocol holds each complete stencil source and the checked
+graph route fixed while switching only the initialization-store proof. Two
+cases permit the first boundary reassertion to be removed; the runtime-valued
+case refuses and its binary is identical. The exact dyadic oracle checks
+every output element. The reported clock interval covers initialization and
+six sweeps, excluding output; the outer process interval includes launch
+and capture. These small intervals and shared-host scheduling prevent a
+causal profitability conclusion. Keep adverse results, and do not change
+the default proof policy on this evidence.
+
+After preparing the accepted reference worktree as described above, run
+from the repository root with the actual reference path and a fresh output
+directory. Verify-only performs exact binary and result checks, not timing:
+
+```sh
+work=$(mktemp -d)
+python3 bench/stencil_profitability_shape.py --compiler build/release/axc \
+  --reference "$ref/build/release/axc" --reference-root "$ref" \
+  --output "$work/shape.json"
+python3 bench/stencil_profitability_proof.py "$work/shape.json" \
+  --compiler build/release/axc --reference "$ref/build/release/axc" \
+  --output "$work/proof.json.gz"
+python3 bench/stencil_profitability_timing.py --compiler build/release/axc \
+  --shape "$work/shape.json" --core 0 --verify-only
+```
+
+Use an allowed logical core (see the process affinity) and only run the
+timing campaign after observing no concurrent local build, fuzz, or other
+benchmark activity. Pinning does not guarantee exclusive physical CPU
+access. Capture load and process snapshots before and after, and replace
+`--verify-only` with `--idle-confirmed --output "$work/timing.json.gz"`.
+The runner records every warmup and measured sample and complete output,
+with ten balanced adjacent pairs. An incomplete record is not valid
+evidence. Replay using:
+
+```sh
+python3 scripts/stencil_profitability_evidence.py "$work/shape.json" \
+  --archive "$work/timing.json.gz"
+python3 bench/stencil_profitability_proof.py "$work/shape.json" \
+  --output "$work/proof.json.gz" --replay
+```
+
+[Archived result](../metrics/RESULTS.md#matched-stencil-initialization-proof-timing-exploratory)
+includes the actual measurements and limitations. The cohort does not add
+to the comparable Hyperfine benchmark count.
 
 ## Coverage-guided initialization proof
 

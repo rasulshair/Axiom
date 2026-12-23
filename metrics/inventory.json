@@ -1,12 +1,12 @@
 {
   "tokei": {
-    "bench": 3435,
+    "bench": 3765,
     "include": 241,
     "playground": 623,
     "runtime": 200,
-    "scripts": 5086,
+    "scripts": 5355,
     "src/ast": 36,
-    "src/backend": 327,
+    "src/backend": 338,
     "src/diag": 21,
     "src/driver": 281,
     "src/ir": 1508,
@@ -15,14 +15,14 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 8169
+    "tests": 8350
   },
   "axiom_lines": {
     "tests": 632,
     "bench": 120,
     "examples": 141
   },
-  "source": 4020,
+  "source": 4031,
   "ast": [
     "Block",
     "Let",
@@ -72,6 +72,7 @@
     "cannot modify '",
     "cannot open output: ",
     "cannot resolve native output: ",
+    "cannot restrict native executable permissions: ",
     "cannot write output",
     "definition must dominate its use",
     "duplicate IR function",

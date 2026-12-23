@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "baseline_sha256": "4e1f5957efe9042b0ae9418d1a8506950ca29fd6ebe29ec247930a1552f1a2de",
+  "candidate_sha256": "6742da55545cccec4efea43389825a743bf2e5c9b6a7c309b3603ca0bbcbe008",
+  "results": [
+    {
+      "length": 8,
+      "repetitions": 8192,
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "--unchecked"
+      ],
+      "source_sha256": "7766ddd31dd7f0afc21eb5e47eda452e0fca260ff01f783757fe596a60b55d45",
+      "baseline": {
+        "sha256": "a7120b7010f5a14e3030301783657ff4c596c0c09d2ad7ec987141782b5e1cbe",
+        "output_sha256": "a534378515c084e79a42ffa5f7a949feacfd82a6408f7c8659459825be6ea1d0"
+      },
+      "candidate": {
+        "sha256": "a7120b7010f5a14e3030301783657ff4c596c0c09d2ad7ec987141782b5e1cbe",
+        "output_sha256": "a534378515c084e79a42ffa5f7a949feacfd82a6408f7c8659459825be6ea1d0"
+      }
+    },
+    {
+      "length": 8,
+      "repetitions": 8192,
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "7766ddd31dd7f0afc21eb5e47eda452e0fca260ff01f783757fe596a60b55d45",
+      "baseline": {
+        "sha256": "a7120b7010f5a14e3030301783657ff4c596c0c09d2ad7ec987141782b5e1cbe",
+        "output_sha256": "a534378515c084e79a42ffa5f7a949feacfd82a6408f7c8659459825be6ea1d0"
+      },
+      "candidate": {
+        "sha256": "a7120b7010f5a14e3030301783657ff4c596c0c09d2ad7ec987141782b5e1cbe",
+        "output_sha256": "a534378515c084e79a42ffa5f7a949feacfd82a6408f7c8659459825be6ea1d0"
+      }
+    },
+    {
+      "length": 32,
+      "repetitions": 2048,
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "--unchecked"
+      ],
+      "source_sha256": "6a5ab09828c971433ea6028f4b9e3ea3b275835f8f542e353977549ff566acc7",
+      "baseline": {
+        "sha256": "a6c558bd3811b6521a47d089e0f1db3af7f758e0ff8bfa2a8e2e1b986d5884aa",
+        "output_sha256": "a3954e80d23c859bce1cfb6b486006125a096d872c184899e4d0ea10313b278c"
+      },
+      "candidate": {
+        "sha256": "a6c558bd3811b6521a47d089e0f1db3af7f758e0ff8bfa2a8e2e1b986d5884aa",
+        "output_sha256": "a3954e80d23c859bce1cfb6b486006125a096d872c184899e4d0ea10313b278c"
+      }
+    },
+    {
+      "length": 32,
+      "repetitions": 2048,
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "6a5ab09828c971433ea6028f4b9e3ea3b275835f8f542e353977549ff566acc7",
+      "baseline": {
+        "sha256": "a6c558bd3811b6521a47d089e0f1db3af7f758e0ff8bfa2a8e2e1b986d5884aa",
+        "output_sha256": "a3954e80d23c859bce1cfb6b486006125a096d872c184899e4d0ea10313b278c"
+      },
+      "candidate": {
+        "sha256": "a6c558bd3811b6521a47d089e0f1db3af7f758e0ff8bfa2a8e2e1b986d5884aa",
+        "output_sha256": "a3954e80d23c859bce1cfb6b486006125a096d872c184899e4d0ea10313b278c"
+      }
+    },
+    {
+      "length": 2048,
+      "repetitions": 128,
+      "mode": "direct",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "--unchecked"
+      ],
+      "source_sha256": "fc79a3b7385908fdd7333098e50dcc22bf383f4dc53b2dc555e12ff49f76f8a8",
+      "baseline": {
+        "sha256": "118666311a5a7a5dfa1e74fb28c090d1f34e8e449cb31b780c57b9b466c087c8",
+        "output_sha256": "2f13c52393fd7a9d811ec1c7bb6581cce8851d3369549d664e959314a9972797"
+      },
+      "candidate": {
+        "sha256": "118666311a5a7a5dfa1e74fb28c090d1f34e8e449cb31b780c57b9b466c087c8",
+        "output_sha256": "2f13c52393fd7a9d811ec1c7bb6581cce8851d3369549d664e959314a9972797"
+      }
+    },
+    {
+      "length": 2048,
+      "repetitions": 128,
+      "mode": "graph",
+      "flags": [
+        "-O3",
+        "-march=native",
+        "--unchecked",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "source_sha256": "fc79a3b7385908fdd7333098e50dcc22bf383f4dc53b2dc555e12ff49f76f8a8",
+      "baseline": {
+        "sha256": "118666311a5a7a5dfa1e74fb28c090d1f34e8e449cb31b780c57b9b466c087c8",
+        "output_sha256": "2f13c52393fd7a9d811ec1c7bb6581cce8851d3369549d664e959314a9972797"
+      },
+      "candidate": {
+        "sha256": "118666311a5a7a5dfa1e74fb28c090d1f34e8e449cb31b780c57b9b466c087c8",
+        "output_sha256": "2f13c52393fd7a9d811ec1c7bb6581cce8851d3369549d664e959314a9972797"
+      }
+    }
+  ]
+}

@@ -29,6 +29,7 @@ from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
+from native_mode_evidence import validate as validate_native_mode
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
 from artifact_output_evidence import (validate as validate_named_artifacts,
@@ -55,6 +56,8 @@ from remarks_evidence import validate as validate_remarks
 from saxpy_location_evidence import validate as validate_saxpy_locations
 from saxpy_padding_evidence import validate as validate_saxpy_padding
 from saxpy_store_evidence import validate as validate_saxpy_stores
+from stencil_profitability_evidence import verify as verify_stencil_profitability
+from stencil_profitability_proof import validate as validate_stencil_profitability_proof
 from array_rse_evidence import validate_paths as validate_rse_paths, validate_shape as validate_rse_shape, validate_stencil_llvm
 from array_rse_generated_evidence import validate as validate_generated_rse
 from saxpy_rse_timing_evidence import validate as validate_rse_timing
@@ -316,6 +319,12 @@ def report():
     require(dump_output['baseline_sha256'] == object_stream['candidate_sha256'],
             'inspection baseline does not match verified object stream compiler')
 
+    native_mode_record = read('verification/native-mode-regression.json')
+    native_mode_cases = validate_native_mode(native_mode_record,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    native_mode_binary = read('verification/native-mode-binary-replay.json')
+    validate_native_link_binary(native_mode_binary, native_mode_record, ROOT)
+
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
@@ -515,6 +524,13 @@ def report():
               f'({corrected_dumps} candidate failures reported); ordinary dump bytes and source diagnostics '
               'are unchanged. [Raw evidence](verification/dump-output-regression.json) '
               '· [Regression](../tests/dump_output.py).', '',
+              f'The native permission regression reproduces a private 0700 executable being replaced with 0755. '
+              f'{native_mode_cases} actual replacement cases across direct/graph routes and two umasks '
+              'preserve the previous group/other access ceiling and run successfully. '
+              f"All {len(native_mode_binary['results'])} representative native binary/output pairs match. "
+              '[Regression data](verification/native-mode-regression.json) '
+              '· [Artifact replay](verification/native-mode-binary-replay.json) '
+              '· [Test](../tests/native_mode.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "
@@ -1181,6 +1197,35 @@ def report():
               'already achieved by LLVM; reduced store sites are not evidence of speedup. '
               '[Raw LLVM pairs](verification/stencil-rse-llvm.json.gz) · '
               '[Reproduction](../scripts/stencil_rse_shape.py).']
+    stencil_shape=(METRICS/'verification/stencil-profitability-shape.json').read_bytes()
+    stencil_proof=json.loads(gzip.decompress((METRICS/'verification/stencil-profitability-proof.json.gz').read_bytes()))
+    stencil_timing=json.loads(gzip.decompress((METRICS/'verification/stencil-profitability-timing.json.gz').read_bytes()))
+    validate_stencil_profitability_proof(stencil_shape,stencil_proof)
+    timed_stencils=verify_stencil_profitability(stencil_shape,stencil_timing)
+    lines += ['', '## Matched stencil initialization-proof timing (exploratory)', '',
+              'One warmup and ten adjacent balanced off/on pairs per case; all cells checked against an exact integer oracle. '
+              'The timer covers initialization plus six sweeps; process time includes launch and capture. '
+              'Paired differences are calculated within each round and are not confidence intervals. '
+              'The logical core was pinned, but shared physical-host isolation is not established. '
+              'The shape archive retains all matched LLVM IR, while the proof archive retains exact graph pairs '
+              'and accepted/current-direct output bodies. These are exploratory comparisons, not new Hyperfine workload identities.', '',
+              '|Case|Identical binaries|Off median (µs)|On median (µs)|Off min–max (µs)|On min–max (µs)|Paired on−off median (range, µs)|Process off/on medians (ms)|',
+              '|---|---|---:|---:|---:|---:|---:|---:|']
+    for row in timed_stencils:
+        off,on=row['modes']
+        lines.append(f"|{row['case']}|{row['identical_binary_noise_control']}|"
+                     f"{off['init_sweeps_median_s']*1e6:.3f}|{on['init_sweeps_median_s']*1e6:.3f}|"
+                     f"{off['init_sweeps_min_s']*1e6:.3f}–{off['init_sweeps_max_s']*1e6:.3f}|"
+                     f"{on['init_sweeps_min_s']*1e6:.3f}–{on['init_sweeps_max_s']*1e6:.3f}|"
+                     f"{row['paired_delta']['median_s']*1e6:+.3f} "
+                     f"({row['paired_delta']['min_s']*1e6:+.3f} to {row['paired_delta']['max_s']*1e6:+.3f})|"
+                     f"{off['wall_median_ns']/1e6:.3f}/{on['wall_median_ns']/1e6:.3f}|")
+    lines += ['', 'The observed intervals overlap, and the identical-binary control also varies. '
+              'Keep the outliers and adverse process-time outcome. This record does not establish a speedup '
+              'or justify changing the default proof policy. '
+              '[Shape](verification/stencil-profitability-shape.json) · '
+              '[Graphs and reference bodies](verification/stencil-profitability-proof.json.gz) · '
+              '[Raw observations](verification/stencil-profitability-timing.json.gz).']
     rse_shape = validate_rse_shape(
         json.loads(gzip.decompress((METRICS/'verification/saxpy-array-rse.json.gz').read_bytes())),
         (METRICS/'verification/saxpy-redundant-store.json.gz').read_bytes(),ROOT)

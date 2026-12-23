@@ -1,0 +1,36 @@
+Baseline reproduction (exit 1):
+Traceback (most recent call last):
+  File "<checkout>/tests/native_mode.py", line 36, in <module>
+    assert actual == expected, (flags, oct(mask), oct(old_mode),
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ((), '0o22', '0o700', '0o755', '0o700')
+
+Candidate (exit 0):
+('direct',) umask=022 previous=700 fresh=755 replacement=700 PASS
+('direct',) umask=022 previous=600 fresh=755 replacement=700 PASS
+('direct',) umask=022 previous=750 fresh=755 replacement=750 PASS
+('direct',) umask=022 previous=640 fresh=755 replacement=740 PASS
+('direct',) umask=022 previous=755 fresh=755 replacement=755 PASS
+('direct',) umask=022 previous=711 fresh=755 replacement=711 PASS
+('direct',) umask=077 previous=700 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=600 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=750 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=640 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=755 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=711 fresh=700 replacement=700 PASS
+('--via-ir',) umask=022 previous=700 fresh=755 replacement=700 PASS
+('--via-ir',) umask=022 previous=600 fresh=755 replacement=700 PASS
+('--via-ir',) umask=022 previous=750 fresh=755 replacement=750 PASS
+('--via-ir',) umask=022 previous=640 fresh=755 replacement=740 PASS
+('--via-ir',) umask=022 previous=755 fresh=755 replacement=755 PASS
+('--via-ir',) umask=022 previous=711 fresh=755 replacement=711 PASS
+('--via-ir',) umask=077 previous=700 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=600 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=750 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=640 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=755 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=711 fresh=700 replacement=700 PASS
+Native executable mode, umask, graph/direct routes and replacement PASS
+
+Existing native linker regression:
+Native link failure isolation, output preservation and replacement PASS
