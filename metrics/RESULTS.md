@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 145 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 146 CTest entries. The release configuration ran 393 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 145 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.35% of lines and 91.41% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.27% of lines and 91.39% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -111,7 +111,7 @@ The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. T
 The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) contains 120 files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) completed 121 executions, excluded from the campaign total. [Replay provenance](verification/array-rse-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 11 confirmed compiler defect(s) and 11 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 12 confirmed compiler defect(s) and 12 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -125,9 +125,11 @@ The object stdout regression captured 32 baseline byte mismatches, including fai
 
 The inspection stdout regression records 44 real observations. 9 baseline false-success write failures were corrected (9 candidate failures reported); ordinary dump bytes and source diagnostics are unchanged. [Raw evidence](verification/dump-output-regression.json) · [Regression](../tests/dump_output.py).
 
+The native permission regression reproduces a private 0700 executable being replaced with 0755. 24 actual replacement cases across direct/graph routes and two umasks preserve the previous group/other access ceiling and run successfully. All 6 representative native binary/output pairs match. [Regression data](verification/native-mode-regression.json) · [Artifact replay](verification/native-mode-binary-replay.json) · [Test](../tests/native_mode.py).
+
 ## Code inventory
 
-4,020 C++ code lines across src/ and include/. Tests have 8270 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 91 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,031 C++ code lines across src/ and include/. Tests have 8350 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 92 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -135,9 +137,9 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|5274|
+|scripts|5355|
 |src/ast|36|
-|src/backend|327|
+|src/backend|338|
 |src/diag|21|
 |src/driver|281|
 |src/ir|1508|
@@ -146,7 +148,7 @@ The inspection stdout regression records 44 real observations. 9 baseline false-
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|8270|
+|tests|8350|
 
 ## Compilation
 

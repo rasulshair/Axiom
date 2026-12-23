@@ -1,10 +1,10 @@
 {
   "Found by": {
-    "test": 11
+    "test": 12
   },
   "Phase": {
     "irgen": 2,
-    "backend": 4,
+    "backend": 5,
     "sema": 1,
     "driver": 4
   },
@@ -14,8 +14,9 @@
     "rejects-valid": 3,
     "data-loss": 3,
     "blocked-process": 1,
-    "wrong-output": 2
+    "wrong-output": 2,
+    "access-control": 1
   },
-  "entries": 11,
-  "fixes_with_test": 11
+  "entries": 12,
+  "fixes_with_test": 12
 }

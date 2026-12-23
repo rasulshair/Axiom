@@ -243,6 +243,25 @@ pairs also match the baseline exactly using the [binary replay](../tests/native_
 with an independently built baseline compiler and the current release compiler.
 It compares bytes and expected output, not timing.
 
+A successful native rebuild of an existing regular file also treats its
+previous group/other access bits as an upper bound. The linker's owner mode
+is retained so the new program can be run; a stricter process umask still
+applies. This does not copy ownership, ACLs or special permission bits, and
+an output symlink is not used as a permissions template. To reproduce the
+private replacement regression and verify both compiler paths:
+
+```sh
+python3 tests/native_mode.py build/release/axc
+# Optionally capture actual red/green evidence with a separately built prior compiler:
+# python3 scripts/native_mode_evidence.py "$prior/axc" build/release/axc "$scratch/native-mode.json"
+umask 022
+: > private-program
+chmod 700 private-program
+./build/release/axc examples/dot.ax -o private-program
+stat -c %a private-program  # 700
+./private-program          # 30
+```
+
 ## Comparing native scalar paths
 
 Build the reference in a separate directory. The following commands use the accepted compiler and the release build from the current checkout.

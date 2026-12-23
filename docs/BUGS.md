@@ -168,3 +168,24 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [Measured observations](../metrics/verification/dump-output-regression.json)
   verify all seven dump modes, version, a large token stream, ordinary
   output byte identity and diagnostic precedence.
+
+### BUG-012 — Rebuilding a private native executable broadened its permissions
+
+- Found by: test
+- Phase: backend
+- Severity: access-control
+- Minimal repro: `umask 022; touch private; chmod 700 private; axc examples/dot.ax -o private; stat -c %a private`.
+  The previous compiler produces mode 755, despite the existing destination
+  allowing only owner access.
+- Root cause: The unique native linker sibling inherited the linker's usual
+  executable mode; publication replaced the old file without its group/other
+  access ceiling.
+- Fix: Before renaming a successfully linked sibling over a regular file,
+  remove group/other permissions absent from the old file. Preserve
+  linker-selected owner permissions and any stronger umask restriction.
+  New paths and replacement symlinks follow the ordinary linker mode;
+  a permission-operation error leaves the old file intact. No hostile
+  concurrent-change or ACL preservation guarantee is made.
+- Regression test: tests/native_mode.py
+  [Red/green output](../metrics/verification/native-mode-regression.log)
+  checks real permissions, execution and symlink replacement.

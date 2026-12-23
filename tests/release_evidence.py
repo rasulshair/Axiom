@@ -1085,6 +1085,48 @@ class DumpOutputEvidence(unittest.TestCase):
             metrics.validate_dump_output(self.record, '', ROOT)
 
 
+class NativeModeEvidence(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ROOT/'metrics/verification/native-mode-regression.json').read_text())
+        self.detail = (ROOT/'metrics/verification/release-detail.log').read_text()
+
+    def check(self):
+        return metrics.validate_native_mode(self.record, self.detail, ROOT)
+
+    def test_complete(self):
+        self.assertEqual(self.check(), 24)
+
+    def test_bad_permission(self):
+        self.record['candidate_run']['stdout'] = self.record['candidate_run']['stdout'].replace(
+            'previous=700 fresh=755 replacement=700',
+            'previous=700 fresh=755 replacement=755', 1)
+        with self.assertRaisesRegex(ValueError, 'replacement permission ceiling'):
+            self.check()
+
+    def test_wrong_fresh_mode(self):
+        self.record['candidate_run']['stdout'] = self.record['candidate_run']['stdout'].replace(
+            'umask=077 previous=700 fresh=700', 'umask=077 previous=700 fresh=755', 1)
+        with self.assertRaisesRegex(ValueError, 'fresh mode or umask'):
+            self.check()
+
+    def test_wrong_baseline_disposition(self):
+        self.record['baseline_run']['returncode'] = 0
+        with self.assertRaisesRegex(ValueError, 'missing real baseline broadening'):
+            self.check()
+
+    def test_release_evidence_required(self):
+        self.detail = ''
+        with self.assertRaisesRegex(ValueError, 'release execution'):
+            self.check()
+
+    def test_binary_replay(self):
+        record = json.loads((ROOT/'metrics/verification/native-mode-binary-replay.json').read_text())
+        metrics.validate_native_link_binary(record, self.record, ROOT)
+        record['results'][0]['candidate']['sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'native link binary replay'):
+            metrics.validate_native_link_binary(record, self.record, ROOT)
+
+
 from stencil_profitability_checks import Replay as StencilProfitabilityEvidence
 
 

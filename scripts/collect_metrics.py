@@ -29,6 +29,7 @@ from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
+from native_mode_evidence import validate as validate_native_mode
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
 from artifact_output_evidence import (validate as validate_named_artifacts,
@@ -318,6 +319,12 @@ def report():
     require(dump_output['baseline_sha256'] == object_stream['candidate_sha256'],
             'inspection baseline does not match verified object stream compiler')
 
+    native_mode_record = read('verification/native-mode-regression.json')
+    native_mode_cases = validate_native_mode(native_mode_record,
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    native_mode_binary = read('verification/native-mode-binary-replay.json')
+    validate_native_link_binary(native_mode_binary, native_mode_record, ROOT)
+
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
@@ -517,6 +524,13 @@ def report():
               f'({corrected_dumps} candidate failures reported); ordinary dump bytes and source diagnostics '
               'are unchanged. [Raw evidence](verification/dump-output-regression.json) '
               '· [Regression](../tests/dump_output.py).', '',
+              f'The native permission regression reproduces a private 0700 executable being replaced with 0755. '
+              f'{native_mode_cases} actual replacement cases across direct/graph routes and two umasks '
+              'preserve the previous group/other access ceiling and run successfully. '
+              f"All {len(native_mode_binary['results'])} representative native binary/output pairs match. "
+              '[Regression data](verification/native-mode-regression.json) '
+              '· [Artifact replay](verification/native-mode-binary-replay.json) '
+              '· [Test](../tests/native_mode.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

@@ -76,6 +76,20 @@ bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d, bool 
     d.error({}, "native link failed");
     return false;
   }
+  // The linker chooses the runnable owner mode, but a rebuild must never
+  // grant group/other access absent from an existing regular executable.
+  // Apply the ceiling before publication; never follow the output symlink.
+  if (!ec && fs::is_regular_file(status)) {
+    constexpr auto owner = fs::perms::owner_all;
+    constexpr auto other = fs::perms::group_all | fs::perms::others_all;
+    const auto ceiling = owner | (status.permissions() & other);
+    fs::permissions(fs::path(linked.c_str()), other & ~ceiling, fs::perm_options::remove,
+                    ec);
+    if (ec) {
+      d.error({}, "cannot restrict native executable permissions: " + ec.message());
+      return false;
+    }
+  }
   if (auto error = llvm::sys::fs::rename(linked, output.native())) {
     d.error({}, "cannot install native executable: " + error.message());
     return false;

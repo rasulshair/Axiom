@@ -1,0 +1,78 @@
+-- The C compiler identification is Clang 18.1.8
+-- The CXX compiler identification is Clang 18.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: <workspace>/deps/root/usr/bin/clang-18 - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: <workspace>/deps/root/usr/bin/clang++-18 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test HAVE_FFI_CALL
+-- Performing Test HAVE_FFI_CALL - Success
+-- Found FFI: <workspace>/deps/root/usr/lib/x86_64-linux-gnu/libffi.a
+-- Could NOT find LibEdit (missing: LibEdit_INCLUDE_DIRS LibEdit_LIBRARIES)
+-- Performing Test Terminfo_LINKABLE
+-- Performing Test Terminfo_LINKABLE - Success
+-- Found Terminfo: <workspace>/deps/root/usr/lib/x86_64-linux-gnu/libtinfo.a
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3.1")
+-- Found zstd: /usr/lib/x86_64-linux-gnu/libzstd.so
+-- Found LibXml2: <workspace>/deps/root/usr/lib/x86_64-linux-gnu/libxml2.a (found version "2.9.14")
+-- Found CURL: /usr/lib/x86_64-linux-gnu/libcurl.so (found version "8.14.1")
+-- Configuring done (0.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: <checkout>/build/quickstart
+First build and line fit passed
+Type check, LLVM IR and native assembly passed
+Source-located optimization inspection through the launcher passed
+Opt-in initialization-store proof and edited counterexample passed
+Edited prediction and incorrect array shape passed
+Running mean, typed graph and experimental code generation passed
+Constant scale and conflicting branch passed
+Verified scalar calls, recursion and edited arguments passed
+Scalar magnitude, clipping, monotonic clock and edited input passed
+Void procedures, recursion and edited countdown passed
+Array graph line fit and edited prediction passed
+Discarded local and borrowed array references passed
+Disjoint and forwarded array reference examples passed
+Checked row-tail example and explicit AVX2 inspection passed
+-- Install configuration: "Release"
+-- Installing: /tmp/tmp.CLjxl18tti/stage/bin/axc
+-- Set non-toolchain portion of runtime path of "/tmp/tmp.CLjxl18tti/stage/bin/axc" to ""
+-- Installing: /tmp/tmp.CLjxl18tti/stage/bin/libaxiom_rt.a
+-- Installing: /tmp/tmp.CLjxl18tti/stage/share/axiom/examples/fit.ax
+-- Installing: /tmp/tmp.CLjxl18tti/stage/share/axiom/examples/fit.out
+-- Installing: /tmp/tmp.CLjxl18tti/stage/share/axiom/examples/matvec.ax
+-- Installing: /tmp/tmp.CLjxl18tti/stage/share/axiom/examples/matvec.out
+axc 0.1.0 (LLVM 18.1.8)
+Relocated installation and native execution passed
+PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, source-located remarks, loopback server
+('direct',) umask=022 previous=700 fresh=755 replacement=700 PASS
+('direct',) umask=022 previous=600 fresh=755 replacement=700 PASS
+('direct',) umask=022 previous=750 fresh=755 replacement=750 PASS
+('direct',) umask=022 previous=640 fresh=755 replacement=740 PASS
+('direct',) umask=022 previous=755 fresh=755 replacement=755 PASS
+('direct',) umask=022 previous=711 fresh=755 replacement=711 PASS
+('direct',) umask=077 previous=700 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=600 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=750 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=640 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=755 fresh=700 replacement=700 PASS
+('direct',) umask=077 previous=711 fresh=700 replacement=700 PASS
+('--via-ir',) umask=022 previous=700 fresh=755 replacement=700 PASS
+('--via-ir',) umask=022 previous=600 fresh=755 replacement=700 PASS
+('--via-ir',) umask=022 previous=750 fresh=755 replacement=750 PASS
+('--via-ir',) umask=022 previous=640 fresh=755 replacement=740 PASS
+('--via-ir',) umask=022 previous=755 fresh=755 replacement=755 PASS
+('--via-ir',) umask=022 previous=711 fresh=755 replacement=711 PASS
+('--via-ir',) umask=077 previous=700 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=600 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=750 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=640 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=755 fresh=700 replacement=700 PASS
+('--via-ir',) umask=077 previous=711 fresh=700 replacement=700 PASS
+Native executable mode, umask, graph/direct routes and replacement PASS
+Documented private executable mode: 700
+Documented numerical result: 30

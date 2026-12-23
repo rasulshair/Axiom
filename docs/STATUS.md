@@ -1737,3 +1737,39 @@ Next: fix the observed native executable replacement mode broadening;
 retain the linker's owner-executable mode while preventing new group/other
 permissions on a pre-existing regular file. Then verify the reduced regression,
 full compiler matrix, baseline equivalence and the documented workflow.
+
+
+## December 23 — Native executable permission preservation
+
+The [stencil study](https://github.com/rasulshair/Axiom/commit/6a01cf70270391ef2e68cf4abd27fa905490b9b1)
+was published to development at `6a01cf7`; [PR #16](https://github.com/rasulshair/Axiom/pull/16)
+tracks integration. [BUG-012](BUGS.md) reproduces a regular executable
+with private mode 0700 becoming 0755 after recompilation with umask 022.
+The native linker stages its successful output as before, but removes
+any group/other mode bits absent from the previous regular destination
+before renaming. Linker-selected owner access, stronger umask restrictions,
+new outputs, symlink replacement and failure isolation remain intact.
+
+The [regression](../tests/native_mode.py) runs the actual resulting program
+in 24 replacement cases across two umasks and both compiler routes,
+plus four symlink controls. [Raw baseline and candidate observations](../metrics/verification/native-mode-regression.json)
+retain the reproduced failure. Six [paired executable and complete output
+hashes](../metrics/verification/native-mode-binary-replay.json) match the
+verified prior development compiler. The existing native-link failure
+regression passed. The [clean test-disabled quickstart](../metrics/verification/native-mode-quickstart.log)
+also verifies the documented private executable workflow (mode 700, dot
+product 30), relocated installation, and local viewer. No independent
+user feedback is available.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+[coverage build](../metrics/coverage-tests.log) passed 146/146 entries.
+Coverage is 96.27% of source lines and 91.39% of branches. ASan/UBSan passed
+with local leak detection disabled; formatting and static analysis passed.
+No new performance claims or fuzz executions. The accepted comparison
+compiler and opt-in policy remain unchanged.
+
+Next: add and verify exact binary64 decimal rounding, integer conversion
+boundaries, signed zero across joins/loops, and unordered/infinite operations
+across all optimization levels, comparing direct and experimental paths
+against the accepted compiler. The initial independent oracle probe passed;
+integrate a durable regression and archive only after full verification.
