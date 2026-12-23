@@ -103,13 +103,16 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |[execute-20261217T105050Z](fuzz-execute-20261217T105050Z.json)|[gzip](fuzz-execute-20261217T105050Z.log.gz)|601.1|598.6|206,577|770|0|
 |[flow-20261216T115912Z](fuzz-flow-20261216T115912Z.json)|[gzip](fuzz-flow-20261216T115912Z.log.gz)|601.1|599.2|169,667|467|0|
 |[frontend-20261216](fuzz-frontend-20261216.json)|[gzip](fuzz-frontend-20261216.log.gz)|601.1|598.1|2,694,625|1453|0|
+|[frontend-20261223T111950Z](fuzz-frontend-20261223T111950Z.json)|[gzip](fuzz-frontend-20261223T111950Z.log.gz)|181.1|180.9|1,381,333|1204|0|
 |[logic-20261216T111813Z](fuzz-logic-20261216T111813Z.json)|[gzip](fuzz-logic-20261216T111813Z.log.gz)|601.1|598.7|831,947|320|0|
 
-19,572,144 executions in approximately 2.021 CPU-hours. Source inputs accounted for 17,835,156 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106, and [initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for 47,567. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
+20,953,477 executions in approximately 2.072 CPU-hours. Source inputs accounted for 19,216,489 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106, and [initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for 47,567. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
 The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. The [replay log](verification/array-corpus-replay.log.gz) records 814 executions with the current graph frontend and sanitizer-instrumented interpreter. Those replay executions are deliberately excluded from the campaign total. [Replay provenance](verification/array-corpus-replay.json).
 
 The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) contains 120 files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) completed 121 executions, excluded from the campaign total. [Replay provenance](verification/array-rse-corpus-replay.json).
+
+The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.json) completed 1,381,333 executions with six additional seeds for decimal rounding, integer conversion, signed zeros, unordered values and malformed/extreme exponents. The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains 1204 files; the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed 1205 executions, excluded from the campaign total. No sanitizer failure was reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. [Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).
 
 
 The [defect register](../docs/BUGS.md) contains 12 confirmed compiler defect(s) and 12 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
@@ -132,7 +135,7 @@ The native permission regression reproduces a private 0700 executable being repl
 
 ## Code inventory
 
-4,031 C++ code lines across src/ and include/. Tests have 8473 lines recognized by tokei and 632 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 92 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,031 C++ code lines across src/ and include/. Tests have 8543 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 92 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -140,7 +143,7 @@ The native permission regression reproduces a private 0700 executable being repl
 |include|241|
 |playground|623|
 |runtime|200|
-|scripts|5413|
+|scripts|5573|
 |src/ast|36|
 |src/backend|338|
 |src/diag|21|
@@ -151,7 +154,7 @@ The native permission regression reproduces a private 0700 executable being repl
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|8473|
+|tests|8543|
 
 ## Compilation
 

@@ -31,6 +31,7 @@ from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
 from native_mode_evidence import validate as validate_native_mode
 from float_edges_evidence import validate as validate_float_edges
+from frontend_boundary_evidence import validate as validate_frontend_boundary
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
 from artifact_output_evidence import (validate as validate_named_artifacts,
@@ -360,6 +361,15 @@ def report():
 
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
+    front_replay = read('verification/frontend-boundary-corpus-replay.json')
+    front_campaign = front_replay['campaign']
+    require(front_campaign.startswith('frontend-') and front_campaign in fuzz,
+            'missing boundary frontend campaign')
+    front_count, front_files, front_runs = validate_frontend_boundary(
+        fuzz[front_campaign], front_replay,
+        gzip.decompress((METRICS / f'fuzz-{front_campaign}.log.gz').read_bytes()),
+        (METRICS / 'verification/frontend-boundary-corpus.tar.gz').read_bytes(),
+        gzip.decompress((METRICS / 'verification/frontend-boundary-corpus-replay.log.gz').read_bytes()), ROOT)
     rows = validate_trials()
     inv = inventory()
     cpu = sum(t['cpu_seconds'] for t in fuzz.values()) / 3600
@@ -492,6 +502,14 @@ def report():
               f'contains {rse_files} files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) '
               f'completed {rse_replays} executions, excluded from the campaign total. '
               '[Replay provenance](verification/array-rse-corpus-replay.json).', '',
+              f'The focused [float boundary frontend campaign](fuzz-{front_campaign}.json) '
+              f'completed {front_count:,} executions with six additional seeds for decimal rounding, '
+              'integer conversion, signed zeros, unordered values and malformed/extreme exponents. '
+              f'The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains {front_files} files; '
+              f'the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed '
+              f'{front_runs} executions, excluded from the campaign total. No sanitizer failure was '
+              'reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. '
+              '[Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).', '',
 
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
               f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "

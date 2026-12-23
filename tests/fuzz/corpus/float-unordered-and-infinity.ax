@@ -1,0 +1,21 @@
+fn main()->i64 {
+    let n=sqrt(-1.0);
+    let inf=1.0/0.0;
+    print(n==n);
+    print(n!=n);
+    print(n<0.0);
+    print(n<=0.0);
+    print(n>0.0);
+    print(n>=0.0);
+    print(0.0<n);
+    print(0.0>=n);
+    let q=0.0*n;
+    print(q!=q);
+    let r=inf-inf;
+    print(r!=r);
+    print(min(n,2.0)==2.0);
+    print(max(2.0,n)==2.0);
+    let m=min(n,n);
+    print(m!=m);
+    return 0;
+}

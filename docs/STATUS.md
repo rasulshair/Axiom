@@ -1801,3 +1801,40 @@ change. No new timing claims or external user feedback.
 Next: replay the newly added numerical boundary inputs under sanitizer
 fuzzing with a focused frontend corpus, covering extreme exponents,
 subnormals and malformed tokens; record the actual campaign and findings.
+
+## December 23 — Focused floating-point frontend fuzz
+
+PR #16 merged at [2c5b6c4](https://github.com/rasulshair/Axiom/commit/2c5b6c42d613a0aeccc84bec5dd092cfdbfc5ea9)
+after both exact-head workflows passed. The complete binary64 regression
+was published at [5fde18b](https://github.com/rasulshair/Axiom/commit/5fde18b3dd18f3db163963c0b032c83b144194d2);
+[PR #17](https://github.com/rasulshair/Axiom/pull/17) tracks it.
+The [frontend campaign](../metrics/fuzz-frontend-20261223T111950Z.json)
+ran the verified historical d30830c frontend instrumented with ASan/UBSan
+for 181.108 elapsed seconds, completing 1,381,333 executions. Six focused
+seeds cover decimal boundaries, conversion ties, signed zero, nonfinite
+operations, extreme and malformed exponents. All 28 preflight source/build
+hashes matched the exact verified historical Git revision. No crash or
+sanitizer finding was reported; local leak detection was disabled and an
+external symbolizer warning limits stack traces. The [replay](../metrics/verification/frontend-boundary-corpus-replay.json)
+completed 1,205 executions over the 1,204 [saved inputs](../metrics/verification/frontend-boundary-corpus.tar.gz)
+with the same binary; these repeat executions are excluded from totals.
+The [evidence tests](../tests/frontend_boundary_checks.py) exercise real
+records and reject invalid sanitizer configuration, provenance, seed bytes,
+counts, mixed logs and replay duplication. The production compiler and
+language contract are unchanged. No new timing claim or user feedback.
+
+All five [local build configurations](../metrics/verification/matrix.json)
+and [coverage](../metrics/coverage-tests.log) passed 147/147 entries;
+coverage remained 96.27% of source lines and 91.39% of branches.
+The separate local ASan/UBSan build passed with leak detection disabled;
+formatting and static analysis passed. The focused archive checks passed
+11/11, and the campaign accounting CTest passed 26 checks. The [results
+report](../metrics/RESULTS.md#fuzz-campaigns) separates the new campaign
+from its replays. The distinct source test count is unchanged; evidence
+validator reruns are not numerical test cases. The extended coverage and
+benchmark thresholds are satisfied by the measured scope, while distinct
+test and cumulative fuzz targets remain open. No new release claim.
+
+Next: fix a reproducible user workflow failure when an output directory or
+TMPDIR includes a literal percent sign. Preserve exclusive temporary-file
+creation, file permissions, cleanup, and byte-identical generated outputs.

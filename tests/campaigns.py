@@ -151,5 +151,8 @@ class Campaigns(unittest.TestCase):
             fuzz_campaigns(self.folder)
 
 
+from frontend_boundary_checks import FrontendBoundaryEvidence
+
+
 if __name__ == '__main__':
     unittest.main()

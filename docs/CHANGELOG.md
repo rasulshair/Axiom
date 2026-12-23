@@ -2,6 +2,10 @@
 
 ## Unreleased · December 23, 2026
 
+- Archive and verify a focused frontend sanitizer fuzz campaign on binary64
+  boundary and malformed-exponent seeds, including same-binary corpus replay
+  excluded from cumulative totals.
+
 - Verify decimal-to-binary64 and integer conversion boundaries, signed-zero
   joins and nonfinite math across four optimization levels and six routes.
 

@@ -905,3 +905,39 @@ routes. The [saved archive](../metrics/verification/float-edges.json)
 includes distinct source hashes and exact outcomes; report replay checks
 that the complete live release observations also match. Repeated routes
 and optimization levels are not counted as separate source identities.
+
+## Focused floating-point frontend fuzzing
+
+The additional seeds exercise the same boundary sources as the native
+oracle plus out-of-range and malformed exponents. The recorded campaign
+used the exact historical compiler revision `d30830c`, not a future
+compiler or a native execution oracle. Recreate its input setup in a
+separate worktree (set `scratch` to an absolute directory outside the
+repository):
+
+```sh
+git worktree add --detach "$scratch/frontend-reference" d30830cffd4601ab8cc975a77f221c6b9e588b86
+cp tests/fuzz/corpus/float-*.ax "$scratch/frontend-reference/tests/fuzz/corpus/"
+cp scripts/frontend_boundary_evidence.py "$scratch/frontend-reference/scripts/"
+cd "$scratch/frontend-reference"
+cmake --preset fuzz -DBUILD_TESTING=OFF
+cmake --build --preset fuzz --target fuzz_frontend
+python3 scripts/frontend_boundary_evidence.py --capture "$scratch/frontend-preflight.json"
+ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 scripts/fuzz.sh frontend 180
+# Replace the placeholder with the actual printed campaign JSON filename.
+python3 scripts/frontend_boundary_evidence.py \
+  metrics/fuzz-frontend-REPLACE_WITH_TIMESTAMP.json "$scratch/frontend-preflight.json" \
+  "$scratch/frontend-boundary"
+```
+
+The preflight captures source/build hashes, exact seed bytes, toolchain
+and instrumented binary digest before the campaign. The replay uses the
+same binary and checks the source and seed digests before collecting the
+entire resulting corpus. The [original campaign](../metrics/fuzz-frontend-20261223T111950Z.json),
+[raw log](../metrics/fuzz-frontend-20261223T111950Z.log.gz),
+[replay provenance](../metrics/verification/frontend-boundary-corpus-replay.json)
+and [archive](../metrics/verification/frontend-boundary-corpus.tar.gz) are
+separate from the native numerical checks. New runs have different
+seeds, duration and execution counts. The original local environment
+disabled leak detection; this is not proof of leak absence. Replaying
+the saved corpus does not increase cumulative campaign totals.
