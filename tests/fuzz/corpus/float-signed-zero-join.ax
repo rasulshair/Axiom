@@ -1,0 +1,17 @@
+fn choose(b:bool)->f64 {
+    let mut z=0.0;
+    if b {z=-0.0;} else {z=0.0;}
+    return z;
+}
+fn main()->i64 {
+    print(1.0/choose(true)<0.0);
+    print(1.0/choose(false)>0.0);
+    let mut x=-0.0;
+    for i in 0..3 {
+        print(1.0/x<0.0);
+        x=-x;
+    }
+    print(1.0/(0.0 * -1.0)<0.0);
+    print(1.0/abs(-0.0)>0.0);
+    return 0;
+}

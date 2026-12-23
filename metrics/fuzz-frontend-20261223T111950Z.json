@@ -1,0 +1,21 @@
+{
+  "command": [
+    "build/fuzz/fuzz_frontend",
+    "build/corpus-frontend-20261223T111950Z",
+    "tests/fuzz/corpus",
+    "-max_total_time=180",
+    "-max_len=4096",
+    "-timeout=10",
+    "-print_final_stats=1",
+    "-artifact_prefix=tests/fuzz/corpus/regress/"
+  ],
+  "seed": 1066739229,
+  "ubsan": "halt_on_error=1:print_stacktrace=1",
+  "returncode": 0,
+  "seconds": 181.1081203499998,
+  "cpu_seconds": 180.861631,
+  "executions": 1381333,
+  "corpus_files": 1204,
+  "asan": "detect_leaks=0:halt_on_error=1",
+  "crash_artifacts": []
+}

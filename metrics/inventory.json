@@ -4,9 +4,9 @@
     "include": 241,
     "playground": 623,
     "runtime": 200,
-    "scripts": 5413,
+    "scripts": 5734,
     "src/ast": 36,
-    "src/backend": 338,
+    "src/backend": 363,
     "src/diag": 21,
     "src/driver": 281,
     "src/ir": 1508,
@@ -15,14 +15,14 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 8473
+    "tests": 8855
   },
   "axiom_lines": {
-    "tests": 632,
+    "tests": 694,
     "bench": 120,
     "examples": 141
   },
-  "source": 4031,
+  "source": 4056,
   "ast": [
     "Block",
     "Let",
@@ -63,6 +63,7 @@
     "array lifetime differs across incoming edges",
     "array used outside its lifetime",
     "cannot assign an entire array",
+    "cannot close temporary executable: ",
     "cannot create temporary executable: ",
     "cannot find C linker driver",
     "cannot initialize target",

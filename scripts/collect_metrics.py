@@ -30,7 +30,10 @@ from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from playground_clean_evidence import validate as validate_clean_playground
 from native_mode_evidence import validate as validate_native_mode
+from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
+from heap_boundaries_evidence import validate as validate_heap_boundaries
+from frontend_boundary_evidence import validate as validate_frontend_boundary
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
 from artifact_output_evidence import (validate as validate_named_artifacts,
@@ -320,12 +323,18 @@ def report():
     require(dump_output['baseline_sha256'] == object_stream['candidate_sha256'],
             'inspection baseline does not match verified object stream compiler')
 
+    literal_path_failures, literal_path_cases = validate_literal_path(
+        read('verification/literal-path-regression.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_mode_record = read('verification/native-mode-regression.json')
     native_mode_cases = validate_native_mode(native_mode_record,
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_mode_binary = read('verification/native-mode-binary-replay.json')
     validate_native_link_binary(native_mode_binary, native_mode_record, ROOT)
 
+    heap_cases, heap_native, heap_audits = validate_heap_boundaries(
+        read('verification/heap-boundaries.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     float_edge_cases, float_edge_rows = validate_float_edges(read('verification/float-edges.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
 
@@ -360,6 +369,15 @@ def report():
 
     bugs = defect_counts()
     fuzz = fuzz_campaigns()
+    front_replay = read('verification/frontend-boundary-corpus-replay.json')
+    front_campaign = front_replay['campaign']
+    require(front_campaign.startswith('frontend-') and front_campaign in fuzz,
+            'missing boundary frontend campaign')
+    front_count, front_files, front_runs = validate_frontend_boundary(
+        fuzz[front_campaign], front_replay,
+        gzip.decompress((METRICS / f'fuzz-{front_campaign}.log.gz').read_bytes()),
+        (METRICS / 'verification/frontend-boundary-corpus.tar.gz').read_bytes(),
+        gzip.decompress((METRICS / 'verification/frontend-boundary-corpus-replay.log.gz').read_bytes()), ROOT)
     rows = validate_trials()
     inv = inventory()
     cpu = sum(t['cpu_seconds'] for t in fuzz.values()) / 3600
@@ -492,6 +510,14 @@ def report():
               f'contains {rse_files} files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) '
               f'completed {rse_replays} executions, excluded from the campaign total. '
               '[Replay provenance](verification/array-rse-corpus-replay.json).', '',
+              f'The focused [float boundary frontend campaign](fuzz-{front_campaign}.json) '
+              f'completed {front_count:,} executions with six additional seeds for decimal rounding, '
+              'integer conversion, signed zeros, unordered values and malformed/extreme exponents. '
+              f'The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains {front_files} files; '
+              f'the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed '
+              f'{front_runs} executions, excluded from the campaign total. No sanitizer failure was '
+              'reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. '
+              '[Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).', '',
 
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
               f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
@@ -535,11 +561,26 @@ def report():
               '[Regression data](verification/native-mode-regression.json) '
               '· [Artifact replay](verification/native-mode-binary-replay.json) '
               '· [Test](../tests/native_mode.py).', '',
+              f'The literal temporary-path regression recorded {literal_path_failures} baseline failures '
+              f'and {literal_path_cases} successful candidate cases across direct/graph routes, native, '
+              'LLVM, assembly and object output. The percent-bearing directory or TMPDIR remains literal. '
+              'All ordinary-path artifact hashes match across the two compiler builds; the candidate '
+              'preserves private access, cleanup and native output. '
+              '[Raw observations](verification/literal-path-regression.json) '
+              '· [Test](../tests/literal_temp_paths.py).', '',
               f'{float_edge_cases} distinct floating boundary programs passed {float_edge_rows} exact native comparisons '
               'with the accepted compiler and six current routes at O0/O1/O2/O3. '
               'The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, '
               'and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. '
               '[Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).', '',
+              f'{heap_cases} distinct storage/ownership programs passed {heap_native} complete native '
+              f'comparisons and {heap_audits} separately linked allocation-audit comparisons '
+              'against the accepted reference and current direct/graph routes at O0/O3. '
+              'Rank-one and rank-two storage thresholds, zeroing, recursion, forwarded aliases, '
+              'early returns and zero-trip loops retain exact outputs. A GNU-link wrapper around '
+              'the real runtime requires exact allocation sizes and LIFO lifetimes; repeat routes '
+              'and audits do not multiply the source count. '
+              '[Raw observations](verification/heap-boundaries.json) · [Test](../tests/heap_boundaries.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

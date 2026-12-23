@@ -905,3 +905,88 @@ routes. The [saved archive](../metrics/verification/float-edges.json)
 includes distinct source hashes and exact outcomes; report replay checks
 that the complete live release observations also match. Repeated routes
 and optimization levels are not counted as separate source identities.
+
+## Focused floating-point frontend fuzzing
+
+The additional seeds exercise the same boundary sources as the native
+oracle plus out-of-range and malformed exponents. The recorded campaign
+used the exact historical compiler revision `d30830c`, not a future
+compiler or a native execution oracle. Recreate its input setup in a
+separate worktree (set `scratch` to an absolute directory outside the
+repository):
+
+```sh
+git worktree add --detach "$scratch/frontend-reference" d30830cffd4601ab8cc975a77f221c6b9e588b86
+cp tests/fuzz/corpus/float-*.ax "$scratch/frontend-reference/tests/fuzz/corpus/"
+cp scripts/frontend_boundary_evidence.py "$scratch/frontend-reference/scripts/"
+cd "$scratch/frontend-reference"
+cmake --preset fuzz -DBUILD_TESTING=OFF
+cmake --build --preset fuzz --target fuzz_frontend
+python3 scripts/frontend_boundary_evidence.py --capture "$scratch/frontend-preflight.json"
+ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 scripts/fuzz.sh frontend 180
+# Replace the placeholder with the actual printed campaign JSON filename.
+python3 scripts/frontend_boundary_evidence.py \
+  metrics/fuzz-frontend-REPLACE_WITH_TIMESTAMP.json "$scratch/frontend-preflight.json" \
+  "$scratch/frontend-boundary"
+```
+
+The preflight captures source/build hashes, exact seed bytes, toolchain
+and instrumented binary digest before the campaign. The replay uses the
+same binary and checks the source and seed digests before collecting the
+entire resulting corpus. The [original campaign](../metrics/fuzz-frontend-20261223T111950Z.json),
+[raw log](../metrics/fuzz-frontend-20261223T111950Z.log.gz),
+[replay provenance](../metrics/verification/frontend-boundary-corpus-replay.json)
+and [archive](../metrics/verification/frontend-boundary-corpus.tar.gz) are
+separate from the native numerical checks. New runs have different
+seeds, duration and execution counts. The original local environment
+disabled leak detection; this is not proof of leak absence. Replaying
+the saved corpus does not increase cumulative campaign totals.
+
+## Literal temporary and output paths
+
+Output directories and the native scratch directory may contain percent
+signs, spaces and shell metacharacters. The compiler uses exclusive
+temporary files with generated basenames and joins them to literal paths,
+rather than expanding a template across the whole directory. For example:
+
+```sh
+mkdir -p 'results 100%' 'scratch 100%'
+TMPDIR="$PWD/scratch 100%" build/release/axc examples/dot.ax -o 'results 100%/dot'
+'results 100%/dot'  # prints 30
+```
+
+The [regression](../tests/literal_temp_paths.py) checks named output
+and scratch paths independently, both routes and all four output modes,
+cleanup, prior private access and byte-for-byte equality with a normal
+path. Reproduce the archived red/green evidence with a separately built
+`5fde18b` compiler and a candidate:
+
+```sh
+python3 scripts/literal_path_evidence.py "$scratch/reference/build/release/axc" \
+  build/release/axc "$scratch/literal-path-regression.json"
+```
+
+The named file's normal replacement and umask rules are unchanged.
+
+## Array storage and recursive lifetime boundary tests
+
+The threshold is measured in elements: fixed arrays through 8,192
+64-bit elements use local stack storage; larger arrays use the existing
+heap runtime. Borrowed parameters do not acquire ownership. The test
+checks both rank-one and rank-two arrays, repeated zeroing, recursive
+owned and borrowed aliases, nested early returns and zero-trip loops.
+With a separate accepted reference build, reproduce the oracle:
+
+```sh
+python3 tests/heap_boundaries.py build/release/axc \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/heap-boundaries.jsonl"
+```
+
+The [native observations](../metrics/verification/heap-boundaries.json)
+include 72 full executable outcomes plus 48 separately linked runs
+using test-only GNU linker wrappers around the real allocation runtime.
+The observer compares actual requested element counts, LIFO frees and
+empty ownership stacks at exit. It is not a general leak detector or
+proof about arbitrary programs. Without `--reference`, CTest checks the
+current direct and experimental routes at O0/O3. The six distinct inputs
+are counted once each, not once per route, level or observation.

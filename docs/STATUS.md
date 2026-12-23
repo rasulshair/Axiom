@@ -1801,3 +1801,118 @@ change. No new timing claims or external user feedback.
 Next: replay the newly added numerical boundary inputs under sanitizer
 fuzzing with a focused frontend corpus, covering extreme exponents,
 subnormals and malformed tokens; record the actual campaign and findings.
+
+## December 23 — Focused floating-point frontend fuzz
+
+PR #16 merged at [2c5b6c4](https://github.com/rasulshair/Axiom/commit/2c5b6c42d613a0aeccc84bec5dd092cfdbfc5ea9)
+after both exact-head workflows passed. The complete binary64 regression
+was published at [5fde18b](https://github.com/rasulshair/Axiom/commit/5fde18b3dd18f3db163963c0b032c83b144194d2);
+[PR #17](https://github.com/rasulshair/Axiom/pull/17) tracks it.
+The [frontend campaign](../metrics/fuzz-frontend-20261223T111950Z.json)
+ran the verified historical d30830c frontend instrumented with ASan/UBSan
+for 181.108 elapsed seconds, completing 1,381,333 executions. Six focused
+seeds cover decimal boundaries, conversion ties, signed zero, nonfinite
+operations, extreme and malformed exponents. All 28 preflight source/build
+hashes matched the exact verified historical Git revision. No crash or
+sanitizer finding was reported; local leak detection was disabled and an
+external symbolizer warning limits stack traces. The [replay](../metrics/verification/frontend-boundary-corpus-replay.json)
+completed 1,205 executions over the 1,204 [saved inputs](../metrics/verification/frontend-boundary-corpus.tar.gz)
+with the same binary; these repeat executions are excluded from totals.
+The [evidence tests](../tests/frontend_boundary_checks.py) exercise real
+records and reject invalid sanitizer configuration, provenance, seed bytes,
+counts, mixed logs and replay duplication. The production compiler and
+language contract are unchanged. No new timing claim or user feedback.
+
+All five [local build configurations](../metrics/verification/matrix.json)
+and [coverage](../metrics/coverage-tests.log) passed 147/147 entries;
+coverage remained 96.27% of source lines and 91.39% of branches.
+The separate local ASan/UBSan build passed with leak detection disabled;
+formatting and static analysis passed. The focused archive checks passed
+11/11, and the campaign accounting CTest passed 26 checks. The [results
+report](../metrics/RESULTS.md#fuzz-campaigns) separates the new campaign
+from its replays. The distinct source test count is unchanged; evidence
+validator reruns are not numerical test cases. The extended coverage and
+benchmark thresholds are satisfied by the measured scope, while distinct
+test and cumulative fuzz targets remain open. No new release claim.
+
+Next: fix a reproducible user workflow failure when an output directory or
+TMPDIR includes a literal percent sign. Preserve exclusive temporary-file
+creation, file permissions, cleanup, and byte-identical generated outputs.
+
+## December 23 — Literal temporary directory and output paths
+
+The focused fuzz campaign was published at [6f21c29](https://github.com/rasulshair/Axiom/commit/6f21c29983954c6460e0dffd974e4713d8f90e8a);
+[PR #18](https://github.com/rasulshair/Axiom/pull/18) tracks integration.
+PR #17 merged after its exact head passed all eight checks at
+[7a471ed](https://github.com/rasulshair/Axiom/commit/7a471edeb7f5ddf15adf188e93fae388e7a85093).
+[BUG-013](BUGS.md) reproduces failures when either the named output
+directory or the native TMPDIR contains percent signs. LLVM's unique
+filename model substituted literal parent path characters. Generate the
+random basename separately, use exclusive creation with the original
+mode and bounded collision retries, then preserve cleanup and atomic
+publication. Write the transient native object through the held private
+descriptor. Language semantics and optional optimization policy remain
+unchanged.
+
+The [regression](../tests/literal_temp_paths.py) recorded 18 genuine
+baseline failures and 14 controls. All 32 candidate observations passed,
+separating output-only, TMPDIR-only, combined and ordinary metacharacter
+paths across two compiler routes and four output modes. Every candidate
+artifact matched its ordinary-path reference and all archived baseline
+and candidate reference hashes matched. Private access and cleanup were
+preserved; native runs printed 42. The integrated compiler reproduced
+the isolated candidate's complete observations. See the
+[raw record](../metrics/verification/literal-path-regression.json).
+The [fresh test-disabled workflow](../metrics/verification/literal-path-quickstart.log)
+passed editable examples, viewer, relocated install and the documented
+percent-directory dot product (30, no remaining scratch files). An
+additional install test initially received a relative build path; since
+that test changes its working directory it failed to find the build.
+Rerunning with the absolute build path passed, as did the quickstart's
+original relocation check. No independent user feedback.
+
+All five [local build configurations](../metrics/verification/matrix.json)
+and [coverage](../metrics/coverage-tests.log) passed 148/148 entries,
+including the new literal path CTest. Source line coverage was 96.18%,
+branch coverage 91.31%; local ASan/UBSan passed with leak detection disabled.
+Formatting/static analysis and seven [archive checks](../metrics/verification/literal-path-evidence-tests.log)
+passed. No new timing or fuzz claim; no new unique numerical source
+identity counted for repeating one input over path combinations.
+
+Next: verify stack/heap storage boundaries, zero initialization,
+recursive ownership, forwarded aliasing and nested early-return cleanup
+using exact numerical outputs and a test-only native allocation observer
+against the accepted compiler and both current lowering implementations.
+
+## December 23 — Verify array storage thresholds and recursive lifetimes
+
+The literal-path fix was published at
+[97ef9a9](https://github.com/rasulshair/Axiom/commit/97ef9a98792ec69adce7ffff9b31fb72ab2109a2),
+with [PR #18](https://github.com/rasulshair/Axiom/pull/18) tracking integration.
+Six distinct numerical inputs exercise the 64 KiB threshold, repeated
+zeroing, rank-two borrowing, recursive allocations and forwarded aliases,
+nested early returns and zero-trip loops. The independent expected
+answers and ownership traces match 72 actual native executions and 48
+separately linked runtime allocation audits across the accepted compiler
+and five current routes at O0/O3. The audit wraps real allocation and
+free calls, verifies sizes and LIFO cleanup, and requires no live
+allocations at exit. See the [runner](../tests/heap_boundaries.py),
+[observer](../tests/heap_boundary_audit.c) and
+[raw evidence](../metrics/verification/heap-boundaries.json). These are
+specific bounded cases, not a general memory safety proof. No compiler
+or language semantics change, performance measurement or new fuzz claim.
+The [fresh test-disabled workflow](../metrics/verification/heap-boundary-quickstart.log)
+ran the examples, local viewer, relocated installation and the storage
+checks; no independent user feedback has been observed.
+
+All five [local build configurations](../metrics/verification/matrix.json)
+and [coverage](../metrics/coverage-tests.log) passed 149/149 entries;
+96.18% source line coverage and 91.31% branch coverage were unchanged.
+ASan/UBSan passed with local leak detection disabled. Formatting/static
+analysis and six [archive checks](../metrics/verification/heap-boundary-evidence-tests.log)
+passed. Distinct test and cumulative fuzz targets remain open; retain
+baseline and opt-in policy. No new release claim.
+
+Next: add an editable, stable population-variance example, check exact
+large-offset cases against an independent oracle and C++ reference, and
+verify the documented clean and relocated installed workflows.

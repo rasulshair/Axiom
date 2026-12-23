@@ -2,6 +2,18 @@
 
 ## Unreleased · December 23, 2026
 
+- Verify 64 KiB storage thresholds, zero initialization, recursive and
+  forwarded array ownership, nested early returns, and zero-trip loops
+  against exact native output and independent allocation event traces.
+
+- Preserve literal percent signs in native temporary directories and output
+  paths for all named artifact modes; retain exclusive creation, cleanup
+  and existing permission constraints.
+
+- Archive and verify a focused frontend sanitizer fuzz campaign on binary64
+  boundary and malformed-exponent seeds, including same-binary corpus replay
+  excluded from cumulative totals.
+
 - Verify decimal-to-binary64 and integer conversion boundaries, signed-zero
   joins and nonfinite math across four optimization levels and six routes.
 

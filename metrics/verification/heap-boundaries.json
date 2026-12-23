@@ -1,0 +1,1211 @@
+{
+  "schema": 1,
+  "accepted": "d0daefdde1502682b19a494c4e697a227745a6b8",
+  "candidate": "97ef9a98792ec69adce7ffff9b31fb72ab2109a2",
+  "test_sha256": "5d04ab420545ac126bcee173895e174c8e16cc90b4ca94fcdfb4a8e1862a41ca",
+  "observer_sha256": "695c1d9b112302205858a80aaa8bda020087b45a1487a07c3f0cb953b952208e",
+  "reference_sha256": "8559f76c91984e585401f1ea33890514897ab3002215d2ee9b84eb20682c3c05",
+  "compiler_sha256": "d2130f63b0c3d93aacb47da2b76808779d3a4281edb09fb4aa1a2dc4fe6cf900",
+  "rows": [
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-one-threshold-loop",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "572f05621b1e4e0a7ee249f0999c64743e8064517132d49ecd478732bba7496d",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n11\n0\n0\n12\n0\n0\n13\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "alloc 8256 depth=1\nfree 8256 depth=1\n",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "alloc 8256 depth=1\nfree 8256 depth=1\n",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "alloc 8256 depth=1\nfree 8256 depth=1\n",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "alloc 8256 depth=1\nfree 8256 depth=1\n",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "alloc 8256 depth=1\nfree 8256 depth=1\n",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "alloc 8256 depth=1\nfree 8256 depth=1\n",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "alloc 8256 depth=1\nfree 8256 depth=1\n",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "rank-two-threshold-borrow",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "136f03ad33943a776c59dd3c67de926c7e1c69ec1a54b3f2a4c5edeab0922160",
+      "status": 0,
+      "stderr": "alloc 8256 depth=1\nfree 8256 depth=1\n",
+      "stdout": "0\n0\n5\n12\n0\n9\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nalloc 8193 depth=3\nalloc 8193 depth=4\nalloc 8193 depth=5\nfree 8193 depth=5\nfree 8193 depth=4\nfree 8193 depth=3\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nalloc 8193 depth=3\nalloc 8193 depth=4\nalloc 8193 depth=5\nfree 8193 depth=5\nfree 8193 depth=4\nfree 8193 depth=3\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nalloc 8193 depth=3\nalloc 8193 depth=4\nalloc 8193 depth=5\nfree 8193 depth=5\nfree 8193 depth=4\nfree 8193 depth=3\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nalloc 8193 depth=3\nalloc 8193 depth=4\nalloc 8193 depth=5\nfree 8193 depth=5\nfree 8193 depth=4\nfree 8193 depth=3\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nalloc 8193 depth=3\nalloc 8193 depth=4\nalloc 8193 depth=5\nfree 8193 depth=5\nfree 8193 depth=4\nfree 8193 depth=3\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nalloc 8193 depth=3\nalloc 8193 depth=4\nalloc 8193 depth=5\nfree 8193 depth=5\nfree 8193 depth=4\nfree 8193 depth=3\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nalloc 8193 depth=3\nalloc 8193 depth=4\nalloc 8193 depth=5\nfree 8193 depth=5\nfree 8193 depth=4\nfree 8193 depth=3\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "recursive-owned-and-borrowed",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "17c3955c34670904294e1d039bc1659f0de850fbb993e9da95d439c30ed1f596",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nalloc 8193 depth=3\nalloc 8193 depth=4\nalloc 8193 depth=5\nfree 8193 depth=5\nfree 8193 depth=4\nfree 8193 depth=3\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n0\n12\n13\n14\n49\n21\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "heap-forwarded-alias",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "5c2ac665e61598154dee48f57eebe9c88391a4ecb762bb67fa8d2a63bb97d670",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8193 depth=2\nfree 8193 depth=2\nfree 8193 depth=1\n",
+      "stdout": "4\n6\n6\n6\n6\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8194 depth=2\nalloc 8195 depth=3\nfree 8195 depth=3\nfree 8194 depth=2\nfree 8193 depth=1\nalloc 8193 depth=1\nalloc 8196 depth=2\nfree 8196 depth=2\nfree 8193 depth=1\n",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8194 depth=2\nalloc 8195 depth=3\nfree 8195 depth=3\nfree 8194 depth=2\nfree 8193 depth=1\nalloc 8193 depth=1\nalloc 8196 depth=2\nfree 8196 depth=2\nfree 8193 depth=1\n",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8194 depth=2\nalloc 8195 depth=3\nfree 8195 depth=3\nfree 8194 depth=2\nfree 8193 depth=1\nalloc 8193 depth=1\nalloc 8196 depth=2\nfree 8196 depth=2\nfree 8193 depth=1\n",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8194 depth=2\nalloc 8195 depth=3\nfree 8195 depth=3\nfree 8194 depth=2\nfree 8193 depth=1\nalloc 8193 depth=1\nalloc 8196 depth=2\nfree 8196 depth=2\nfree 8193 depth=1\n",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8194 depth=2\nalloc 8195 depth=3\nfree 8195 depth=3\nfree 8194 depth=2\nfree 8193 depth=1\nalloc 8193 depth=1\nalloc 8196 depth=2\nfree 8196 depth=2\nfree 8193 depth=1\n",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8194 depth=2\nalloc 8195 depth=3\nfree 8195 depth=3\nfree 8194 depth=2\nfree 8193 depth=1\nalloc 8193 depth=1\nalloc 8196 depth=2\nfree 8196 depth=2\nfree 8193 depth=1\n",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8194 depth=2\nalloc 8195 depth=3\nfree 8195 depth=3\nfree 8194 depth=2\nfree 8193 depth=1\nalloc 8193 depth=1\nalloc 8196 depth=2\nfree 8196 depth=2\nfree 8193 depth=1\n",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "nested-early-return",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "6ccc57c88916c0d370a8a87b9853ee28f15306eec4a7eadedfa85bddf134868b",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nalloc 8194 depth=2\nalloc 8195 depth=3\nfree 8195 depth=3\nfree 8194 depth=2\nfree 8193 depth=1\nalloc 8193 depth=1\nalloc 8196 depth=2\nfree 8196 depth=2\nfree 8193 depth=1\n",
+      "stdout": "6\n0\n11\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "allocation-audit",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "native",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "",
+      "stdout": "0\n0\n0\n3\n"
+    },
+    {
+      "case": "zero-trip-stack-and-heap",
+      "kind": "allocation-audit",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
+      "status": 0,
+      "stderr": "alloc 8193 depth=1\nfree 8193 depth=1\nalloc 8193 depth=1\nfree 8193 depth=1\n",
+      "stdout": "0\n0\n0\n3\n"
+    }
+  ]
+}

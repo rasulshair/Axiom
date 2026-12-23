@@ -1,6 +1,7 @@
 #include "axiom/backend.hpp"
 #include <chrono>
 #include <filesystem>
+#include <llvm/ADT/StringExtras.h>
 #include <llvm/ADT/StringMap.h>
 #include <llvm/IR/LegacyPassManager.h>
 #include <llvm/IR/Module.h>
@@ -8,6 +9,8 @@
 #include <llvm/MC/TargetRegistry.h>
 #include <llvm/Support/FileSystem.h>
 #include <llvm/Support/FileUtilities.h>
+#include <llvm/Support/Path.h>
+#include <llvm/Support/Process.h>
 #include <llvm/Support/Program.h>
 #include <llvm/Support/TargetSelect.h>
 #include <llvm/Target/TargetMachine.h>
@@ -17,6 +20,24 @@ namespace ax {
 namespace {
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
+// LLVM's unique-file model expands percent signs in the entire string,
+// including directory components. Randomize only a generated filename and
+// open it exclusively in the literal directory. The process umask still
+// applies to the requested mode, and a collision never overwrites a file.
+std::error_code createSibling(const fs::path &directory, llvm::StringRef prefix,
+                              llvm::StringRef suffix, unsigned mode, int &fd,
+                              llvm::SmallString<128> &path) {
+  for (unsigned attempt = 0; attempt < 64; ++attempt) {
+    auto name = prefix.str() + llvm::utohexstr(llvm::sys::Process::GetRandomNumber()) +
+                llvm::utohexstr(llvm::sys::Process::GetRandomNumber()) + suffix.str();
+    path = (directory / name).native();
+    auto ec = llvm::sys::fs::openFileForWrite(path, fd, llvm::sys::fs::CD_CreateNew,
+                                              llvm::sys::fs::OF_None, mode);
+    if (ec != std::errc::file_exists)
+      return ec;
+  }
+  return std::make_error_code(std::errc::file_exists);
+}
 bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d, bool parallel) {
   auto exe = llvm::sys::fs::getMainExecutable("axc", nullptr);
   fs::path runtime = fs::path(exe).parent_path() / "libaxiom_rt.a";
@@ -56,12 +77,17 @@ bool linkRuntime(llvm::StringRef object, const Options &o, Diagnostics &d, bool 
   // success (same filesystem). POSIX rename replaces a symlink as a path
   // rather than following it to an unrelated file.
   llvm::SmallString<128> linked;
-  const auto pattern = output.parent_path() / ".axiom-link-%%%%%%";
-  if (auto error = llvm::sys::fs::createUniqueFile(pattern.native(), linked)) {
+  int linkedFD = -1;
+  if (auto error =
+          createSibling(output.parent_path(), ".axiom-link-", "", 0666, linkedFD, linked)) {
     d.error({}, "cannot create temporary executable: " + error.message());
     return false;
   }
   llvm::FileRemover removeLinked(linked);
+  if (auto error = llvm::sys::Process::SafelyCloseFileDescriptor(linkedFD)) {
+    d.error({}, "cannot close temporary executable: " + error.message());
+    return false;
+  }
   llvm::SmallVector<llvm::StringRef, 10> args = {*compiler, object, runtime.native(),
                                                  "-lm",     "-o",   linked};
   if (parallel) {
@@ -182,14 +208,13 @@ bool writeArtifact(llvm::Module &m, llvm::TargetMachine &tm, const Options &o,
   // symlink or FIFO, and rename only after all writes and close succeed.
   llvm::SmallString<128> temporary;
   int fd = -1;
-  const auto pattern = output.parent_path() / ".axiom-artifact-%%%%%%";
   // Do not broaden the permissions of an existing private regular file.
   // The process umask may further restrict the replacement.
   const unsigned mode = !ec && fs::is_regular_file(status)
                             ? static_cast<unsigned>(status.permissions()) & 0777u
                             : 0666u;
-  if (auto error = llvm::sys::fs::createUniqueFile(pattern.native(), fd, temporary,
-                                                   llvm::sys::fs::OF_None, mode)) {
+  if (auto error = createSibling(output.parent_path(), ".axiom-artifact-", "", mode, fd,
+                                 temporary)) {
     d.error({}, "cannot open output: " + error.message());
     return false;
   }
@@ -268,13 +293,17 @@ bool compile(const Program &p, const Options &o, Diagnostics &d) {
     tick("emit");
     return ok;
   }
-  llvm::SmallString<128> tmp;
-  if (auto ec = llvm::sys::fs::createTemporaryFile("axiom", "o", tmp)) {
+  llvm::SmallString<128> tmp, tempDirectory;
+  llvm::sys::path::system_temp_directory(true, tempDirectory);
+  int fd = -1;
+  if (auto ec =
+          createSibling(fs::path(tempDirectory.c_str()), "axiom-", ".o", 0600, fd, tmp)) {
     d.error({}, "temporary object: " + ec.message());
     return false;
   }
   llvm::FileRemover remove(tmp);
-  if (!write(module, *machine, o, tmp, d))
+  llvm::raw_fd_ostream object(fd, true);
+  if (!writeContents(module, *machine, o, object, true, d))
     return false;
   tick("emit");
   bool ok = linkRuntime(tmp, o, d, module.getFunction("ax_team_create") != nullptr);
