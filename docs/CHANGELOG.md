@@ -2,6 +2,10 @@
 
 ## Unreleased · December 23, 2026
 
+- Verify 64 KiB storage thresholds, zero initialization, recursive and
+  forwarded array ownership, nested early returns, and zero-trip loops
+  against exact native output and independent allocation event traces.
+
 - Preserve literal percent signs in native temporary directories and output
   paths for all named artifact modes; retain exclusive creation, cleanup
   and existing permission constraints.

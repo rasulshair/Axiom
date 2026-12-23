@@ -1883,3 +1883,36 @@ Next: verify stack/heap storage boundaries, zero initialization,
 recursive ownership, forwarded aliasing and nested early-return cleanup
 using exact numerical outputs and a test-only native allocation observer
 against the accepted compiler and both current lowering implementations.
+
+## December 23 — Verify array storage thresholds and recursive lifetimes
+
+The literal-path fix was published at
+[97ef9a9](https://github.com/rasulshair/Axiom/commit/97ef9a98792ec69adce7ffff9b31fb72ab2109a2),
+with [PR #18](https://github.com/rasulshair/Axiom/pull/18) tracking integration.
+Six distinct numerical inputs exercise the 64 KiB threshold, repeated
+zeroing, rank-two borrowing, recursive allocations and forwarded aliases,
+nested early returns and zero-trip loops. The independent expected
+answers and ownership traces match 72 actual native executions and 48
+separately linked runtime allocation audits across the accepted compiler
+and five current routes at O0/O3. The audit wraps real allocation and
+free calls, verifies sizes and LIFO cleanup, and requires no live
+allocations at exit. See the [runner](../tests/heap_boundaries.py),
+[observer](../tests/heap_boundary_audit.c) and
+[raw evidence](../metrics/verification/heap-boundaries.json). These are
+specific bounded cases, not a general memory safety proof. No compiler
+or language semantics change, performance measurement or new fuzz claim.
+The [fresh test-disabled workflow](../metrics/verification/heap-boundary-quickstart.log)
+ran the examples, local viewer, relocated installation and the storage
+checks; no independent user feedback has been observed.
+
+All five [local build configurations](../metrics/verification/matrix.json)
+and [coverage](../metrics/coverage-tests.log) passed 149/149 entries;
+96.18% source line coverage and 91.31% branch coverage were unchanged.
+ASan/UBSan passed with local leak detection disabled. Formatting/static
+analysis and six [archive checks](../metrics/verification/heap-boundary-evidence-tests.log)
+passed. Distinct test and cumulative fuzz targets remain open; retain
+baseline and opt-in policy. No new release claim.
+
+Next: add an editable, stable population-variance example, check exact
+large-offset cases against an independent oracle and C++ reference, and
+verify the documented clean and relocated installed workflows.

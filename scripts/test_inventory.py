@@ -235,6 +235,14 @@ def _inventory(root):
     for name,src,answer in float_edge_cases():
         inv.axiom('float-edges',src,'metrics/verification/float-edges.json#'+name,
                   json.dumps((0,answer,''),separators=(',',':')))
+    from heap_boundaries_evidence import validate as validate_heap_boundaries
+    from heap_boundaries import cases as heap_cases
+    heap=json.loads((verification/'heap-boundaries.json').read_text())
+    count,_,_=validate_heap_boundaries(heap,detail,root)
+    need(count==len(list(heap_cases())) and 'heap_boundaries' in groups,'heap boundary identity inventory')
+    for name,src,answer in heap_cases():
+        inv.axiom('heap-boundary',src,'metrics/verification/heap-boundaries.json#'+name,
+                  json.dumps(answer,separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}

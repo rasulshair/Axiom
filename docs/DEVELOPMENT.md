@@ -967,3 +967,26 @@ python3 scripts/literal_path_evidence.py "$scratch/reference/build/release/axc" 
 ```
 
 The named file's normal replacement and umask rules are unchanged.
+
+## Array storage and recursive lifetime boundary tests
+
+The threshold is measured in elements: fixed arrays through 8,192
+64-bit elements use local stack storage; larger arrays use the existing
+heap runtime. Borrowed parameters do not acquire ownership. The test
+checks both rank-one and rank-two arrays, repeated zeroing, recursive
+owned and borrowed aliases, nested early returns and zero-trip loops.
+With a separate accepted reference build, reproduce the oracle:
+
+```sh
+python3 tests/heap_boundaries.py build/release/axc \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/heap-boundaries.jsonl"
+```
+
+The [native observations](../metrics/verification/heap-boundaries.json)
+include 72 full executable outcomes plus 48 separately linked runs
+using test-only GNU linker wrappers around the real allocation runtime.
+The observer compares actual requested element counts, LIFO frees and
+empty ownership stacks at exit. It is not a general leak detector or
+proof about arbitrary programs. Without `--reference`, CTest checks the
+current direct and experimental routes at O0/O3. The six distinct inputs
+are counted once each, not once per route, level or observation.

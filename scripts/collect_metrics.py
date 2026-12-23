@@ -32,6 +32,7 @@ from playground_clean_evidence import validate as validate_clean_playground
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
+from heap_boundaries_evidence import validate as validate_heap_boundaries
 from frontend_boundary_evidence import validate as validate_frontend_boundary
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
@@ -331,6 +332,9 @@ def report():
     native_mode_binary = read('verification/native-mode-binary-replay.json')
     validate_native_link_binary(native_mode_binary, native_mode_record, ROOT)
 
+    heap_cases, heap_native, heap_audits = validate_heap_boundaries(
+        read('verification/heap-boundaries.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     float_edge_cases, float_edge_rows = validate_float_edges(read('verification/float-edges.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
 
@@ -569,6 +573,14 @@ def report():
               'The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, '
               'and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. '
               '[Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).', '',
+              f'{heap_cases} distinct storage/ownership programs passed {heap_native} complete native '
+              f'comparisons and {heap_audits} separately linked allocation-audit comparisons '
+              'against the accepted reference and current direct/graph routes at O0/O3. '
+              'Rank-one and rank-two storage thresholds, zeroing, recursion, forwarded aliases, '
+              'early returns and zero-trip loops retain exact outputs. A GNU-link wrapper around '
+              'the real runtime requires exact allocation sizes and LIFO lifetimes; repeat routes '
+              'and audits do not multiply the source count. '
+              '[Raw observations](verification/heap-boundaries.json) · [Test](../tests/heap_boundaries.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "
