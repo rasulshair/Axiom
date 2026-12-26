@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 152 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 153 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 442 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 446 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -83,6 +83,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |negative|86|
 |parallel-generated|56|
 |procedure|4|
+|right-expression|4|
 |row-blocks|10|
 |scalar|7|
 |simd|9|
@@ -146,7 +147,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 9205 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 9279 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -154,7 +155,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|628|
 |runtime|200|
-|scripts|5931|
+|scripts|5960|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -165,7 +166,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|9205|
+|tests|9279|
 
 ## Compilation
 

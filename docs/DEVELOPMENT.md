@@ -177,6 +177,19 @@ the identity inventory once each, not once per route, level or rerun.
 Run `python3 tests/long_expression_evidence_checks.py` to exercise rejection
 of damaged copies without changing the archived measurement.
 
+### Grouped right operands and observable behavior
+
+`ctest --test-dir build/release -R '^right_expressions$' --output-on-failure`
+checks a long grouped expression on the right of subtraction and Boolean
+operators. Four generated sources distinguish exact evaluation order,
+a skipped right operand, an evaluated right operand, and a trapping
+right operand, including preceding output and the original trap location.
+The direct compiler and four graph configurations run at O0 and O3.
+The live release detail records actual output, exit status and source
+fingerprints for each route and level. Report replay verifies the complete
+set and counts each source once; no new general stack resource bound or
+change to language semantics is implied.
+
 ### Rectangular floating-point correctness
 
 `ctest --test-dir build/release -R 'ir_matvec_fp|matvec_fp_evidence' --output-on-failure`

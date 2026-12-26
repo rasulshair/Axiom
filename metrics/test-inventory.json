@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 442,
+  "unique_test_identities": 446,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -18,6 +18,7 @@
     "negative": 86,
     "parallel-generated": 56,
     "procedure": 4,
+    "right-expression": 4,
     "row-blocks": 10,
     "scalar": 7,
     "simd": 9,
@@ -1346,6 +1347,19 @@
       ]
     },
     {
+      "id": "axiom:4cc33162f3cad62ee4d7168feded7681478252ab2817a72185776d7fdfafefc3",
+      "primary_category": "right-expression",
+      "observations": [
+        {
+          "category": "right-expression",
+          "evidence": "metrics/verification/release-detail.log#rhs-subtraction",
+          "source_sha256": "0cdebace970be03596de7d091a1395c84632e9888c003d9e8c590fd7d987384f",
+          "expected_sha256": "7cc57f3d0297e9fd5fc051b1d0d6dbbfa37f47afb2a8bb9b9bd26fe0708492c7",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:4d43b3f14f41700ef4b26dd8e02ba1448d303c288715219cff754e71c4686f7c",
       "primary_category": "parallel-generated",
       "observations": [
@@ -1812,6 +1826,19 @@
       ]
     },
     {
+      "id": "axiom:661d6207f6c44d78b47f2d60463fff624af9b64320025e324c792862ec0b7f95",
+      "primary_category": "right-expression",
+      "observations": [
+        {
+          "category": "right-expression",
+          "evidence": "metrics/verification/release-detail.log#rhs-taken",
+          "source_sha256": "1b66c9e29bcad65572b429c957b0d18af06eae9b76fa088eda83fc1ea7a4a6b0",
+          "expected_sha256": "8c9f330f22da98f3f63188b52fae0a454cd4f41246f04c74c7fa8d4dc6a847b9",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:67536d358f1bb9eb2a20bbccaa0caf351bee35cedafa7478925204869576c411",
       "primary_category": "constant",
       "observations": [
@@ -2240,6 +2267,19 @@
           "evidence": "tests/errors/type56.ax",
           "source_sha256": "78df6c297e1c6f62ac80836d85fda7d4d88552d3699f8402c270cbda500fa6a8",
           "expected_sha256": "450b0785a468fd10d3394299b69ae24311dd9a1e3b1f11f11f22e2ee1711ceff",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:7d8059e9f70037231fa32632b2cf46ba77f8e36a453a5b96c22600512b30420f",
+      "primary_category": "right-expression",
+      "observations": [
+        {
+          "category": "right-expression",
+          "evidence": "metrics/verification/release-detail.log#rhs-trap",
+          "source_sha256": "19f84cc12ba8758c6fa4093c1cd950402ea57e603bc83474b650ff0e15bbcc6b",
+          "expected_sha256": "bcc0a9fe007681000e4eda94a1cabae1124c29a4e58cfe9f3ee8c5967aa777a3",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -4594,6 +4634,19 @@
       ]
     },
     {
+      "id": "axiom:ffecbee70f52ee89feb2fa84e83713cf3d80de150f081559dd9076d21bc0dd87",
+      "primary_category": "right-expression",
+      "observations": [
+        {
+          "category": "right-expression",
+          "evidence": "metrics/verification/release-detail.log#rhs-skip",
+          "source_sha256": "2bec479174f6a77bc8f262ca8b25d2e96529ceefb6999671801827b2c971cf4a",
+          "expected_sha256": "21a1bbf24962e74cf56229cc7d31a4dd5c16d998395d536dbd7c476d8eb9f2b6",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "unit:ArrayRSE.KeepsUnknownPriorElementValue",
       "primary_category": "unit",
       "observations": [
@@ -5630,8 +5683,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "73d8df76f433c089f35f1afd25fd2402ac12e215720314acd355becb0bc56776",
-    "release-detail.log": "0cae6e91752185f73ece01cc7f2f90a6ec5f74e6ba10c669dd4ce7532a4c7954",
-    "matrix.json": "c90e054b5969909973ca622e12e2b1c097d97afad94be861daf8cb449bf7248d"
+    "release.log": "f05f369cc0a6fac94ce8e677ab0e7a0f4706866dd0c8a3462b85531b1305cd22",
+    "release-detail.log": "6ceb28fcf863f114952b833ed9b772b08bfbbd5dfe1942bce8fd05f34a527fc5",
+    "matrix.json": "8e9bef4e7dc6099c3c6a49c4dad7baf16fce99bff93970dab08cef04ca4bf586"
   }
 }

@@ -2068,3 +2068,40 @@ Next: review the remaining grouped-expression AST traversals for practical
 compiler resource limits, preserving legal input evaluation and the
 reference path. Add focused regressions only for reproduced defects or
 specific unverified semantic boundaries.
+
+## December 26 — Grouped right-operand evaluation
+
+The preceding report-validation change was published at
+[d9a05f3](https://github.com/rasulshair/Axiom/commit/d9a05f3ef15653562e266a63905e44463c75aa50);
+its push and pull request CI workflows succeeded. The new
+[right-operand tests](../tests/right_expressions.py) check four generated
+programs with long grouped subexpressions: ordered calls and subtraction,
+skipped and evaluated Boolean right operands, and a division trap after
+observable output with the exact original source location. All five
+routes at O0 and O3 match independently specified outcomes. The
+[current release detail](../metrics/verification/release-detail.log)
+contains forty observations, not forty distinct tests. Six
+[archive evidence checks](../metrics/verification/right-expression-evidence-tests.log)
+reject missing or incorrect identities and outcomes.
+
+The five [fresh local configurations](../metrics/verification/matrix.json)
+and coverage build each passed 153/153 CTest entries, including the
+separate fatal ASan/UBSan build (local leak detection disabled).
+Coverage remains 96.14% source lines and 91.28% branches. Formatting and
+static analysis passed with no actionable project diagnostics. A
+[fresh test-disabled quickstart](../metrics/verification/right-expression-quickstart.log)
+passed installation, edited examples, inspection and relocation; the
+[clean viewer record](../metrics/verification/playground-slp-clean.json)
+also matches the new source fingerprints. All 227 release-evidence tests
+passed, and two clean archive report replays matched the nine tracked
+outputs. The selected identity inventory is now 446, with four new source
+programs counted once each. Archived fuzz executions remain 20,953,477
+and comparable benchmark cases remain 54; no new performance claims.
+No compiler source, language semantics or experimental default changed.
+These limited checks establish neither a general AST resource bound nor
+independent adoption.
+
+Next: verify the practical local inspection workflow for a long grouped
+expression edited to contain a syntax or type error, including exact
+source diagnostics and successful subsequent inspection after correction.
+Keep the viewer local and retain the direct compiler as reference.

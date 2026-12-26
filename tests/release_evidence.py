@@ -1168,6 +1168,7 @@ from playground_http_evidence_checks import PlaygroundHttpEvidence
 
 
 from long_expression_evidence_checks import LongExpressionEvidence
+from right_expression_evidence_checks import RightExpressionEvidence
 
 
 if __name__ == '__main__':

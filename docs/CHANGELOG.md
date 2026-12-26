@@ -2,6 +2,9 @@
 
 ## Unreleased · December 26, 2026
 
+- Verify long grouped right operands, short-circuit evaluation, exact
+  call order and trap locations across the direct and opt-in graph paths.
+
 - Return bounded JSON errors for malformed local inspection HTTP framing
   and excessively long numeric fields. Retain historical browser provenance
   and verify recovery with loopback requests.

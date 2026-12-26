@@ -259,6 +259,13 @@ def _inventory(root):
     for name,src,answer in expression_cases():
         inv.axiom('long-expression',src,'metrics/verification/long-expressions.json#'+name,
                   json.dumps((0,answer,''),separators=(',',':')))
+    from right_expression_evidence import validate as validate_right_expressions
+    from right_expressions import cases as right_cases
+    count,_=validate_right_expressions(detail)
+    need(count==len(list(right_cases())) and 'right_expressions' in groups,'right expression identity inventory')
+    for name,src,answer in right_cases():
+        inv.axiom('right-expression',src,'metrics/verification/release-detail.log#'+name,
+                  json.dumps(answer,separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}
