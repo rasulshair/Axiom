@@ -1086,3 +1086,26 @@ and obtains an ephemeral session token without logging it. Historical
 browser evidence remains pinned to the source hashes at its measured
 revision. The current request handling is verified by direct HTTP and
 a test-disabled workflow independently of browser rendering.
+
+### Grouped-expression browser recovery
+
+The separate, optional real Chromium workflow exercises three ordinary
+editing mistakes after a long grouped arithmetic expression: a missing
+right operand, a missing closing delimiter, and an incorrect scalar
+type. It verifies that diagnostic buttons select the exact source
+characters, the following malformed binding is also diagnosed, stale
+LLVM output disappears on edits, and the fully corrected source produces
+the same compiler output again. To run with an existing compatible
+Chromium or headless shell and Playwright:
+
+```sh
+python3 tests/playground_grouped_browser.py build/release/axc /tmp/grouped-browser.json --chromium /path/to/chromium
+```
+
+The [archived record](../metrics/verification/playground-grouped-browser.json)
+pins the compiler revision, actual binary, source fingerprints, exact
+observations and local-only request check. The original run used Chromium
+156.0.8078.159; a new run records its own installed browser and compiler.
+The [archive validator](../scripts/playground_grouped_evidence.py) treats
+the saved run as historical evidence rather than as a claim about later
+viewer revisions. Browser testing is optional and adds no runtime dependency.

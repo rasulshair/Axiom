@@ -30,6 +30,7 @@ from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from playground_http_evidence import validate as validate_playground_http
 from playground_clean_evidence import validate as validate_clean_playground
+from playground_grouped_evidence import validate as validate_grouped_browser
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
@@ -297,6 +298,8 @@ def report():
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
     validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
+    grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
+                                             (METRICS/'verification/playground-grouped-browser.log').read_text())
     http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
@@ -851,7 +854,11 @@ def report():
               'after malformed requests still succeeded. ASCII framing and bounded integer decoding '
               'preserve the local-only inspection boundary. The earlier browser records refer to their '
               'historical revisions. Current verification is real HTTP and the clean test-disabled workflow. '
-              '[Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).']
+              '[Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).', '',
+              f'The [grouped-edit browser record](verification/playground-grouped-browser.json) pins the newer verified compiler revision 5c0cd8f. '
+              f'{grouped_browser[0]} inspections in real Chromium checked {grouped_browser[1]} exact diagnostic clicks and the restored LLVM output after three ordinary edits. '
+              'No external requests or page errors were recorded. [Reproduce the separate workflow](../docs/DEVELOPMENT.md#grouped-expression-browser-recovery). '
+              'This adds no distinct native test identities or adoption evidence.']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

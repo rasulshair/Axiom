@@ -2105,3 +2105,30 @@ Next: verify the practical local inspection workflow for a long grouped
 expression edited to contain a syntax or type error, including exact
 source diagnostics and successful subsequent inspection after correction.
 Keep the viewer local and retain the direct compiler as reference.
+
+## December 26 — Local grouped-expression editing workflow
+
+The grouped right-operand tests landed on development at
+[5c0cd8f](https://github.com/rasulshair/Axiom/commit/5c0cd8f29cbc6725afa44b6dc0ad8a7b31e4c470).
+The subsequent [real browser workflow](../tests/playground_grouped_browser.py)
+checks long grouped source with three ordinary editing errors. The
+[archived Chromium observations](../metrics/verification/playground-grouped-browser.json)
+show seven inspections and five exact diagnostic clicks, including
+recovery to the subsequent malformed binding and restored LLVM output
+after correction. No page errors or external requests were observed.
+The packaged headless shell was recovered from signed Debian package
+metadata; compiler and viewer sources had no changes. Seven evidence tests
+reject corrupted archived results, and the record is explicitly pinned
+to its measured compiler revision. All 234 release-evidence tests passed;
+[all five affected CTest groups](../metrics/verification/playground-grouped-affected.log)
+passed in each of six local configurations, including sanitizer and
+coverage. Both archive replays matched all nine tracked outputs. The
+full 153-group matrix, 96.14% line coverage and 91.28% branch coverage
+remain the preceding measured evidence from 5c0cd8f, not new whole-native
+runs. The selected inventory remains 446. This is a tested local workflow,
+not a new compiler feature, benchmark, fuzz campaign or evidence of
+independent adoption.
+
+Next: check source navigation and diagnostic coordinates for ordinary
+tab, CRLF and multibyte-comment edits in the compiler and local viewer;
+retain byte-based source locations and do not change the language contract.

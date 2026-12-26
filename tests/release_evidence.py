@@ -1169,6 +1169,7 @@ from playground_http_evidence_checks import PlaygroundHttpEvidence
 
 from long_expression_evidence_checks import LongExpressionEvidence
 from right_expression_evidence_checks import RightExpressionEvidence
+from playground_grouped_evidence_checks import GroupedBrowserEvidence
 
 
 if __name__ == '__main__':

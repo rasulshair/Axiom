@@ -2,6 +2,9 @@
 
 ## Unreleased · December 26, 2026
 
+- Verify grouped-expression editing, exact diagnostic navigation and corrected
+  LLVM inspection in the real local browser.
+
 - Verify long grouped right operands, short-circuit evaluation, exact
   call order and trap locations across the direct and opt-in graph paths.
 
