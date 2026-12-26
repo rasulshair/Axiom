@@ -251,6 +251,14 @@ def _inventory(root):
     for name,src,answer in variance_cases():
         inv.axiom('variance-example',src,'metrics/verification/variance-example.json#'+name,
                   json.dumps(answer,separators=(',',':')))
+    from long_expression_evidence import validate as validate_long_expressions
+    from long_expressions import cases as expression_cases
+    expressions=json.loads((verification/'long-expressions.json').read_text())
+    count,_,_=validate_long_expressions(expressions,detail)
+    need(count==len(list(expression_cases())) and 'long_expressions' in groups,'long expression identity inventory')
+    for name,src,answer in expression_cases():
+        inv.axiom('long-expression',src,'metrics/verification/long-expressions.json#'+name,
+                  json.dumps((0,answer,''),separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}

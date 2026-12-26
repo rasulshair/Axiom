@@ -35,6 +35,7 @@ from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
 from heap_boundaries_evidence import validate as validate_heap_boundaries
 from variance_example_evidence import validate as validate_variance_example
+from long_expression_evidence import validate as validate_long_expressions
 from frontend_boundary_evidence import validate as validate_frontend_boundary
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
@@ -336,6 +337,9 @@ def report():
     native_mode_binary = read('verification/native-mode-binary-replay.json')
     validate_native_link_binary(native_mode_binary, native_mode_record, ROOT)
 
+    long_programs, long_failures, long_rows = validate_long_expressions(
+        read('verification/long-expressions.json'),
+        (METRICS/'verification/release-detail.log').read_text())
     variance_cases, variance_rows = validate_variance_example(
         read('verification/variance-example.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
@@ -594,6 +598,13 @@ def report():
               'negative offset and reversed order. A separately built C++ shifted two-pass reference '
               'matched the original example. This is a checked example, not a timing or general error bound. '
               '[Raw observations](verification/variance-example.json) · [Example](../examples/variance.ax).', '',
+              f'The [long-expression regression](verification/long-expressions.json) identifies '
+              f'{long_failures} baseline sanitizer stack-overflow failures across the '
+              'direct and graph native paths. All other baseline controls passed. '
+              f'All {long_rows} candidate observations for {long_programs} source programs '
+              'matched their exact output, with no compiler or program stderr. '
+              'Current release output must confirm every route and optimization level. '
+              '[Test](../tests/long_expressions.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "

@@ -164,6 +164,19 @@ proof of different semantics; review the represented behavior rather than
 optimizing for the count. Benchmark and fuzz workloads, repeat flag runs and
 repeat configurations do not inflate the inventory.
 
+### Long grouped-expression evidence
+
+Run `ctest --test-dir build/release -R '^long_expressions$' --output-on-failure`
+to check the same four sources on both native paths at O0 and O3. The
+[archive](../metrics/verification/long-expressions.json) contains the earlier
+sanitized compiler outcomes, including the failed grouped-addition builds
+and the passing controls. Report replay requires the exact source and oracle
+for all sixteen candidate mode observations, the recorded baseline
+sanitizer summary and every current release result. The four sources enter
+the identity inventory once each, not once per route, level or rerun.
+Run `python3 tests/long_expression_evidence_checks.py` to exercise rejection
+of damaged copies without changing the archived measurement.
+
 ### Rectangular floating-point correctness
 
 `ctest --test-dir build/release -R 'ir_matvec_fp|matvec_fp_evidence' --output-on-failure`

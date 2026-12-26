@@ -2035,3 +2035,36 @@ remain unchanged; the viewer stays local.
 Next: close the release-report provenance gap for the long-expression
 regression by checking the recorded source, exact native outcomes and
 current release evidence, without counting repeated modes as distinct tests.
+
+## December 26 — Long-expression release evidence
+
+The separate local viewer recovery was published at
+[25f51da](https://github.com/rasulshair/Axiom/commit/25f51da71f529c09f4d97648b58ff987b6b2c6bb).
+A temporary archive of the preceding compiler commit accepted a deliberately
+incorrect candidate output in the long-expression result when regenerating
+reports. The [report-gate log](../metrics/verification/long-expression-report-gate.log)
+records the previous successful exit and the corrected rejection.
+The [validator](../scripts/long_expression_evidence.py) requires the
+original source fingerprint and exact oracle per route and optimization
+level, baseline sanitizer outcomes/controls, and the corresponding
+current release results. Ten [archive checks](../metrics/verification/long-expression-evidence-tests.log)
+passed, including damaged results, missing/duplicated modes and live
+evidence. The selected identity inventory now includes the four already
+tested sources once each: 442 selected IDs, not four newly authored
+programs or sixteen distinct mode runs.
+
+All 221 release-evidence tests passed and two clean archive report
+replays matched all nine tracked outputs. The three affected CTest groups
+(campaigns, inventory and identity rules) passed in each of six local
+configurations, including the sanitizer and coverage builds
+([log](../metrics/verification/long-expression-affected-groups.log)).
+The native sources, generated test inputs, CTest definitions and viewer
+are unchanged from 25f51da; their full matrix, coverage and sanitizer
+evidence remains the preceding measured result, not a new native run.
+The verified reference compiler and all experimental defaults are
+unchanged. No new benchmark, fuzz or independent user adoption claim.
+
+Next: review the remaining grouped-expression AST traversals for practical
+compiler resource limits, preserving legal input evaluation and the
+reference path. Add focused regressions only for reproduced defects or
+specific unverified semantic boundaries.

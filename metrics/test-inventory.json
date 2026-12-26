@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 438,
+  "unique_test_identities": 442,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -13,6 +13,7 @@
     "float-edges": 4,
     "golden": 42,
     "heap-boundary": 6,
+    "long-expression": 4,
     "matvec-fp": 6,
     "negative": 86,
     "parallel-generated": 56,
@@ -1087,6 +1088,19 @@
       ]
     },
     {
+      "id": "axiom:3e167eaaaebfa0b7313bb82da221d0938874a78963e8b4c5fc5e63cb165a4f69",
+      "primary_category": "long-expression",
+      "observations": [
+        {
+          "category": "long-expression",
+          "evidence": "metrics/verification/long-expressions.json#grouped-addition",
+          "source_sha256": "e25ce1b9f826b0accee9f9b2b3f240bb31c47a961693a024bd4cbd1aa21c50b3",
+          "expected_sha256": "55623c8f51fbc8b002b2bd80a44b72c85eb42c7020bf9206c78103587cb3cf2c",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:3ebfed1a95bec321b0bc6bf3b23b92071dbf42578e3a4d5527e05b989f971bfb",
       "primary_category": "golden",
       "observations": [
@@ -1340,6 +1354,19 @@
           "evidence": "metrics/verification/parallel-generated.jsonl#map-17",
           "source_sha256": "692e9b6c57a3bc0ad56f29e1bff07794cf65534cb6bad74d29a7eaaa272af761",
           "expected_sha256": "bb9c80cd731227336730d5db1c00f41ed3447a67a7ad686f9b5606c75727d386",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:4d85fa15779b44a4b318c8f94d9561a78d183fc83c0f93f34043387d747cf59c",
+      "primary_category": "long-expression",
+      "observations": [
+        {
+          "category": "long-expression",
+          "evidence": "metrics/verification/long-expressions.json#ordered-floating-point",
+          "source_sha256": "4fdb39338ba25cf003d959ddda9bd6c22e75b8d618a2c1c61c919fedcf0df68c",
+          "expected_sha256": "56b911951363c78397ac9ddf4e9ed204d6f21b3a01dd055891b2cde4d2416de5",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -2562,6 +2589,19 @@
       ]
     },
     {
+      "id": "axiom:9242453dd579bf17dfe44baf8c5221df494d0282c17d44d706b1c7230342c70b",
+      "primary_category": "long-expression",
+      "observations": [
+        {
+          "category": "long-expression",
+          "evidence": "metrics/verification/long-expressions.json#calls-and-short-circuit",
+          "source_sha256": "193e72f8830ef84a645c604b2eb65dff98578c0ea70bc784eb52410713464a15",
+          "expected_sha256": "5a3bc47f17e2ddaf106ff54c230bd3da48ddf3db144e5338c9b971f2cbc3d5db",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:935e54fe5de8155df05ed891ff70d500495240c7a22104409bad1c5a65827d3d",
       "primary_category": "parallel-generated",
       "observations": [
@@ -2933,6 +2973,19 @@
           "source_sha256": "1ea5ebc0598d9629f775ffca5d9c21796e2b762caad9e56b148a5e64d9dd7a20",
           "expected_sha256": "702e3993a0d824b801477e279c07ab6ae0a595037dc6fe893b2c00230bc1b113",
           "expected_kind": "binary64-sequence"
+        }
+      ]
+    },
+    {
+      "id": "axiom:a2c7aa747d9473093c8a37434ae40b1f99b71d7093e4db0c7ee04cd4acf66ad2",
+      "primary_category": "long-expression",
+      "observations": [
+        {
+          "category": "long-expression",
+          "evidence": "metrics/verification/long-expressions.json#ordered-subtraction",
+          "source_sha256": "a26cc7955e87cd750777c18c9d049111a27536fe47c2da071597f44cd0d10356",
+          "expected_sha256": "3d7f33c8a93ec2b76e7f057ccd35b0b8ea86a5e9d9b5cfe9fa3d022febc7fd61",
+          "expected_kind": "utf8-oracle"
         }
       ]
     },

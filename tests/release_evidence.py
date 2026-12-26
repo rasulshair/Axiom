@@ -1167,5 +1167,8 @@ from variance_evidence_checks import VarianceEvidence
 from playground_http_evidence_checks import PlaygroundHttpEvidence
 
 
+from long_expression_evidence_checks import LongExpressionEvidence
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 438 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 442 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -78,6 +78,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |float-edges|4|
 |golden|42|
 |heap-boundary|6|
+|long-expression|4|
 |matvec-fp|6|
 |negative|86|
 |parallel-generated|56|
@@ -141,9 +142,11 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 
 5 distinct population-variance inputs passed 60 complete native comparisons against the accepted reference and current direct/graph routes at O0/O3. The exact rational oracle includes large common offsets, an edited outlier, constant data, negative offset and reversed order. A separately built C++ shifted two-pass reference matched the original example. This is a checked example, not a timing or general error bound. [Raw observations](verification/variance-example.json) · [Example](../examples/variance.ax).
 
+The [long-expression regression](verification/long-expressions.json) identifies 4 baseline sanitizer stack-overflow failures across the direct and graph native paths. All other baseline controls passed. All 16 candidate observations for 4 source programs matched their exact output, with no compiler or program stderr. Current release output must confirm every route and optimization level. [Test](../tests/long_expressions.py).
+
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 9155 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 9205 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -151,7 +154,7 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 |include|241|
 |playground|628|
 |runtime|200|
-|scripts|5859|
+|scripts|5931|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -162,7 +165,7 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|9155|
+|tests|9205|
 
 ## Compilation
 
