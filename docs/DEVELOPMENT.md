@@ -1028,3 +1028,18 @@ The separate C++ variance executable keeps the shared timed kernel
 reference byte-for-byte unchanged, so archived graph/runtime and alias
 benchmark provenance remains valid. Adding a user example must not
 retroactively alter which compiled C++ source was measured.
+
+## Long grouped arithmetic
+
+Run the same native-output comparison against a debug build with
+AddressSanitizer and UndefinedBehaviorSanitizer active, and then against
+the release build.
+
+```sh
+python3 tests/long_expressions.py build/debug/axc
+ctest --test-dir build/release -R '^long_expressions$' --output-on-failure
+```
+
+Binary lowering walks a left spine explicitly, without reassociation.
+The tests check numerical and evaluation-order behavior on both compiler
+paths. The parser's existing chain and nesting limits are unchanged.

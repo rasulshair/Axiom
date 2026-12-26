@@ -9,20 +9,20 @@
     "src/backend": 363,
     "src/diag": 21,
     "src/driver": 281,
-    "src/ir": 1508,
-    "src/irgen": 807,
+    "src/ir": 1531,
+    "src/irgen": 819,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 8975
+    "tests": 9042
   },
   "axiom_lines": {
     "tests": 694,
     "bench": 120,
     "examples": 165
   },
-  "source": 4056,
+  "source": 4091,
   "ast": [
     "Block",
     "Let",

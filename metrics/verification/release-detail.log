@@ -485,11 +485,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (13 ms)
-[----------] 1 test from Constants (13 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (18 ms)
+[----------] 1 test from Constants (18 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (13 ms total)
+[==========] 1 test from 1 test suite ran. (18 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1312,7 +1312,7 @@ type9.ax PASS
 -- Testing: 42 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 16.00s
+Testing Time: 12.04s
 
 Total Discovered Tests: 42
   Passed: 42 (100.00%)
@@ -1769,7 +1769,7 @@ PASS 56 distinct generated programs across 5 native modes; exact full outputs an
 
 .................
 ----------------------------------------------------------------------
-Ran 17 tests in 1.176s
+Ran 17 tests in 1.452s
 
 OK
 
@@ -2020,11 +2020,28 @@ PASS inspect-only candidate and rejection diagnostics, edited native outputs, sa
 {"case": "permuted-offset", "level": "-O3", "route": "graph-cprop", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
 {"case": "permuted-offset", "level": "-O3", "route": "graph-both", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
 
+grouped-addition direct -O0 PASS
+grouped-addition direct -O3 PASS
+grouped-addition graph -O0 PASS
+grouped-addition graph -O3 PASS
+ordered-subtraction direct -O0 PASS
+ordered-subtraction direct -O3 PASS
+ordered-subtraction graph -O0 PASS
+ordered-subtraction graph -O3 PASS
+ordered-floating-point direct -O0 PASS
+ordered-floating-point direct -O3 PASS
+ordered-floating-point graph -O0 PASS
+ordered-floating-point graph -O3 PASS
+calls-and-short-circuit direct -O0 PASS
+calls-and-short-circuit direct -O3 PASS
+calls-and-short-circuit graph -O0 PASS
+calls-and-short-circuit graph -O3 PASS
+
 Constant propagation graph and native comparisons PASS
 
 ..........................
 ----------------------------------------------------------------------
-Ran 26 tests in 4.380s
+Ran 26 tests in 4.121s
 
 OK
 
@@ -2130,7 +2147,7 @@ OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.225s
+Ran 12 tests in 0.208s
 
 OK
 
@@ -2138,19 +2155,19 @@ Source-located vectorization remarks and artifact transparency PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.016s
+Ran 9 tests in 0.017s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.071s
+Ran 8 tests in 0.076s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.167s
+Ran 12 tests in 0.132s
 
 OK
 
@@ -2198,7 +2215,7 @@ PASS stencil-runtime-initialization
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.074s
+Ran 14 tests in 0.081s
 
 OK
 
@@ -2210,7 +2227,7 @@ test_raw_graph_replay (__main__.Replay.test_raw_graph_replay) ... ok
 test_timer_exceeds_process (__main__.Replay.test_timer_exceeds_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.295s
+Ran 6 tests in 0.225s
 
 OK
 
@@ -2229,55 +2246,55 @@ OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.066s
+Ran 12 tests in 0.067s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.055s
+Ran 8 tests in 0.069s
 
 OK
 
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.091s
+Ran 20 tests in 0.099s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.248s
+Ran 11 tests in 0.179s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.075s
+Ran 11 tests in 0.078s
 
 OK
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.109s
+Ran 10 tests in 0.117s
 
 OK
 
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 0.767s
+Ran 29 tests in 0.750s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.096s
+Ran 14 tests in 0.090s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.172s
+Ran 14 tests in 0.138s
 
 OK
 

@@ -210,3 +210,23 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [Raw observations](../metrics/verification/literal-path-regression.json)
   retain 18 failures and 14 controls on the previous compiler and verify
   all 32 cases on the candidate.
+
+### BUG-014 — Compiler stack exhaustion while lowering long grouped arithmetic
+
+- Found by: test
+- Phase: IR generation
+- Severity: compiler crash
+- Root cause: A legal sequence of grouped expressions can create a long
+  left-associated binary AST. Direct and graph lowering recursively
+  walked each left operand even though the parser bounds expression
+  nesting and individual operator chains.
+- Fix: walk the binary left spine explicitly, then emit each operation
+  in the original order. Retain source locations, short-circuit CFG,
+  and ordinary recursive lowering of right operands. This does not
+  establish a general resource bound for every AST traversal.
+- Regression test: tests/long_expressions.py
+  Checks native output across direct and graph paths at O0 and O3,
+  including ordered floating-point operations, subtraction and
+  observable calls with short-circuit conditions.
+  [Recorded observations](../metrics/verification/long-expressions.json)
+  preserve exit statuses, expected/actual results and sanitizer summaries.

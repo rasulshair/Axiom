@@ -4,6 +4,21 @@
 
 The driver retains the source buffer while the lexer and parser borrow slices of it. A token carries its byte offset, line and column. AST nodes own their text and children. The parser uses recursive descent for statements and precedence climbing for binary expressions. It synchronizes after a malformed statement to report later errors. Limits on depth and expression length guard recursive walks of pathological input.
 
+### Binary lowering depth
+
+The parser limits nesting and the length of each operator chain. Grouping
+allows a legal expression to have a longer left-associated binary AST than
+either limit in isolation. Both native lowering paths collect the left spine,
+lower its first leaf, then visit the collected operations in reverse traversal
+order. Each operation still evaluates its own right operand exactly when
+required, preserving short-circuit branches, source locations and floating-point
+rounding. Reassociation or imposing a smaller source limit would change the
+language contract. Explicit traversal costs temporary storage linear in the
+spine length and avoids that recursive call chain. Other AST walks and nested
+right operands retain their existing bounds and are not proved stack-safe by
+this change. See [BUG-014](BUGS.md#bug-014--compiler-stack-exhaustion-while-lowering-long-grouped-arithmetic)
+and the [native regression](../tests/long_expressions.py).
+
 ## Names and types
 
 The first semantic pass registers function signatures so a call can precede its definition. A lexical scope maps names to distinct binding IDs. Later passes use the IDs to resolve shadowed variables. The checker tracks the element type, extents and mutability of each array parameter. Calls pass references to the declared storage. This avoids copying large matrices and lets the checker reject an incompatible shape before code generation.

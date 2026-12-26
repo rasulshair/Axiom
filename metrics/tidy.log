@@ -13,18 +13,18 @@
 [7/15] Processing file src/ir/constants.cpp.
 4928 warnings generated.
 [8/15] Processing file src/ir/ir.cpp.
-5387 warnings generated.
+5409 warnings generated.
 [9/15] Processing file src/ir/liveness.cpp.
-5818 warnings generated.
+5840 warnings generated.
 [10/15] Processing file src/ir/parallel.cpp.
-6163 warnings generated.
+6185 warnings generated.
 [11/15] Processing file src/irgen/lower.cpp.
-7324 warnings generated.
+7356 warnings generated.
 [12/15] Processing file src/lexer/lexer.cpp.
-7555 warnings generated.
+7587 warnings generated.
 [13/15] Processing file src/opt/opt.cpp.
-7909 warnings generated.
+7941 warnings generated.
 [14/15] Processing file src/parser/parser.cpp.
-8223 warnings generated.
+8255 warnings generated.
 [15/15] Processing file src/sema/sema.cpp.
-8609 warnings generated.
+8641 warnings generated.

@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 23, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 26, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -1965,3 +1965,44 @@ release or independent adoption claim.
 Next: make malformed local inspection requests reliably return bounded
 JSON errors, with real HTTP red/green regression and recovery evidence.
 Keep the viewer local and preserve earlier browser provenance.
+
+## December 25 — Long-expression lowering
+
+A debug build of development 6b66823 reproduced stack exhaustion
+with a legal grouped arithmetic expression across direct and graph
+native compilation at O0 and O3. The three smaller controls passed
+on all four routes. Both AST-to-IR lowerers now use an explicit left
+spine and emit operations in the original tree order. No language
+contract or experimental default changed. The focused candidate
+check passed all sixteen observations (four distinct programs).
+[Recorded observations](../metrics/verification/long-expressions.json)
+retain actual red/green outputs. All 36 ordinary example LLVM and graph
+artifact comparisons matched the preceding debug compiler byte for byte.
+## December 26 — Complete long-expression verification
+
+The same source/test patch was recovered against the unchanged verified
+development tree. Release, Clang debug and GCC release each passed
+151/151 on December 25; fresh GCC debug and Clang RelWithDebInfo with
+ASan/UBSan passed 151/151 on December 26.
+[Matrix and raw summaries](../metrics/verification/matrix.json) retain the
+actual run dates; local leak detection was disabled. The independent
+[fresh GCC debug regression](../metrics/verification/long-expression-gccdebug-revalidation.json)
+passed all sixteen observations again. Coverage passed 151/151 on
+December 25 with 96.14% source lines and 91.28% branches. Formatting and
+static analysis passed with no actionable project diagnostics. The
+[clean test-disabled workflow](../metrics/verification/long-expression-quickstart.log)
+ran editable examples, IR, assembly and relocated installation with the
+restored Debian toolchain. Report preflight identified stale clean-viewer
+source hashes; refreshed the [clean viewer record](../metrics/verification/playground-slp-clean.json)
+from a new candidate archive with testing disabled, including editable
+matrix-vector inspection and actual source-located remarks. No new
+independent user feedback. No new fuzz
+executions or benchmark measurements are claimed, and the four regression
+programs are separate from the conservative selected identity inventory.
+All 206 report-evidence tests passed and two clean archive replays
+matched all nine tracked report outputs. All experimental defaults
+remain unchanged. The merged reference
+acceptance decision is unchanged; no release artifact is claimed.
+
+Next: finish and publish the separately recovered local inspection
+HTTP error handling change with its full verification and archive replay.

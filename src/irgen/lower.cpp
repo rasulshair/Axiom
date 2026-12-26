@@ -226,9 +226,9 @@ class Lowering {
     std::from_chars(text.data(), text.data() + text.size(), x);
     return ConstantFP::get(b.getDoubleTy(), x);
   }
-  Value *binary(const Node &n) {
+  Value *binaryStep(const Node &n, Value *l) {
+    SourceLocation source(b, location(n.loc));
     const auto &op = n.text;
-    auto *l = expr(n.at(0));
     if (op == "&&" || op == "||")
       return shortCircuit(n, l);
     auto *r = expr(n.at(1));
@@ -255,6 +255,21 @@ class Lowering {
     if (op == ">")
       return fp ? b.CreateFCmpOGT(l, r) : b.CreateICmpSGT(l, r);
     return fp ? b.CreateFCmpOGE(l, r) : b.CreateICmpSGE(l, r);
+  }
+  Value *binary(const Node &n) {
+    // Grouping can produce a long left spine even when each parsed
+    // expression is within the chain limit. Preserve tree order, including
+    // short-circuit right operands, without recursing along that spine.
+    llvm::SmallVector<const Node *, 16> spine;
+    const Node *leaf = &n;
+    while (leaf->tag == Tag::Binary) {
+      spine.push_back(leaf);
+      leaf = &leaf->at(0);
+    }
+    auto *value = expr(*leaf);
+    for (auto it = spine.rbegin(); it != spine.rend(); ++it)
+      value = binaryStep(**it, value);
+    return value;
   }
   Value *expr(const Node &n) {
     SourceLocation source(b, location(n.loc));

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · December 26, 2026
+
+- Lower long left-associated binary expressions without recursively walking
+  the left spine. Preserve source locations, operation order and short-circuit
+  behavior in direct and experimental graph lowering.
+
 ## Unreleased · December 23, 2026
 
 - Add an editable large-offset population variance example and its relocated

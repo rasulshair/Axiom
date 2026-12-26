@@ -1,306 +1,308 @@
 Internal ctest changing into directory: ./build/release
 Test project ./build/release
-        Start 123: ir_slp
-        Start  98: golden
-        Start 135: ir_array_rse
-        Start 115: parallel_generated
-  1/150 Test #115: parallel_generated .......................................   Passed   13.53 sec
-        Start 112: ir_tiling
-  2/150 Test #135: ir_array_rse .............................................   Passed   15.77 sec
-        Start 121: ir_constants
-  3/150 Test  #98: golden ...................................................   Passed   16.11 sec
-        Start 128: ir_stencil_fp
-  4/150 Test #128: ir_stencil_fp ............................................   Passed    6.57 sec
-        Start 119: heap_boundaries
-  5/150 Test #112: ir_tiling ................................................   Passed   12.16 sec
-        Start 113: ir_row_blocks
-  6/150 Test #121: ir_constants .............................................   Passed   11.02 sec
-        Start 102: differential
-  7/150 Test #123: ir_slp ...................................................   Passed   28.23 sec
-        Start 103: graph_differential
-  8/150 Test #119: heap_boundaries ..........................................   Passed    6.40 sec
-        Start 122: campaigns
-  9/150 Test #113: ir_row_blocks ............................................   Passed    5.49 sec
-        Start 126: ir_matvec_fp
- 10/150 Test #102: differential .............................................   Passed    5.42 sec
-        Start 124: ir_unroll
- 11/150 Test #103: graph_differential .......................................   Passed    5.21 sec
-        Start 118: float_edges
- 12/150 Test #122: campaigns ................................................   Passed    4.48 sec
-        Start 114: parallel_codegen
- 13/150 Test #126: ir_matvec_fp .............................................   Passed    4.05 sec
-        Start 138: ir_array_rse_generated
- 14/150 Test #114: parallel_codegen .........................................   Passed    2.70 sec
-        Start 104: driver
- 15/150 Test #124: ir_unroll ................................................   Passed    4.11 sec
-        Start 120: variance_example
- 16/150 Test #118: float_edges ..............................................   Passed    3.85 sec
-        Start 116: playground
- 17/150 Test #138: ir_array_rse_generated ...................................   Passed    2.71 sec
-        Start 101: examples
- 18/150 Test #120: variance_example .........................................   Passed    2.19 sec
-        Start  97: types
- 19/150 Test #116: playground ...............................................   Passed    1.32 sec
-        Start 105: native_mode
- 20/150 Test #104: driver ...................................................   Passed    2.51 sec
-        Start 131: remarks_locations
- 21/150 Test #101: examples .................................................   Passed    1.81 sec
-        Start 106: literal_temp_paths
- 22/150 Test #131: remarks_locations ........................................   Passed    1.04 sec
-        Start 146: boundary_hyperfine_evidence
- 23/150 Test #105: native_mode ..............................................   Passed    1.22 sec
-        Start  96: syntax
- 24/150 Test  #97: types ....................................................   Passed    1.53 sec
-        Start 117: parallel_proof
- 25/150 Test #117: parallel_proof ...........................................   Passed    0.43 sec
-        Start 107: artifact_output
- 26/150 Test  #96: syntax ...................................................   Passed    0.74 sec
-        Start 110: object_stream
- 27/150 Test #106: literal_temp_paths .......................................   Passed    0.83 sec
-        Start 109: stdout_identity
- 28/150 Test #146: boundary_hyperfine_evidence ..............................   Passed    0.85 sec
-        Start 137: stencil_profitability_evidence
- 29/150 Test #109: stdout_identity ..........................................   Passed    0.27 sec
-        Start 130: saxpy_runtime_evidence
- 30/150 Test #107: artifact_output ..........................................   Passed    0.39 sec
-        Start 111: dump_output
- 31/150 Test #110: object_stream ............................................   Passed    0.32 sec
-        Start 108: input_path
- 32/150 Test #137: stencil_profitability_evidence ...........................   Passed    0.38 sec
-        Start 143: slp_evidence
- 33/150 Test #108: input_path ...............................................   Passed    0.25 sec
-        Start 150: install_local
- 34/150 Test #130: saxpy_runtime_evidence ...................................   Passed    0.30 sec
-        Start 134: saxpy_padding_evidence
- 35/150 Test #111: dump_output ..............................................   Passed    0.29 sec
-        Start 148: trials
- 36/150 Test #143: slp_evidence .............................................   Passed    0.32 sec
-        Start 145: unroll_evidence
- 37/150 Test #134: saxpy_padding_evidence ...................................   Passed    0.23 sec
-        Start 142: matvec_evidence
- 38/150 Test #148: trials ...................................................   Passed    0.25 sec
-        Start 147: boundary_evidence
- 39/150 Test #150: install_local ............................................   Passed    0.33 sec
-        Start 144: storage_evidence
- 40/150 Test #142: matvec_evidence ..........................................   Passed    0.15 sec
-        Start 149: inventory
- 41/150 Test #145: unroll_evidence ..........................................   Passed    0.18 sec
-        Start 136: array_rse_evidence
- 42/150 Test #147: boundary_evidence ........................................   Passed    0.17 sec
-        Start 133: saxpy_source_location_evidence
- 43/150 Test #144: storage_evidence .........................................   Passed    0.13 sec
-        Start 140: saxpy_rse_timing_evidence
- 44/150 Test #149: inventory ................................................   Passed    0.14 sec
-        Start 141: saxpy_redundant_store_evidence
- 45/150 Test #136: array_rse_evidence .......................................   Passed    0.14 sec
-        Start 132: remarks_location_evidence
- 46/150 Test #133: saxpy_source_location_evidence ...........................   Passed    0.12 sec
-        Start 129: stencil_fp_evidence
- 47/150 Test #140: saxpy_rse_timing_evidence ................................   Passed    0.13 sec
-        Start 139: array_rse_generated_evidence
- 48/150 Test #132: remarks_location_evidence ................................   Passed    0.07 sec
-        Start 100: parallel_dispatch
- 49/150 Test #141: saxpy_redundant_store_evidence ...........................   Passed    0.11 sec
-        Start 127: matvec_fp_evidence
- 50/150 Test #139: array_rse_generated_evidence .............................   Passed    0.05 sec
-        Start 125: test_identity_rules
- 51/150 Test #129: stencil_fp_evidence ......................................   Passed    0.06 sec
-        Start  95: version
- 52/150 Test #100: parallel_dispatch ........................................   Passed    0.06 sec
-        Start  38: Constants.KeepOnlyValuesNeededAcrossEdges
- 53/150 Test  #95: version ..................................................   Passed    0.02 sec
-        Start  99: parallel_runtime
- 54/150 Test  #38: Constants.KeepOnlyValuesNeededAcrossEdges ................   Passed    0.02 sec
-        Start  86: Sema.BuiltinsAndCasts
- 55/150 Test  #86: Sema.BuiltinsAndCasts ....................................   Passed    0.00 sec
-        Start  24: ExecuteGraph.WrappingAndSignedRemainder
- 56/150 Test  #24: ExecuteGraph.WrappingAndSignedRemainder ..................   Passed    0.00 sec
-        Start  32: ExecuteArrays.InitializationProofOracle
- 57/150 Test  #32: ExecuteArrays.InitializationProofOracle ..................   Passed    0.00 sec
-        Start  53: IR.DefinitionOrder
- 58/150 Test  #53: IR.DefinitionOrder .......................................   Passed    0.00 sec
-        Start  93: Optimizer.Identities
- 59/150 Test #125: test_identity_rules ......................................   Passed    0.05 sec
- 60/150 Test  #99: parallel_runtime .........................................   Passed    0.03 sec
-        Start  29: ExecuteGraph.CompareAllPasses
-        Start  64: IR.JoinArguments
- 61/150 Test #127: matvec_fp_evidence .......................................   Passed    0.06 sec
- 62/150 Test  #93: Optimizer.Identities .....................................   Passed    0.01 sec
-        Start  69: IR.SlotAndValueOperandsAreDistinct
-        Start  70: IR.PrintIsAnEffect
- 63/150 Test  #29: ExecuteGraph.CompareAllPasses ............................   Passed    0.01 sec
- 64/150 Test  #64: IR.JoinArguments .........................................   Passed    0.00 sec
-        Start  43: Liveness.BackEdgeCarriesOnlyReadOnNextIteration
-        Start  30: ExecuteArrays.IndependentSourceModel
- 65/150 Test  #69: IR.SlotAndValueOperandsAreDistinct .......................   Passed    0.00 sec
- 66/150 Test  #70: IR.PrintIsAnEffect .......................................   Passed    0.00 sec
-        Start   7: ArrayRSE.RefusesExpressionBeyondProofBudget
-        Start  55: IR.ConstantAndParameter
- 67/150 Test  #43: Liveness.BackEdgeCarriesOnlyReadOnNextIteration ..........   Passed    0.01 sec
- 68/150 Test  #30: ExecuteArrays.IndependentSourceModel .....................   Passed    0.00 sec
- 69/150 Test   #7: ArrayRSE.RefusesExpressionBeyondProofBudget ..............   Passed    0.00 sec
-        Start  13: ParallelProof.ConstantOutputAndRangeBounds
-        Start  16: ParallelProof.RecurrencesAndEffects
-        Start  45: Liveness.CallsConservativelyMayTrap
- 70/150 Test  #55: IR.ConstantAndParameter ..................................   Passed    0.00 sec
- 71/150 Test  #13: ParallelProof.ConstantOutputAndRangeBounds ...............   Passed    0.00 sec
-        Start  91: Lexer.BadBytesAndExponent
-        Start  56: IR.Terminator
- 72/150 Test  #16: ParallelProof.RecurrencesAndEffects ......................   Passed    0.00 sec
- 73/150 Test  #45: Liveness.CallsConservativelyMayTrap ......................   Passed    0.00 sec
- 74/150 Test  #91: Lexer.BadBytesAndExponent ................................   Passed    0.00 sec
-        Start   6: ArrayRSE.RefusesTrappingRemainderInProof
-        Start  71: IR.VerifiedGraphAccess
-        Start  75: IRArrays.VerifyCheckedShapeAndMutability
- 75/150 Test  #56: IR.Terminator ............................................   Passed    0.01 sec
- 76/150 Test   #6: ArrayRSE.RefusesTrappingRemainderInProof .................   Passed    0.00 sec
-        Start  25: ExecuteGraph.TrapsAfterPriorOutput
-        Start  11: ParallelProof.RepeatedBorrowedReference
- 77/150 Test  #71: IR.VerifiedGraphAccess ...................................   Passed    0.00 sec
- 78/150 Test  #75: IRArrays.VerifyCheckedShapeAndMutability .................   Passed    0.00 sec
-        Start  81: IRCalls.RejectDuplicateSymbols
-        Start  89: Lexer.Tokens
- 79/150 Test  #25: ExecuteGraph.TrapsAfterPriorOutput .......................   Passed    0.01 sec
- 80/150 Test  #11: ParallelProof.RepeatedBorrowedReference ..................   Passed    0.00 sec
-        Start  87: Parser.Recovery
-        Start  31: ExecuteArrays.DetectArrayDataChange
- 81/150 Test  #81: IRCalls.RejectDuplicateSymbols ...........................   Passed    0.01 sec
- 82/150 Test  #89: Lexer.Tokens .............................................   Passed    0.00 sec
-        Start  39: Constants.KeepSnapshotAcrossBackEdge
-        Start  94: Optimizer.PreservesNonFiniteAndCalls
- 83/150 Test  #87: Parser.Recovery ..........................................   Passed    0.00 sec
- 84/150 Test  #31: ExecuteArrays.DetectArrayDataChange ......................   Passed    0.00 sec
-        Start  37: Constants.PreserveTextDistinctionAtJoins
-        Start  90: Lexer.Symbols
- 85/150 Test  #39: Constants.KeepSnapshotAcrossBackEdge .....................   Passed    0.00 sec
- 86/150 Test  #94: Optimizer.PreservesNonFiniteAndCalls .....................   Passed    0.00 sec
-        Start  63: IR.Dominance
-        Start  47: Liveness.VoidCallsRemainPotentiallyTrapping
- 87/150 Test  #37: Constants.PreserveTextDistinctionAtJoins .................   Passed    0.00 sec
- 88/150 Test  #90: Lexer.Symbols ............................................   Passed    0.00 sec
-        Start  78: IRArrays.VerifyReferenceArguments
         Start   1: ArrayRSE.RemovesOnlyProvenStoreAndPreservesChecks
- 89/150 Test  #63: IR.Dominance .............................................   Passed    0.00 sec
- 90/150 Test  #47: Liveness.VoidCallsRemainPotentiallyTrapping ..............   Passed    0.00 sec
-        Start  65: IR.PlainContinuation
-        Start  49: Liveness.CompareForwardPathsWithBackwardFacts
- 91/150 Test  #78: IRArrays.VerifyReferenceArguments ........................   Passed    0.00 sec
- 92/150 Test   #1: ArrayRSE.RemovesOnlyProvenStoreAndPreservesChecks ........   Passed    0.00 sec
- 93/150 Test  #65: IR.PlainContinuation .....................................   Passed    0.00 sec
-        Start  35: Constants.UnknownLogicalJoin
+  1/151 Test   #1: ArrayRSE.RemovesOnlyProvenStoreAndPreservesChecks ........   Passed    0.00 sec
         Start   2: ArrayRSE.RejectsMalformedGraphWithoutPartialRewrite
-        Start   5: ArrayRSE.RefusesIntegerOverflowInProof
- 94/150 Test  #49: Liveness.CompareForwardPathsWithBackwardFacts ............   Passed    0.01 sec
- 95/150 Test  #35: Constants.UnknownLogicalJoin .............................   Passed    0.00 sec
-        Start  72: IR.GeneratedLogicInputs
-        Start  59: IR.TypedOperands
- 96/150 Test   #2: ArrayRSE.RejectsMalformedGraphWithoutPartialRewrite ......   Passed    0.00 sec
- 97/150 Test   #5: ArrayRSE.RefusesIntegerOverflowInProof ...................   Passed    0.00 sec
-        Start  76: IRArrays.RejectInconsistentOwnership
-        Start  48: Liveness.RejectUnsupportedWithoutPartialOutput
- 98/150 Test  #72: IR.GeneratedLogicInputs ..................................   Passed    0.00 sec
- 99/150 Test  #59: IR.TypedOperands .........................................   Passed    0.00 sec
-        Start  84: IRProcedures.RejectValueOnVoidReturn
-        Start  85: Sema.ForwardCallAndShadow
-100/150 Test  #76: IRArrays.RejectInconsistentOwnership .....................   Passed    0.00 sec
-101/150 Test  #48: Liveness.RejectUnsupportedWithoutPartialOutput ...........   Passed    0.00 sec
-        Start  44: Liveness.TrapClassification
-        Start  73: IRBuiltins.RejectInvalidSignatures
-102/150 Test  #84: IRProcedures.RejectValueOnVoidReturn .....................   Passed    0.01 sec
-103/150 Test  #85: Sema.ForwardCallAndShadow ................................   Passed    0.00 sec
-104/150 Test  #44: Liveness.TrapClassification ..............................   Passed    0.00 sec
-        Start  40: Liveness.RejectUnreachableBlock
-        Start  21: ParallelProof.VerifiedUnknownOutsideScalarCapture
-        Start  18: ParallelProof.EmptyWorkRejected
-105/150 Test  #73: IRBuiltins.RejectInvalidSignatures .......................   Passed    0.01 sec
-106/150 Test  #40: Liveness.RejectUnreachableBlock ..........................   Passed    0.00 sec
-        Start  20: ParallelProof.VerifiedGraphExposesHeaderSnapshot
-        Start  57: IR.ShortCircuitGuardsDivision
-107/150 Test  #21: ParallelProof.VerifiedUnknownOutsideScalarCapture ........   Passed    0.00 sec
-108/150 Test  #18: ParallelProof.EmptyWorkRejected ..........................   Passed    0.00 sec
-        Start  54: IR.ArityAndTypes
-        Start   4: ArrayRSE.KeepsUnknownPriorElementValue
-109/150 Test  #20: ParallelProof.VerifiedGraphExposesHeaderSnapshot .........   Passed    0.00 sec
-110/150 Test  #57: IR.ShortCircuitGuardsDivision ............................   Passed    0.00 sec
-        Start  80: IRCalls.RequireNativeEntrySignature
-        Start  12: ParallelProof.ForwardedUncertainReferences
-111/150 Test  #54: IR.ArityAndTypes .........................................   Passed    0.00 sec
-112/150 Test   #4: ArrayRSE.KeepsUnknownPriorElementValue ...................   Passed    0.00 sec
+  2/151 Test   #2: ArrayRSE.RejectsMalformedGraphWithoutPartialRewrite ......   Passed    0.00 sec
         Start   3: ArrayRSE.RejectsNonunitInduction
-        Start  26: ExecuteGraph.ShortCircuitAndEarlyReturn
-113/150 Test  #80: IRCalls.RequireNativeEntrySignature ......................   Passed    0.00 sec
-114/150 Test  #12: ParallelProof.ForwardedUncertainReferences ...............   Passed    0.00 sec
-        Start  28: ExecuteGraph.DetectSemanticDifferenceInValidGraphs
-        Start  50: DeadStores.RemapRemovedBlockHeadAndOperands
-115/150 Test   #3: ArrayRSE.RejectsNonunitInduction .........................   Passed    0.00 sec
-116/150 Test  #26: ExecuteGraph.ShortCircuitAndEarlyReturn ..................   Passed    0.00 sec
-117/150 Test  #28: ExecuteGraph.DetectSemanticDifferenceInValidGraphs .......   Passed    0.00 sec
-        Start  62: IR.BlockBoundaries
-        Start  27: ExecuteGraph.LoopBudgetAndChangingState
-        Start  83: IRProcedures.VoidCallAndReturnHaveNoValue
-118/150 Test  #50: DeadStores.RemapRemovedBlockHeadAndOperands ..............   Passed    0.01 sec
-119/150 Test  #62: IR.BlockBoundaries .......................................   Passed    0.00 sec
-120/150 Test  #27: ExecuteGraph.LoopBudgetAndChangingState ..................   Passed    0.00 sec
-        Start  23: ParallelProof.MalformedGraph
+  3/151 Test   #3: ArrayRSE.RejectsNonunitInduction .........................   Passed    0.00 sec
+        Start   4: ArrayRSE.KeepsUnknownPriorElementValue
+  4/151 Test   #4: ArrayRSE.KeepsUnknownPriorElementValue ...................   Passed    0.00 sec
+        Start   5: ArrayRSE.RefusesIntegerOverflowInProof
+  5/151 Test   #5: ArrayRSE.RefusesIntegerOverflowInProof ...................   Passed    0.00 sec
+        Start   6: ArrayRSE.RefusesTrappingRemainderInProof
+  6/151 Test   #6: ArrayRSE.RefusesTrappingRemainderInProof .................   Passed    0.00 sec
+        Start   7: ArrayRSE.RefusesExpressionBeyondProofBudget
+  7/151 Test   #7: ArrayRSE.RefusesExpressionBeyondProofBudget ..............   Passed    0.00 sec
         Start   8: ParallelProof.LocalElementwise
-        Start  10: ParallelProof.DistinctBorrowedArrays
-121/150 Test  #83: IRProcedures.VoidCallAndReturnHaveNoValue ................   Passed    0.01 sec
-122/150 Test  #23: ParallelProof.MalformedGraph .............................   Passed    0.00 sec
-123/150 Test   #8: ParallelProof.LocalElementwise ...........................   Passed    0.00 sec
-        Start  82: IRCalls.PreserveGraphAndVerifyAfterPasses
-        Start  36: Constants.PreserveBareNegativeLiteralAndDoubleNegation
-        Start  41: Liveness.RewriteBeforeRead
-124/150 Test  #10: ParallelProof.DistinctBorrowedArrays .....................   Passed    0.01 sec
-125/150 Test  #82: IRCalls.PreserveGraphAndVerifyAfterPasses ................   Passed    0.00 sec
-        Start  52: DeadStores.RejectInvalidInputBeforeRewriting
-        Start  58: IR.MetadataAndResult
-126/150 Test  #36: Constants.PreserveBareNegativeLiteralAndDoubleNegation ...   Passed    0.01 sec
-127/150 Test  #41: Liveness.RewriteBeforeRead ...............................   Passed    0.00 sec
-128/150 Test  #52: DeadStores.RejectInvalidInputBeforeRewriting .............   Passed    0.00 sec
-        Start  77: IRArrays.RejectMismatchedJoinAndBackEdge
-        Start  15: ParallelProof.ShiftedIndexAndTraps
-        Start  46: Liveness.ClockReadSurvivesDeadStore
-129/150 Test  #58: IR.MetadataAndResult .....................................   Passed    0.00 sec
-130/150 Test  #77: IRArrays.RejectMismatchedJoinAndBackEdge .................   Passed    0.00 sec
-        Start  42: Liveness.BothArmsKillOldValue
-        Start  14: ParallelProof.DynamicBoundAndRank
-131/150 Test  #15: ParallelProof.ShiftedIndexAndTraps .......................   Passed    0.00 sec
-132/150 Test  #46: Liveness.ClockReadSurvivesDeadStore ......................   Passed    0.00 sec
-        Start  19: ParallelProof.IndependentLoops
-        Start  88: Parser.LeftAssociative
-133/150 Test  #42: Liveness.BothArmsKillOldValue ............................   Passed    0.01 sec
-134/150 Test  #14: ParallelProof.DynamicBoundAndRank ........................   Passed    0.00 sec
-        Start  79: IRCalls.VerifyCalleeAndSignature
-        Start  17: ParallelProof.UnsupportedControlFlow
-135/150 Test  #19: ParallelProof.IndependentLoops ...........................   Passed    0.01 sec
-136/150 Test  #88: Parser.LeftAssociative ...................................   Passed    0.00 sec
-137/150 Test  #79: IRCalls.VerifyCalleeAndSignature .........................   Passed    0.00 sec
-        Start  92: Lexer.EmbeddedNul
-        Start  34: Constants.ParameterAndReturnedArm
-        Start  74: IRArrays.DiscardReferenceWithoutLoad
-138/150 Test  #17: ParallelProof.UnsupportedControlFlow .....................   Passed    0.01 sec
-139/150 Test  #92: Lexer.EmbeddedNul ........................................   Passed    0.00 sec
-140/150 Test  #34: Constants.ParameterAndReturnedArm ........................   Passed    0.00 sec
-        Start  61: IR.BranchTargets
-        Start  33: Constants.RejectInvalidGraph
+  8/151 Test   #8: ParallelProof.LocalElementwise ...........................   Passed    0.00 sec
         Start   9: ParallelProof.ElementwiseWithIndexCast
-141/150 Test  #74: IRArrays.DiscardReferenceWithoutLoad .....................   Passed    0.01 sec
-142/150 Test  #61: IR.BranchTargets .........................................   Passed    0.00 sec
-143/150 Test  #33: Constants.RejectInvalidGraph .............................   Passed    0.00 sec
+  9/151 Test   #9: ParallelProof.ElementwiseWithIndexCast ...................   Passed    0.00 sec
+        Start  10: ParallelProof.DistinctBorrowedArrays
+ 10/151 Test  #10: ParallelProof.DistinctBorrowedArrays .....................   Passed    0.00 sec
+        Start  11: ParallelProof.RepeatedBorrowedReference
+ 11/151 Test  #11: ParallelProof.RepeatedBorrowedReference ..................   Passed    0.00 sec
+        Start  12: ParallelProof.ForwardedUncertainReferences
+ 12/151 Test  #12: ParallelProof.ForwardedUncertainReferences ...............   Passed    0.00 sec
+        Start  13: ParallelProof.ConstantOutputAndRangeBounds
+ 13/151 Test  #13: ParallelProof.ConstantOutputAndRangeBounds ...............   Passed    0.00 sec
+        Start  14: ParallelProof.DynamicBoundAndRank
+ 14/151 Test  #14: ParallelProof.DynamicBoundAndRank ........................   Passed    0.00 sec
+        Start  15: ParallelProof.ShiftedIndexAndTraps
+ 15/151 Test  #15: ParallelProof.ShiftedIndexAndTraps .......................   Passed    0.00 sec
+        Start  16: ParallelProof.RecurrencesAndEffects
+ 16/151 Test  #16: ParallelProof.RecurrencesAndEffects ......................   Passed    0.00 sec
+        Start  17: ParallelProof.UnsupportedControlFlow
+ 17/151 Test  #17: ParallelProof.UnsupportedControlFlow .....................   Passed    0.00 sec
+        Start  18: ParallelProof.EmptyWorkRejected
+ 18/151 Test  #18: ParallelProof.EmptyWorkRejected ..........................   Passed    0.00 sec
+        Start  19: ParallelProof.IndependentLoops
+ 19/151 Test  #19: ParallelProof.IndependentLoops ...........................   Passed    0.00 sec
+        Start  20: ParallelProof.VerifiedGraphExposesHeaderSnapshot
+ 20/151 Test  #20: ParallelProof.VerifiedGraphExposesHeaderSnapshot .........   Passed    0.00 sec
+        Start  21: ParallelProof.VerifiedUnknownOutsideScalarCapture
+ 21/151 Test  #21: ParallelProof.VerifiedUnknownOutsideScalarCapture ........   Passed    0.00 sec
         Start  22: ParallelProof.VerifiedNonunitBackEdge
-        Start  60: IR.ComparisonOperands
-        Start  67: IR.BackEdgeRequiresDominatingHeader
-144/150 Test   #9: ParallelProof.ElementwiseWithIndexCast ...................   Passed    0.01 sec
-145/150 Test  #22: ParallelProof.VerifiedNonunitBackEdge ....................   Passed    0.00 sec
-146/150 Test  #60: IR.ComparisonOperands ....................................   Passed    0.00 sec
-        Start  66: IR.UnsupportedArmDoesNotPrintAPrefix
-        Start  68: IR.BackEdgeCannotBypassJoinArguments
+ 22/151 Test  #22: ParallelProof.VerifiedNonunitBackEdge ....................   Passed    0.00 sec
+        Start  23: ParallelProof.MalformedGraph
+ 23/151 Test  #23: ParallelProof.MalformedGraph .............................   Passed    0.00 sec
+        Start  24: ExecuteGraph.WrappingAndSignedRemainder
+ 24/151 Test  #24: ExecuteGraph.WrappingAndSignedRemainder ..................   Passed    0.00 sec
+        Start  25: ExecuteGraph.TrapsAfterPriorOutput
+ 25/151 Test  #25: ExecuteGraph.TrapsAfterPriorOutput .......................   Passed    0.00 sec
+        Start  26: ExecuteGraph.ShortCircuitAndEarlyReturn
+ 26/151 Test  #26: ExecuteGraph.ShortCircuitAndEarlyReturn ..................   Passed    0.00 sec
+        Start  27: ExecuteGraph.LoopBudgetAndChangingState
+ 27/151 Test  #27: ExecuteGraph.LoopBudgetAndChangingState ..................   Passed    0.00 sec
+        Start  28: ExecuteGraph.DetectSemanticDifferenceInValidGraphs
+ 28/151 Test  #28: ExecuteGraph.DetectSemanticDifferenceInValidGraphs .......   Passed    0.00 sec
+        Start  29: ExecuteGraph.CompareAllPasses
+ 29/151 Test  #29: ExecuteGraph.CompareAllPasses ............................   Passed    0.00 sec
+        Start  30: ExecuteArrays.IndependentSourceModel
+ 30/151 Test  #30: ExecuteArrays.IndependentSourceModel .....................   Passed    0.00 sec
+        Start  31: ExecuteArrays.DetectArrayDataChange
+ 31/151 Test  #31: ExecuteArrays.DetectArrayDataChange ......................   Passed    0.00 sec
+        Start  32: ExecuteArrays.InitializationProofOracle
+ 32/151 Test  #32: ExecuteArrays.InitializationProofOracle ..................   Passed    0.00 sec
+        Start  33: Constants.RejectInvalidGraph
+ 33/151 Test  #33: Constants.RejectInvalidGraph .............................   Passed    0.01 sec
+        Start  34: Constants.ParameterAndReturnedArm
+ 34/151 Test  #34: Constants.ParameterAndReturnedArm ........................   Passed    0.00 sec
+        Start  35: Constants.UnknownLogicalJoin
+ 35/151 Test  #35: Constants.UnknownLogicalJoin .............................   Passed    0.00 sec
+        Start  36: Constants.PreserveBareNegativeLiteralAndDoubleNegation
+ 36/151 Test  #36: Constants.PreserveBareNegativeLiteralAndDoubleNegation ...   Passed    0.00 sec
+        Start  37: Constants.PreserveTextDistinctionAtJoins
+ 37/151 Test  #37: Constants.PreserveTextDistinctionAtJoins .................   Passed    0.00 sec
+        Start  38: Constants.KeepOnlyValuesNeededAcrossEdges
+ 38/151 Test  #38: Constants.KeepOnlyValuesNeededAcrossEdges ................   Passed    0.02 sec
+        Start  39: Constants.KeepSnapshotAcrossBackEdge
+ 39/151 Test  #39: Constants.KeepSnapshotAcrossBackEdge .....................   Passed    0.00 sec
+        Start  40: Liveness.RejectUnreachableBlock
+ 40/151 Test  #40: Liveness.RejectUnreachableBlock ..........................   Passed    0.00 sec
+        Start  41: Liveness.RewriteBeforeRead
+ 41/151 Test  #41: Liveness.RewriteBeforeRead ...............................   Passed    0.00 sec
+        Start  42: Liveness.BothArmsKillOldValue
+ 42/151 Test  #42: Liveness.BothArmsKillOldValue ............................   Passed    0.00 sec
+        Start  43: Liveness.BackEdgeCarriesOnlyReadOnNextIteration
+ 43/151 Test  #43: Liveness.BackEdgeCarriesOnlyReadOnNextIteration ..........   Passed    0.00 sec
+        Start  44: Liveness.TrapClassification
+ 44/151 Test  #44: Liveness.TrapClassification ..............................   Passed    0.00 sec
+        Start  45: Liveness.CallsConservativelyMayTrap
+ 45/151 Test  #45: Liveness.CallsConservativelyMayTrap ......................   Passed    0.00 sec
+        Start  46: Liveness.ClockReadSurvivesDeadStore
+ 46/151 Test  #46: Liveness.ClockReadSurvivesDeadStore ......................   Passed    0.00 sec
+        Start  47: Liveness.VoidCallsRemainPotentiallyTrapping
+ 47/151 Test  #47: Liveness.VoidCallsRemainPotentiallyTrapping ..............   Passed    0.00 sec
+        Start  48: Liveness.RejectUnsupportedWithoutPartialOutput
+ 48/151 Test  #48: Liveness.RejectUnsupportedWithoutPartialOutput ...........   Passed    0.00 sec
+        Start  49: Liveness.CompareForwardPathsWithBackwardFacts
+ 49/151 Test  #49: Liveness.CompareForwardPathsWithBackwardFacts ............   Passed    0.00 sec
+        Start  50: DeadStores.RemapRemovedBlockHeadAndOperands
+ 50/151 Test  #50: DeadStores.RemapRemovedBlockHeadAndOperands ..............   Passed    0.00 sec
         Start  51: DeadStores.KeepTrapAndLoopCarriedValue
-147/150 Test  #67: IR.BackEdgeRequiresDominatingHeader ......................   Passed    0.01 sec
-148/150 Test  #68: IR.BackEdgeCannotBypassJoinArguments .....................   Passed    0.00 sec
-149/150 Test  #51: DeadStores.KeepTrapAndLoopCarriedValue ...................   Passed    0.00 sec
-150/150 Test  #66: IR.UnsupportedArmDoesNotPrintAPrefix .....................   Passed    0.01 sec
+ 51/151 Test  #51: DeadStores.KeepTrapAndLoopCarriedValue ...................   Passed    0.00 sec
+        Start  52: DeadStores.RejectInvalidInputBeforeRewriting
+ 52/151 Test  #52: DeadStores.RejectInvalidInputBeforeRewriting .............   Passed    0.00 sec
+        Start  53: IR.DefinitionOrder
+ 53/151 Test  #53: IR.DefinitionOrder .......................................   Passed    0.00 sec
+        Start  54: IR.ArityAndTypes
+ 54/151 Test  #54: IR.ArityAndTypes .........................................   Passed    0.00 sec
+        Start  55: IR.ConstantAndParameter
+ 55/151 Test  #55: IR.ConstantAndParameter ..................................   Passed    0.00 sec
+        Start  56: IR.Terminator
+ 56/151 Test  #56: IR.Terminator ............................................   Passed    0.00 sec
+        Start  57: IR.ShortCircuitGuardsDivision
+ 57/151 Test  #57: IR.ShortCircuitGuardsDivision ............................   Passed    0.00 sec
+        Start  58: IR.MetadataAndResult
+ 58/151 Test  #58: IR.MetadataAndResult .....................................   Passed    0.00 sec
+        Start  59: IR.TypedOperands
+ 59/151 Test  #59: IR.TypedOperands .........................................   Passed    0.00 sec
+        Start  60: IR.ComparisonOperands
+ 60/151 Test  #60: IR.ComparisonOperands ....................................   Passed    0.00 sec
+        Start  61: IR.BranchTargets
+ 61/151 Test  #61: IR.BranchTargets .........................................   Passed    0.00 sec
+        Start  62: IR.BlockBoundaries
+ 62/151 Test  #62: IR.BlockBoundaries .......................................   Passed    0.00 sec
+        Start  63: IR.Dominance
+ 63/151 Test  #63: IR.Dominance .............................................   Passed    0.00 sec
+        Start  64: IR.JoinArguments
+ 64/151 Test  #64: IR.JoinArguments .........................................   Passed    0.00 sec
+        Start  65: IR.PlainContinuation
+ 65/151 Test  #65: IR.PlainContinuation .....................................   Passed    0.00 sec
+        Start  66: IR.UnsupportedArmDoesNotPrintAPrefix
+ 66/151 Test  #66: IR.UnsupportedArmDoesNotPrintAPrefix .....................   Passed    0.00 sec
+        Start  67: IR.BackEdgeRequiresDominatingHeader
+ 67/151 Test  #67: IR.BackEdgeRequiresDominatingHeader ......................   Passed    0.00 sec
+        Start  68: IR.BackEdgeCannotBypassJoinArguments
+ 68/151 Test  #68: IR.BackEdgeCannotBypassJoinArguments .....................   Passed    0.00 sec
+        Start  69: IR.SlotAndValueOperandsAreDistinct
+ 69/151 Test  #69: IR.SlotAndValueOperandsAreDistinct .......................   Passed    0.00 sec
+        Start  70: IR.PrintIsAnEffect
+ 70/151 Test  #70: IR.PrintIsAnEffect .......................................   Passed    0.00 sec
+        Start  71: IR.VerifiedGraphAccess
+ 71/151 Test  #71: IR.VerifiedGraphAccess ...................................   Passed    0.00 sec
+        Start  72: IR.GeneratedLogicInputs
+ 72/151 Test  #72: IR.GeneratedLogicInputs ..................................   Passed    0.00 sec
+        Start  73: IRBuiltins.RejectInvalidSignatures
+ 73/151 Test  #73: IRBuiltins.RejectInvalidSignatures .......................   Passed    0.00 sec
+        Start  74: IRArrays.DiscardReferenceWithoutLoad
+ 74/151 Test  #74: IRArrays.DiscardReferenceWithoutLoad .....................   Passed    0.00 sec
+        Start  75: IRArrays.VerifyCheckedShapeAndMutability
+ 75/151 Test  #75: IRArrays.VerifyCheckedShapeAndMutability .................   Passed    0.00 sec
+        Start  76: IRArrays.RejectInconsistentOwnership
+ 76/151 Test  #76: IRArrays.RejectInconsistentOwnership .....................   Passed    0.00 sec
+        Start  77: IRArrays.RejectMismatchedJoinAndBackEdge
+ 77/151 Test  #77: IRArrays.RejectMismatchedJoinAndBackEdge .................   Passed    0.00 sec
+        Start  78: IRArrays.VerifyReferenceArguments
+ 78/151 Test  #78: IRArrays.VerifyReferenceArguments ........................   Passed    0.00 sec
+        Start  79: IRCalls.VerifyCalleeAndSignature
+ 79/151 Test  #79: IRCalls.VerifyCalleeAndSignature .........................   Passed    0.00 sec
+        Start  80: IRCalls.RequireNativeEntrySignature
+ 80/151 Test  #80: IRCalls.RequireNativeEntrySignature ......................   Passed    0.00 sec
+        Start  81: IRCalls.RejectDuplicateSymbols
+ 81/151 Test  #81: IRCalls.RejectDuplicateSymbols ...........................   Passed    0.00 sec
+        Start  82: IRCalls.PreserveGraphAndVerifyAfterPasses
+ 82/151 Test  #82: IRCalls.PreserveGraphAndVerifyAfterPasses ................   Passed    0.00 sec
+        Start  83: IRProcedures.VoidCallAndReturnHaveNoValue
+ 83/151 Test  #83: IRProcedures.VoidCallAndReturnHaveNoValue ................   Passed    0.00 sec
+        Start  84: IRProcedures.RejectValueOnVoidReturn
+ 84/151 Test  #84: IRProcedures.RejectValueOnVoidReturn .....................   Passed    0.00 sec
+        Start  85: Sema.ForwardCallAndShadow
+ 85/151 Test  #85: Sema.ForwardCallAndShadow ................................   Passed    0.00 sec
+        Start  86: Sema.BuiltinsAndCasts
+ 86/151 Test  #86: Sema.BuiltinsAndCasts ....................................   Passed    0.00 sec
+        Start  87: Parser.Recovery
+ 87/151 Test  #87: Parser.Recovery ..........................................   Passed    0.00 sec
+        Start  88: Parser.LeftAssociative
+ 88/151 Test  #88: Parser.LeftAssociative ...................................   Passed    0.00 sec
+        Start  89: Lexer.Tokens
+ 89/151 Test  #89: Lexer.Tokens .............................................   Passed    0.00 sec
+        Start  90: Lexer.Symbols
+ 90/151 Test  #90: Lexer.Symbols ............................................   Passed    0.00 sec
+        Start  91: Lexer.BadBytesAndExponent
+ 91/151 Test  #91: Lexer.BadBytesAndExponent ................................   Passed    0.00 sec
+        Start  92: Lexer.EmbeddedNul
+ 92/151 Test  #92: Lexer.EmbeddedNul ........................................   Passed    0.00 sec
+        Start  93: Optimizer.Identities
+ 93/151 Test  #93: Optimizer.Identities .....................................   Passed    0.00 sec
+        Start  94: Optimizer.PreservesNonFiniteAndCalls
+ 94/151 Test  #94: Optimizer.PreservesNonFiniteAndCalls .....................   Passed    0.00 sec
+        Start  95: version
+ 95/151 Test  #95: version ..................................................   Passed    0.06 sec
+        Start  96: syntax
+ 96/151 Test  #96: syntax ...................................................   Passed    0.64 sec
+        Start  97: types
+ 97/151 Test  #97: types ....................................................   Passed    1.14 sec
+        Start  98: golden
+ 98/151 Test  #98: golden ...................................................   Passed   12.15 sec
+        Start  99: parallel_runtime
+ 99/151 Test  #99: parallel_runtime .........................................   Passed    0.01 sec
+        Start 100: parallel_dispatch
+100/151 Test #100: parallel_dispatch ........................................   Passed    0.05 sec
+        Start 101: examples
+101/151 Test #101: examples .................................................   Passed    1.70 sec
+        Start 102: differential
+102/151 Test #102: differential .............................................   Passed    5.61 sec
+        Start 103: graph_differential
+103/151 Test #103: graph_differential .......................................   Passed    4.64 sec
+        Start 104: driver
+104/151 Test #104: driver ...................................................   Passed    2.23 sec
+        Start 105: native_mode
+105/151 Test #105: native_mode ..............................................   Passed    1.06 sec
+        Start 106: literal_temp_paths
+106/151 Test #106: literal_temp_paths .......................................   Passed    0.71 sec
+        Start 107: artifact_output
+107/151 Test #107: artifact_output ..........................................   Passed    0.35 sec
+        Start 108: input_path
+108/151 Test #108: input_path ...............................................   Passed    0.23 sec
+        Start 109: stdout_identity
+109/151 Test #109: stdout_identity ..........................................   Passed    0.26 sec
+        Start 110: object_stream
+110/151 Test #110: object_stream ............................................   Passed    0.32 sec
+        Start 111: dump_output
+111/151 Test #111: dump_output ..............................................   Passed    0.23 sec
+        Start 112: ir_tiling
+112/151 Test #112: ir_tiling ................................................   Passed    9.33 sec
+        Start 113: ir_row_blocks
+113/151 Test #113: ir_row_blocks ............................................   Passed    4.40 sec
+        Start 114: parallel_codegen
+114/151 Test #114: parallel_codegen .........................................   Passed    2.39 sec
+        Start 115: parallel_generated
+115/151 Test #115: parallel_generated .......................................   Passed   11.10 sec
+        Start 116: playground
+116/151 Test #116: playground ...............................................   Passed    1.59 sec
+        Start 117: parallel_proof
+117/151 Test #117: parallel_proof ...........................................   Passed    0.35 sec
+        Start 118: float_edges
+118/151 Test #118: float_edges ..............................................   Passed    3.16 sec
+        Start 119: heap_boundaries
+119/151 Test #119: heap_boundaries ..........................................   Passed    5.14 sec
+        Start 120: variance_example
+120/151 Test #120: variance_example .........................................   Passed    1.69 sec
+        Start 121: long_expressions
+121/151 Test #121: long_expressions .........................................   Passed    0.61 sec
+        Start 122: ir_constants
+122/151 Test #122: ir_constants .............................................   Passed    6.56 sec
+        Start 123: campaigns
+123/151 Test #123: campaigns ................................................   Passed    4.26 sec
+        Start 124: ir_slp
+124/151 Test #124: ir_slp ...................................................   Passed   20.30 sec
+        Start 125: ir_unroll
+125/151 Test #125: ir_unroll ................................................   Passed    3.48 sec
+        Start 126: test_identity_rules
+126/151 Test #126: test_identity_rules ......................................   Passed    0.04 sec
+        Start 127: ir_matvec_fp
+127/151 Test #127: ir_matvec_fp .............................................   Passed    3.74 sec
+        Start 128: matvec_fp_evidence
+128/151 Test #128: matvec_fp_evidence .......................................   Passed    0.05 sec
+        Start 129: ir_stencil_fp
+129/151 Test #129: ir_stencil_fp ............................................   Passed    4.34 sec
+        Start 130: stencil_fp_evidence
+130/151 Test #130: stencil_fp_evidence ......................................   Passed    0.06 sec
+        Start 131: saxpy_runtime_evidence
+131/151 Test #131: saxpy_runtime_evidence ...................................   Passed    0.27 sec
+        Start 132: remarks_locations
+132/151 Test #132: remarks_locations ........................................   Passed    0.90 sec
+        Start 133: remarks_location_evidence
+133/151 Test #133: remarks_location_evidence ................................   Passed    0.08 sec
+        Start 134: saxpy_source_location_evidence
+134/151 Test #134: saxpy_source_location_evidence ...........................   Passed    0.13 sec
+        Start 135: saxpy_padding_evidence
+135/151 Test #135: saxpy_padding_evidence ...................................   Passed    0.19 sec
+        Start 136: ir_array_rse
+136/151 Test #136: ir_array_rse .............................................   Passed   11.26 sec
+        Start 137: array_rse_evidence
+137/151 Test #137: array_rse_evidence .......................................   Passed    0.14 sec
+        Start 138: stencil_profitability_evidence
+138/151 Test #138: stencil_profitability_evidence ...........................   Passed    0.31 sec
+        Start 139: ir_array_rse_generated
+139/151 Test #139: ir_array_rse_generated ...................................   Passed    2.08 sec
+        Start 140: array_rse_generated_evidence
+140/151 Test #140: array_rse_generated_evidence .............................   Passed    0.06 sec
+        Start 141: saxpy_rse_timing_evidence
+141/151 Test #141: saxpy_rse_timing_evidence ................................   Passed    0.13 sec
+        Start 142: saxpy_redundant_store_evidence
+142/151 Test #142: saxpy_redundant_store_evidence ...........................   Passed    0.13 sec
+        Start 143: matvec_evidence
+143/151 Test #143: matvec_evidence ..........................................   Passed    0.18 sec
+        Start 144: slp_evidence
+144/151 Test #144: slp_evidence .............................................   Passed    0.25 sec
+        Start 145: storage_evidence
+145/151 Test #145: storage_evidence .........................................   Passed    0.14 sec
+        Start 146: unroll_evidence
+146/151 Test #146: unroll_evidence ..........................................   Passed    0.18 sec
+        Start 147: boundary_hyperfine_evidence
+147/151 Test #147: boundary_hyperfine_evidence ..............................   Passed    0.82 sec
+        Start 148: boundary_evidence
+148/151 Test #148: boundary_evidence ........................................   Passed    0.16 sec
+        Start 149: trials
+149/151 Test #149: trials ...................................................   Passed    0.22 sec
+        Start 150: inventory
+150/151 Test #150: inventory ................................................   Passed    0.15 sec
+        Start 151: install_local
+151/151 Test #151: install_local ............................................   Passed    0.26 sec
 
-100% tests passed, 0 tests failed out of 150
+100% tests passed, 0 tests failed out of 151
 
-Total Test time (real) =  41.96 sec
+Total Test time (real) = 132.31 sec
