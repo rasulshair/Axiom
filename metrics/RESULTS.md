@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 151 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 152 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -117,7 +117,7 @@ The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) co
 The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.json) completed 1,381,333 executions with six additional seeds for decimal rounding, integer conversion, signed zeros, unordered values and malformed/extreme exponents. The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains 1204 files; the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed 1205 executions, excluded from the campaign total. No sanitizer failure was reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. [Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 14 confirmed compiler defect(s) and 14 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 15 confirmed compiler/tooling defect(s) and 15 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -143,15 +143,15 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 9042 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 9155 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|3784|
 |include|241|
-|playground|623|
+|playground|628|
 |runtime|200|
-|scripts|5801|
+|scripts|5859|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -162,7 +162,7 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|9042|
+|tests|9155|
 
 ## Compilation
 
@@ -464,6 +464,8 @@ A separate [race verification](verification/compiled-parallel-race) marked all e
 ## Local compiler inspection workflow
 
 The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
+
+The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
 ## Generated native parallel differential checks
 

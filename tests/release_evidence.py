@@ -1164,6 +1164,7 @@ from frontend_boundary_checks import FrontendBoundaryEvidence
 from literal_path_checks import LiteralPathEvidence
 from heap_boundary_checks import HeapBoundaryEvidence
 from variance_evidence_checks import VarianceEvidence
+from playground_http_evidence_checks import PlaygroundHttpEvidence
 
 
 if __name__ == '__main__':

@@ -2006,3 +2006,32 @@ acceptance decision is unchanged; no release artifact is claimed.
 
 Next: finish and publish the separately recovered local inspection
 HTTP error handling change with its full verification and archive replay.
+
+
+## December 26 — Local inspection request recovery
+
+The long-expression fix was published at
+[9102041](https://github.com/rasulshair/Axiom/commit/9102041806914c8d1b7e2a04e8fab8aa339e3dbd).
+[BUG-015](BUGS.md) is the separate local viewer defect recovered from
+December 24. The previous verified development server disconnected twice
+and returned expected results for eleven controls. The candidate
+returns bounded JSON errors and preserves the following valid inspection.
+Historical browser evidence is pinned to its actual measured source
+revision; current tests use real loopback HTTP and a clean test-disabled
+workflow. The fresh test-disabled checkout passed installation, original
+and edited numerical examples, IR, assembly, located remarks and HTTP
+responses. All 152 release and coverage test groups passed; source line
+coverage is 96.14% and branch coverage 91.28%. Five archive checks passed
+using actual release detail. All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 152/152 CTest entries, including fresh Clang and
+GCC debug builds and the separate fatal ASan/UBSan configuration. Local
+leak detection was disabled. Static analysis and formatting passed, with
+zero actionable project diagnostics. All 211 release-evidence tests
+passed and two clean archive replays matched all nine tracked outputs.
+No compiler changes, new benchmark measurements or new fuzz campaigns
+are claimed. Experimental defaults
+remain unchanged; the viewer stays local.
+
+Next: close the release-report provenance gap for the long-expression
+regression by checking the recorded source, exact native outcomes and
+current release evidence, without counting repeated modes as distinct tests.

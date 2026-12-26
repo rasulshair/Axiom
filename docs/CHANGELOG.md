@@ -2,6 +2,10 @@
 
 ## Unreleased · December 26, 2026
 
+- Return bounded JSON errors for malformed local inspection HTTP framing
+  and excessively long numeric fields. Retain historical browser provenance
+  and verify recovery with loopback requests.
+
 - Lower long left-associated binary expressions without recursively walking
   the left spine. Preserve source locations, operation order and short-circuit
   behavior in direct and experimental graph lowering.

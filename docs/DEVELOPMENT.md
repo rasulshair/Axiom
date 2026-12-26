@@ -1043,3 +1043,20 @@ ctest --test-dir build/release -R '^long_expressions$' --output-on-failure
 Binary lowering walks a left spine explicitly, without reassociation.
 The tests check numerical and evaluation-order behavior on both compiler
 paths. The parser's existing chain and nesting limits are unchanged.
+
+## Local inspection request recovery
+
+Run the real HTTP regression with the supported compiler.
+
+```sh
+python3 tests/playground_http_bounds.py build/release/axc
+ctest --test-dir build/release -R '^playground_http_bounds$' --output-on-failure
+```
+
+The [red/green archive](../metrics/verification/playground-http-regression.json)
+contains the actual response status, JSON response check and stderr
+disposition for each request. The regression uses only the local server
+and obtains an ephemeral session token without logging it. Historical
+browser evidence remains pinned to the source hashes at its measured
+revision. The current request handling is verified by direct HTTP and
+a test-disabled workflow independently of browser rendering.

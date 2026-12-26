@@ -28,6 +28,7 @@ from dispatch_evidence import dispatch_table, validate_dispatch_race
 from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
+from playground_http_evidence import validate as validate_playground_http
 from playground_clean_evidence import validate as validate_clean_playground
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
@@ -295,6 +296,8 @@ def report():
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
     validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
+    http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
     validate_native_link(native_link, (METRICS/'verification/release-detail.log').read_text(), ROOT)
     validate_native_link_binary(read('verification/native-link-binary-replay.json'), native_link, ROOT)
@@ -524,7 +527,7 @@ def report():
               '[Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).', '',
 
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
-              f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
+              f"compiler/tooling defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
               f'The named-artifact regression records {artifact_observations} red/green observations '
               'for IR, assembly and object emission. A real bounded write failure preserves '
@@ -830,7 +833,14 @@ def report():
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
               'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
-              '[Reproduce](../docs/PLAYGROUND.md).']
+              '[Reproduce](../docs/PLAYGROUND.md).', '',
+              f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
+              f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
+              'the expected JSON response and status, with no stderr or traceback. The valid graph request '
+              'after malformed requests still succeeded. ASCII framing and bounded integer decoding '
+              'preserve the local-only inspection boundary. The earlier browser records refer to their '
+              'historical revisions. Current verification is real HTTP and the clean test-disabled workflow. '
+              '[Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

@@ -165,3 +165,15 @@ executable. The [real browser replay](../metrics/verification/playground-remarks
 checks source navigation, exact artifacts in both routes, unavailable
 locations, resets, and mobile layout. The local viewer remains untrusted
 as a security sandbox and should not be exposed publicly.
+
+### Malformed request recovery
+
+The inspection endpoint rejects malformed lengths, oversized request
+bodies and excessively long numeric JSON tokens with bounded JSON
+errors. These responses preserve the same loopback host, origin,
+session token and allowed inspection modes. A subsequent valid graph
+request remains available. No native execution endpoint is added.
+
+Run `python3 tests/playground_http_bounds.py build/release/axc` to
+reproduce the request sequence. See the
+[response observations](../metrics/verification/playground-http-regression.json).
