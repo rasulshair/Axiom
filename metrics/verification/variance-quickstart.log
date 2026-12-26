@@ -1,0 +1,105 @@
+-- The C compiler identification is Clang 18.1.8
+-- The CXX compiler identification is Clang 18.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /workspace/scratch/f08fee190b27/deps/root/usr/bin/clang-18 - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /workspace/scratch/f08fee190b27/deps/root/usr/bin/clang++-18 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test HAVE_FFI_CALL
+-- Performing Test HAVE_FFI_CALL - Success
+-- Found FFI: /workspace/scratch/f08fee190b27/deps/root/usr/lib/x86_64-linux-gnu/libffi.a
+-- Could NOT find LibEdit (missing: LibEdit_INCLUDE_DIRS LibEdit_LIBRARIES)
+-- Performing Test Terminfo_LINKABLE
+-- Performing Test Terminfo_LINKABLE - Success
+-- Found Terminfo: /workspace/scratch/f08fee190b27/deps/root/usr/lib/x86_64-linux-gnu/libtinfo.a
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3.1")
+-- Found zstd: /usr/lib/x86_64-linux-gnu/libzstd.so
+-- Found LibXml2: /workspace/scratch/f08fee190b27/deps/root/usr/lib/x86_64-linux-gnu/libxml2.a (found version "2.9.14")
+-- Found CURL: /usr/lib/x86_64-linux-gnu/libcurl.so (found version "8.14.1")
+-- Configuring done (1.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/f08fee190b27/clean-variance-final/build/quickstart
+First build and line fit passed
+Type check, LLVM IR and native assembly passed
+Source-located optimization inspection through the launcher passed
+Opt-in initialization-store proof and edited counterexample passed
+Edited prediction and incorrect array shape passed
+Running mean, typed graph and experimental code generation passed
+Constant scale and conflicting branch passed
+Verified scalar calls, recursion and edited arguments passed
+Scalar magnitude, clipping, monotonic clock and edited input passed
+Void procedures, recursion and edited countdown passed
+Array graph line fit and edited prediction passed
+Discarded local and borrowed array references passed
+Disjoint and forwarded array reference examples passed
+Checked row-tail example and explicit AVX2 inspection passed
+Large-offset population variance, edited reading and graph inspection passed
+-- Install configuration: "Release"
+-- Installing: /tmp/tmp.sEtgtBgAMc/stage/bin/axc
+-- Set non-toolchain portion of runtime path of "/tmp/tmp.sEtgtBgAMc/stage/bin/axc" to ""
+-- Installing: /tmp/tmp.sEtgtBgAMc/stage/bin/libaxiom_rt.a
+-- Installing: /tmp/tmp.sEtgtBgAMc/stage/share/axiom/examples/fit.ax
+-- Installing: /tmp/tmp.sEtgtBgAMc/stage/share/axiom/examples/fit.out
+-- Installing: /tmp/tmp.sEtgtBgAMc/stage/share/axiom/examples/matvec.ax
+-- Installing: /tmp/tmp.sEtgtBgAMc/stage/share/axiom/examples/matvec.out
+-- Installing: /tmp/tmp.sEtgtBgAMc/stage/share/axiom/examples/variance.ax
+-- Installing: /tmp/tmp.sEtgtBgAMc/stage/share/axiom/examples/variance.out
+axc 0.1.0 (LLVM 18.1.8)
+Relocated installation and native execution passed
+PASS clean test-disabled checkout: four examples, actual edited matrix-vector source, SLP LLVM output, source-located remarks, loopback server
+Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS
+{"case": "large-offset", "level": "-O0", "route": "direct", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O0", "route": "graph", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O0", "route": "graph-dse", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O0", "route": "graph-cprop", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O0", "route": "graph-both", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "direct", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "graph", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "graph-dse", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "graph-cprop", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "large-offset", "level": "-O3", "route": "graph-both", "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "direct", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "graph", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "graph-dse", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "graph-cprop", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O0", "route": "graph-both", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "direct", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "graph", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "graph-dse", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "graph-cprop", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "edited-outlier", "level": "-O3", "route": "graph-both", "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b", "status": 0, "stderr": "", "stdout": "1000000000005\n14\n"}
+{"case": "constant", "level": "-O0", "route": "direct", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O0", "route": "graph", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O0", "route": "graph-dse", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O0", "route": "graph-cprop", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O0", "route": "graph-both", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "direct", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "graph", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "graph-dse", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "graph-cprop", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "constant", "level": "-O3", "route": "graph-both", "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db", "status": 0, "stderr": "", "stdout": "1000000000001\n0\n"}
+{"case": "negative-offset", "level": "-O0", "route": "direct", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O0", "route": "graph", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O0", "route": "graph-dse", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O0", "route": "graph-cprop", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O0", "route": "graph-both", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "direct", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "graph", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "graph-dse", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "graph-cprop", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "negative-offset", "level": "-O3", "route": "graph-both", "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2", "status": 0, "stderr": "", "stdout": "-1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "direct", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "graph", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "graph-dse", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "graph-cprop", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O0", "route": "graph-both", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "direct", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "graph", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "graph-dse", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "graph-cprop", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}
+{"case": "permuted-offset", "level": "-O3", "route": "graph-both", "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca", "status": 0, "stderr": "", "stdout": "1000000000004\n5\n"}

@@ -1,0 +1,558 @@
+{
+  "schema": 1,
+  "accepted": "d0daefdde1502682b19a494c4e697a227745a6b8",
+  "candidate": "1ff44112e162221c802baae34151bbb841903565",
+  "test_sha256": "17284a97129f7c28b90653b8b09d07296ffe376bf29af632468168f67366676c",
+  "example_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+  "cpp_source_sha256": "dc2cc8fdb32cd4da82a0975f3250f37542f993adc74315b5765e872ab5fae672",
+  "reference_sha256": "8559f76c91984e585401f1ea33890514897ab3002215d2ee9b84eb20682c3c05",
+  "compiler_sha256": "d2130f63b0c3d93aacb47da2b76808779d3a4281edb09fb4aa1a2dc4fe6cf900",
+  "cpp_binary_sha256": "461d12d44e54ecb4365213658d60a693b0df2c6620e171ce31e7e9735eab87b1",
+  "rows": [
+    {
+      "case": "large-offset",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "large-offset",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "edited-outlier",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "7da66382337dfab8cfd9be2880596465fa75dc32204bde1766d14d519d12bf5b",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000005\n14\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "constant",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "080c5e7376947a27fc950a7ec5e887918e1b58faf360c7a0fa7514934a5d07db",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000001\n0\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "negative-offset",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "01e051184d8f68dc8be9be1275f3fdc1f32cb4f49260691b74bd0aebbc0133d2",
+      "status": 0,
+      "stderr": "",
+      "stdout": "-1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O0",
+      "route": "reference",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O0",
+      "route": "direct",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O0",
+      "route": "graph",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O0",
+      "route": "graph-dse",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O0",
+      "route": "graph-both",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O3",
+      "route": "reference",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O3",
+      "route": "direct",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O3",
+      "route": "graph",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O3",
+      "route": "graph-dse",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    },
+    {
+      "case": "permuted-offset",
+      "level": "-O3",
+      "route": "graph-both",
+      "source_sha256": "c6ded91102e76a1ef1ba760ceb0f8c6b774e314fc755d0598bc36d91a8c893ca",
+      "status": 0,
+      "stderr": "",
+      "stdout": "1000000000004\n5\n"
+    }
+  ],
+  "cpp": {
+    "status": 0,
+    "stdout": "1000000000004\n5\n",
+    "stderr": ""
+  }
+}

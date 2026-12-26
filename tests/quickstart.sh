@@ -129,6 +129,14 @@ grep -Fq '@ax.scale' "$work/simd.ll"
 build/quickstart/axc tests/lit/ir/simd_tails.ax --via-ir --ir-cprop --ir-dse -O3 --unchecked -mavx2 --no-inline --emit-llvm >"$work/simd-avx2.ll"
 grep -Fq 'load <4 x double>' "$work/simd-avx2.ll"
 echo "Checked row-tail example and explicit AVX2 inspection passed"
+./axiom run examples/variance.ax -O3 >"$work/variance.out"
+diff -u examples/variance.out "$work/variance.out"
+sed 's/1000000000007.0;/1000000000011.0;/' examples/variance.ax >"$work/edited variance.ax"
+./axiom run "$work/edited variance.ax" -O3 --via-ir >"$work/edited variance.out"
+printf '1000000000005\n14\n' | diff -u - "$work/edited variance.out"
+./axiom graph examples/variance.ax --ir-cprop >"$work/variance.ir"
+grep -Fq 'array_load ' "$work/variance.ir"
+echo "Large-offset population variance, edited reading and graph inspection passed"
 cmake --install build/quickstart --prefix "$work/stage"
 mv "$work/stage" "$work/local install"
 (
@@ -138,5 +146,8 @@ mv "$work/stage" "$work/local install"
     "$prefix/bin/axc" "$prefix/share/axiom/examples/fit.ax" -O2 -o fit
     ./fit >installed.out
     diff -u "$prefix/share/axiom/examples/fit.out" installed.out
+    "$prefix/bin/axc" "$prefix/share/axiom/examples/variance.ax" -O3 --via-ir -o variance
+    ./variance >installed-variance.out
+    diff -u "$prefix/share/axiom/examples/variance.out" installed-variance.out
 )
 echo "Relocated installation and native execution passed"

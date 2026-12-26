@@ -8,7 +8,7 @@ from ir_constants import ROUTES
 from ir_native import observe
 
 
-def compare_programs(compiler, cases, reference, work, after=None):
+def compare_programs(compiler, cases, reference, work, after=None, record=False):
     routes = [(name, compiler, flags) for name, flags in ROUTES]
     if reference:
         routes.insert(0, ('reference', reference, []))
@@ -23,7 +23,7 @@ def compare_programs(compiler, cases, reference, work, after=None):
                 outcome = observe(binary)
                 if outcome != expected:
                     raise AssertionError((name, level, route, expected, outcome))
-                if reference:
+                if reference or record:
                     print(json.dumps(dict(source=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                           level=level, route=route, status=outcome[0],
                                           stdout=outcome[1], stderr=outcome[2])))

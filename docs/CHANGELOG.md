@@ -1,6 +1,26 @@
 # Changelog
 
+## Unreleased · December 26, 2026
+
+- Verify grouped-expression editing, exact diagnostic navigation and corrected
+  LLVM inspection in the real local browser.
+
+- Verify long grouped right operands, short-circuit evaluation, exact
+  call order and trap locations across the direct and opt-in graph paths.
+
+- Return bounded JSON errors for malformed local inspection HTTP framing
+  and excessively long numeric fields. Retain historical browser provenance
+  and verify recovery with loopback requests.
+
+- Lower long left-associated binary expressions without recursively walking
+  the left spine. Preserve source locations, operation order and short-circuit
+  behavior in direct and experimental graph lowering.
+
 ## Unreleased · December 23, 2026
+
+- Add an editable large-offset population variance example and its relocated
+  install, exact rational oracle and independent C++ reference. Pin prior
+  remark-evidence corpus to the original measured sources.
 
 - Verify 64 KiB storage thresholds, zero initialization, recursive and
   forwarded array ownership, nested early returns, and zero-trip loops

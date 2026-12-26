@@ -28,11 +28,15 @@ from dispatch_evidence import dispatch_table, validate_dispatch_race
 from compiled_parallel_evidence import compiled_parallel_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
+from playground_http_evidence import validate as validate_playground_http
 from playground_clean_evidence import validate as validate_clean_playground
+from playground_grouped_evidence import validate as validate_grouped_browser
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
 from heap_boundaries_evidence import validate as validate_heap_boundaries
+from variance_example_evidence import validate as validate_variance_example
+from long_expression_evidence import validate as validate_long_expressions
 from frontend_boundary_evidence import validate as validate_frontend_boundary
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
@@ -294,6 +298,10 @@ def report():
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
     validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
+    grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
+                                             (METRICS/'verification/playground-grouped-browser.log').read_text())
+    http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
     validate_native_link(native_link, (METRICS/'verification/release-detail.log').read_text(), ROOT)
     validate_native_link_binary(read('verification/native-link-binary-replay.json'), native_link, ROOT)
@@ -332,6 +340,12 @@ def report():
     native_mode_binary = read('verification/native-mode-binary-replay.json')
     validate_native_link_binary(native_mode_binary, native_mode_record, ROOT)
 
+    long_programs, long_failures, long_rows = validate_long_expressions(
+        read('verification/long-expressions.json'),
+        (METRICS/'verification/release-detail.log').read_text())
+    variance_cases, variance_rows = validate_variance_example(
+        read('verification/variance-example.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     heap_cases, heap_native, heap_audits = validate_heap_boundaries(
         read('verification/heap-boundaries.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
@@ -520,7 +534,7 @@ def report():
               '[Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).', '',
 
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
-              f"compiler defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
+              f"compiler/tooling defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
               f'The named-artifact regression records {artifact_observations} red/green observations '
               'for IR, assembly and object emission. A real bounded write failure preserves '
@@ -581,6 +595,19 @@ def report():
               'the real runtime requires exact allocation sizes and LIFO lifetimes; repeat routes '
               'and audits do not multiply the source count. '
               '[Raw observations](verification/heap-boundaries.json) · [Test](../tests/heap_boundaries.py).', '',
+              f'{variance_cases} distinct population-variance inputs passed {variance_rows} complete native '
+              'comparisons against the accepted reference and current direct/graph routes at O0/O3. '
+              'The exact rational oracle includes large common offsets, an edited outlier, constant data, '
+              'negative offset and reversed order. A separately built C++ shifted two-pass reference '
+              'matched the original example. This is a checked example, not a timing or general error bound. '
+              '[Raw observations](verification/variance-example.json) · [Example](../examples/variance.ax).', '',
+              f'The [long-expression regression](verification/long-expressions.json) identifies '
+              f'{long_failures} baseline sanitizer stack-overflow failures across the '
+              'direct and graph native paths. All other baseline controls passed. '
+              f'All {long_rows} candidate observations for {long_programs} source programs '
+              'matched their exact output, with no compiler or program stderr. '
+              'Current release output must confirm every route and optimization level. '
+              '[Test](../tests/long_expressions.py).', '',
               '## Code inventory', '',
               f"{inv['source']:,} C++ code lines across src/ and include/. Tests have "
               f"{inv['tokei']['tests']} lines recognized by tokei and {inv['axiom_lines']['tests']} "
@@ -820,7 +847,18 @@ def report():
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
               'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
-              '[Reproduce](../docs/PLAYGROUND.md).']
+              '[Reproduce](../docs/PLAYGROUND.md).', '',
+              f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
+              f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
+              'the expected JSON response and status, with no stderr or traceback. The valid graph request '
+              'after malformed requests still succeeded. ASCII framing and bounded integer decoding '
+              'preserve the local-only inspection boundary. The earlier browser records refer to their '
+              'historical revisions. Current verification is real HTTP and the clean test-disabled workflow. '
+              '[Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).', '',
+              f'The [grouped-edit browser record](verification/playground-grouped-browser.json) pins the newer verified compiler revision 5c0cd8f. '
+              f'{grouped_browser[0]} inspections in real Chromium checked {grouped_browser[1]} exact diagnostic clicks and the restored LLVM output after three ordinary edits. '
+              'No external requests or page errors were recorded. [Reproduce the separate workflow](../docs/DEVELOPMENT.md#grouped-expression-browser-recovery). '
+              'This adds no distinct native test identities or adoption evidence.']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

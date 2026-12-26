@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 23, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 26, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -1916,3 +1916,219 @@ baseline and opt-in policy. No new release claim.
 Next: add an editable, stable population-variance example, check exact
 large-offset cases against an independent oracle and C++ reference, and
 verify the documented clean and relocated installed workflows.
+
+## December 23 — Editable large-offset variance example
+
+The ownership checks were published at
+[1ff4411](https://github.com/rasulshair/Axiom/commit/1ff44112e162221c802baae34151bbb841903565),
+with [PR #18](https://github.com/rasulshair/Axiom/pull/18) tracking integration.
+An editable [population variance example](../examples/variance.ax)
+computes centered squared deviations using Welford's update, with an
+independent shifted two-pass C++ example and a rational arithmetic oracle.
+The five numerical cases, including large common offsets, an outlier edit,
+constant and reversed inputs, matched 60 complete native comparisons
+across the accepted compiler and five current routes at O0/O3. The
+[raw record](../metrics/verification/variance-example.json) includes
+actual results and the C++ reference result; no general numerical error
+bound, timing or new fuzz measurement is claimed. Compiler semantics and
+experimental defaults are unchanged.
+
+Run `./axiom run examples/variance.ax` to obtain 1000000000004 and 5;
+edit the last reading to 1000000000011.0 to obtain 1000000000005 and 14.
+The [fresh test-disabled workflow](../metrics/verification/variance-quickstart.log)
+checked original and edited runs, graph inspection, local viewer and
+relocated installation. The initial test matrix and coverage gate failed
+because the historical remarks validator globbed today's examples instead
+of its original measured set. Pin the 14 historical sources from the
+original archive and retain their actual 56 comparisons unchanged. The
+[regression checks](../metrics/verification/variance-remarks-scope-tests.log)
+pass 9/9, including rejection of a missing historical comparison. No
+independent user feedback yet.
+
+PR #18 subsequently passed all eight checks on 1ff4411 and merged as
+[82d3d51](https://github.com/rasulshair/Axiom/commit/82d3d516021d87c7447b8a4ac8754ae90a8e1693),
+with byte-identical verified tree. Report preflight also caught that
+adding the example to the shared C++ benchmark reference would invalidate
+historical reference digests. Use a separate `variance_example_reference`
+executable like the existing specialized examples; the measured shared
+C++ reference remains byte-identical. The final local workflow reruns
+both differential suites with the separate reference.
+
+Final five local build configurations and coverage passed 150/150,
+including current direct/graph differential tests and the relocated
+install. Source line coverage remained 96.18%, branch coverage 91.31%;
+ASan/UBSan passed with local leak detection disabled. Formatting/static
+analysis and five [archive checks](../metrics/verification/variance-evidence-tests.log)
+passed. Distinct test and cumulative fuzz targets remain open. No new
+release or independent adoption claim.
+
+Next: make malformed local inspection requests reliably return bounded
+JSON errors, with real HTTP red/green regression and recovery evidence.
+Keep the viewer local and preserve earlier browser provenance.
+
+## December 25 — Long-expression lowering
+
+A debug build of development 6b66823 reproduced stack exhaustion
+with a legal grouped arithmetic expression across direct and graph
+native compilation at O0 and O3. The three smaller controls passed
+on all four routes. Both AST-to-IR lowerers now use an explicit left
+spine and emit operations in the original tree order. No language
+contract or experimental default changed. The focused candidate
+check passed all sixteen observations (four distinct programs).
+[Recorded observations](../metrics/verification/long-expressions.json)
+retain actual red/green outputs. All 36 ordinary example LLVM and graph
+artifact comparisons matched the preceding debug compiler byte for byte.
+## December 26 — Complete long-expression verification
+
+The same source/test patch was recovered against the unchanged verified
+development tree. Release, Clang debug and GCC release each passed
+151/151 on December 25; fresh GCC debug and Clang RelWithDebInfo with
+ASan/UBSan passed 151/151 on December 26.
+[Matrix and raw summaries](../metrics/verification/matrix.json) retain the
+actual run dates; local leak detection was disabled. The independent
+[fresh GCC debug regression](../metrics/verification/long-expression-gccdebug-revalidation.json)
+passed all sixteen observations again. Coverage passed 151/151 on
+December 25 with 96.14% source lines and 91.28% branches. Formatting and
+static analysis passed with no actionable project diagnostics. The
+[clean test-disabled workflow](../metrics/verification/long-expression-quickstart.log)
+ran editable examples, IR, assembly and relocated installation with the
+restored Debian toolchain. Report preflight identified stale clean-viewer
+source hashes; refreshed the [clean viewer record](../metrics/verification/playground-slp-clean.json)
+from a new candidate archive with testing disabled, including editable
+matrix-vector inspection and actual source-located remarks. No new
+independent user feedback. No new fuzz
+executions or benchmark measurements are claimed, and the four regression
+programs are separate from the conservative selected identity inventory.
+All 206 report-evidence tests passed and two clean archive replays
+matched all nine tracked report outputs. All experimental defaults
+remain unchanged. The merged reference
+acceptance decision is unchanged; no release artifact is claimed.
+
+Next: finish and publish the separately recovered local inspection
+HTTP error handling change with its full verification and archive replay.
+
+
+## December 26 — Local inspection request recovery
+
+The long-expression fix was published at
+[9102041](https://github.com/rasulshair/Axiom/commit/9102041806914c8d1b7e2a04e8fab8aa339e3dbd).
+[BUG-015](BUGS.md) is the separate local viewer defect recovered from
+December 24. The previous verified development server disconnected twice
+and returned expected results for eleven controls. The candidate
+returns bounded JSON errors and preserves the following valid inspection.
+Historical browser evidence is pinned to its actual measured source
+revision; current tests use real loopback HTTP and a clean test-disabled
+workflow. The fresh test-disabled checkout passed installation, original
+and edited numerical examples, IR, assembly, located remarks and HTTP
+responses. All 152 release and coverage test groups passed; source line
+coverage is 96.14% and branch coverage 91.28%. Five archive checks passed
+using actual release detail. All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 152/152 CTest entries, including fresh Clang and
+GCC debug builds and the separate fatal ASan/UBSan configuration. Local
+leak detection was disabled. Static analysis and formatting passed, with
+zero actionable project diagnostics. All 211 release-evidence tests
+passed and two clean archive replays matched all nine tracked outputs.
+No compiler changes, new benchmark measurements or new fuzz campaigns
+are claimed. Experimental defaults
+remain unchanged; the viewer stays local.
+
+Next: close the release-report provenance gap for the long-expression
+regression by checking the recorded source, exact native outcomes and
+current release evidence, without counting repeated modes as distinct tests.
+
+## December 26 — Long-expression release evidence
+
+The separate local viewer recovery was published at
+[25f51da](https://github.com/rasulshair/Axiom/commit/25f51da71f529c09f4d97648b58ff987b6b2c6bb).
+A temporary archive of the preceding compiler commit accepted a deliberately
+incorrect candidate output in the long-expression result when regenerating
+reports. The [report-gate log](../metrics/verification/long-expression-report-gate.log)
+records the previous successful exit and the corrected rejection.
+The [validator](../scripts/long_expression_evidence.py) requires the
+original source fingerprint and exact oracle per route and optimization
+level, baseline sanitizer outcomes/controls, and the corresponding
+current release results. Ten [archive checks](../metrics/verification/long-expression-evidence-tests.log)
+passed, including damaged results, missing/duplicated modes and live
+evidence. The selected identity inventory now includes the four already
+tested sources once each: 442 selected IDs, not four newly authored
+programs or sixteen distinct mode runs.
+
+All 221 release-evidence tests passed and two clean archive report
+replays matched all nine tracked outputs. The three affected CTest groups
+(campaigns, inventory and identity rules) passed in each of six local
+configurations, including the sanitizer and coverage builds
+([log](../metrics/verification/long-expression-affected-groups.log)).
+The native sources, generated test inputs, CTest definitions and viewer
+are unchanged from 25f51da; their full matrix, coverage and sanitizer
+evidence remains the preceding measured result, not a new native run.
+The verified reference compiler and all experimental defaults are
+unchanged. No new benchmark, fuzz or independent user adoption claim.
+
+Next: review the remaining grouped-expression AST traversals for practical
+compiler resource limits, preserving legal input evaluation and the
+reference path. Add focused regressions only for reproduced defects or
+specific unverified semantic boundaries.
+
+## December 26 — Grouped right-operand evaluation
+
+The preceding report-validation change was published at
+[d9a05f3](https://github.com/rasulshair/Axiom/commit/d9a05f3ef15653562e266a63905e44463c75aa50);
+its push and pull request CI workflows succeeded. The new
+[right-operand tests](../tests/right_expressions.py) check four generated
+programs with long grouped subexpressions: ordered calls and subtraction,
+skipped and evaluated Boolean right operands, and a division trap after
+observable output with the exact original source location. All five
+routes at O0 and O3 match independently specified outcomes. The
+[current release detail](../metrics/verification/release-detail.log)
+contains forty observations, not forty distinct tests. Six
+[archive evidence checks](../metrics/verification/right-expression-evidence-tests.log)
+reject missing or incorrect identities and outcomes.
+
+The five [fresh local configurations](../metrics/verification/matrix.json)
+and coverage build each passed 153/153 CTest entries, including the
+separate fatal ASan/UBSan build (local leak detection disabled).
+Coverage remains 96.14% source lines and 91.28% branches. Formatting and
+static analysis passed with no actionable project diagnostics. A
+[fresh test-disabled quickstart](../metrics/verification/right-expression-quickstart.log)
+passed installation, edited examples, inspection and relocation; the
+[clean viewer record](../metrics/verification/playground-slp-clean.json)
+also matches the new source fingerprints. All 227 release-evidence tests
+passed, and two clean archive report replays matched the nine tracked
+outputs. The selected identity inventory is now 446, with four new source
+programs counted once each. Archived fuzz executions remain 20,953,477
+and comparable benchmark cases remain 54; no new performance claims.
+No compiler source, language semantics or experimental default changed.
+These limited checks establish neither a general AST resource bound nor
+independent adoption.
+
+Next: verify the practical local inspection workflow for a long grouped
+expression edited to contain a syntax or type error, including exact
+source diagnostics and successful subsequent inspection after correction.
+Keep the viewer local and retain the direct compiler as reference.
+
+## December 26 — Local grouped-expression editing workflow
+
+The grouped right-operand tests landed on development at
+[5c0cd8f](https://github.com/rasulshair/Axiom/commit/5c0cd8f29cbc6725afa44b6dc0ad8a7b31e4c470).
+The subsequent [real browser workflow](../tests/playground_grouped_browser.py)
+checks long grouped source with three ordinary editing errors. The
+[archived Chromium observations](../metrics/verification/playground-grouped-browser.json)
+show seven inspections and five exact diagnostic clicks, including
+recovery to the subsequent malformed binding and restored LLVM output
+after correction. No page errors or external requests were observed.
+The packaged headless shell was recovered from signed Debian package
+metadata; compiler and viewer sources had no changes. Seven evidence tests
+reject corrupted archived results, and the record is explicitly pinned
+to its measured compiler revision. All 234 release-evidence tests passed;
+[all five affected CTest groups](../metrics/verification/playground-grouped-affected.log)
+passed in each of six local configurations, including sanitizer and
+coverage. Both archive replays matched all nine tracked outputs. The
+full 153-group matrix, 96.14% line coverage and 91.28% branch coverage
+remain the preceding measured evidence from 5c0cd8f, not new whole-native
+runs. The selected inventory remains 446. This is a tested local workflow,
+not a new compiler feature, benchmark, fuzz campaign or evidence of
+independent adoption.
+
+Next: check source navigation and diagnostic coordinates for ordinary
+tab, CRLF and multibyte-comment edits in the compiler and local viewer;
+retain byte-based source locations and do not change the language contract.

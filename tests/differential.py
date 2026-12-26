@@ -12,10 +12,12 @@ parser.add_argument('reference')
 parser.add_argument('--graph',action='store_true')
 parser.add_argument('--parallel-reference',type=pathlib.Path)
 parser.add_argument('--matvec-reference',type=pathlib.Path)
+parser.add_argument('--variance-reference',type=pathlib.Path)
 args=parser.parse_args()
 axc,ref=args.axc,args.reference
 parallel_ref=args.parallel_reference or pathlib.Path(ref).with_name('parallel_example_reference')
 matvec_ref=args.matvec_reference or pathlib.Path(ref).with_name('matvec_example_reference')
+variance_ref=args.variance_reference or pathlib.Path(ref).with_name('variance_example_reference')
 flags=[['-O0'], ['-O1'], ['-O2','--no-fold'], ['-O3','--no-dce'], ['-O3','--unchecked','-march=native']]
 if args.graph:
     flags = [
@@ -42,7 +44,7 @@ with tempfile.TemporaryDirectory() as temp:
             path=pathlib.Path(temp)/src.name
             if example:
                 path=src
-                special = {'parallel':parallel_ref, 'matvec':matvec_ref}
+                special = {'parallel':parallel_ref, 'matvec':matvec_ref, 'variance':variance_ref}
                 expected=run([special[src.stem]]) if src.stem in special else run([ref,'example',src.stem])
             else:
                 n=41

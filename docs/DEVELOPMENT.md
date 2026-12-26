@@ -164,6 +164,32 @@ proof of different semantics; review the represented behavior rather than
 optimizing for the count. Benchmark and fuzz workloads, repeat flag runs and
 repeat configurations do not inflate the inventory.
 
+### Long grouped-expression evidence
+
+Run `ctest --test-dir build/release -R '^long_expressions$' --output-on-failure`
+to check the same four sources on both native paths at O0 and O3. The
+[archive](../metrics/verification/long-expressions.json) contains the earlier
+sanitized compiler outcomes, including the failed grouped-addition builds
+and the passing controls. Report replay requires the exact source and oracle
+for all sixteen candidate mode observations, the recorded baseline
+sanitizer summary and every current release result. The four sources enter
+the identity inventory once each, not once per route, level or rerun.
+Run `python3 tests/long_expression_evidence_checks.py` to exercise rejection
+of damaged copies without changing the archived measurement.
+
+### Grouped right operands and observable behavior
+
+`ctest --test-dir build/release -R '^right_expressions$' --output-on-failure`
+checks a long grouped expression on the right of subtraction and Boolean
+operators. Four generated sources distinguish exact evaluation order,
+a skipped right operand, an evaluated right operand, and a trapping
+right operand, including preceding output and the original trap location.
+The direct compiler and four graph configurations run at O0 and O3.
+The live release detail records actual output, exit status and source
+fingerprints for each route and level. Report replay verifies the complete
+set and counts each source once; no new general stack resource bound or
+change to language semantics is implied.
+
 ### Rectangular floating-point correctness
 
 `ctest --test-dir build/release -R 'ir_matvec_fp|matvec_fp_evidence' --output-on-failure`
@@ -990,3 +1016,96 @@ empty ownership stacks at exit. It is not a general leak detector or
 proof about arbitrary programs. Without `--reference`, CTest checks the
 current direct and experimental routes at O0/O3. The six distinct inputs
 are counted once each, not once per route, level or observation.
+
+## Editable numerical example: population variance
+
+Try the following commands:
+
+```sh
+./axiom run examples/variance.ax
+./axiom graph examples/variance.ax --ir-cprop
+```
+
+The first output is
+the mean and the second is population variance, not sample variance. The
+running centered update avoids subtracting two large squared values.
+Changing the last reading to `1000000000011.0` gives exactly
+`1000000000005` and `14` in the verified example. The independent rational
+oracle derives five cases and the C++ reference computes the original
+variance using a shifted two-pass formula. To reproduce the six-route
+native observations, use:
+
+```sh
+python3 tests/variance_example.py build/release/axc \
+  --reference "$scratch/reference/build/release/axc" > "$scratch/variance.jsonl"
+build/release/variance_example_reference
+```
+
+The [archive](../metrics/verification/variance-example.json) distinguishes
+actual execution from the rational expected values. This is not a bound on
+arbitrary floating-point error or a benchmark. The source and expected
+answer are distributed with the relocated install. The historical source
+remarks archive contains only the 14 sources measured with its original
+revision (56 comparison modes), not newly added examples; its validator
+checks those exact names and hashes. Current example and differential
+suites still discover new examples automatically.
+
+The separate C++ variance executable keeps the shared timed kernel
+reference byte-for-byte unchanged, so archived graph/runtime and alias
+benchmark provenance remains valid. Adding a user example must not
+retroactively alter which compiled C++ source was measured.
+
+## Long grouped arithmetic
+
+Run the same native-output comparison against a debug build with
+AddressSanitizer and UndefinedBehaviorSanitizer active, and then against
+the release build.
+
+```sh
+python3 tests/long_expressions.py build/debug/axc
+ctest --test-dir build/release -R '^long_expressions$' --output-on-failure
+```
+
+Binary lowering walks a left spine explicitly, without reassociation.
+The tests check numerical and evaluation-order behavior on both compiler
+paths. The parser's existing chain and nesting limits are unchanged.
+
+## Local inspection request recovery
+
+Run the real HTTP regression with the supported compiler.
+
+```sh
+python3 tests/playground_http_bounds.py build/release/axc
+ctest --test-dir build/release -R '^playground_http_bounds$' --output-on-failure
+```
+
+The [red/green archive](../metrics/verification/playground-http-regression.json)
+contains the actual response status, JSON response check and stderr
+disposition for each request. The regression uses only the local server
+and obtains an ephemeral session token without logging it. Historical
+browser evidence remains pinned to the source hashes at its measured
+revision. The current request handling is verified by direct HTTP and
+a test-disabled workflow independently of browser rendering.
+
+### Grouped-expression browser recovery
+
+The separate, optional real Chromium workflow exercises three ordinary
+editing mistakes after a long grouped arithmetic expression: a missing
+right operand, a missing closing delimiter, and an incorrect scalar
+type. It verifies that diagnostic buttons select the exact source
+characters, the following malformed binding is also diagnosed, stale
+LLVM output disappears on edits, and the fully corrected source produces
+the same compiler output again. To run with an existing compatible
+Chromium or headless shell and Playwright:
+
+```sh
+python3 tests/playground_grouped_browser.py build/release/axc /tmp/grouped-browser.json --chromium /path/to/chromium
+```
+
+The [archived record](../metrics/verification/playground-grouped-browser.json)
+pins the compiler revision, actual binary, source fingerprints, exact
+observations and local-only request check. The original run used Chromium
+156.0.8078.159; a new run records its own installed browser and compiler.
+The [archive validator](../scripts/playground_grouped_evidence.py) treats
+the saved run as historical evidence rather than as a claim about later
+viewer revisions. Browser testing is optional and adds no runtime dependency.

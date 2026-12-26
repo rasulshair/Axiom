@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "baseline_revision": "6b66823e662e3121cee5b68529fbef9c97291a51",
+  "python": "3.12.16",
+  "test_sha256": "cd7d1fb88e27085b6e7e6d9d44313f890671b955323b2374fc76c62913c0a4da",
+  "server_sha256": "0bbbe237a3d39e0fc35c4432fc714ec15e594d68b2dd0e0c1bf91ebe1e410b95",
+  "baseline_server_sha256": "9f1bef21ccd77cfef4bf9466a734c5baa7c7c078a6efeced65c4faa10ecb00a9",
+  "compiler_sha256": "d2130f63b0c3d93aacb47da2b76808779d3a4281edb09fb4aa1a2dc4fe6cf900",
+  "red": {
+    "kind": "playground-http-boundaries",
+    "rows": [
+      {
+        "case": "non-ascii-length",
+        "expected_status": 400,
+        "json_response": false,
+        "status": null
+      },
+      {
+        "case": "missing-length",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "duplicate-length",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "transfer-encoding",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "over-limit-length",
+        "expected_status": 413,
+        "json_response": true,
+        "status": 413
+      },
+      {
+        "case": "signed-length",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "truncated-body",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "malformed-json",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "invalid-encoding",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "huge-integer",
+        "expected_status": 400,
+        "json_response": false,
+        "status": null
+      },
+      {
+        "case": "oversized-source",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "boolean-level",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "valid-inspection",
+        "expected_status": 200,
+        "json_response": true,
+        "status": 200
+      }
+    ],
+    "stderr_bytes": 3662,
+    "traceback": true
+  },
+  "green": {
+    "kind": "playground-http-boundaries",
+    "rows": [
+      {
+        "case": "non-ascii-length",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "missing-length",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "duplicate-length",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "transfer-encoding",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "over-limit-length",
+        "expected_status": 413,
+        "json_response": true,
+        "status": 413
+      },
+      {
+        "case": "signed-length",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "truncated-body",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "malformed-json",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "invalid-encoding",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "huge-integer",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "oversized-source",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "boolean-level",
+        "expected_status": 400,
+        "json_response": true,
+        "status": 400
+      },
+      {
+        "case": "valid-inspection",
+        "expected_status": 200,
+        "json_response": true,
+        "status": 200
+      }
+    ],
+    "stderr_bytes": 0,
+    "traceback": false
+  }
+}

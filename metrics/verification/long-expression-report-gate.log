@@ -1,0 +1,6 @@
+Isolated archived development tree 9102041806914c8d1b7e2a04e8fab8aa339e3dbd
+Changed candidate[0].stdout in long-expressions.json to incorrect followed by newline.
+Before validator: python3 bench/run_bench.py --stage report exit 0
+After validator: same command exit 1
+ValueError: long expression evidence: candidate source, mode or exact output
+Original archive restored: report generation exit 0.
