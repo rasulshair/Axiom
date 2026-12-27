@@ -2,6 +2,9 @@
 
 ## Unreleased · December 27, 2026
 
+- Expose the existing large-offset population variance example in the local
+  viewer; inspect its typed loop and compare original and edited native results.
+
 - Download exact edited `.ax` source locally from the playground and run the
   downloaded numerical example separately from the browser.
 

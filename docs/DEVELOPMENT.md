@@ -1203,3 +1203,33 @@ existing inspection stays visible and no request occurs during download.
 [fixed record](../metrics/verification/download-browser-green.json) pin the
 compiler and exact source maps. The archive validator checks the complete
 set of downloads, source/output identities and both native routes.
+
+### Population variance in the viewer
+
+The existing large-offset population-variance example is also available
+through the production loopback server's fixed example list, not an
+arbitrary filesystem path. The separate optional browser regression starts
+the actual server, selects the example, inspects its f64 graph and loop
+edge, edits the fourth reading, inspects the real optimized LLVM output,
+downloads exact source bytes and runs the saved source outside the
+checkout.
+
+```sh
+python3 tests/playground_variance_browser.py build/release/axc /tmp/variance-viewer.json --chromium /path/to/chromium
+```
+
+The rational arithmetic oracle independently calculates both means and
+population variances. Original (1000000000004, 5) and edited
+(1000000000005, 14) each match direct O3 and opt-in graph O3 with both
+Axiom scalar passes. The [baseline](../metrics/verification/variance-viewer-red.json)
+had no selectable variance example; the
+[fixed record](../metrics/verification/variance-viewer-green.json)
+also verifies narrow reset, no external requests and no browser errors.
+The [fresh test-disabled smoke](../metrics/verification/playground-slp-clean.json)
+runs the existing examples and checks the exact five-example inventory
+and edited variance LLVM through the real loopback endpoint. Source
+fingerprints include the variance source and expected output. The
+historical browser reports remain pinned to their actual revisions. The HTTP
+red/green archive also retains its actual fixed-server and compiler digests;
+every new release detail must independently contain all thirteen live HTTP
+checks.

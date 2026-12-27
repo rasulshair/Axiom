@@ -780,6 +780,16 @@ class PlaygroundCleanEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'wrong clean playground evidence'):
             metrics.validate_clean_playground(self.record,ROOT)
 
+    def test_missing_variance(self):
+        self.record['examples'].remove('variance')
+        with self.assertRaisesRegex(ValueError,'wrong clean playground evidence'):
+            metrics.validate_clean_playground(self.record,ROOT)
+
+    def test_changed_variance_oracle(self):
+        self.record['variance_stdout']='1000000000004\n0\n'
+        with self.assertRaisesRegex(ValueError,'wrong clean playground evidence'):
+            metrics.validate_clean_playground(self.record,ROOT)
+
 
 class GeneratedParallelEvidence(unittest.TestCase):
     def setUp(self):
@@ -1174,6 +1184,7 @@ from playground_coordinates_evidence_checks import CoordinateBrowserEvidence
 from playground_scroll_evidence_checks import ScrollBrowserEvidence
 from playground_layout_evidence_checks import LayoutBrowserEvidence
 from playground_download_evidence_checks import DownloadBrowserEvidence
+from playground_variance_evidence_checks import VarianceViewerEvidence
 
 
 if __name__ == '__main__':

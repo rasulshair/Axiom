@@ -85,6 +85,24 @@ checkout, run the downloaded file (use your actual download path):
 Both print the edited results. The viewer itself does not execute native
 programs or write the file on the server.
 
+Choose **Population variance** for a stable two-pass calculation on four
+large-offset measurements. Inspect the `summarize` function in the typed
+graph, including the back edge and f64 loads/stores. Switch to LLVM IR,
+Typed graph, O3 and both Axiom passes. Change
+`values[3] = 1000000000007.0;` to `values[3] = 1000000000011.0;`,
+inspect again and download the edited source. Compare the original and
+downloaded program from your terminal:
+
+```sh
+./axiom run examples/variance.ax -O3
+./axiom run "$HOME/Downloads/playground.ax" -O3 --via-ir --ir-cprop --ir-dse
+```
+
+The original prints mean 1000000000004 and population variance 5 on
+separate lines; the edit prints mean 1000000000005 and variance 14.
+These are independently checked exact results, not a performance claim.
+Use your actual download path. No program is executed by the viewer.
+
 To see a useful pass example, replace the source with
 `fn main()->i64{let mut x=1;x=2;return x;}`.
 Inspect before passes and then with both passes. Compare the retained

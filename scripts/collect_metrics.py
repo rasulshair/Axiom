@@ -35,6 +35,7 @@ from playground_coordinates_evidence import validate as validate_coordinate_brow
 from playground_scroll_evidence import validate as validate_scroll_browser
 from playground_layout_evidence import validate as validate_layout_browser
 from playground_download_evidence import validate as validate_download_browser
+from playground_variance_evidence import validate as validate_variance_viewer
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
@@ -320,6 +321,10 @@ def report():
         read('verification/download-browser-red.json'), read('verification/download-browser-green.json'),
         (METRICS/'verification/download-browser-red.log').read_text(),
         (METRICS/'verification/download-browser-green.log').read_text())
+    variance_viewer = validate_variance_viewer(
+        read('verification/variance-viewer-red.json'), read('verification/variance-viewer-green.json'),
+        (METRICS/'verification/variance-viewer-red.log').read_text(),
+        (METRICS/'verification/variance-viewer-green.log').read_text())
     http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
@@ -866,7 +871,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -903,7 +908,13 @@ def report():
               'The exact UTF-8 bytes are preserved, and direct O3 and opt-in graph/SLP runs outside the checkout '
               'print 12, 32 and 52. The browser makes no request for the download, changes no inspection output '
               'and does not execute the program. [Baseline](verification/download-browser-red.json) · '
-              '[Reproduce](../docs/DEVELOPMENT.md#downloading-edited-source).']
+              '[Reproduce](../docs/DEVELOPMENT.md#downloading-edited-source).', '',
+              f'The [population-variance viewer workflow](verification/variance-viewer-green.json) checks {variance_viewer[0]} '
+              f'original/edited numerical sources and {variance_viewer[1]} native executions through direct and graph O3. '
+              'The production loopback viewer exposes the existing fixed example, inspects its typed loop and LLVM, '
+              'and saves exact source bytes. Results match a rational arithmetic oracle: mean 1000000000004 and variance 5, '
+              'then mean 1000000000005 and variance 14. No external requests or page errors; no new benchmark or fuzz claim. '
+              '[Baseline](verification/variance-viewer-red.json) · [Reproduce](../docs/DEVELOPMENT.md#population-variance-in-the-viewer).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

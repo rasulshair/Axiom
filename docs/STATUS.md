@@ -2294,3 +2294,50 @@ the local viewer's fixed example allowlist. Verify original and edited
 native results against an independent oracle, inspect the loop/typed
 graph/LLVM, and validate the clean supported workflow. Keep the server
 loopback-only, the baseline intact and experimental options opt-in.
+
+## December 27 — Inspect and edit population variance in the local viewer
+
+The source-download change was published at
+[9b6bbac](https://github.com/rasulshair/Axiom/commit/9b6bbac43ba5d62cd5ca9bf6a98d28bd3adfae29).
+The existing large-offset variance example previously had no choice in the
+production local viewer. The new fixed example allowlist and dropdown
+expose it, without changing any compiler semantics or allowing arbitrary
+paths. The [measured baseline](../metrics/verification/variance-viewer-red.json)
+and [real-browser candidate](../metrics/verification/variance-viewer-green.json)
+show typed f64 loop inspection, the back edge, exact LLVM inspection and
+source download, then four independent native-route executions of two
+sources. A rational oracle verifies mean 1000000000004 and population
+variance 5 for the original, and mean 1000000000005 and variance 14 after
+changing the fourth measurement. The narrow editor reset passed with no
+external requests or page errors. The other nine browser workflows
+passed again.
+
+```sh
+python3 -m playground.server --compiler build/quickstart/axc
+./axiom run examples/variance.ax -O3
+```
+
+The [fresh test-disabled quickstart](../metrics/verification/variance-viewer-quickstart.log)
+and [real loopback smoke](../metrics/verification/playground-slp-clean.json)
+passed, including exact five-example inventory, edited LLVM and a
+relocated installation. An initial report replay rejected the changed
+server hash in the historical HTTP archive; the archive now verifies the
+exact originally measured server and compiler digests and still requires
+all thirteen current live HTTP checks. Historical raw records are unchanged.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 153/153 CTest entries, fatal ASan/UBSan (local leak
+detection disabled) and quality checks passed with no actionable project
+diagnostics. Source coverage remains 96.14% lines and 91.39% branches.
+All 275 release-evidence checks passed and two clean report regenerations
+matched nine tracked output digests. Native identity inventory remains 446,
+archived fuzz executions 20,953,477 and comparable benchmark cases 54. No new timing or fuzz
+measurements, no independent user feedback. The reference route and
+experimental defaults remain unchanged.
+
+Next: fix the reproducible launcher failure when AXIOM_AXC is a bare
+relative filename in the caller's current directory. An explicit relative
+path with a slash succeeds; a bare filename passed the executable check
+but was incorrectly searched on PATH. Verify the relocated installed
+compiler, exact native results and inspection without altering the build
+defaults.

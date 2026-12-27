@@ -317,7 +317,7 @@ def main():
         parser.error('port must be 0 through 65535')
     try:
         examples = {name:(ROOT/'examples'/f'{name}.ax').read_text()
-                    for name in ('mean','parallel','fit','matvec')}
+                    for name in ('mean','parallel','fit','matvec','variance')}
         inspector = Inspector(args.compiler,examples)
         server = make_server(inspector,args.port)
     except (OSError,ValueError) as e:
