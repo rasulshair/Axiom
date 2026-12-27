@@ -35,4 +35,14 @@ with tempfile.TemporaryDirectory(prefix='axiom install ') as tmp:
         if run(result) != matvec_expected:
             raise AssertionError('installed rectangular matvec example produced incorrect output')
         result.unlink()
-    print('Relocated compiler, runtime, fit and rectangular matvec examples PASS')
+    variance = moved / 'share/axiom/examples/variance.ax'
+    result = work / 'my variance'
+    run(axc, variance, '-O3', '--via-ir', '-o', result)
+    if run(result) != variance.with_suffix('.out').read_bytes():
+        raise AssertionError('installed variance example produced incorrect output')
+    edited = work / 'edited variance.ax'
+    edited.write_text(variance.read_text().replace('1000000000007.0;', '1000000000011.0;'))
+    run(axc, edited, '-O2', '-o', result)
+    if run(result) != b'1000000000005\n14\n':
+        raise AssertionError('edited installed variance produced incorrect output')
+    print('Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS')

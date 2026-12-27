@@ -46,6 +46,15 @@ class Evidence(unittest.TestCase):
         self.data['comparisons'][0]['remarks_ir_sha256']='0'*64
         self.reject('changed LLVM IR')
 
+    def test_missing_historical_comparison(self):
+        self.data['comparisons'].pop()
+        self.reject('comparison inventory')
+
+    def test_new_example_does_not_expand_historical_archive(self):
+        self.assertTrue((ROOT/'examples/variance.ax').is_file())
+        self.assertFalse(any(row['file']=='examples/variance.ax' for row in self.data['comparisons']))
+        self.assertEqual(self.check(),(5,56,24))
+
     def test_missing_level(self):
         self.data['level_comparisons'].pop()
         self.reject('level comparison inventory')

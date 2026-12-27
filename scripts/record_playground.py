@@ -100,6 +100,15 @@ def validate_playground(record, raw):
             record['revision'] != pin['recorded_parent'] or set(pin['source_hashes']) != set(SOURCES_V3) or
             record.get('source_hashes') != pin['source_hashes']):
             raise ValueError('wrong local playground browser evidence')
+    elif record['revision'] == '11ff773845a68b4df16438fb8f9af353b7c96f3c':
+        # The checked-in browser run used the sources committed together in
+        # 7ddbe15. Do not label today's server changes as browser-tested.
+        pin=json.loads((ROOT/'metrics/verification/playground-remarks-browser-provenance.json').read_text())
+        if (pin['measured_revision'] != '7ddbe154958caa8bbbede521acbc4854b6dca9f5' or
+            pin['recorded_parent'] != '11ff773845a68b4df16438fb8f9af353b7c96f3c' or
+            record['revision'] != pin['recorded_parent'] or set(pin['source_hashes']) != set(SOURCES_V4) or
+            record.get('source_hashes') != pin['source_hashes']):
+            raise ValueError('wrong local playground browser evidence')
     elif record.get('source_hashes') != {p:digest((ROOT/p).read_bytes()) for p in SOURCES_V4}:
         raise ValueError('wrong local playground browser evidence')
 

@@ -12,8 +12,58 @@ function setStatus(message, error = false) {
 function syncSize() {
   const prefix = source.value.slice(0, source.selectionStart);
   const lines = prefix.split("\n");
-  $("position").textContent = `Line ${lines.length}, column ${encoder.encode(lines.at(-1)).length + 1}`;
+  const column = encoder.encode(lines.at(-1)).length + 1;
+  const selected = source.value.slice(source.selectionStart, source.selectionEnd);
+  // A DOM selection cannot isolate one continuation byte of a UTF-8 character.
+  // Show the selected byte range rather than implying that every diagnostic
+  // within that character points at its first byte.
+  const length = selected.includes("\n") ? 0 : encoder.encode(selected).length;
+  $("position").textContent = length > 1
+    ? `Line ${lines.length}, byte columns ${column}–${column + length - 1}`
+    : `Line ${lines.length}, column ${column}`;
   $("size").textContent = `${encoder.encode(source.value).length.toLocaleString()} bytes · 64 KiB limit`;
+}
+// Textarea selection alone does not scroll its contents into view.
+function revealSource(line, text, offset, count) {
+  const style = getComputedStyle(source);
+  const height = parseFloat(style.lineHeight);
+  const top = parseFloat(style.paddingTop) + (line - 1) * height;
+  if (top < source.scrollTop || top + height > source.scrollTop + source.clientHeight) {
+    source.scrollTop = top - (source.clientHeight - height) / 2;
+  }
+  if (!text) {
+    source.scrollLeft = 0;
+    return;
+  }
+  // Measure the actual single, unwrapped line in the editor font. A DOM
+  // range accounts for tabs, Unicode fallback glyphs and UTF-16 selection
+  // offsets without assuming that a byte is a fixed number of pixels.
+  const ruler = document.createElement("span");
+  ruler.style.position = "fixed";
+  ruler.style.top = "0";
+  ruler.style.left = "0";
+  ruler.setAttribute("aria-hidden", "true");
+  ruler.style.visibility = "hidden";
+  ruler.style.whiteSpace = "pre";
+  ruler.style.font = style.font;
+  ruler.style.tabSize = style.tabSize;
+  ruler.style.letterSpacing = style.letterSpacing;
+  ruler.style.direction = style.direction;
+  ruler.textContent = text;
+  document.body.append(ruler);
+  try {
+    const range = document.createRange();
+    range.setStart(ruler.firstChild, offset);
+    range.setEnd(ruler.firstChild, Math.min(text.length, offset + count));
+    const bounds = range.getBoundingClientRect();
+    const left = parseFloat(style.paddingLeft) + bounds.left - ruler.getBoundingClientRect().left;
+    const right = left + Math.max(bounds.width, 1);
+    if (left < source.scrollLeft || right > source.scrollLeft + source.clientWidth) {
+      source.scrollLeft = left - (source.clientWidth - (right - left)) / 2;
+    }
+  } finally {
+    ruler.remove();
+  }
 }
 function locate(line, col) {
   const lines = source.value.split("\n");
@@ -27,7 +77,9 @@ function locate(line, col) {
   }
   start += offset;
   source.focus();
-  source.setSelectionRange(start, start + (source.value.codePointAt(start) > 0xffff ? 2 : 1));
+  const count = source.value.codePointAt(start) > 0xffff ? 2 : 1;
+  source.setSelectionRange(start, start + count);
+  revealSource(line, lines[line - 1], offset, count);
   syncSize();
 }
 function syncControls() {

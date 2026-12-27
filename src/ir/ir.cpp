@@ -412,19 +412,16 @@ struct Builder {
     fn.starts.push_back(fn.code.size());
     return fn.starts.size() - 1;
   }
-  std::optional<size_t> logical(const Node &n) {
-    auto lhs = expression(n.at(0));
-    if (!lhs)
-      return {};
+  std::optional<size_t> logical(const Node &n, size_t lhs) {
     // Patch by index. Lowering a nested expression can grow both vectors.
-    const auto branch = emit(Op::Branch, Void, n.loc, {*lhs});
+    const auto branch = emit(Op::Branch, Void, n.loc, {lhs});
     const auto evaluate = beginBlock();
     auto rhs = expression(n.at(1));
     if (!rhs)
       return {};
     const auto evaluated = emit(Op::Jump, Void, n.loc, {*rhs});
     const auto skip = beginBlock();
-    const auto skipped = emit(Op::Jump, Void, n.loc, {*lhs});
+    const auto skipped = emit(Op::Jump, Void, n.loc, {lhs});
     const auto join = beginBlock();
     fn.code[branch].targets = {evaluate, skip};
     if (n.text == "||")
@@ -451,6 +448,34 @@ struct Builder {
     for (size_t j = active.size(); j > mark; --j)
       emit(Op::ArrayEnd, Void, loc, {active[j - 1]});
   }
+  std::optional<size_t> binary(const Node &n) {
+    // Walk the left spine explicitly, retaining the original operation
+    // sequence and the CFG construction for short-circuit right operands.
+    std::vector<const Node *> spine;
+    const Node *leaf = &n;
+    while (leaf->tag == Tag::Binary) {
+      spine.push_back(leaf);
+      leaf = &leaf->at(0);
+    }
+    auto value = expression(*leaf);
+    for (auto it = spine.rbegin(); value && it != spine.rend(); ++it) {
+      const auto &node = **it;
+      if (node.text == "&&" || node.text == "||") {
+        value = logical(node, *value);
+        continue;
+      }
+      auto op = operation(node);
+      if (!op) {
+        d.error(node.loc, "experimental IR does not support this expression");
+        return {};
+      }
+      auto rhs = expression(node.at(1));
+      if (!rhs)
+        return {};
+      value = emit(*op, node.type, node.loc, {*value, *rhs});
+    }
+    return value;
+  }
   std::optional<size_t> expression(const Node &n) {
     if (n.tag == Tag::Index) {
       auto args = indices(n);
@@ -468,8 +493,8 @@ struct Builder {
     }
     if (n.tag == Tag::Int || n.tag == Tag::Real || n.tag == Tag::Boolean)
       return emit(Op::Constant, n.type, n.loc, {}, n.text);
-    if (n.tag == Tag::Binary && (n.text == "&&" || n.text == "||"))
-      return logical(n);
+    if (n.tag == Tag::Binary)
+      return binary(n);
     auto op = operation(n);
     if (n.tag == Tag::Call) {
       if (n.text == "print")

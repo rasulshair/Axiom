@@ -1,0 +1,102 @@
+=== release ===
+Internal ctest changing into directory: ./build/release
+Test project ./build/release
+    Start 125: campaigns
+    Start 116: playground
+1/5 Test #116: playground .......................   Passed    1.71 sec
+    Start 117: playground_http_bounds
+2/5 Test #117: playground_http_bounds ...........   Passed    0.13 sec
+    Start 152: inventory
+3/5 Test #152: inventory ........................   Passed    0.13 sec
+    Start 128: test_identity_rules
+4/5 Test #128: test_identity_rules ..............   Passed    0.05 sec
+5/5 Test #125: campaigns ........................   Passed    4.10 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   4.11 sec
+=== debug ===
+Internal ctest changing into directory: ./build/debug
+Test project ./build/debug
+    Start 125: campaigns
+    Start 116: playground
+1/5 Test #116: playground .......................   Passed    2.80 sec
+    Start 117: playground_http_bounds
+2/5 Test #117: playground_http_bounds ...........   Passed    0.14 sec
+    Start 152: inventory
+3/5 Test #152: inventory ........................   Passed    0.15 sec
+    Start 128: test_identity_rules
+4/5 Test #128: test_identity_rules ..............   Passed    0.05 sec
+5/5 Test #125: campaigns ........................   Passed    4.36 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   4.36 sec
+=== gccrelease ===
+Internal ctest changing into directory: ./build/gccrelease
+Test project ./build/gccrelease
+    Start 125: campaigns
+    Start 116: playground
+1/5 Test #116: playground .......................   Passed    1.68 sec
+    Start 152: inventory
+2/5 Test #152: inventory ........................   Passed    0.14 sec
+    Start 117: playground_http_bounds
+3/5 Test #117: playground_http_bounds ...........   Passed    0.13 sec
+    Start 128: test_identity_rules
+4/5 Test #128: test_identity_rules ..............   Passed    0.06 sec
+5/5 Test #125: campaigns ........................   Passed    4.27 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   4.27 sec
+=== gccdebug ===
+Internal ctest changing into directory: ./build/gccdebug
+Test project ./build/gccdebug
+    Start 125: campaigns
+    Start 116: playground
+1/5 Test #116: playground .......................   Passed    2.50 sec
+    Start 117: playground_http_bounds
+2/5 Test #117: playground_http_bounds ...........   Passed    0.13 sec
+    Start 152: inventory
+3/5 Test #152: inventory ........................   Passed    0.13 sec
+    Start 128: test_identity_rules
+4/5 Test #128: test_identity_rules ..............   Passed    0.04 sec
+5/5 Test #125: campaigns ........................   Passed    3.97 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   3.97 sec
+=== asan ===
+Internal ctest changing into directory: ./build/asan
+Test project ./build/asan
+    Start 125: campaigns
+    Start 116: playground
+1/5 Test #116: playground .......................   Passed    2.09 sec
+    Start 117: playground_http_bounds
+2/5 Test #117: playground_http_bounds ...........   Passed    0.13 sec
+    Start 152: inventory
+3/5 Test #152: inventory ........................   Passed    0.12 sec
+    Start 128: test_identity_rules
+4/5 Test #128: test_identity_rules ..............   Passed    0.04 sec
+5/5 Test #125: campaigns ........................   Passed    3.95 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   3.95 sec
+=== coverage ===
+Internal ctest changing into directory: ./build/coverage
+Test project ./build/coverage
+    Start 125: campaigns
+    Start 116: playground
+1/5 Test #116: playground .......................   Passed    1.74 sec
+    Start 117: playground_http_bounds
+2/5 Test #117: playground_http_bounds ...........   Passed    0.12 sec
+    Start 152: inventory
+3/5 Test #152: inventory ........................   Passed    0.12 sec
+    Start 128: test_identity_rules
+4/5 Test #128: test_identity_rules ..............   Passed    0.05 sec
+5/5 Test #125: campaigns ........................   Passed    4.13 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   4.14 sec

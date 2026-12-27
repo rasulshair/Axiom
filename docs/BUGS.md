@@ -1,4 +1,4 @@
-# Confirmed compiler bugs
+# Confirmed compiler and tooling bugs
 
 ### BUG-001 — Vectorization changed a cancellation-sensitive sum
 - Found by: test
@@ -210,3 +210,81 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [Raw observations](../metrics/verification/literal-path-regression.json)
   retain 18 failures and 14 controls on the previous compiler and verify
   all 32 cases on the candidate.
+
+### BUG-014 — Compiler stack exhaustion while lowering long grouped arithmetic
+
+- Found by: test
+- Phase: IR generation
+- Severity: compiler crash
+- Root cause: A legal sequence of grouped expressions can create a long
+  left-associated binary AST. Direct and graph lowering recursively
+  walked each left operand even though the parser bounds expression
+  nesting and individual operator chains.
+- Fix: walk the binary left spine explicitly, then emit each operation
+  in the original order. Retain source locations, short-circuit CFG,
+  and ordinary recursive lowering of right operands. This does not
+  establish a general resource bound for every AST traversal.
+- Regression test: tests/long_expressions.py
+  Checks native output across direct and graph paths at O0 and O3,
+  including ordered floating-point operations, subtraction and
+  observable calls with short-circuit conditions.
+  [Recorded observations](../metrics/verification/long-expressions.json)
+  preserve exit statuses, expected/actual results and sanitizer summaries.
+
+### BUG-015 — Malformed local inspection requests disconnected
+
+- Found by: test
+- Phase: playground
+- Severity: robustness
+- Minimal repro: send a Latin-1 superscript digit as Content-Length, or
+  a JSON body with a 5,000-digit optimization-level integer, to the
+  authenticated loopback inspection endpoint.
+- Root cause: Unicode digit recognition accepted values rejected by
+  integer conversion; Python's JSON decoder could also raise an uncaught
+  ValueError on an excessive integer token.
+- Fix: Require ASCII digit framing and bound the integer token before
+  conversion. Return the existing JSON error response and preserve the
+  local session, request-size limit, allowed options and valid graph path.
+- Regression test: tests/playground_http_bounds.py
+  [Raw red/green observations](../metrics/verification/playground-http-regression.json).
+  The two prior disconnects and eleven passing controls are retained.
+
+### BUG-016 — Multibyte diagnostic selection obscured the byte range
+
+- Found by: test
+- Phase: playground
+- Severity: usability
+- Minimal repro: Inspect `fn main()->i64 { let x = é; return 0; }`
+  in the local viewer. Both invalid byte diagnostics navigate to the same
+  selected character, but the editor previously showed only its first
+  byte's column, even after clicking a continuation-byte diagnostic.
+- Root cause: The source position indicator used only the selection
+  start. UTF-16 editor selections cannot isolate UTF-8 continuation bytes.
+- Fix: Show the selected single-line byte range when it spans more than
+  one byte. Preserve the lexer coordinates, single-byte caret and EOF
+  insertion point. No change to language semantics or compiler output.
+- Regression test: tests/playground_coordinates_browser.py
+  [Baseline](../metrics/verification/coordinate-browser-red.json) and
+  [fixed observations](../metrics/verification/coordinate-browser-green.json)
+  retain exact diagnostic clicks and repaired LLVM. The existing adapter
+  tests also compare CLI and viewer coordinates across both compiler routes.
+
+### BUG-017 — Diagnostic navigation left selected source off-screen
+
+- Found by: test
+- Phase: playground
+- Severity: usability
+- Minimal repro: Inspect a file with a type mistake after one hundred
+  comment lines, scroll the editor to the start, and select the diagnostic.
+  The highlighted character was still outside the textarea viewport.
+  The same occurred horizontally for a long expression.
+- Root cause: Setting DOM selection offsets does not require a browser
+  to scroll the textarea content into view.
+- Fix: Check the target's vertical line bounds and horizontal DOM text
+  range using the editor font; reveal the target when outside either
+  viewport axis. Handle empty EOF lines without retaining stale horizontal
+  scroll. Keep exact UTF-8 locations and complete selected characters.
+- Regression test: tests/playground_scroll_browser.py
+  [Baseline](../metrics/verification/scroll-browser-red.json) and
+  [fixed observations](../metrics/verification/scroll-browser-green.json)
+  retain viewport geometry, exact diagnostic labels and selection results.

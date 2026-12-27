@@ -1,0 +1,8 @@
+Browser: 156.0.8078.159
+latin 2:10 · error: unexpected character: 'Line 2, column 10' instead of 'Line 2, byte columns 10–11'
+latin 2:11 · error: unexpected character: 'Line 2, column 10' instead of 'Line 2, byte columns 10–11'
+astral 2:10 · error: unexpected character: 'Line 2, column 10' instead of 'Line 2, byte columns 10–13'
+astral 2:11 · error: unexpected character: 'Line 2, column 10' instead of 'Line 2, byte columns 10–13'
+astral 2:12 · error: unexpected character: 'Line 2, column 10' instead of 'Line 2, byte columns 10–13'
+astral 2:13 · error: unexpected character: 'Line 2, column 10' instead of 'Line 2, byte columns 10–13'
+FAIL editor source coordinate presentation

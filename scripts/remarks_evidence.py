@@ -69,7 +69,16 @@ def validate(data,root=ROOT):
     locations(worker.get('remarks'),fixture.name,len(fixture.read_text().splitlines()))
     need(any(re.search(r'ax\.parallel\.scaled_sum\.1 Vectorized:.*\[source parallel\.ax:2:9\]',r)
              for r in worker['remarks']),'outlined loop source anchor')
-    corpus=sorted(list((root/'examples').glob('*.ax'))+list((root/'bench/kernels').glob('*.ax')))
+    # This is evidence from revision 11ff773, not a scan of today's
+    # examples. Adding a new example must neither invalidate a historical
+    # measurement nor retroactively claim that it was measured then.
+    corpus=[root/name for name in (
+        'bench/kernels/dot.ax', 'bench/kernels/matmul.ax', 'bench/kernels/max.ax',
+        'bench/kernels/saxpy.ax', 'bench/kernels/stencil.ax', 'bench/kernels/sum.ax',
+        'examples/branches.ax', 'examples/dot.ax', 'examples/factorial.ax',
+        'examples/fit.ax', 'examples/matmul.ax', 'examples/matvec.ax',
+        'examples/mean.ax', 'examples/parallel.ax',
+    )]
     modes={'direct':COMMON,'graph':GRAPH,'slp':[*GRAPH,'--ir-slp'],
            'parallel':['-O3','-mavx2','--unchecked','--via-ir','--parallel-workers','4']}
     pairs=[(f,mode,flags) for f in corpus for mode,flags in modes.items()]

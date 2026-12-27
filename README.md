@@ -20,6 +20,22 @@ The first run builds the compiler in `build/quickstart`. Later runs reuse that b
 
 The example fits a straight line to five measurements. It prints three lines, `2` for the slope, `1` for the intercept and `11` for the predicted value at x = 5. Change `predict(samples, 5.0)` to `predict(samples, 6.0)` and run it again. The prediction becomes `13`. Replace the five sample values to fit your own equally spaced readings.
 
+For a second numerical task, try the [population variance example](examples/variance.ax).
+It computes a running mean and centered squared deviations (Welford's update)
+instead of subtracting two large nearly equal squared values.
+
+```sh
+./axiom run examples/variance.ax
+./axiom graph examples/variance.ax --ir-cprop
+```
+
+The two output lines are `1000000000004` (mean) and `5` (population
+variance). Change the final reading from `1000000000007.0` to
+`1000000000011.0`; the mean becomes `1000000000005` and the variance
+becomes `14`. The [C++ reference](bench/cpp/variance_example_reference.cpp) independently
+recomputes the variance using centered two-pass arithmetic. This is a
+correctness example, not a speedup or general numerical error bound.
+
 The [rectangular matrix-vector example](examples/matvec.ax) multiplies a 3×4 matrix by a four-element vector:
 
 ```bash

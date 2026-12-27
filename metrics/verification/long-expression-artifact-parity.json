@@ -1,0 +1,434 @@
+[
+  {
+    "file": "examples/branches.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "cb37f706776e03a338c9f859055878cce84d44aa4b95f18cc9ac4c8509f462c1",
+    "new_sha256": "cb37f706776e03a338c9f859055878cce84d44aa4b95f18cc9ac4c8509f462c1",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/branches.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+    "new_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/branches.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "f3ff54d1e0ff5a6e3c602efbfc3ba3c2b232b5f5233547c4723e40423bb13e43",
+    "new_sha256": "f3ff54d1e0ff5a6e3c602efbfc3ba3c2b232b5f5233547c4723e40423bb13e43",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/branches.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+    "new_sha256": "3b08716962751aa6be9c61565978de154583c5571fbf115b25ca928886891cdf",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/dot.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "9a213485fee6b6a87ba28b119187443d35efc0106c86d6961fb90ba74754219d",
+    "new_sha256": "9a213485fee6b6a87ba28b119187443d35efc0106c86d6961fb90ba74754219d",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/dot.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+    "new_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/dot.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "8e4b9ba1d34bc8cca97f165c850b03194dfee582c323b6ebab61c914ef00e6d6",
+    "new_sha256": "8e4b9ba1d34bc8cca97f165c850b03194dfee582c323b6ebab61c914ef00e6d6",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/dot.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+    "new_sha256": "bdc6327d76830897f17d9ae2c7e6fd05385c3f29a6586ee51c9a306f665b4a6a",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/factorial.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "078566610fe1ad15cb21b131a1accc6c89df158cc4c7d9559bbb9bce58648552",
+    "new_sha256": "078566610fe1ad15cb21b131a1accc6c89df158cc4c7d9559bbb9bce58648552",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/factorial.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+    "new_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/factorial.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "7f7c9823074b5235b4305f0e8ba38ce0f0a0fce7dce8c34a051800e883b42c1f",
+    "new_sha256": "7f7c9823074b5235b4305f0e8ba38ce0f0a0fce7dce8c34a051800e883b42c1f",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/factorial.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+    "new_sha256": "6dba0f4ff11f5294966aec9f1ead3c35ba31ed73d78fb9438362cbc9819f3fcf",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/fit.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "c27b5d67dd2d24a885038c16c204c38058a294e4ad378b18219c92893f2ef508",
+    "new_sha256": "c27b5d67dd2d24a885038c16c204c38058a294e4ad378b18219c92893f2ef508",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/fit.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "7eba5b38fc0d7e9ffe316a328d811c4dbe419278f48ba189501c37f10b42aad0",
+    "new_sha256": "7eba5b38fc0d7e9ffe316a328d811c4dbe419278f48ba189501c37f10b42aad0",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/fit.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "c3246074f7162e384f5154aa7892666eff3b5d6ce58b94d1cc92ccefd9e92f7e",
+    "new_sha256": "c3246074f7162e384f5154aa7892666eff3b5d6ce58b94d1cc92ccefd9e92f7e",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/fit.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+    "new_sha256": "f5c50a38af3175bb5e7ea91ef7457e40c4d72a909c1b77849bb5903f36d54096",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/matmul.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "3b5aaa305651f6a74e7694bb7e424117f2e7cc533de18502005300e08750c214",
+    "new_sha256": "3b5aaa305651f6a74e7694bb7e424117f2e7cc533de18502005300e08750c214",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/matmul.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "1ec778d955161548c84b4ea8e1e68ee5583780e06dc6f197d55730c2147e6c44",
+    "new_sha256": "1ec778d955161548c84b4ea8e1e68ee5583780e06dc6f197d55730c2147e6c44",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/matmul.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "775aa4b4ebbb03f7d540ed3e86a1130fe5ddb716b431d324c6f96876d74fc15e",
+    "new_sha256": "775aa4b4ebbb03f7d540ed3e86a1130fe5ddb716b431d324c6f96876d74fc15e",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/matmul.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "a3eadc15b2ad0d2f92903a7117117b9ea4c3494a10b9b43eae59b2e82cef8266",
+    "new_sha256": "a3eadc15b2ad0d2f92903a7117117b9ea4c3494a10b9b43eae59b2e82cef8266",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/matvec.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "263610724c64988f6deeb9b6e4732b8325253cfad16f8f85eccacf5ee21b1b16",
+    "new_sha256": "263610724c64988f6deeb9b6e4732b8325253cfad16f8f85eccacf5ee21b1b16",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/matvec.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+    "new_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/matvec.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "d201405fb37a5397e3deaea4524912e0075e6f7853db563dc3079bd877497c8e",
+    "new_sha256": "d201405fb37a5397e3deaea4524912e0075e6f7853db563dc3079bd877497c8e",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/matvec.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+    "new_sha256": "96a9b5e05cf2920e99d2fddb66dc8c8f1c7ada543f42ae0776763bb548dc4934",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/mean.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "0d734a890b38ce97f9fd1a2e7281506fd7863fa9b7037e947d305e409d7b21b6",
+    "new_sha256": "0d734a890b38ce97f9fd1a2e7281506fd7863fa9b7037e947d305e409d7b21b6",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/mean.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+    "new_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/mean.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "b378df5d4b90cf50eb3c5d091a09be5b8a5c24a935b749cb1c21742cfd1ad204",
+    "new_sha256": "b378df5d4b90cf50eb3c5d091a09be5b8a5c24a935b749cb1c21742cfd1ad204",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/mean.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+    "new_sha256": "f5be7b89a200271e7baded41687a0a6f815e994ec6e32a11075b6efff77355de",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/parallel.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "ae304b0d80903a7c8934a3673a4b7b8973e50586fff503fbe026962a6f111a43",
+    "new_sha256": "ae304b0d80903a7c8934a3673a4b7b8973e50586fff503fbe026962a6f111a43",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/parallel.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+    "new_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/parallel.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "8ce0ad186835286161fd420fc0b77b5ed09327f044be2dde7d9df449483ceced",
+    "new_sha256": "8ce0ad186835286161fd420fc0b77b5ed09327f044be2dde7d9df449483ceced",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/parallel.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+    "new_sha256": "588c02673ea23c891b83d3a8cc19af740bac784afb37856722f963432ddbf2ff",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/variance.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O0"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "badfce33e2d16c42e988c12513122839b69a1dbfe4b3083a41f3587882c1abc2",
+    "new_sha256": "badfce33e2d16c42e988c12513122839b69a1dbfe4b3083a41f3587882c1abc2",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/variance.ax",
+    "flags": [
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "14468ac4ab84b46741bbb76a2ab27df67ead7fb45d2c65786b207da79fc4d6de",
+    "new_sha256": "14468ac4ab84b46741bbb76a2ab27df67ead7fb45d2c65786b207da79fc4d6de",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/variance.ax",
+    "flags": [
+      "--dump-ir"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "830da58934f0f370735fe06fd8b6ca51bd0185812f86bf49e4be9ed25bee8a22",
+    "new_sha256": "830da58934f0f370735fe06fd8b6ca51bd0185812f86bf49e4be9ed25bee8a22",
+    "stderr_equal": true
+  },
+  {
+    "file": "examples/variance.ax",
+    "flags": [
+      "--via-ir",
+      "--emit-llvm",
+      "-O3"
+    ],
+    "old_status": 0,
+    "new_status": 0,
+    "old_sha256": "14468ac4ab84b46741bbb76a2ab27df67ead7fb45d2c65786b207da79fc4d6de",
+    "new_sha256": "14468ac4ab84b46741bbb76a2ab27df67ead7fb45d2c65786b207da79fc4d6de",
+    "stderr_equal": true
+  }
+]

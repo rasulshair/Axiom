@@ -33,6 +33,14 @@ class RequestError(ValueError):
     pass
 
 
+def bounded_integer(text):
+    # The only numeric request field is a small optimization level. Avoid
+    # version-dependent decoding of arbitrarily long JSON integers.
+    if len(text) > 8:
+        raise RequestError('integer exceeds inspection limit')
+    return int(text)
+
+
 def parse_graph(text):
     """Parse the verified text dump; reject rather than invent missing edges."""
     functions = []
@@ -276,7 +284,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(415,{'error':'JSON required'})
             return
         lengths = self.headers.get_all('Content-Length')
-        if self.headers.get('Transfer-Encoding') or not lengths or len(lengths)!=1 or not lengths[0].isdigit():
+        if (self.headers.get('Transfer-Encoding') or not lengths or len(lengths)!=1 or
+                not lengths[0].isascii() or not lengths[0].isdigit()):
             self.send_json(400,{'error':'one bounded content length required'})
             return
         if len(lengths[0]) > 8 or int(lengths[0]) > MAX_REQUEST:
@@ -286,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
             body = self.rfile.read(int(lengths[0]))
             if len(body) != int(lengths[0]):
                 raise RequestError('incomplete request')
-            self.send_json(200,self.server.inspector.inspect(json.loads(body)))
+            self.send_json(200,self.server.inspector.inspect(json.loads(body, parse_int=bounded_integer)))
         except (RequestError, UnicodeError, json.JSONDecodeError, RecursionError):
             self.send_json(400,{'error':'invalid inspection request; choose an allowed mode and source size'})
 
