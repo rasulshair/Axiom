@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 446,
+  "unique_test_identities": 452,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -18,6 +18,7 @@
     "negative": 86,
     "parallel-generated": 56,
     "procedure": 4,
+    "range-bounds": 6,
     "right-expression": 4,
     "row-blocks": 10,
     "scalar": 7,
@@ -346,6 +347,19 @@
       ]
     },
     {
+      "id": "axiom:11d672cff9b8c84ef0174422a54caaba98a3c62e8632843a3df104b90071048e",
+      "primary_category": "range-bounds",
+      "observations": [
+        {
+          "category": "range-bounds",
+          "evidence": "metrics/verification/range-bounds.json#upper-traps",
+          "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+          "expected_sha256": "f99fc4453db01abe3cca98f65f9010b0a5a22cadf817aa865290e3865a8b7ec7",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:123a52e1658f87376cf513bade589184f71e1716511687ca530a6370d6d6a114",
       "primary_category": "golden",
       "observations": [
@@ -469,6 +483,19 @@
           "evidence": "tests/errors/type13.ax",
           "source_sha256": "38fa98d4adb2e95a7a0929c4aadd7d198db5ce5496b38217b80b5d6503c05130",
           "expected_sha256": "f2fca77176fec4f4d4350446ca456d0a66acccf581f278ffae63910517e17d16",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:177e3ecec5262665cd1fbaf4bfa12aef1a97455f67c118d1fff6405650c4ac6e",
+      "primary_category": "range-bounds",
+      "observations": [
+        {
+          "category": "range-bounds",
+          "evidence": "metrics/verification/range-bounds.json#zero-trip-effects",
+          "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+          "expected_sha256": "c46aed53608d53ae26dc87ed611f7d745cde4f5665508facb82742cd7cc3a813",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -1482,6 +1509,19 @@
       ]
     },
     {
+      "id": "axiom:5122d842958a0c902796bdf5d575c794aec71cc23a4bdd4e97c1513e084014df",
+      "primary_category": "range-bounds",
+      "observations": [
+        {
+          "category": "range-bounds",
+          "evidence": "metrics/verification/range-bounds.json#shadowed-snapshots",
+          "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+          "expected_sha256": "47f9bb5dd446ce67fd4f6480adeaa34ec4ccdd549e0c09fa5d18bfc76b1cbe49",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:51aae27e62813a4093ebc36e798c37890de052c3d8e5990c9eaf8d93ba752738",
       "primary_category": "array-rse",
       "observations": [
@@ -1502,6 +1542,19 @@
           "category": "golden",
           "evidence": "tests/lit/ir/scale.ax",
           "source_sha256": "25981e7dba5de4e4b05a1f243f20558b2ae613cd5707b6e8ee2d169c82c14395"
+        }
+      ]
+    },
+    {
+      "id": "axiom:542153f2dc84fe1c18a0c5819075496ffc7e6c4a930aea9756a83e3a481ae5ed",
+      "primary_category": "range-bounds",
+      "observations": [
+        {
+          "category": "range-bounds",
+          "evidence": "metrics/verification/range-bounds.json#effectful-bounds",
+          "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+          "expected_sha256": "cac87df3a85b17171ad2c6eb78c211fb62be365fb8d3d9f58a48a4b6ca16da5b",
+          "expected_kind": "utf8-oracle"
         }
       ]
     },
@@ -4354,6 +4407,19 @@
       ]
     },
     {
+      "id": "axiom:ef4f1638752ce7cb57da2c290f62cca7f1e57bf2841e8baca4880e1e08f23a6f",
+      "primary_category": "range-bounds",
+      "observations": [
+        {
+          "category": "range-bounds",
+          "evidence": "metrics/verification/range-bounds.json#lower-traps",
+          "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+          "expected_sha256": "b3d3045b0afb7ae099ae7b7f45c5ec8bf2159178f74b814194a4859442153341",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:efcd7536ef3261e421d6ff7dd16d9a93f0bd19642c29ed7a58d20ff181ce2bbb",
       "primary_category": "array",
       "observations": [
@@ -4564,6 +4630,19 @@
           "evidence": "tests/errors/parse26.ax",
           "source_sha256": "9b7a71ce99ad768df43c371161b3705a7540ee573913498b9447dedc45afb68b",
           "expected_sha256": "356ffc2126a1797474fb057bcf563d43a7f0956dd6b5b0e93ac0e79e36ddc3e2",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:fccdd133a412f7cfd9243a8910b8ef4a73badd38900ff07469a5089cefec7520",
+      "primary_category": "range-bounds",
+      "observations": [
+        {
+          "category": "range-bounds",
+          "evidence": "metrics/verification/range-bounds.json#signed-extreme-endpoints",
+          "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+          "expected_sha256": "c70616b11afd254c9b9ee297d4bece62617814013324e67bf86d466afedc81e0",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -5683,8 +5762,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "9ce2e186b1b8794aa7e5801456183bc95dce3c79ef2aad16177d543afdd1376b",
-    "release-detail.log": "4bde0f3e53f856659abeba47baf4ed9de93f580e913fdff56a06b79c1b84d25e",
-    "matrix.json": "99b11f865e6a24b030b076f77dcf0eff43e5332e78d9414c776e39ed7a6f7dbc"
+    "release.log": "684347791cb13602e5871c443c8a586c9ab339a4fd62bb263001de6a55d2dd71",
+    "release-detail.log": "34fe841e0a2bd4002fa0d62a2a58b415054fb82d95b957acda71909bea49ca1e",
+    "matrix.json": "f94877d583d0c765ab3062fbf8c929209070f534853948b53aba4b4523d9804d"
   }
 }

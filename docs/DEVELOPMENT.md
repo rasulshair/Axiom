@@ -1256,3 +1256,38 @@ clean quickstart test the actual installed executable using a relative
 filename from its bin directory. The historical records remain pinned
 to their measured launcher and compiler; the current release detail
 must contain the live checks with current input hashes.
+
+### Counted-range bound semantics
+
+The counted range evaluates each endpoint once, from lower to upper,
+before entering the body, and excludes the signed upper bound. A body
+assignment cannot change the saved bounds. An empty or reversed range
+still evaluates the endpoints but must not execute its body. Distinct
+nested binding IDs preserve the outer index when an inner index is
+shadowed. See [structured loops](DESIGN.md#structured-loops).
+
+Run the grouped live test with the supported toolchain:
+
+```sh
+ctest --test-dir build/release -R '^range_bounds$' --output-on-failure
+```
+
+To independently compare with the accepted compiler, use a clean archive
+of the accepted revision already in the repository history:
+
+```sh
+scratch=$(mktemp -d)
+git archive d0daefdde1502682b19a494c4e697a227745a6b8 | tar xf - -C "$scratch"
+cmake -S "$scratch" -B "$scratch/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build "$scratch/build"
+python3 tests/range_bounds.py build/release/axc --reference "$scratch/build/axc" > "$scratch/ranges.jsonl"
+```
+
+The six programs assert exact stdout, stderr and process status at O0/O3
+against independent literal and integer-range oracles, not just agreement
+with the reference compiler. The [raw archive](../metrics/verification/range-bounds.json)
+pins the actual reference and measured candidate compiler digests and
+the tested source generator; current release runs are required separately
+by the report validator. Only distinct source/expected-result identities
+count toward the test inventory. No language or production-code change
+was necessary.

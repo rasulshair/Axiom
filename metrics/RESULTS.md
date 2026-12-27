@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 153 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 154 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 446 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 452 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -83,6 +83,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |negative|86|
 |parallel-generated|56|
 |procedure|4|
+|range-bounds|6|
 |right-expression|4|
 |row-blocks|10|
 |scalar|7|
@@ -139,6 +140,8 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 
 4 distinct floating boundary programs passed 112 exact native comparisons with the accepted compiler and six current routes at O0/O1/O2/O3. The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. [Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).
 
+6 distinct counted-range programs passed 84 exact native comparisons with the accepted compiler and six current routes at O0/O3. The independently expected outputs and traps cover once-only ordered bound evaluation, snapshots, empty/reversed ranges, shadowed indices and signed extremes. Routes and levels are not separate identities. [Raw observations](verification/range-bounds.json) · [Test](../tests/range_bounds.py).
+
 6 distinct storage/ownership programs passed 72 complete native comparisons and 48 separately linked allocation-audit comparisons against the accepted reference and current direct/graph routes at O0/O3. Rank-one and rank-two storage thresholds, zeroing, recursion, forwarded aliases, early returns and zero-trip loops retain exact outputs. A GNU-link wrapper around the real runtime requires exact allocation sizes and LIFO lifetimes; repeat routes and audits do not multiply the source count. [Raw observations](verification/heap-boundaries.json) · [Test](../tests/heap_boundaries.py).
 
 5 distinct population-variance inputs passed 60 complete native comparisons against the accepted reference and current direct/graph routes at O0/O3. The exact rational oracle includes large common offsets, an edited outlier, constant data, negative offset and reversed order. A separately built C++ shifted two-pass reference matched the original example. This is a checked example, not a timing or general error bound. [Raw observations](verification/variance-example.json) · [Example](../examples/variance.ax).
@@ -147,7 +150,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 10418 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 10550 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -155,7 +158,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|6420|
+|scripts|6477|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -166,7 +169,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|10418|
+|tests|10550|
 
 ## Compilation
 

@@ -40,6 +40,7 @@ from launcher_path_evidence import validate as validate_launcher_path
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
+from range_bounds_evidence import validate as validate_range_bounds
 from heap_boundaries_evidence import validate as validate_heap_boundaries
 from variance_example_evidence import validate as validate_variance_example
 from long_expression_evidence import validate as validate_long_expressions
@@ -383,6 +384,9 @@ def report():
     float_edge_cases, float_edge_rows = validate_float_edges(read('verification/float-edges.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
 
+    range_cases, range_rows = validate_range_bounds(read('verification/range-bounds.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
@@ -618,6 +622,11 @@ def report():
               'The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, '
               'and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. '
               '[Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).', '',
+              f'{range_cases} distinct counted-range programs passed {range_rows} exact native comparisons '
+              'with the accepted compiler and six current routes at O0/O3. The independently expected '
+              'outputs and traps cover once-only ordered bound evaluation, snapshots, empty/reversed ranges, '
+              'shadowed indices and signed extremes. Routes and levels are not separate identities. '
+              '[Raw observations](verification/range-bounds.json) · [Test](../tests/range_bounds.py).', '',
               f'{heap_cases} distinct storage/ownership programs passed {heap_native} complete native '
               f'comparisons and {heap_audits} separately linked allocation-audit comparisons '
               'against the accepted reference and current direct/graph routes at O0/O3. '

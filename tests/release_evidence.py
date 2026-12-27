@@ -1186,6 +1186,7 @@ from playground_layout_evidence_checks import LayoutBrowserEvidence
 from playground_download_evidence_checks import DownloadBrowserEvidence
 from playground_variance_evidence_checks import VarianceViewerEvidence
 from launcher_path_evidence_checks import LauncherPathEvidence
+from range_bounds_evidence_checks import RangeBoundsEvidence
 
 
 if __name__ == '__main__':

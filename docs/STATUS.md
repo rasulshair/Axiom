@@ -2371,3 +2371,35 @@ compiler through explicit differential tests for effectful lower/upper
 bounds, zero-trip and reversed ranges, shadowing, signed endpoints and
 trapping bounds. Compare the accepted revision and current direct/graph
 paths at O0/O3; keep the language contract unchanged.
+
+## December 27 — Counted-range evaluation and snapshot regression
+
+The launcher fix was published at
+[335af5c](https://github.com/rasulshair/Axiom/commit/335af5c861ccd492dab78af153d3ee6e44ff3a23).
+The [counted-range test](../tests/range_bounds.py) exercises six distinct
+programs: side-effecting endpoints that share mutable storage, empty and
+reversed ranges with skipped traps, nested shadowing and bound snapshots,
+both signed boundaries, and a trap in either endpoint. The
+[structured-loop rationale](DESIGN.md#structured-loops) remains unchanged:
+a signed half-open comparison and once-only endpoint evaluation preserve
+observable order without overflowing the induction variable.
+
+All 84 [exact native observations](../metrics/verification/range-bounds.json)
+passed against the previously accepted revision and six current routes
+at O0/O3. The expected output, diagnostic location and status are checked
+against independent oracles in addition to reference agreement. No
+compiler or language change was necessary. All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 154/154 CTest entries, including all 72 current-route
+observations per configuration. Fatal ASan/UBSan (local leak detection
+disabled) and quality checks passed. Source coverage is 96.14% lines
+and 91.39% branches. A fresh test-disabled archive passed the quickstart,
+relocation and [loopback smoke](../metrics/verification/playground-slp-clean.json).
+All 288 release-evidence checks passed and the selected native inventory
+grew from 446 to 452 distinct identities; repetitions of the same input
+are not counted. Archived fuzz executions remain 20,953,477 and comparable
+benchmark cases remain 54. No new timing or user adoption evidence.
+
+Next: add targeted frontend mutation seeds for these range programs,
+check seed coverage on the same instrumented frontend, retain the full
+campaign log and resulting corpus, and verify its separate replay without
+counting replay executions or native test repetitions.

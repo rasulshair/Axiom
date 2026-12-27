@@ -2,6 +2,10 @@
 
 ## Unreleased · December 27, 2026
 
+- Check ordered, snapshotted counted-range bounds against the accepted
+  compiler and all six current scalar routes, including signed endpoints and
+  trapping endpoints.
+
 - Resolve an explicit bare relative AXIOM_AXC compiler path from the caller's
   directory, including a relocated installation.
 

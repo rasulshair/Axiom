@@ -4,7 +4,7 @@
     "include": 241,
     "playground": 683,
     "runtime": 200,
-    "scripts": 6420,
+    "scripts": 6477,
     "src/ast": 36,
     "src/backend": 363,
     "src/diag": 21,
@@ -15,7 +15,7 @@
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 10418
+    "tests": 10550
   },
   "axiom_lines": {
     "tests": 694,

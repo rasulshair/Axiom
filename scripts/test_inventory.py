@@ -266,6 +266,14 @@ def _inventory(root):
     for name,src,answer in right_cases():
         inv.axiom('right-expression',src,'metrics/verification/release-detail.log#'+name,
                   json.dumps(answer,separators=(',',':')))
+    from range_bounds_evidence import validate as validate_range_bounds
+    from range_bounds import cases as range_cases
+    bounds=json.loads((verification/'range-bounds.json').read_text())
+    count,_=validate_range_bounds(bounds,detail,root)
+    need(count==len(list(range_cases())) and 'range_bounds' in groups,'counted range identity inventory')
+    for name,src,answer in range_cases():
+        inv.axiom('range-bounds',src,'metrics/verification/range-bounds.json#'+name,
+                  json.dumps(answer,separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}
