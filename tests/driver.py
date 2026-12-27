@@ -1,5 +1,6 @@
 """Exercise CLI modes and verify both error paths and generated artifacts."""
-import os,pathlib,subprocess,sys,tempfile
+import json,os,pathlib,subprocess,sys,tempfile
+from launcher_path import check as check_launcher_paths
 from native_link import verify as verify_native_link
 axc=pathlib.Path(sys.argv[1]).resolve()
 src=pathlib.Path(__file__).parents[1]/'bench/kernels/saxpy.ax'
@@ -172,6 +173,10 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
     assert 'error' in launch('run', local.name, status=1).stderr
     assert sentinel.read_text() == 'preserve me'
     assert set(work.iterdir()) == {local, sentinel}
+# An explicit bare relative compiler filename is a path, not a PATH lookup.
+launcher_paths = check_launcher_paths(axc)
+assert all(row['passed'] for row in launcher_paths['observations']), launcher_paths
+print(json.dumps(dict(kind='launcher-path',**launcher_paths)))
 print('Driver modes and diagnostics PASS')
 
 verify_native_link(axc)

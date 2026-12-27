@@ -1,0 +1,144 @@
+{
+  "launcher_sha256": "ca71a5c1058e82b2ee45f45daf839cac0191d4a640f4b5d6866179fe9db3708a",
+  "compiler_sha256": "26639f52c785d7ec3e2bd062569bb09af4d7f405488f713baa035d0067e3816f",
+  "source_sha256": "8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180",
+  "tests_sha256": "603bda1fcca1772b98ac2e6d230e9e8c4af300559fa65dca17d57d4f1238b8d4",
+  "observations": [
+    {
+      "path": "axc",
+      "mode": "check",
+      "flags": [],
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "axc",
+      "mode": "run",
+      "flags": [
+        "-O3"
+      ],
+      "status": 0,
+      "stdout": "1000000000004\n5\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "axc",
+      "mode": "run",
+      "flags": [
+        "-O3",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "status": 0,
+      "stdout": "1000000000004\n5\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "./axc",
+      "mode": "check",
+      "flags": [],
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "./axc",
+      "mode": "run",
+      "flags": [
+        "-O3"
+      ],
+      "status": 0,
+      "stdout": "1000000000004\n5\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "./axc",
+      "mode": "run",
+      "flags": [
+        "-O3",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "status": 0,
+      "stdout": "1000000000004\n5\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "compiler directory/axc",
+      "mode": "check",
+      "flags": [],
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "compiler directory/axc",
+      "mode": "run",
+      "flags": [
+        "-O3"
+      ],
+      "status": 0,
+      "stdout": "1000000000004\n5\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "compiler directory/axc",
+      "mode": "run",
+      "flags": [
+        "-O3",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "status": 0,
+      "stdout": "1000000000004\n5\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "absolute",
+      "mode": "check",
+      "flags": [],
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "absolute",
+      "mode": "run",
+      "flags": [
+        "-O3"
+      ],
+      "status": 0,
+      "stdout": "1000000000004\n5\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "path": "absolute",
+      "mode": "run",
+      "flags": [
+        "-O3",
+        "--via-ir",
+        "--ir-cprop",
+        "--ir-dse"
+      ],
+      "status": 0,
+      "stdout": "1000000000004\n5\n",
+      "stderr": "",
+      "passed": true
+    }
+  ]
+}

@@ -309,3 +309,24 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [fixed observations](../metrics/verification/layout-browser-green.json)
   compare measured editor/document heights, full output digests, scroll
   endpoints, and source-located remarks.
+
+### BUG-019 — Explicit bare relative compiler path was searched on PATH
+
+- Found by: test
+- Phase: driver
+- Severity: rejects-valid
+- Minimal repro: From the directory containing a built or installed `axc`,
+  run `AXIOM_AXC=axc /path/to/Axiom/axiom check /path/to/Axiom/examples/variance.ax`.
+  The explicit local file passed the executable check but the shell tried
+  a command lookup; with no compiler on PATH it returned 127.
+- Root cause: A bare filename is checked relative to the current directory
+  by Bash's file tests, but a subsequent command invocation without a
+  slash is searched on PATH.
+- Fix: Resolve a validated nonabsolute `AXIOM_AXC` path relative to the
+  caller before invocation. Absolute and slash-relative paths keep their
+  existing behavior. No language, compiler code or default build changes.
+- Regression test: [launcher_path.py](../tests/launcher_path.py), included
+  in driver checks; [relocated install](../tests/install.py) and
+  [clean quickstart](../tests/quickstart.sh). [Red](../metrics/verification/launcher-path-red.json)
+  and [green](../metrics/verification/launcher-path-green.json) records
+  compare check, direct O3 and graph O3 with both Axiom scalar passes.

@@ -36,6 +36,7 @@ from playground_scroll_evidence import validate as validate_scroll_browser
 from playground_layout_evidence import validate as validate_layout_browser
 from playground_download_evidence import validate as validate_download_browser
 from playground_variance_evidence import validate as validate_variance_viewer
+from launcher_path_evidence import validate as validate_launcher_path
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
@@ -325,6 +326,11 @@ def report():
         read('verification/variance-viewer-red.json'), read('verification/variance-viewer-green.json'),
         (METRICS/'verification/variance-viewer-red.log').read_text(),
         (METRICS/'verification/variance-viewer-green.log').read_text())
+    launcher_path = validate_launcher_path(
+        read('verification/launcher-path-red.json'), read('verification/launcher-path-green.json'),
+        (METRICS/'verification/launcher-path-red.log').read_text(),
+        (METRICS/'verification/launcher-path-green.log').read_text(),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
@@ -914,7 +920,12 @@ def report():
               'The production loopback viewer exposes the existing fixed example, inspects its typed loop and LLVM, '
               'and saves exact source bytes. Results match a rational arithmetic oracle: mean 1000000000004 and variance 5, '
               'then mean 1000000000005 and variance 14. No external requests or page errors; no new benchmark or fuzz claim. '
-              '[Baseline](verification/variance-viewer-red.json) · [Reproduce](../docs/DEVELOPMENT.md#population-variance-in-the-viewer).']
+              '[Baseline](verification/variance-viewer-red.json) · [Reproduce](../docs/DEVELOPMENT.md#population-variance-in-the-viewer).', '',
+              f'The [explicit compiler-path workflow](verification/launcher-path-green.json) fixes {launcher_path[0]} '
+              f'bare relative filename failures and checks {launcher_path[1]} launcher observations across four '
+              'path forms and check/direct/graph execution. The current driver and relocated install checks '
+              'revalidate the behavior. The explicit compiler is used relative to the caller, without PATH lookup. '
+              '[Baseline](verification/launcher-path-red.json) · [Reproduce](../docs/DEVELOPMENT.md#explicit-compiler-paths).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

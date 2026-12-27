@@ -137,6 +137,7 @@ printf '1000000000005\n14\n' | diff -u - "$work/edited variance.out"
 ./axiom graph examples/variance.ax --ir-cprop >"$work/variance.ir"
 grep -Fq 'array_load ' "$work/variance.ir"
 echo "Large-offset population variance, edited reading and graph inspection passed"
+launcher="$PWD/axiom"
 cmake --install build/quickstart --prefix "$work/stage"
 mv "$work/stage" "$work/local install"
 (
@@ -149,5 +150,10 @@ mv "$work/stage" "$work/local install"
     "$prefix/bin/axc" "$prefix/share/axiom/examples/variance.ax" -O3 --via-ir -o variance
     ./variance >installed-variance.out
     diff -u "$prefix/share/axiom/examples/variance.out" installed-variance.out
+    cd "$prefix/bin"
+    AXIOM_AXC=axc "$launcher" check "$prefix/share/axiom/examples/variance.ax"
+    AXIOM_AXC=axc "$launcher" run "$prefix/share/axiom/examples/variance.ax" -O3 >"$work/relative-compiler.out"
+    diff -u "$prefix/share/axiom/examples/variance.out" "$work/relative-compiler.out"
 )
 echo "Relocated installation and native execution passed"
+echo "Bare relative AXIOM_AXC uses relocated installed compiler passed"

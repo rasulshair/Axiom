@@ -141,6 +141,14 @@ build/dot
 
 The example prints `30`. Keep the runtime archive next to `axc` and a C linker driver on PATH. Use `--help` to list flags. Choose an output with `-o path`. Omitting it uses `a.out` for executables or `a.o` for objects. An empty argument is an error. Checked indexing is the default. Use `--unchecked` only after validating the indices and selecting O2 or O3.
 
+To use an already built compiler with the repository launcher, set
+`AXIOM_AXC` to its executable path (relative to your working directory
+or absolute), for example:
+
+```sh
+AXIOM_AXC=build/release/axc ./axiom run examples/variance.ax -O3
+```
+
 ## Local playground
 
 For an editable source viewer that shows the real compiler's typed IR,

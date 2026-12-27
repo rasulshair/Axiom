@@ -1233,3 +1233,26 @@ historical browser reports remain pinned to their actual revisions. The HTTP
 red/green archive also retains its actual fixed-server and compiler digests;
 every new release detail must independently contain all thirteen live HTTP
 checks.
+
+### Explicit compiler paths
+
+`AXIOM_AXC` is an executable path, not a command name. A bare relative
+filename is relative to the caller, just like a path with a slash.
+The [launcher path regression](../tests/launcher_path.py) checks a bare
+filename, slash-relative filename, relative directory containing spaces
+and an absolute path, all outside the checkout:
+
+```sh
+python3 tests/launcher_path.py build/release/axc --output /tmp/launcher-path.json
+```
+
+The [baseline](../metrics/verification/launcher-path-red.json) returned
+127 on the three bare-name operations even though the file was executable;
+all nine controls passed. The [candidate](../metrics/verification/launcher-path-green.json)
+passed all twelve observations, preserving silent checks and exact
+variance output in direct O3 and opt-in graph O3. The driver reruns these
+cases in all configurations, and both the relocated install test and
+clean quickstart test the actual installed executable using a relative
+filename from its bin directory. The historical records remain pinned
+to their measured launcher and compiler; the current release detail
+must contain the live checks with current input hashes.

@@ -2,6 +2,9 @@
 
 ## Unreleased · December 27, 2026
 
+- Resolve an explicit bare relative AXIOM_AXC compiler path from the caller's
+  directory, including a relocated installation.
+
 - Expose the existing large-offset population variance example in the local
   viewer; inspect its typed loop and compare original and edited native results.
 

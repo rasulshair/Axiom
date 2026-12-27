@@ -119,7 +119,7 @@ The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) co
 The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.json) completed 1,381,333 executions with six additional seeds for decimal rounding, integer conversion, signed zeros, unordered values and malformed/extreme exponents. The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains 1204 files; the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed 1205 executions, excluded from the campaign total. No sanitizer failure was reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. [Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 18 confirmed compiler/tooling defect(s) and 18 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 19 confirmed compiler/tooling defect(s) and 18 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -147,7 +147,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 10309 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 10418 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -155,7 +155,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|6360|
+|scripts|6420|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -166,7 +166,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|10309|
+|tests|10418|
 
 ## Compilation
 
@@ -482,6 +482,8 @@ The [long-output layout workflow](verification/layout-browser-green.json) checks
 The [source-download workflow](verification/download-browser-green.json) checks 2 actual Chromium downloads and 4 native executions of an edited matrix-vector source. The exact UTF-8 bytes are preserved, and direct O3 and opt-in graph/SLP runs outside the checkout print 12, 32 and 52. The browser makes no request for the download, changes no inspection output and does not execute the program. [Baseline](verification/download-browser-red.json) · [Reproduce](../docs/DEVELOPMENT.md#downloading-edited-source).
 
 The [population-variance viewer workflow](verification/variance-viewer-green.json) checks 2 original/edited numerical sources and 4 native executions through direct and graph O3. The production loopback viewer exposes the existing fixed example, inspects its typed loop and LLVM, and saves exact source bytes. Results match a rational arithmetic oracle: mean 1000000000004 and variance 5, then mean 1000000000005 and variance 14. No external requests or page errors; no new benchmark or fuzz claim. [Baseline](verification/variance-viewer-red.json) · [Reproduce](../docs/DEVELOPMENT.md#population-variance-in-the-viewer).
+
+The [explicit compiler-path workflow](verification/launcher-path-green.json) fixes 3 bare relative filename failures and checks 12 launcher observations across four path forms and check/direct/graph execution. The current driver and relocated install checks revalidate the behavior. The explicit compiler is used relative to the caller, without PATH lookup. [Baseline](verification/launcher-path-red.json) · [Reproduce](../docs/DEVELOPMENT.md#explicit-compiler-paths).
 
 ## Generated native parallel differential checks
 

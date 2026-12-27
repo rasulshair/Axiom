@@ -2341,3 +2341,33 @@ path with a slash succeeds; a bare filename passed the executable check
 but was incorrectly searched on PATH. Verify the relocated installed
 compiler, exact native results and inspection without altering the build
 defaults.
+
+## December 27 — Resolve explicit relative launcher paths
+
+[BUG-019](BUGS.md) was reproduced with a plain relative compiler name in
+the caller's working directory: the launcher validated the file but
+attempted to execute it using the shell PATH lookup. The launcher now
+converts an explicit relative filename to an absolute path after verifying
+it is executable. No PATH search, compiler defaults or language semantics
+changed. The [red](../metrics/verification/launcher-path-red.json) and
+[green](../metrics/verification/launcher-path-green.json) records exercise
+four explicit path spellings, including a directory with spaces, checking
+and running on both direct and opt-in graph routes. All twelve candidate
+observations passed, including native variance results. The actual
+relocated installation was also verified with AXIOM_AXC=axc from its bin
+directory, as part of the [clean quickstart](../metrics/verification/launcher-quickstart.log).
+The locally served variance and download browser workflows passed again.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 153/153 CTest entries. Fatal ASan/UBSan (local leak
+detection disabled) and quality checks passed; source coverage remains
+96.14% lines and 91.39% branches. All 281 release-evidence checks passed.
+The native identity inventory remains 446, archived fuzz executions
+20,953,477 and comparable benchmark cases 54. No new throughput,
+performance, adoption or fuzz measurements.
+
+Next: preserve the accepted range-loop semantics in the experimental
+compiler through explicit differential tests for effectful lower/upper
+bounds, zero-trip and reversed ranges, shadowing, signed endpoints and
+trapping bounds. Compare the accepted revision and current direct/graph
+paths at O0/O3; keep the language contract unchanged.
