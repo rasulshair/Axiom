@@ -2443,3 +2443,36 @@ generator: BUG-019 has an existing regression file referenced by a
 Markdown link, but the leading bare-token path parser fails to recognize
 it. Count existing test references once per documented fix without
 inflating the distinct native test inventory.
+
+## December 27 — Correct defect-report reference counting
+
+The targeted frontend campaign was published at
+[e4d887e](https://github.com/rasulshair/Axiom/commit/e4d887e9846d42019026072d693f732875878fb1).
+[BUG-020](BUGS.md#bug-020--linked-regression-reference-was-omitted-from-the-defect-inventory)
+reproduced a report discrepancy on that exact tree: BUG-019's existing
+regression file was linked in Markdown, so the bare-token scanner omitted
+it. Actual [red](../metrics/verification/defect-count-red.log) and
+[green](../metrics/verification/defect-count-green.log) records compare
+the same 19-entry register before recording this new defect; the count
+changes from 18 to 19. The new metadata parser counts incident IDs once,
+recognizes plain and linked paths within tests, rejects duplicate IDs and
+missing classification metadata, and excludes missing files and unfixed
+entries. The new register now contains 20 documented fixes with existing
+regression-test references. This is a documentation count, not evidence
+of 20 unique test programs or of test execution.
+
+The seven [focused checks](../tests/defect_evidence_checks.py) pass in
+the existing inventory CI group and release report evidence checks.
+All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 154/154, fatal ASan/UBSan (local leak detection
+disabled) and quality checks passed, and all 302 release-evidence checks
+passed. Coverage is 96.14% lines and 91.39% branches; selected native
+identities remain 452, archived fuzz executions 22,272,264 and comparable
+benchmark cases 54. No compiler code, user-facing workflow or new
+numerical/performance measurement changed.
+
+Next: refresh the provisional technical report with pinned current
+evidence, including the counted-range semantics, separate LLVM and
+handwritten pass measurements, local numerical workflow, negative
+results and measured remaining quality/release gaps. Preserve the
+accepted baseline and avoid representing any extension as released.

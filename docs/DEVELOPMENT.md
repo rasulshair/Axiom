@@ -1348,3 +1348,15 @@ hashes. Its compiler binary digest differed; the counter counts were
 again 670 and 679, and feature counts 1,765 and 1,974. The one-feature
 difference is why the recorded comparisons refer to the measured binary.
 A fresh campaign can produce different counts and corpus contents.
+
+### Defect register counting
+
+The report's defect count is by unique incident heading (BUG-NNN). The
+three classification fields are required once per incident. A documented
+fix counts toward `fixes_with_test` only if at least one regression
+reference resolves to an existing file under tests. A repository-relative
+plain path and a Markdown link relative to docs/BUGS.md are both accepted.
+Duplicate references cannot inflate the count. This is a documentation
+inventory, not a substitute for actual test-run evidence or a count of
+distinct native inputs. [Regression checks](../tests/defect_evidence_checks.py)
+run in the inventory CI group and clean release report replay.

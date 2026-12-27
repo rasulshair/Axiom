@@ -2,6 +2,9 @@
 
 ## Unreleased · December 27, 2026
 
+- Count fixed defect references correctly when the regression path is a
+  Markdown link; count each documented incident at most once.
+
 - Add focused range-bound frontend mutation seeds and archive a completed
   sanitizer-instrumented campaign with exact seed and corpus replay evidence.
 

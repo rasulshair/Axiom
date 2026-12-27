@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,3 +48,6 @@ with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit('ignored scanner failure')
 
 print('Inventory order, record preservation and failed scan recovery PASS')
+
+# Keep metadata counting regressions in the same CI group as source inventory.
+subprocess.run([sys.executable, ROOT/'tests/defect_evidence_checks.py'], check=True)

@@ -1,0 +1,12 @@
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+OK
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+OK
+Inventory order, record preservation and failed scan recovery PASS
+{'Found by': {'test': 19}, 'Phase': {'irgen': 2, 'backend': 6, 'sema': 1, 'driver': 5, 'IR': 1, 'playground': 4}, 'Severity': {'miscompile': 1, 'crash': 1, 'rejects-valid': 4, 'data-loss': 3, 'blocked-process': 1, 'wrong-output': 3, 'access-control': 1, 'compiler': 1, 'robustness': 1, 'usability': 3}, 'entries': 19, 'fixes_with_test': 19}

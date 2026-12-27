@@ -5762,8 +5762,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "cf1249ac4eb08b7547c1a57ea1748920f7f460d45e21f4f74c52c17096b39612",
-    "release-detail.log": "08bc02909191c1fd5cb1e3ee8a6dad427f6477ec051971424a4e4573c87a8e24",
-    "matrix.json": "cd12ab28995515f767d1878afecaf855ef7b1d9c427010a296c7decc29b4a651"
+    "release.log": "78c696d7e11026fe67201740e70ccf063e23393cd9d3cb713cf6053d32bf8f86",
+    "release-detail.log": "ba412e2023b1130a121a9c85074c24e3f72e0918de442dc696f52d5832fe75c5",
+    "matrix.json": "bcb129866f1ca35213700657d13457e67a22f652a49bb797a50baa7ee5801c93"
   }
 }

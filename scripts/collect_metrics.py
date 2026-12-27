@@ -131,12 +131,8 @@ def inventory():
 
 
 def defect_counts():
-    log = Path('docs/BUGS.md').read_text()
-    counts = {key: dict(collections.Counter(re.findall(r'^- ' + key + r': (\S+)', log, re.M)))
-              for key in ['Found by', 'Phase', 'Severity']}
-    counts['entries'] = len(re.findall(r'^### BUG-\d+', log, re.M))
-    counts['fixes_with_test'] = sum(Path(f).is_file() for f in re.findall(
-        r'^- Regression test: (\S+)', log, re.M))
+    from defect_evidence import inventory as defect_inventory
+    counts = defect_inventory()
     write('bugs.json', counts)
     return counts
 
@@ -590,7 +586,7 @@ def report():
               '[Provenance](verification/range-fuzz-replay.json).', '',
 
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
-              f"compiler/tooling defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
+              f"compiler/tooling defect(s), of which {bugs['fixes_with_test']} have documented fixes and existing regression-test references. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
               f'The named-artifact regression records {artifact_observations} red/green observations '
               'for IR, assembly and object emission. A real bounded write failure preserves '

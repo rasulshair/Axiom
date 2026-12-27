@@ -1188,6 +1188,7 @@ from playground_variance_evidence_checks import VarianceViewerEvidence
 from launcher_path_evidence_checks import LauncherPathEvidence
 from range_bounds_evidence_checks import RangeBoundsEvidence
 from range_fuzz_checks import RangeFuzzEvidence
+from defect_evidence_checks import DefectEvidence
 
 
 if __name__ == '__main__':

@@ -330,3 +330,29 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [clean quickstart](../tests/quickstart.sh). [Red](../metrics/verification/launcher-path-red.json)
   and [green](../metrics/verification/launcher-path-green.json) records
   compare check, direct O3 and graph O3 with both Axiom scalar passes.
+
+### BUG-020 — Linked regression reference was omitted from the defect inventory
+
+- Found by: test
+- Phase: reporting
+- Severity: wrong-output
+- Minimal repro: Generate the reports with BUG-019's leading Markdown
+  regression-test link. The verified launcher regression exists, but the
+  previous collector counted only 18 references among 19 documented fixes.
+- Root cause: The collector extracted a whitespace-delimited token without
+  interpreting the Markdown link, and counted matching lines rather than
+  counting fixed incident IDs.
+- Fix: Evaluate each uniquely numbered incident, check exactly one category
+  field per incident, and recognize root-relative test paths or Markdown
+  links relative to the defect register. Count each documented fix with
+  at least one existing referenced file in tests only once. Missing files
+  and incidents without a documented fix do not count.
+- Regression test: tests/defect_evidence_checks.py
+
+The [integrated baseline](../metrics/verification/defect-count-red.log)
+and [candidate record](../metrics/verification/defect-count-green.log)
+show the same 19-entry register corrected from 18 to 19 references before
+this new incident was added. The number counts defects with documented
+fixes and existing regression files, not distinct tests or independently
+passing executions. The inventory CI group and release-evidence replay
+exercise the parser.
