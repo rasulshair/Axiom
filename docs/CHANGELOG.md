@@ -2,6 +2,9 @@
 
 ## Unreleased · December 27, 2026
 
+- Refresh the working technical report with pinned current correctness,
+  fuzzing, local workflow, pass measurements and unresolved release gaps.
+
 - Count fixed defect references correctly when the regression path is a
   Markdown link; count each documented incident at most once.
 

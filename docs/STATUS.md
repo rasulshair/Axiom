@@ -2476,3 +2476,43 @@ evidence, including the counted-range semantics, separate LLVM and
 handwritten pass measurements, local numerical workflow, negative
 results and measured remaining quality/release gaps. Preserve the
 accepted baseline and avoid representing any extension as released.
+
+## December 27 — Refresh the working technical report
+
+The defect inventory correction was published at
+[1e9fecb](https://github.com/rasulshair/Axiom/commit/1e9fecbe63050951186e54e45092e8fcd68efd45).
+The [working paper](PAPER.md) now distinguishes the accepted baseline
+source from the extended compiler, documents the counted-range semantic
+oracle and separates handwritten same-value store elimination from
+LLVM's SLP/unroll schedules. It preserves adverse timing pairs and
+pins the December 27 measured report instead of silently substituting
+later metrics. The original acceptance note now links its own historical
+summary. No new benchmark timing, language rule or compiler default is
+introduced.
+
+In a clean source snapshot using the supported LLVM 18 toolchain, the
+[quick start and relocated install](../metrics/verification/paper-quickstart.log),
+five-example loopback viewer including edited variance, and the
+[parallel/variance/native graph workflow](../metrics/verification/paper-workflow.log)
+passed. The parallel example printed 20 and 204, and the variance
+example printed 1000000000004 and 5. The paper's
+[reference audit](../metrics/verification/paper-link-check.log) verified
+60 repository file, anchor or immutable revision references and the
+pinned measurements and shortfalls. The local run is not a fresh Ubuntu
+installation or evidence of independent users.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and the coverage build passed 154/154; fatal ASan/UBSan (local leak
+detection disabled), quality and all 302 release-evidence checks passed.
+The recorded coverage remains 96.14% source lines and 91.39% branches. The provisional report
+retains the 452 selected source/unit identities, 22,272,264 archived
+fuzz executions and 54 comparable benchmark cases. The longer-term
+test and fuzz targets remain below their required counts; the other
+two numerical targets are met at the recorded scope. No released
+extension or package is claimed.
+
+Next: reconcile and confirm the exact development-to-main PR head and
+all its CI checks before considering a squash, then perform a clean
+supported Ubuntu 24.04 installation/reproduction of the reviewed
+revision using the documented minimal packages and edited numerical
+examples. Keep the direct baseline and opt-in extension gates intact.
