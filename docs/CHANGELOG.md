@@ -2,6 +2,9 @@
 
 ## Unreleased · December 27, 2026
 
+- Add focused range-bound frontend mutation seeds and archive a completed
+  sanitizer-instrumented campaign with exact seed and corpus replay evidence.
+
 - Check ordered, snapshotted counted-range bounds against the accepted
   compiler and all six current scalar routes, including signed endpoints and
   trapping endpoints.

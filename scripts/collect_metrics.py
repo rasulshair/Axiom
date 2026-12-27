@@ -45,6 +45,7 @@ from heap_boundaries_evidence import validate as validate_heap_boundaries
 from variance_example_evidence import validate as validate_variance_example
 from long_expression_evidence import validate as validate_long_expressions
 from frontend_boundary_evidence import validate as validate_frontend_boundary
+from range_fuzz_evidence import validate as validate_range_fuzz
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
 from artifact_output_evidence import (validate as validate_named_artifacts,
@@ -427,6 +428,17 @@ def report():
         gzip.decompress((METRICS / f'fuzz-{front_campaign}.log.gz').read_bytes()),
         (METRICS / 'verification/frontend-boundary-corpus.tar.gz').read_bytes(),
         gzip.decompress((METRICS / 'verification/frontend-boundary-corpus-replay.log.gz').read_bytes()), ROOT)
+    range_replay = read('verification/range-fuzz-replay.json')
+    range_campaign = range_replay['campaign']
+    require(range_campaign.startswith('frontend-') and range_campaign in fuzz and range_campaign != front_campaign,
+            'missing distinct range frontend campaign')
+    seed_old, seed_new, range_files, range_runs = validate_range_fuzz(
+        fuzz[range_campaign], range_replay,
+        gzip.decompress((METRICS / f'fuzz-{range_campaign}.log.gz').read_bytes()),
+        (METRICS / 'verification/range-fuzz-original.log').read_bytes(),
+        (METRICS / 'verification/range-fuzz-augmented.log').read_bytes(),
+        (METRICS / 'verification/range-fuzz-corpus.tar.gz').read_bytes(),
+        gzip.decompress((METRICS / 'verification/range-fuzz-replay.log.gz').read_bytes()), ROOT)
     rows = validate_trials()
     inv = inventory()
     cpu = sum(t['cpu_seconds'] for t in fuzz.values()) / 3600
@@ -567,6 +579,15 @@ def report():
               f'{front_runs} executions, excluded from the campaign total. No sanitizer failure was '
               'reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. '
               '[Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).', '',
+              f'The focused [counted-range frontend campaign](fuzz-{range_campaign}.json) '
+              f'completed {fuzz[range_campaign]["executions"]:,} executions with six additional seeds. '
+              f'On the same instrumented binary, seed initialization covered {seed_old[0]} versus {seed_new[0]} libFuzzer counters '
+              f'and {seed_old[1]} versus {seed_new[1]} features (not source coverage). '
+              f'The [deduplicated corpus](verification/range-fuzz-corpus.tar.gz) contains {range_files} files; '
+              f'the [same-binary replay](verification/range-fuzz-replay.log.gz) completed {range_runs} executions. '
+              'Initialization and replay executions are excluded from the cumulative count. No sanitizer failure '
+              'was reported; leak detection was disabled locally. This is a frontend campaign, not a native execution oracle. '
+              '[Provenance](verification/range-fuzz-replay.json).', '',
 
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
               f"compiler/tooling defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "

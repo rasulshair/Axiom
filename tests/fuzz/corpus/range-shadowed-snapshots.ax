@@ -1,0 +1,10 @@
+fn note(x:i64)->i64 {print(x);return x;}
+fn main()->i64 {
+    let mut lower=1; let mut upper=3;
+    for i in note(lower)..note(upper) {
+        lower=9; upper=0; print(i);
+        for i in note(i)..note(i+2) {print(i+10);}
+        print(i+100);
+    }
+    print(lower);print(upper);return 0;
+}

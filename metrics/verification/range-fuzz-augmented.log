@@ -1,0 +1,14 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 142857
+INFO: Loaded 1 modules   (2454 inline 8-bit counters): 2454 [0x55b89f30cc08, 0x55b89f30d59e), 
+INFO: Loaded 1 PC tables (2454 PCs): 2454 [0x55b89f30d5a0,0x55b89f316f00), 
+INFO:       19 files found in build/range-seed-augmented
+INFO: seed corpus: files: 19 min: 67b max: 427b total: 3953b rss: 30Mb
+#20	INITED cov: 679 ft: 1974 corp: 18/3821b exec/s: 0 rss: 34Mb
+#20	DONE   cov: 679 ft: 1974 corp: 18/3821b lim: 427 exec/s: 0 rss: 34Mb
+Done 20 runs in 0 second(s)
+stat::number_of_executed_units: 20
+stat::average_exec_per_sec:     0
+stat::new_units_added:          0
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              34

@@ -2403,3 +2403,43 @@ Next: add targeted frontend mutation seeds for these range programs,
 check seed coverage on the same instrumented frontend, retain the full
 campaign log and resulting corpus, and verify its separate replay without
 counting replay executions or native test repetitions.
+
+## December 27 — Targeted range frontend mutation
+
+The counted-range test was published at
+[fcd1b44](https://github.com/rasulshair/Axiom/commit/fcd1b446de5dc7cae607602e550e324386f31d3e).
+Six range source seeds extend the existing frontend corpus to cover
+effectful bound calls, empty and reversed loops, shadowing, signed
+extremes and trapping expressions. In identical-binary seed initialization,
+libFuzzer counters increased from 670 to 679 and features from 1,764
+to 1,974; these are not source line coverage.
+
+The [completed campaign](../metrics/fuzz-frontend-20261227T120924Z.json)
+and [raw log](../metrics/fuzz-frontend-20261227T120924Z.log.gz)
+record 1,318,787 executions in the 180-second configured mutation run,
+with exit zero and no sanitizer report or crash artifact. The
+[deduplicated retained corpus](../metrics/verification/range-fuzz-corpus.tar.gz)
+contains 1,214 byte inputs, including the initial seeds. Its actual
+[same-binary replay](../metrics/verification/range-fuzz-replay.log.gz)
+completed 1,215 executions, excluded from the campaign total along with
+seed initialization. [Provenance and source hashes](../metrics/verification/range-fuzz-replay.json)
+are retained. A separately rebuilt historical checkout repeated the
+documented seed preflight with matching source and seed hashes and the
+same counter counts; its different binary produced a one-feature
+difference in the original seed group. No new source coverage, native
+numerical result or timing is inferred from this frontend-only run.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 154/154, including 33 campaign checks within the
+campaign group. The separate fatal ASan/UBSan run (local leak detection
+disabled), quality and all 295 release-evidence checks passed. Source
+coverage remains 96.14% lines and 91.39% branches; the selected native
+identity inventory remains 452. The verified cumulative fuzz count is
+now 22,272,264; 54 comparable benchmark cases remain historical.
+No production compiler, installation or viewer source changed.
+
+Next: correct a reproducible defect-inventory discrepancy in the report
+generator: BUG-019 has an existing regression file referenced by a
+Markdown link, but the leading bare-token path parser fails to recognize
+it. Count existing test references once per documented fix without
+inflating the distinct native test inventory.

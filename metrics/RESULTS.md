@@ -109,15 +109,18 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |[flow-20261216T115912Z](fuzz-flow-20261216T115912Z.json)|[gzip](fuzz-flow-20261216T115912Z.log.gz)|601.1|599.2|169,667|467|0|
 |[frontend-20261216](fuzz-frontend-20261216.json)|[gzip](fuzz-frontend-20261216.log.gz)|601.1|598.1|2,694,625|1453|0|
 |[frontend-20261223T111950Z](fuzz-frontend-20261223T111950Z.json)|[gzip](fuzz-frontend-20261223T111950Z.log.gz)|181.1|180.9|1,381,333|1204|0|
+|[frontend-20261227T120924Z](fuzz-frontend-20261227T120924Z.json)|[gzip](fuzz-frontend-20261227T120924Z.log.gz)|181.1|178.7|1,318,787|1199|0|
 |[logic-20261216T111813Z](fuzz-logic-20261216T111813Z.json)|[gzip](fuzz-logic-20261216T111813Z.log.gz)|601.1|598.7|831,947|320|0|
 
-20,953,477 executions in approximately 2.072 CPU-hours. Source inputs accounted for 19,216,489 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106, and [initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for 47,567. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
+22,272,264 executions in approximately 2.121 CPU-hours. Source inputs accounted for 20,535,276 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106, and [initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for 47,567. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
 The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. The [replay log](verification/array-corpus-replay.log.gz) records 814 executions with the current graph frontend and sanitizer-instrumented interpreter. Those replay executions are deliberately excluded from the campaign total. [Replay provenance](verification/array-corpus-replay.json).
 
 The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) contains 120 files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) completed 121 executions, excluded from the campaign total. [Replay provenance](verification/array-rse-corpus-replay.json).
 
 The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.json) completed 1,381,333 executions with six additional seeds for decimal rounding, integer conversion, signed zeros, unordered values and malformed/extreme exponents. The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains 1204 files; the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed 1205 executions, excluded from the campaign total. No sanitizer failure was reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. [Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).
+
+The focused [counted-range frontend campaign](fuzz-frontend-20261227T120924Z.json) completed 1,318,787 executions with six additional seeds. On the same instrumented binary, seed initialization covered 670 versus 679 libFuzzer counters and 1764 versus 1974 features (not source coverage). The [deduplicated corpus](verification/range-fuzz-corpus.tar.gz) contains 1214 files; the [same-binary replay](verification/range-fuzz-replay.log.gz) completed 1215 executions. Initialization and replay executions are excluded from the cumulative count. No sanitizer failure was reported; leak detection was disabled locally. This is a frontend campaign, not a native execution oracle. [Provenance](verification/range-fuzz-replay.json).
 
 
 The [defect register](../docs/BUGS.md) contains 19 confirmed compiler/tooling defect(s) and 18 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
@@ -150,7 +153,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 10550 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 10603 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -158,7 +161,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|6477|
+|scripts|6689|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -169,7 +172,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|10550|
+|tests|10603|
 
 ## Compilation
 

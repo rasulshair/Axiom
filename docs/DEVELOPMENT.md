@@ -1291,3 +1291,60 @@ the tested source generator; current release runs are required separately
 by the report validator. Only distinct source/expected-result identities
 count toward the test inventory. No language or production-code change
 was necessary.
+
+### Focused counted-range frontend mutation
+
+The native range tests pin observable behavior. Their six source programs
+also add seeds covering nested range and call syntax, lexical shadowing,
+large signed literals and trapping expressions to the lexer/parser/type
+checker. Frontend mutation does not execute the generated programs and
+does not establish numerical agreement.
+
+The recorded campaign ran on the historical verified compiler source
+tree at `335af5c861ccd492dab78af153d3ee6e44ff3a23`, with the six
+additional inputs and the original thirteen seed files. The same
+instrumented binary initialized the original and augmented corpora
+with seed 142857. The archived logs show 670 versus 679 libFuzzer
+counters and 1,764 versus 1,974 features reached, respectively.
+These are instrumentation counters, not source line coverage. Seed
+initialization is excluded from cumulative fuzz executions.
+
+To reproduce the setup, from the current working tree choose an absolute
+scratch directory outside the repository, then run:
+
+```sh
+scratch=$(mktemp -d)
+git worktree add --detach "$scratch/reference" 335af5c861ccd492dab78af153d3ee6e44ff3a23
+cp tests/fuzz/corpus/range-*.ax "$scratch/reference/tests/fuzz/corpus/"
+cp tests/range_bounds.py "$scratch/reference/tests/"
+cp scripts/{range_fuzz_preflight,range_fuzz_evidence,capture_range_fuzz}.py "$scratch/reference/scripts/"
+cd "$scratch/reference"
+cmake --preset fuzz -DBUILD_TESTING=OFF
+cmake --build --preset fuzz --target fuzz_frontend
+export ASAN_OPTIONS=detect_leaks=0:halt_on_error=1
+export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+python3 scripts/range_fuzz_preflight.py "$scratch/preflight"
+scripts/fuzz.sh frontend 180
+# Use the actual timestamp printed by the new run.
+python3 scripts/capture_range_fuzz.py metrics/fuzz-frontend-REPLACE_WITH_TIMESTAMP.json \
+  "$scratch/preflight/preflight.json" "$scratch/preflight/original.log" \
+  "$scratch/preflight/augmented.log" "$scratch/replay"
+```
+
+The original [campaign record](../metrics/fuzz-frontend-20261227T120924Z.json)
+and [compressed raw log](../metrics/fuzz-frontend-20261227T120924Z.log.gz)
+record 1,318,787 completed executions, without a reported sanitizer
+failure or crash artifact. The [provenance](../metrics/verification/range-fuzz-replay.json)
+pins the actual instrumented binary, source and seed hashes. The
+[deduplicated corpus](../metrics/verification/range-fuzz-corpus.tar.gz)
+contains all 1,214 distinct retained byte inputs including the initial
+seeds; its [same-binary replay](../metrics/verification/range-fuzz-replay.log.gz)
+completed 1,215 executions independently. Neither the seed initialization
+runs nor the replay count toward cumulative campaign executions. Local
+LeakSanitizer was disabled; that does not establish absence of leaks.
+A second detached historical worktree independently built the target and
+ran the documented seed preflight with identical compiler-source and seed
+hashes. Its compiler binary digest differed; the counter counts were
+again 670 and 679, and feature counts 1,765 and 1,974. The one-feature
+difference is why the recorded comparisons refer to the measured binary.
+A fresh campaign can produce different counts and corpus contents.
