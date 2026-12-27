@@ -1,0 +1,850 @@
+{
+  "schema": 1,
+  "accepted": "d0daefdde1502682b19a494c4e697a227745a6b8",
+  "candidate": "335af5c861ccd492dab78af153d3ee6e44ff3a23",
+  "reference_sha256": "8559f76c91984e585401f1ea33890514897ab3002215d2ee9b84eb20682c3c05",
+  "compiler_sha256": "26639f52c785d7ec3e2bd062569bb09af4d7f405488f713baa035d0067e3816f",
+  "test_sha256": "aed3c17dfb08d56672b038b0deafdf20d76fa5cb89c19b38a1dc7a20fbb28336",
+  "rows": [
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O0",
+      "route": "reference",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O0",
+      "route": "direct",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O0",
+      "route": "graph",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O3",
+      "route": "reference",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O3",
+      "route": "direct",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O3",
+      "route": "graph",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "effectful-bounds",
+      "source_sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "1\n2\n1\n3\n2\n9\n3\n9\n9\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O0",
+      "route": "reference",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O0",
+      "route": "direct",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O0",
+      "route": "graph",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O3",
+      "route": "reference",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O3",
+      "route": "direct",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O3",
+      "route": "graph",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "zero-trip-effects",
+      "source_sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "3\n3\n4\n2\n99\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O0",
+      "route": "reference",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O0",
+      "route": "direct",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O0",
+      "route": "graph",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O3",
+      "route": "reference",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O3",
+      "route": "direct",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O3",
+      "route": "graph",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "shadowed-snapshots",
+      "source_sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "1\n3\n1\n1\n3\n11\n12\n101\n2\n2\n4\n12\n13\n102\n9\n0\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O0",
+      "route": "reference",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O0",
+      "route": "direct",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O0",
+      "route": "graph",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O3",
+      "route": "reference",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O3",
+      "route": "direct",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O3",
+      "route": "graph",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "signed-extreme-endpoints",
+      "source_sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 0,
+      "stdout": "-9223372036854775808\n-9223372036854775806\n-9223372036854775808\n-9223372036854775807\n9223372036854775805\n9223372036854775807\n9223372036854775805\n9223372036854775806\n9223372036854775807\n-9223372036854775808\n",
+      "stderr": ""
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O0",
+      "route": "reference",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O0",
+      "route": "direct",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O0",
+      "route": "graph",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O3",
+      "route": "reference",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O3",
+      "route": "direct",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O3",
+      "route": "graph",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "lower-traps",
+      "source_sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 2,
+      "stdout": "10\n",
+      "stderr": "axiom:3:22: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O0",
+      "route": "reference",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O0",
+      "route": "direct",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O0",
+      "route": "graph",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O0",
+      "route": "graph-dse",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O0",
+      "route": "graph-cprop",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O0",
+      "route": "graph-both",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O0",
+      "route": "direct-unfolded",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O3",
+      "route": "reference",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O3",
+      "route": "direct",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O3",
+      "route": "graph",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O3",
+      "route": "graph-dse",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O3",
+      "route": "graph-cprop",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O3",
+      "route": "graph-both",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    },
+    {
+      "kind": "range-bounds",
+      "case": "upper-traps",
+      "source_sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+      "level": "-O3",
+      "route": "direct-unfolded",
+      "status": 2,
+      "stdout": "10\n20\n",
+      "stderr": "axiom:3:32: invalid i64 division\n"
+    }
+  ]
+}

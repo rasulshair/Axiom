@@ -1,6 +1,6 @@
 # Axiom: typed numerical compilation with a conservative experimental graph
 
-**Working technical report · December 18, 2026**
+**Working technical report · December 27, 2026**
 
 ## Abstract
 
@@ -85,6 +85,26 @@ four instructions. In `dead_store`, O2 IR generation took a median
 [phase measurements](../metrics/RESULTS.md#scalar-constant-propagation)
 are not native runtime comparisons or evidence of universal improvement.
 
+### 2.1 Counted-range snapshots and observable effects
+
+The [range regression](../tests/range_bounds.py) specifies the behavior of
+an effectful lower bound followed by an effectful upper bound. Both are
+evaluated once before the loop. Their values are retained as snapshots
+even if the body overwrites the bindings or aliased storage from which the
+bounds were calculated. The signed half-open condition also permits a
+valid final increment at the maximum endpoint without incrementing past
+it. Reevaluating an upper expression in the header would instead risk
+repeating the call or changing the trip count.
+
+The six independently checked programs cover two effectful calls, empty
+and reversed ranges, bound snapshots with shadowed induction variables,
+both signed extremes and a trap in either endpoint. Across the accepted
+reference and six current native routes at O0/O3, all 84 exact
+stdout/stderr/status observations matched the independent oracle. The
+[raw record](../metrics/verification/range-bounds.json) pins both compiler
+digests and the source generator, and the current release tests repeat
+the current paths. The route repetitions do not add 84 distinct tests.
+
 Correctness comparisons exercise direct and graph output, branch paths,
 checked failures, ordered reductions, array ownership and independent
 reference calculations. The [defect register](BUGS.md) describes
@@ -120,7 +140,43 @@ describes a measured host and compiler, not an architecture-independent
 guarantee. Axiom does not reclassify LLVM's vectorizer as a handwritten
 pass.
 
-### 3.2 Cache tiling
+### 3.2 Explicit scheduling and same-value initialization
+
+The optional SLP and late-unroll switches configure **LLVM** passes, not
+new Axiom implementations of vectorization or unrolling. The
+[SLP study](../metrics/RESULTS.md#explicit-llvm-slp-comparison) checked
+all output elements in 600 observations of the 15 boundary workloads.
+For n=32, SLP/default graph median kernel time was 0.352×, but for n=8191
+it was 1.052×. These pairs use the recorded toolchain and workload;
+combining scheduling changes need not preserve a benefit.
+
+A later Axiom-specific [same-value store proof](../src/ir/array_rse.cpp)
+recognizes a narrow nonempty constant-bound loop writing a local rank-one
+array at the exact induction index, when a preceding proof establishes
+the same initialized value. Unknown intervening values, aliases, calls,
+observable effects, signed-zero distinctions and unsupported control flow
+cause refusal. Eliminating a store does not eliminate its checked index
+operation. This is less aggressive than general memory SSA or alias
+analysis, but makes the proof surface small and inspectable.
+
+The [native and graph checks](../metrics/RESULTS.md#opt-in-same-value-local-array-store-elimination)
+cover 41 source cases and 410 exact native comparisons. A [generated
+counterexample cohort](../metrics/RESULTS.md#array-rse-generated-counterexamples-and-paired-timing)
+adds six distinct complete programs covering 48 loop/mutation classes.
+In the existing constant-initialization SAXPY control with a redundant
+write to b, the optimization reduces static scalar additions from 208
+to zero in the later LLVM module and increases vector additions from 16
+to 64. The exact flag-off/on paired kernel median ratio was 0.534×,
+but the runtime-knowledge counterpart had a per-round ratio range
+0.229–3.029×. Identical-binary controls also varied. This motivates retaining
+the proof as an explicit feature, not enabling an automatic profitability
+policy from one shared host's timings. The pass cannot be combined with
+experimental parallel workers. In the [stencil shape controls](../metrics/RESULTS.md#stencil-initialization-store-llvm-shape-controls),
+LLVM O3 already erased one apparent benefit: one proven graph store
+removal left identical LLVM IR. Static counts and graph removals are not
+executed operation counts.
+
+### 3.3 Cache tiling
 
 Explicit matrix tiling was compared at partial and complete tile sizes
 with the same checked or unchecked route and independent full-output
@@ -137,7 +193,7 @@ eight-lane loop-vectorization remarks and packed arithmetic. This is
 evidence about the emitted code, not a hardware cache-miss measurement
 or an automatic tiling profitability policy.
 
-### 3.3 Bounded parallel execution
+### 3.4 Bounded parallel execution
 
 The [runtime](../runtime/axiom_parallel.c) owns a bounded synchronous
 team of at most 32 requested participants including the caller.
@@ -241,26 +297,53 @@ not the new graph and runtime. See [every case and raw trial](../metrics/RESULTS
 The independent graph, SIMD, tiling and parallel experiments revisit
 workloads and are not counted as additional multi-language baseline cases.
 
-The local verification matrix uses Clang/GCC release and debug as
-well as ASan/UBSan. Compiler source coverage reached 96.45% lines
-and 92.77% branches after the generated differential checks. All 107 CTest groups passed in each of five configurations and the coverage build.
-Leak detection was disabled locally. Separate standalone runtime
-coverage was 98.51% lines and 96.43% branches; it is not combined
-with compiler coverage. TSan tests are separate from the ASan build.
-The [nine archived fuzz campaigns](../metrics/RESULTS.md#fuzz-campaigns)
-total 19,524,577 executed inputs, including repeated inputs, and
-record no unique crash artifacts. These are counts for the actual
-recorded revisions, not proof of absence of defects. No arbitrary
-reruns or corpus replays are added to the total.
+The [December 27 evidence snapshot](https://github.com/rasulshair/Axiom/blob/e4d887e9846d42019026072d693f732875878fb1/metrics/RESULTS.md)
+records five local Clang/GCC release/debug and dedicated sanitizer
+configurations, each passing 154 CTest groups; the coverage build also
+passed 154 groups. Compiler source coverage was 96.14% lines and 91.39%
+branches. Local ASan/UBSan used fatal diagnostics with leak detection
+disabled. Separate standalone runtime coverage was 98.51% lines and
+96.43% branches in its historical test; it is not combined with compiler
+coverage. TSan tests are separate from the ASan build.
+
+The [twelve archived fuzz campaigns](https://github.com/rasulshair/Axiom/blob/e4d887e9846d42019026072d693f732875878fb1/metrics/RESULTS.md#fuzz-campaigns)
+total 22,272,264 executions, including repeated inputs, with no unique
+crash artifacts recorded. The most recent focused frontend mutation run
+used six counted-range inputs; seed initialization on the same
+instrumented binary increased coverage from 670 to 679 libFuzzer
+counters, and the 180-second configured run completed 1,318,787
+executions. The [separate full corpus replay](../metrics/verification/range-fuzz-replay.json)
+completed 1,215 executions that are explicitly excluded from the total,
+as are seed initialization runs. Neither these counters nor mutation
+runs imply additional distinct native tests or proof of compiler safety.
+All counts describe actual recorded revisions, not a predicted future
+release.
 
 ## 5. Reproduction and release decision
 
 The [local playground](PLAYGROUND.md) lets a numerical programmer
-or learner inspect exact graph, CFG, passes, LLVM and assembly and
-select diagnostic locations. Its browser workflow used the actual
-local compiler and observed no external requests. It does not
-execute native programs, provide a sandbox or establish independent
-adoption.
+or learner inspect exact graph, CFG, passes, LLVM and assembly and select
+diagnostic locations. Real browser regressions cover multibyte diagnostic
+ranges, EOF, off-screen source locations, bounded large-output viewing and
+an explicit client-only source download. The fixed allowlist includes an
+editable population-variance example. Its [independent rational oracle](../metrics/verification/variance-viewer-green.json)
+checks mean 1000000000004 and population variance 5; editing the fourth
+measurement yields 1000000000005 and 14. Direct and experimental O3
+native execution of downloaded source occurs separately in the terminal.
+No server-side save, native execution, service deployment or independent
+adoption is claimed.
+
+A practical local workflow after the README quick start is:
+
+```sh
+python3 -m playground.server --compiler build/quickstart/axc
+```
+
+Inspect the variance example in the loopback viewer, edit one reading,
+inspect graph/LLVM output, click Download .ax, and run the downloaded
+file with the local launcher. Source bytes are preserved; no browser
+save occurs automatically. The viewer is a trusted-local inspection
+tool, not a security sandbox.
 
 From a clean supported toolchain, first run the [README](../README.md)
 setup. Then verify:
@@ -287,8 +370,7 @@ reports byte-for-byte from the archived raw data. Fresh optional
 have separate commands and dependencies.
 
 The [baseline release review](ACCEPTANCE.md) accepted the v1.0 compiler
-source requirements, not a release artifact or version tag; the binary still reports 0.1.0. The current
-experimental tree still requires review of CI for its exact head,
+source requirements, not a release artifact or version tag; the binary still reports 0.1.0. The extended tree still requires review of CI for its exact head,
 permission to merge, and final supported-platform release reproduction.
 Its scalar, array, parallel and viewer paths remain opt-in or separately
 invoked. No standalone benchmark comparison warrants making an
@@ -298,26 +380,41 @@ experimental path the default.
 | --- | --- | --- |
 | Baseline reproducibility and hardening | Accepted merged source, clean replay, ordering and defect regressions | Preserve direct path; no unverified tagged artifact |
 | Typed IR and CFG | Verified graph, negative tests, direct/native comparisons | Opt-in until complete review |
-| Data flow and graph passes | Liveness, constant facts, pass cross-comparisons and phase measurements | No universal runtime advantage |
+| Data flow and graph passes | Liveness, constant facts, narrow initialization proof, counterexamples and phase measurements | No universal runtime advantage; RSE remains explicit and excludes parallel mode |
 | SIMD and cache experiments | Tail/dependence tests, LLVM remarks, full matrix results, negative timings | Explicit source tiling only; no general cache or automatic tiling policy |
 | Bounded workers and native callbacks | Setup rollback, exact partitioning, native outputs, actual TSan instrumentation and requested-worker measurements | Narrow proof; uninstrumented actual worker count in the compiled measurement; keep opt-in |
-| Local tooling | Real browser/CLI checks, source navigation and diagnostics | Local trusted source, not security-certified or independently adopted |
+| Local tooling | Real browser/CLI checks, corrected diagnostic navigation, local download and editable numerical example | Local trusted source, not security-certified or independently adopted |
 | Extended release evaluation | Reproducible working report with adverse results | More independent cases, clean release audit and permission/CI checks remain |
 
-The longer-term [roadmap](ROADMAP.md#quality-goals) has explicit open gaps:
-compiler source coverage meets the 95% target at the recorded snapshot,
-but the selected, deduplicated inventory documents 367 source/unit identities
-without establishing 1,000 semantically meaningful tests; 19,524,577 of 500
-million documented fuzz executions are recorded. The measured benchmark
-inventory now covers 54 comparable cases, exceeding the goal of 50. The additional [15 repeated SAXPY workloads](../metrics/RESULTS.md#matched-repeated-saxpy-boundary-workloads)
-are a separate matched cohort. Eleven direct unchecked medians met the 1.3×
-C++ goal; the remaining four include short-loop regressions. The two-array
+The longer-term [roadmap](ROADMAP.md#quality-goals) has explicit open
+gaps. The [pinned measured summary](https://github.com/rasulshair/Axiom/blob/e4d887e9846d42019026072d693f732875878fb1/metrics/summary.json)
+establishes the following snapshot, not completion of the extended
+release:
+
+| Quality target | Measured result | Assessment |
+| --- | ---: | --- |
+| At least 95% source line coverage | 96.14% (91.39% branches) | Meets the recorded source-scope goal |
+| 1,000 distinct meaningful tests | 452 selected identities | Short of the conservative inventory target by 548 |
+| 500 million cumulative fuzz executions | 22,272,264 | Short by 477,727,736; repeated inputs included, corpus replays excluded |
+| At least 50 comparable benchmark cases | 54 | Meets the case-inventory target, not a speedup guarantee |
+
+The comparable cases comprise 12 baseline, 15 SAXPY boundary and nine
+each rectangular matrix-vector, ordered dot and stencil workloads. The
+15 matched boundary remeasurements are not 15 additional workloads.
+Eleven of the 15 direct unchecked boundary medians met the 1.3× C++
+goal; the remaining four include short-loop regressions. The two-array
 working-set experiment did not measure hardware cache misses or allocation
-latency. Line count is not an acceptance criterion. Remaining priorities
-are investigation of the short-loop code generation, more comparable
-workloads, broader independent generated comparisons and fuzz evidence
-targeted at real risk, followed by a clean release audit. This report is provisional and should be revised as
-new evidence lands. No final release or external adoption is claimed.
+latency. This evidence update did not remeasure benchmark timings. The [inventory definition](DEVELOPMENT.md#distinct-test-identities)
+excludes repeated configurations; line count is not an acceptance
+criterion.
+
+Remaining priorities are continued independent semantic comparisons,
+targeted fuzzing at real risk, matched performance controls for short
+kernels, and a clean supported-platform release audit. The direct
+compiler's accepted source baseline is not a tagged release and the
+extensions are not accepted merely because they have working prototypes.
+This report is provisional and should be revised as evidence lands;
+no final release or independent adoption is claimed.
 
 An additional [paired schedule experiment](../metrics/RESULTS.md#explicit-llvm-unroll-scheduling-experiment)
 on the same boundary cases distinguishes two LLVM unroll schedules from

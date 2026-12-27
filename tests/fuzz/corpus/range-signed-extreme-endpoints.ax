@@ -1,0 +1,7 @@
+fn note(x:i64)->i64 {print(x);return x;}
+fn main()->i64 {
+    for i in note(-9223372036854775808)..note(-9223372036854775806) { print(i); }
+    for i in note(9223372036854775805)..note(9223372036854775807) { print(i); }
+    for i in note(9223372036854775807)..note(-9223372036854775808) {print(1/0);}
+    return 0;
+}

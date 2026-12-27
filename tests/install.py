@@ -1,5 +1,6 @@
 """Run the installed compiler outside the checkout after relocating its prefix."""
 from pathlib import Path
+import os
 import subprocess
 import sys
 import tempfile
@@ -45,4 +46,11 @@ with tempfile.TemporaryDirectory(prefix='axiom install ') as tmp:
     run(axc, edited, '-O2', '-o', result)
     if run(result) != b'1000000000005\n14\n':
         raise AssertionError('edited installed variance produced incorrect output')
+    launcher = Path(__file__).resolve().parents[1]/'axiom'
+    for flags in (['-O3'], ['-O3','--via-ir','--ir-cprop','--ir-dse']):
+        execution = subprocess.run([launcher,'run',edited,*flags],cwd=axc.parent,
+                                   env=dict(os.environ,AXIOM_AXC='axc'),
+                                   capture_output=True,check=True,timeout=40)
+        assert execution.stdout == b'1000000000005\n14\n' and not execution.stderr
     print('Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS')
+    print('Bare relative AXIOM_AXC uses relocated installed compiler PASS')

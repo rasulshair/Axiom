@@ -2209,3 +2209,310 @@ was still visible. Check whether preserving the source and controls in a
 bounded editor/output layout improves the long-output inspection workflow,
 including narrow layouts, before making any change. Keep viewer local
 and the reference path unchanged.
+
+## December 27 — Bounded long-output inspection and merged recovery point
+
+Development head [cbefa05](https://github.com/rasulshair/Axiom/commit/cbefa0524549d37356746bdb975d55b3a8d814fd)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/52100467714)
+and four [pull-request](https://github.com/rasulshair/Axiom/actions/runs/52100469553)
+CI jobs. After confirming the exact head, clean mergeability, repository
+rules and permissions, [PR #19](https://github.com/rasulshair/Axiom/pull/19)
+was squash-merged into [c22f016](https://github.com/rasulshair/Axiom/commit/c22f016de91180cddee1345fd06917c0b89dce2d).
+The merged tree exactly matches the development tree; the next substantive
+development commit includes this main revision as an additional parent.
+The [main CI run](https://github.com/rasulshair/Axiom/actions/runs/52101792928)
+was queued at the initial readback. No new release decision or tag.
+
+The next [baseline browser record](../metrics/verification/layout-browser-red.json)
+reproduced desktop output-driven grid expansion in four LLVM/assembly
+inspections. At 1280×850 the LLVM result grew the source editor from 564
+pixels to 7,437; at 1024×768 it grew from 482 to 9,607. The
+[fixed record](../metrics/verification/layout-browser-green.json) confirms
+all six inspections at three widths stay bounded, scroll to the end of
+complete output and retain visible, correctly selected remarks. The narrow
+390 px layout already passed. The output digests are identical across
+red/green, and the earlier seven browser workflows passed again. No compiler
+or native output behavior changed; there were no external requests or page
+errors. No independent user feedback or adoption evidence.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+coverage passed 153/153 CTest entries; fatal ASan/UBSan passed with local
+leak detection disabled. Source coverage remains 96.14% lines and 91.39%
+branches; formatting/static analysis passed with no actionable project
+diagnostics. The [clean quickstart](../metrics/verification/layout-quickstart.log)
+and [test-disabled loopback smoke](../metrics/verification/playground-slp-clean.json)
+passed. All 256 release-evidence checks and two clean report archive
+regenerations matched nine tracked outputs. The selected native identities
+(446), archived fuzz executions (20,953,477) and comparable benchmark cases
+(54) remain unchanged; no repeat runs counted as new measurements.
+
+Next: make the documented edit-to-terminal workflow simpler: provide an
+explicit browser-only `.ax` download and verify exact source bytes, native
+output from the saved file, and no server write or execution. Keep the local
+trust boundary intact and do not save source automatically.
+
+## December 27 — Download edited programs without a manual copy
+
+The layout fix was published at
+[0528910](https://github.com/rasulshair/Axiom/commit/0528910d5d61abba689d7a1c6ceeb21a13a71629)
+and [PR #20](https://github.com/rasulshair/Axiom/pull/20) opened.
+[Main CI](https://github.com/rasulshair/Axiom/actions/runs/52101792928)
+completed all four jobs successfully.
+
+A real browser [baseline](../metrics/verification/download-browser-red.json)
+confirmed that the documented edit-to-terminal workflow required manual
+copying. The new explicit Download .ax action uses a browser Blob of the
+current editor text; it does not send the source, write on the server or
+execute code. The [fixed browser record](../metrics/verification/download-browser-green.json)
+confirms exact 706 UTF-8 bytes at desktop and narrow widths, preserved
+inspection output, unchanged downloaded bytes after reset, and independently
+expected native output 12, 32, 52 in both direct and opt-in graph/SLP O3
+paths. The downloaded file was compiled outside the checkout. All eight
+prior browser workflows passed again. For a local workflow:
+
+```sh
+python3 -m playground.server --compiler build/quickstart/axc
+```
+
+Edit the matrix-vector example, click Download .ax, then compile the saved
+file with the local compiler as described in [PLAYGROUND.md](PLAYGROUND.md).
+No external requests or browser errors were observed. No native compiler
+or language changes, independent adoption or performance claims.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+coverage passed 153/153 CTest entries. Fatal ASan/UBSan passed with local
+leak detection disabled; formatting/static analysis passed with no
+actionable project diagnostics. Source coverage remains 96.14% lines and
+91.39% branches. The [clean quickstart](../metrics/verification/download-quickstart.log)
+and [test-disabled loopback smoke](../metrics/verification/playground-slp-clean.json)
+passed; all 264 release-evidence checks passed. The selected native identity
+inventory remains 446, archived fuzz executions 20,953,477 and comparable
+benchmark cases 54; reruns are not counted as new tests or measurements.
+
+Next: expose the existing stable population-variance numerical example in
+the local viewer's fixed example allowlist. Verify original and edited
+native results against an independent oracle, inspect the loop/typed
+graph/LLVM, and validate the clean supported workflow. Keep the server
+loopback-only, the baseline intact and experimental options opt-in.
+
+## December 27 — Inspect and edit population variance in the local viewer
+
+The source-download change was published at
+[9b6bbac](https://github.com/rasulshair/Axiom/commit/9b6bbac43ba5d62cd5ca9bf6a98d28bd3adfae29).
+The existing large-offset variance example previously had no choice in the
+production local viewer. The new fixed example allowlist and dropdown
+expose it, without changing any compiler semantics or allowing arbitrary
+paths. The [measured baseline](../metrics/verification/variance-viewer-red.json)
+and [real-browser candidate](../metrics/verification/variance-viewer-green.json)
+show typed f64 loop inspection, the back edge, exact LLVM inspection and
+source download, then four independent native-route executions of two
+sources. A rational oracle verifies mean 1000000000004 and population
+variance 5 for the original, and mean 1000000000005 and variance 14 after
+changing the fourth measurement. The narrow editor reset passed with no
+external requests or page errors. The other nine browser workflows
+passed again.
+
+```sh
+python3 -m playground.server --compiler build/quickstart/axc
+./axiom run examples/variance.ax -O3
+```
+
+The [fresh test-disabled quickstart](../metrics/verification/variance-viewer-quickstart.log)
+and [real loopback smoke](../metrics/verification/playground-slp-clean.json)
+passed, including exact five-example inventory, edited LLVM and a
+relocated installation. An initial report replay rejected the changed
+server hash in the historical HTTP archive; the archive now verifies the
+exact originally measured server and compiler digests and still requires
+all thirteen current live HTTP checks. Historical raw records are unchanged.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 153/153 CTest entries, fatal ASan/UBSan (local leak
+detection disabled) and quality checks passed with no actionable project
+diagnostics. Source coverage remains 96.14% lines and 91.39% branches.
+All 275 release-evidence checks passed and two clean report regenerations
+matched nine tracked output digests. Native identity inventory remains 446,
+archived fuzz executions 20,953,477 and comparable benchmark cases 54. No new timing or fuzz
+measurements, no independent user feedback. The reference route and
+experimental defaults remain unchanged.
+
+Next: fix the reproducible launcher failure when AXIOM_AXC is a bare
+relative filename in the caller's current directory. An explicit relative
+path with a slash succeeds; a bare filename passed the executable check
+but was incorrectly searched on PATH. Verify the relocated installed
+compiler, exact native results and inspection without altering the build
+defaults.
+
+## December 27 — Resolve explicit relative launcher paths
+
+[BUG-019](BUGS.md) was reproduced with a plain relative compiler name in
+the caller's working directory: the launcher validated the file but
+attempted to execute it using the shell PATH lookup. The launcher now
+converts an explicit relative filename to an absolute path after verifying
+it is executable. No PATH search, compiler defaults or language semantics
+changed. The [red](../metrics/verification/launcher-path-red.json) and
+[green](../metrics/verification/launcher-path-green.json) records exercise
+four explicit path spellings, including a directory with spaces, checking
+and running on both direct and opt-in graph routes. All twelve candidate
+observations passed, including native variance results. The actual
+relocated installation was also verified with AXIOM_AXC=axc from its bin
+directory, as part of the [clean quickstart](../metrics/verification/launcher-quickstart.log).
+The locally served variance and download browser workflows passed again.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 153/153 CTest entries. Fatal ASan/UBSan (local leak
+detection disabled) and quality checks passed; source coverage remains
+96.14% lines and 91.39% branches. All 281 release-evidence checks passed.
+The native identity inventory remains 446, archived fuzz executions
+20,953,477 and comparable benchmark cases 54. No new throughput,
+performance, adoption or fuzz measurements.
+
+Next: preserve the accepted range-loop semantics in the experimental
+compiler through explicit differential tests for effectful lower/upper
+bounds, zero-trip and reversed ranges, shadowing, signed endpoints and
+trapping bounds. Compare the accepted revision and current direct/graph
+paths at O0/O3; keep the language contract unchanged.
+
+## December 27 — Counted-range evaluation and snapshot regression
+
+The launcher fix was published at
+[335af5c](https://github.com/rasulshair/Axiom/commit/335af5c861ccd492dab78af153d3ee6e44ff3a23).
+The [counted-range test](../tests/range_bounds.py) exercises six distinct
+programs: side-effecting endpoints that share mutable storage, empty and
+reversed ranges with skipped traps, nested shadowing and bound snapshots,
+both signed boundaries, and a trap in either endpoint. The
+[structured-loop rationale](DESIGN.md#structured-loops) remains unchanged:
+a signed half-open comparison and once-only endpoint evaluation preserve
+observable order without overflowing the induction variable.
+
+All 84 [exact native observations](../metrics/verification/range-bounds.json)
+passed against the previously accepted revision and six current routes
+at O0/O3. The expected output, diagnostic location and status are checked
+against independent oracles in addition to reference agreement. No
+compiler or language change was necessary. All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 154/154 CTest entries, including all 72 current-route
+observations per configuration. Fatal ASan/UBSan (local leak detection
+disabled) and quality checks passed. Source coverage is 96.14% lines
+and 91.39% branches. A fresh test-disabled archive passed the quickstart,
+relocation and [loopback smoke](../metrics/verification/playground-slp-clean.json).
+All 288 release-evidence checks passed and the selected native inventory
+grew from 446 to 452 distinct identities; repetitions of the same input
+are not counted. Archived fuzz executions remain 20,953,477 and comparable
+benchmark cases remain 54. No new timing or user adoption evidence.
+
+Next: add targeted frontend mutation seeds for these range programs,
+check seed coverage on the same instrumented frontend, retain the full
+campaign log and resulting corpus, and verify its separate replay without
+counting replay executions or native test repetitions.
+
+## December 27 — Targeted range frontend mutation
+
+The counted-range test was published at
+[fcd1b44](https://github.com/rasulshair/Axiom/commit/fcd1b446de5dc7cae607602e550e324386f31d3e).
+Six range source seeds extend the existing frontend corpus to cover
+effectful bound calls, empty and reversed loops, shadowing, signed
+extremes and trapping expressions. In identical-binary seed initialization,
+libFuzzer counters increased from 670 to 679 and features from 1,764
+to 1,974; these are not source line coverage.
+
+The [completed campaign](../metrics/fuzz-frontend-20261227T120924Z.json)
+and [raw log](../metrics/fuzz-frontend-20261227T120924Z.log.gz)
+record 1,318,787 executions in the 180-second configured mutation run,
+with exit zero and no sanitizer report or crash artifact. The
+[deduplicated retained corpus](../metrics/verification/range-fuzz-corpus.tar.gz)
+contains 1,214 byte inputs, including the initial seeds. Its actual
+[same-binary replay](../metrics/verification/range-fuzz-replay.log.gz)
+completed 1,215 executions, excluded from the campaign total along with
+seed initialization. [Provenance and source hashes](../metrics/verification/range-fuzz-replay.json)
+are retained. A separately rebuilt historical checkout repeated the
+documented seed preflight with matching source and seed hashes and the
+same counter counts; its different binary produced a one-feature
+difference in the original seed group. No new source coverage, native
+numerical result or timing is inferred from this frontend-only run.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 154/154, including 33 campaign checks within the
+campaign group. The separate fatal ASan/UBSan run (local leak detection
+disabled), quality and all 295 release-evidence checks passed. Source
+coverage remains 96.14% lines and 91.39% branches; the selected native
+identity inventory remains 452. The verified cumulative fuzz count is
+now 22,272,264; 54 comparable benchmark cases remain historical.
+No production compiler, installation or viewer source changed.
+
+Next: correct a reproducible defect-inventory discrepancy in the report
+generator: BUG-019 has an existing regression file referenced by a
+Markdown link, but the leading bare-token path parser fails to recognize
+it. Count existing test references once per documented fix without
+inflating the distinct native test inventory.
+
+## December 27 — Correct defect-report reference counting
+
+The targeted frontend campaign was published at
+[e4d887e](https://github.com/rasulshair/Axiom/commit/e4d887e9846d42019026072d693f732875878fb1).
+[BUG-020](BUGS.md#bug-020--linked-regression-reference-was-omitted-from-the-defect-inventory)
+reproduced a report discrepancy on that exact tree: BUG-019's existing
+regression file was linked in Markdown, so the bare-token scanner omitted
+it. Actual [red](../metrics/verification/defect-count-red.log) and
+[green](../metrics/verification/defect-count-green.log) records compare
+the same 19-entry register before recording this new defect; the count
+changes from 18 to 19. The new metadata parser counts incident IDs once,
+recognizes plain and linked paths within tests, rejects duplicate IDs and
+missing classification metadata, and excludes missing files and unfixed
+entries. The new register now contains 20 documented fixes with existing
+regression-test references. This is a documentation count, not evidence
+of 20 unique test programs or of test execution.
+
+The seven [focused checks](../tests/defect_evidence_checks.py) pass in
+the existing inventory CI group and release report evidence checks.
+All five [local configurations](../metrics/verification/matrix.json)
+and coverage passed 154/154, fatal ASan/UBSan (local leak detection
+disabled) and quality checks passed, and all 302 release-evidence checks
+passed. Coverage is 96.14% lines and 91.39% branches; selected native
+identities remain 452, archived fuzz executions 22,272,264 and comparable
+benchmark cases 54. No compiler code, user-facing workflow or new
+numerical/performance measurement changed.
+
+Next: refresh the provisional technical report with pinned current
+evidence, including the counted-range semantics, separate LLVM and
+handwritten pass measurements, local numerical workflow, negative
+results and measured remaining quality/release gaps. Preserve the
+accepted baseline and avoid representing any extension as released.
+
+## December 27 — Refresh the working technical report
+
+The defect inventory correction was published at
+[1e9fecb](https://github.com/rasulshair/Axiom/commit/1e9fecbe63050951186e54e45092e8fcd68efd45).
+The [working paper](PAPER.md) now distinguishes the accepted baseline
+source from the extended compiler, documents the counted-range semantic
+oracle and separates handwritten same-value store elimination from
+LLVM's SLP/unroll schedules. It preserves adverse timing pairs and
+pins the December 27 measured report instead of silently substituting
+later metrics. The original acceptance note now links its own historical
+summary. No new benchmark timing, language rule or compiler default is
+introduced.
+
+In a clean source snapshot using the supported LLVM 18 toolchain, the
+[quick start and relocated install](../metrics/verification/paper-quickstart.log),
+five-example loopback viewer including edited variance, and the
+[parallel/variance/native graph workflow](../metrics/verification/paper-workflow.log)
+passed. The parallel example printed 20 and 204, and the variance
+example printed 1000000000004 and 5. The paper's
+[reference audit](../metrics/verification/paper-link-check.log) verified
+60 repository file, anchor or immutable revision references and the
+pinned measurements and shortfalls. The local run is not a fresh Ubuntu
+installation or evidence of independent users.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and the coverage build passed 154/154; fatal ASan/UBSan (local leak
+detection disabled), quality and all 302 release-evidence checks passed.
+The recorded coverage remains 96.14% source lines and 91.39% branches. The provisional report
+retains the 452 selected source/unit identities, 22,272,264 archived
+fuzz executions and 54 comparable benchmark cases. The longer-term
+test and fuzz targets remain below their required counts; the other
+two numerical targets are met at the recorded scope. No released
+extension or package is claimed.
+
+Next: reconcile and confirm the exact development-to-main PR head and
+all its CI checks before considering a squash, then perform a clean
+supported Ubuntu 24.04 installation/reproduction of the reviewed
+revision using the documented minimal packages and edited numerical
+examples. Keep the direct baseline and opt-in extension gates intact.

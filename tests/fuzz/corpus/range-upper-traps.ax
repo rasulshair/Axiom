@@ -1,0 +1,5 @@
+fn note(x:i64)->i64 {print(x);return x;}
+fn main()->i64 {
+    for i in note(10)..note(20)/0 { print(i); }
+    print(99);return 0;
+}

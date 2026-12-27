@@ -1,0 +1,13 @@
+axc check PASS
+axc run -O3 PASS
+axc run -O3 --via-ir --ir-cprop --ir-dse PASS
+./axc check PASS
+./axc run -O3 PASS
+./axc run -O3 --via-ir --ir-cprop --ir-dse PASS
+compiler directory/axc check PASS
+compiler directory/axc run -O3 PASS
+compiler directory/axc run -O3 --via-ir --ir-cprop --ir-dse PASS
+absolute check PASS
+absolute run -O3 PASS
+absolute run -O3 --via-ir --ir-cprop --ir-dse PASS
+PASS explicit compiler paths resolve relative to caller

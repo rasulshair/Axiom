@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 153 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 154 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 446 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 452 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -83,6 +83,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |negative|86|
 |parallel-generated|56|
 |procedure|4|
+|range-bounds|6|
 |right-expression|4|
 |row-blocks|10|
 |scalar|7|
@@ -108,9 +109,10 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |[flow-20261216T115912Z](fuzz-flow-20261216T115912Z.json)|[gzip](fuzz-flow-20261216T115912Z.log.gz)|601.1|599.2|169,667|467|0|
 |[frontend-20261216](fuzz-frontend-20261216.json)|[gzip](fuzz-frontend-20261216.log.gz)|601.1|598.1|2,694,625|1453|0|
 |[frontend-20261223T111950Z](fuzz-frontend-20261223T111950Z.json)|[gzip](fuzz-frontend-20261223T111950Z.log.gz)|181.1|180.9|1,381,333|1204|0|
+|[frontend-20261227T120924Z](fuzz-frontend-20261227T120924Z.json)|[gzip](fuzz-frontend-20261227T120924Z.log.gz)|181.1|178.7|1,318,787|1199|0|
 |[logic-20261216T111813Z](fuzz-logic-20261216T111813Z.json)|[gzip](fuzz-logic-20261216T111813Z.log.gz)|601.1|598.7|831,947|320|0|
 
-20,953,477 executions in approximately 2.072 CPU-hours. Source inputs accounted for 19,216,489 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106, and [initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for 47,567. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
+22,272,264 executions in approximately 2.121 CPU-hours. Source inputs accounted for 20,535,276 executions, [generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for 831,947, [generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for 169,667, [bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for 434,701, [generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for 253,106, and [initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for 47,567. Execution counts include repeated inputs. Unique crash artifacts recorded across the campaigns numbered 0. Each archived log covers the compiler at that milestone. The metadata records any reconstruction of rounded measurements. Saved files count the corpus on disk at exit, which can differ from the live queue.
 
 The [saved array corpus](verification/array-corpus.tar.gz) contains 813 files. The [replay log](verification/array-corpus-replay.log.gz) records 814 executions with the current graph frontend and sanitizer-instrumented interpreter. Those replay executions are deliberately excluded from the campaign total. [Replay provenance](verification/array-corpus-replay.json).
 
@@ -118,8 +120,10 @@ The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) co
 
 The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.json) completed 1,381,333 executions with six additional seeds for decimal rounding, integer conversion, signed zeros, unordered values and malformed/extreme exponents. The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains 1204 files; the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed 1205 executions, excluded from the campaign total. No sanitizer failure was reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. [Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).
 
+The focused [counted-range frontend campaign](fuzz-frontend-20261227T120924Z.json) completed 1,318,787 executions with six additional seeds. On the same instrumented binary, seed initialization covered 670 versus 679 libFuzzer counters and 1764 versus 1974 features (not source coverage). The [deduplicated corpus](verification/range-fuzz-corpus.tar.gz) contains 1214 files; the [same-binary replay](verification/range-fuzz-replay.log.gz) completed 1215 executions. Initialization and replay executions are excluded from the cumulative count. No sanitizer failure was reported; leak detection was disabled locally. This is a frontend campaign, not a native execution oracle. [Provenance](verification/range-fuzz-replay.json).
 
-The [defect register](../docs/BUGS.md) contains 17 confirmed compiler/tooling defect(s) and 17 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+
+The [defect register](../docs/BUGS.md) contains 20 confirmed compiler/tooling defect(s), of which 20 have documented fixes and existing regression-test references. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -139,6 +143,8 @@ The literal temporary-path regression recorded 18 baseline failures and 32 succe
 
 4 distinct floating boundary programs passed 112 exact native comparisons with the accepted compiler and six current routes at O0/O1/O2/O3. The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. [Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).
 
+6 distinct counted-range programs passed 84 exact native comparisons with the accepted compiler and six current routes at O0/O3. The independently expected outputs and traps cover once-only ordered bound evaluation, snapshots, empty/reversed ranges, shadowed indices and signed extremes. Routes and levels are not separate identities. [Raw observations](verification/range-bounds.json) · [Test](../tests/range_bounds.py).
+
 6 distinct storage/ownership programs passed 72 complete native comparisons and 48 separately linked allocation-audit comparisons against the accepted reference and current direct/graph routes at O0/O3. Rank-one and rank-two storage thresholds, zeroing, recursion, forwarded aliases, early returns and zero-trip loops retain exact outputs. A GNU-link wrapper around the real runtime requires exact allocation sizes and LIFO lifetimes; repeat routes and audits do not multiply the source count. [Raw observations](verification/heap-boundaries.json) · [Test](../tests/heap_boundaries.py).
 
 5 distinct population-variance inputs passed 60 complete native comparisons against the accepted reference and current direct/graph routes at O0/O3. The exact rational oracle includes large common offsets, an edited outlier, constant data, negative offset and reversed order. A separately built C++ shifted two-pass reference matched the original example. This is a checked example, not a timing or general error bound. [Raw observations](verification/variance-example.json) · [Example](../examples/variance.ax).
@@ -147,15 +153,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 9788 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 10664 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|3784|
 |include|241|
-|playground|673|
+|playground|683|
 |runtime|200|
-|scripts|6138|
+|scripts|6724|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -166,7 +172,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|9788|
+|tests|10664|
 
 ## Compilation
 
@@ -467,7 +473,7 @@ A separate [race verification](verification/compiled-parallel-race) marked all e
 
 ## Local compiler inspection workflow
 
-The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
+The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
 
 The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
@@ -476,6 +482,14 @@ The [grouped-edit browser record](verification/playground-grouped-browser.json) 
 The [source-coordinate red/green record](verification/coordinate-browser-green.json) checks 6 erroneous edits and 11 diagnostic clicks in real Chromium. The [baseline](verification/coordinate-browser-red.json) displayed only the first byte of a selected multibyte character for 6 clicks; the fixed editor displays the full selected byte range. EOF carets and compiler coordinates are unchanged; the repaired LLVM is identical in both runs. No page errors or external requests, no new native identities. [Reproduce](../docs/DEVELOPMENT.md#source-coordinate-browser-recovery).
 
 The [off-screen source navigation workflow](verification/scroll-browser-green.json) checks 14 real diagnostic selections at desktop and narrow viewport widths. The [baseline](verification/scroll-browser-red.json) left 8 selected targets outside the editor viewport; every candidate target was revealed, including empty EOF after horizontal scrolling. No external requests or page errors. [Reproduce](../docs/DEVELOPMENT.md#revealing-off-screen-source-locations).
+
+The [long-output layout workflow](verification/layout-browser-green.json) checks 6 LLVM and assembly inspections at three viewport widths. The [baseline](verification/layout-browser-red.json) expanded the desktop document and source editor in 4 inspections instead of containing output. The fixed viewer retains a bounded editor, scrollable complete output and visible source-located remarks. Output digests are identical across all comparisons; no external requests or page errors. [Reproduce](../docs/DEVELOPMENT.md#containing-long-inspection-output).
+
+The [source-download workflow](verification/download-browser-green.json) checks 2 actual Chromium downloads and 4 native executions of an edited matrix-vector source. The exact UTF-8 bytes are preserved, and direct O3 and opt-in graph/SLP runs outside the checkout print 12, 32 and 52. The browser makes no request for the download, changes no inspection output and does not execute the program. [Baseline](verification/download-browser-red.json) · [Reproduce](../docs/DEVELOPMENT.md#downloading-edited-source).
+
+The [population-variance viewer workflow](verification/variance-viewer-green.json) checks 2 original/edited numerical sources and 4 native executions through direct and graph O3. The production loopback viewer exposes the existing fixed example, inspects its typed loop and LLVM, and saves exact source bytes. Results match a rational arithmetic oracle: mean 1000000000004 and variance 5, then mean 1000000000005 and variance 14. No external requests or page errors; no new benchmark or fuzz claim. [Baseline](verification/variance-viewer-red.json) · [Reproduce](../docs/DEVELOPMENT.md#population-variance-in-the-viewer).
+
+The [explicit compiler-path workflow](verification/launcher-path-green.json) fixes 3 bare relative filename failures and checks 12 launcher observations across four path forms and check/direct/graph execution. The current driver and relocated install checks revalidate the behavior. The explicit compiler is used relative to the caller, without PATH lookup. [Baseline](verification/launcher-path-red.json) · [Reproduce](../docs/DEVELOPMENT.md#explicit-compiler-paths).
 
 ## Generated native parallel differential checks
 

@@ -1,27 +1,28 @@
 {
   "Found by": {
-    "test": 17
+    "test": 20
   },
   "Phase": {
     "irgen": 2,
     "backend": 6,
     "sema": 1,
-    "driver": 4,
+    "driver": 5,
     "IR": 1,
-    "playground": 3
+    "playground": 4,
+    "reporting": 1
   },
   "Severity": {
     "miscompile": 1,
     "crash": 1,
-    "rejects-valid": 3,
+    "rejects-valid": 4,
     "data-loss": 3,
     "blocked-process": 1,
-    "wrong-output": 3,
+    "wrong-output": 4,
     "access-control": 1,
     "compiler": 1,
     "robustness": 1,
-    "usability": 2
+    "usability": 3
   },
-  "entries": 17,
-  "fixes_with_test": 17
+  "entries": 20,
+  "fixes_with_test": 20
 }

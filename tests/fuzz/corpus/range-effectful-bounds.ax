@@ -1,0 +1,11 @@
+fn low(a:mut [f64;1])->i64 {
+    print(a[0]); a[0]=2.0; return 1;
+}
+fn high(a:mut [f64;1])->i64 {
+    print(a[0]); a[0]=3.0; return 4;
+}
+fn main()->i64 {
+    let mut a:[f64;1]; a[0]=1.0;
+    for i in low(a)..high(a) {print(i); print(a[0]); a[0]=9.0;}
+    print(a[0]); return 0;
+}

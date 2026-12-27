@@ -33,13 +33,19 @@ from playground_clean_evidence import validate as validate_clean_playground
 from playground_grouped_evidence import validate as validate_grouped_browser
 from playground_coordinates_evidence import validate as validate_coordinate_browser
 from playground_scroll_evidence import validate as validate_scroll_browser
+from playground_layout_evidence import validate as validate_layout_browser
+from playground_download_evidence import validate as validate_download_browser
+from playground_variance_evidence import validate as validate_variance_viewer
+from launcher_path_evidence import validate as validate_launcher_path
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
+from range_bounds_evidence import validate as validate_range_bounds
 from heap_boundaries_evidence import validate as validate_heap_boundaries
 from variance_example_evidence import validate as validate_variance_example
 from long_expression_evidence import validate as validate_long_expressions
 from frontend_boundary_evidence import validate as validate_frontend_boundary
+from range_fuzz_evidence import validate as validate_range_fuzz
 from native_link_evidence import (validate as validate_native_link,
                                   validate_binary as validate_native_link_binary)
 from artifact_output_evidence import (validate as validate_named_artifacts,
@@ -125,12 +131,8 @@ def inventory():
 
 
 def defect_counts():
-    log = Path('docs/BUGS.md').read_text()
-    counts = {key: dict(collections.Counter(re.findall(r'^- ' + key + r': (\S+)', log, re.M)))
-              for key in ['Found by', 'Phase', 'Severity']}
-    counts['entries'] = len(re.findall(r'^### BUG-\d+', log, re.M))
-    counts['fixes_with_test'] = sum(Path(f).is_file() for f in re.findall(
-        r'^- Regression test: (\S+)', log, re.M))
+    from defect_evidence import inventory as defect_inventory
+    counts = defect_inventory()
     write('bugs.json', counts)
     return counts
 
@@ -310,6 +312,23 @@ def report():
         read('verification/scroll-browser-red.json'), read('verification/scroll-browser-green.json'),
         (METRICS/'verification/scroll-browser-red.log').read_text(),
         (METRICS/'verification/scroll-browser-green.log').read_text())
+    layout = validate_layout_browser(
+        read('verification/layout-browser-red.json'), read('verification/layout-browser-green.json'),
+        (METRICS/'verification/layout-browser-red.log').read_text(),
+        (METRICS/'verification/layout-browser-green.log').read_text())
+    download = validate_download_browser(
+        read('verification/download-browser-red.json'), read('verification/download-browser-green.json'),
+        (METRICS/'verification/download-browser-red.log').read_text(),
+        (METRICS/'verification/download-browser-green.log').read_text())
+    variance_viewer = validate_variance_viewer(
+        read('verification/variance-viewer-red.json'), read('verification/variance-viewer-green.json'),
+        (METRICS/'verification/variance-viewer-red.log').read_text(),
+        (METRICS/'verification/variance-viewer-green.log').read_text())
+    launcher_path = validate_launcher_path(
+        read('verification/launcher-path-red.json'), read('verification/launcher-path-green.json'),
+        (METRICS/'verification/launcher-path-red.log').read_text(),
+        (METRICS/'verification/launcher-path-green.log').read_text(),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
     http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
@@ -362,6 +381,9 @@ def report():
     float_edge_cases, float_edge_rows = validate_float_edges(read('verification/float-edges.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
 
+    range_cases, range_rows = validate_range_bounds(read('verification/range-bounds.json'),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
@@ -402,6 +424,17 @@ def report():
         gzip.decompress((METRICS / f'fuzz-{front_campaign}.log.gz').read_bytes()),
         (METRICS / 'verification/frontend-boundary-corpus.tar.gz').read_bytes(),
         gzip.decompress((METRICS / 'verification/frontend-boundary-corpus-replay.log.gz').read_bytes()), ROOT)
+    range_replay = read('verification/range-fuzz-replay.json')
+    range_campaign = range_replay['campaign']
+    require(range_campaign.startswith('frontend-') and range_campaign in fuzz and range_campaign != front_campaign,
+            'missing distinct range frontend campaign')
+    seed_old, seed_new, range_files, range_runs = validate_range_fuzz(
+        fuzz[range_campaign], range_replay,
+        gzip.decompress((METRICS / f'fuzz-{range_campaign}.log.gz').read_bytes()),
+        (METRICS / 'verification/range-fuzz-original.log').read_bytes(),
+        (METRICS / 'verification/range-fuzz-augmented.log').read_bytes(),
+        (METRICS / 'verification/range-fuzz-corpus.tar.gz').read_bytes(),
+        gzip.decompress((METRICS / 'verification/range-fuzz-replay.log.gz').read_bytes()), ROOT)
     rows = validate_trials()
     inv = inventory()
     cpu = sum(t['cpu_seconds'] for t in fuzz.values()) / 3600
@@ -542,9 +575,18 @@ def report():
               f'{front_runs} executions, excluded from the campaign total. No sanitizer failure was '
               'reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. '
               '[Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).', '',
+              f'The focused [counted-range frontend campaign](fuzz-{range_campaign}.json) '
+              f'completed {fuzz[range_campaign]["executions"]:,} executions with six additional seeds. '
+              f'On the same instrumented binary, seed initialization covered {seed_old[0]} versus {seed_new[0]} libFuzzer counters '
+              f'and {seed_old[1]} versus {seed_new[1]} features (not source coverage). '
+              f'The [deduplicated corpus](verification/range-fuzz-corpus.tar.gz) contains {range_files} files; '
+              f'the [same-binary replay](verification/range-fuzz-replay.log.gz) completed {range_runs} executions. '
+              'Initialization and replay executions are excluded from the cumulative count. No sanitizer failure '
+              'was reported; leak detection was disabled locally. This is a frontend campaign, not a native execution oracle. '
+              '[Provenance](verification/range-fuzz-replay.json).', '',
 
               '', f"The [defect register](../docs/BUGS.md) contains {bugs['entries']} confirmed "
-              f"compiler/tooling defect(s) and {bugs['fixes_with_test']} regression test(s) for fixes. "
+              f"compiler/tooling defect(s), of which {bugs['fixes_with_test']} have documented fixes and existing regression-test references. "
               '[Breakdown by discovery method, phase and severity](bugs.json).', '',
               f'The named-artifact regression records {artifact_observations} red/green observations '
               'for IR, assembly and object emission. A real bounded write failure preserves '
@@ -597,6 +639,11 @@ def report():
               'The cases cover subnormals/decimal ties, integer-to-f64 rounding, signed zero across joins and loops, '
               'and NaN/infinity arithmetic and comparisons. Routes and levels are not counted as separate identities. '
               '[Raw observations](verification/float-edges.json) · [Test](../tests/float_edges.py).', '',
+              f'{range_cases} distinct counted-range programs passed {range_rows} exact native comparisons '
+              'with the accepted compiler and six current routes at O0/O3. The independently expected '
+              'outputs and traps cover once-only ordered bound evaluation, snapshots, empty/reversed ranges, '
+              'shadowed indices and signed extremes. Routes and levels are not separate identities. '
+              '[Raw observations](verification/range-bounds.json) · [Test](../tests/range_bounds.py).', '',
               f'{heap_cases} distinct storage/ownership programs passed {heap_native} complete native '
               f'comparisons and {heap_audits} separately linked allocation-audit comparisons '
               'against the accepted reference and current direct/graph routes at O0/O3. '
@@ -856,7 +903,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector launcher and real loopback viewer with the new example and SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -881,7 +928,30 @@ def report():
               f'The [baseline](verification/scroll-browser-red.json) left {scroll[1]} selected targets '
               'outside the editor viewport; every candidate target was revealed, including empty EOF '
               'after horizontal scrolling. No external requests or page errors. '
-              '[Reproduce](../docs/DEVELOPMENT.md#revealing-off-screen-source-locations).']
+              '[Reproduce](../docs/DEVELOPMENT.md#revealing-off-screen-source-locations).', '',
+              f'The [long-output layout workflow](verification/layout-browser-green.json) checks {layout[0]} '
+              f'LLVM and assembly inspections at three viewport widths. The [baseline](verification/layout-browser-red.json) '
+              f'expanded the desktop document and source editor in {layout[1]} inspections instead of containing output. '
+              'The fixed viewer retains a bounded editor, scrollable complete output and visible source-located remarks. '
+              'Output digests are identical across all comparisons; no external requests or page errors. '
+              '[Reproduce](../docs/DEVELOPMENT.md#containing-long-inspection-output).', '',
+              f'The [source-download workflow](verification/download-browser-green.json) checks {download[0]} '
+              f'actual Chromium downloads and {download[1]} native executions of an edited matrix-vector source. '
+              'The exact UTF-8 bytes are preserved, and direct O3 and opt-in graph/SLP runs outside the checkout '
+              'print 12, 32 and 52. The browser makes no request for the download, changes no inspection output '
+              'and does not execute the program. [Baseline](verification/download-browser-red.json) · '
+              '[Reproduce](../docs/DEVELOPMENT.md#downloading-edited-source).', '',
+              f'The [population-variance viewer workflow](verification/variance-viewer-green.json) checks {variance_viewer[0]} '
+              f'original/edited numerical sources and {variance_viewer[1]} native executions through direct and graph O3. '
+              'The production loopback viewer exposes the existing fixed example, inspects its typed loop and LLVM, '
+              'and saves exact source bytes. Results match a rational arithmetic oracle: mean 1000000000004 and variance 5, '
+              'then mean 1000000000005 and variance 14. No external requests or page errors; no new benchmark or fuzz claim. '
+              '[Baseline](verification/variance-viewer-red.json) · [Reproduce](../docs/DEVELOPMENT.md#population-variance-in-the-viewer).', '',
+              f'The [explicit compiler-path workflow](verification/launcher-path-green.json) fixes {launcher_path[0]} '
+              f'bare relative filename failures and checks {launcher_path[1]} launcher observations across four '
+              'path forms and check/direct/graph execution. The current driver and relocated install checks '
+              'revalidate the behavior. The explicit compiler is used relative to the caller, without PATH lookup. '
+              '[Baseline](verification/launcher-path-red.json) · [Reproduce](../docs/DEVELOPMENT.md#explicit-compiler-paths).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

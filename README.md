@@ -141,6 +141,14 @@ build/dot
 
 The example prints `30`. Keep the runtime archive next to `axc` and a C linker driver on PATH. Use `--help` to list flags. Choose an output with `-o path`. Omitting it uses `a.out` for executables or `a.o` for objects. An empty argument is an error. Checked indexing is the default. Use `--unchecked` only after validating the indices and selecting O2 or O3.
 
+To use an already built compiler with the repository launcher, set
+`AXIOM_AXC` to its executable path (relative to your working directory
+or absolute), for example:
+
+```sh
+AXIOM_AXC=build/release/axc ./axiom run examples/variance.ax -O3
+```
+
 ## Local playground
 
 For an editable source viewer that shows the real compiler's typed IR,
@@ -154,9 +162,11 @@ python3 -m playground.server
 Open **http://127.0.0.1:8765** locally. Choose an example, edit the source,
 select a view, and click **Inspect**. Clicking an instruction or diagnostic
 selects its source location. The numerical examples include an editable
-matrix-vector product. In LLVM IR or assembly, select Typed graph and O2/O3
-to inspect the optional SLP policy. The viewer never runs compiled programs;
-use `./axiom run` separately. See the [walkthrough and limitations](docs/PLAYGROUND.md).
+matrix-vector product and large-offset population variance. In LLVM IR or
+assembly, select Typed graph and O2/O3
+to inspect the optional SLP policy. Use **Download .ax** to keep the
+current edit, then run the trusted downloaded file with `./axiom run`
+separately. The viewer never executes compiled programs. See the [walkthrough and limitations](docs/PLAYGROUND.md).
 
 ## Inspect compilation
 

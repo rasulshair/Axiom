@@ -1157,3 +1157,206 @@ and narrow mobile widths. The cases cover long files and lines, reverse clicks
 back near the start, and EOF both after a multibyte comment and on an empty
 line. The archive validator checks visible geometry rather than trusting
 only a stored success marker. Browser verification remains optional.
+
+### Containing long inspection output
+
+Inspecting longer LLVM or assembly previously let the output's intrinsic
+height expand the entire desktop grid, including the source editor. The
+explicit shrinkable row and non-growing main flex item preserve the desktop
+height while the existing output pane scrolls. The narrow view retains
+stacked natural rows, with a bounded results pane. No compiler code, output
+limits, content or native execution behavior changed.
+
+```sh
+python3 tests/playground_layout_browser.py build/release/axc /tmp/layout-browser.json --chromium /path/to/chromium
+```
+
+The optional real-browser workflow inspects an edited SAXPY kernel with
+leading comments in LLVM O3 and assembly O0 at 1280, 1024 and 390 pixels.
+It compares the full displayed output with the local adapter, reaches the
+last output line, verifies a located optimization remark selects the correct
+visible source, and compares editor height before/after inspection. The
+[baseline](../metrics/verification/layout-browser-red.json) and
+[fixed](../metrics/verification/layout-browser-green.json) raw measurements
+are pinned to exact sources and the same compiler binary; the archive
+validator recomputes the geometry claims and rejects changed output digests.
+
+### Downloading edited source
+
+The viewer previously required manually copying editor text to a file before
+running an edited numerical program. The explicit **Download .ax** button
+creates a UTF-8 Blob from the current textarea at click time and lets the
+browser save `playground.ax`. No endpoint, automatic storage, server file
+write, permission expansion or native execution was added.
+
+```sh
+python3 tests/playground_download_browser.py build/release/axc /tmp/download-browser.json --chromium /path/to/chromium
+```
+
+The real browser workflow edits the matrix-vector input and prepends a Unicode
+comment, inspects exact LLVM, downloads the editor at desktop and narrow
+widths, compares every saved byte, and invokes the launcher separately in a
+scratch directory with spaces. Direct O3 and opt-in graph/SLP both print
+12, 32 and 52. Resetting the viewer leaves the downloaded file intact; the
+existing inspection stays visible and no request occurs during download.
+[Baseline](../metrics/verification/download-browser-red.json) and
+[fixed record](../metrics/verification/download-browser-green.json) pin the
+compiler and exact source maps. The archive validator checks the complete
+set of downloads, source/output identities and both native routes.
+
+### Population variance in the viewer
+
+The existing large-offset population-variance example is also available
+through the production loopback server's fixed example list, not an
+arbitrary filesystem path. The separate optional browser regression starts
+the actual server, selects the example, inspects its f64 graph and loop
+edge, edits the fourth reading, inspects the real optimized LLVM output,
+downloads exact source bytes and runs the saved source outside the
+checkout.
+
+```sh
+python3 tests/playground_variance_browser.py build/release/axc /tmp/variance-viewer.json --chromium /path/to/chromium
+```
+
+The rational arithmetic oracle independently calculates both means and
+population variances. Original (1000000000004, 5) and edited
+(1000000000005, 14) each match direct O3 and opt-in graph O3 with both
+Axiom scalar passes. The [baseline](../metrics/verification/variance-viewer-red.json)
+had no selectable variance example; the
+[fixed record](../metrics/verification/variance-viewer-green.json)
+also verifies narrow reset, no external requests and no browser errors.
+The [fresh test-disabled smoke](../metrics/verification/playground-slp-clean.json)
+runs the existing examples and checks the exact five-example inventory
+and edited variance LLVM through the real loopback endpoint. Source
+fingerprints include the variance source and expected output. The
+historical browser reports remain pinned to their actual revisions. The HTTP
+red/green archive also retains its actual fixed-server and compiler digests;
+every new release detail must independently contain all thirteen live HTTP
+checks.
+
+### Explicit compiler paths
+
+`AXIOM_AXC` is an executable path, not a command name. A bare relative
+filename is relative to the caller, just like a path with a slash.
+The [launcher path regression](../tests/launcher_path.py) checks a bare
+filename, slash-relative filename, relative directory containing spaces
+and an absolute path, all outside the checkout:
+
+```sh
+python3 tests/launcher_path.py build/release/axc --output /tmp/launcher-path.json
+```
+
+The [baseline](../metrics/verification/launcher-path-red.json) returned
+127 on the three bare-name operations even though the file was executable;
+all nine controls passed. The [candidate](../metrics/verification/launcher-path-green.json)
+passed all twelve observations, preserving silent checks and exact
+variance output in direct O3 and opt-in graph O3. The driver reruns these
+cases in all configurations, and both the relocated install test and
+clean quickstart test the actual installed executable using a relative
+filename from its bin directory. The historical records remain pinned
+to their measured launcher and compiler; the current release detail
+must contain the live checks with current input hashes.
+
+### Counted-range bound semantics
+
+The counted range evaluates each endpoint once, from lower to upper,
+before entering the body, and excludes the signed upper bound. A body
+assignment cannot change the saved bounds. An empty or reversed range
+still evaluates the endpoints but must not execute its body. Distinct
+nested binding IDs preserve the outer index when an inner index is
+shadowed. See [structured loops](DESIGN.md#structured-loops).
+
+Run the grouped live test with the supported toolchain:
+
+```sh
+ctest --test-dir build/release -R '^range_bounds$' --output-on-failure
+```
+
+To independently compare with the accepted compiler, use a clean archive
+of the accepted revision already in the repository history:
+
+```sh
+scratch=$(mktemp -d)
+git archive d0daefdde1502682b19a494c4e697a227745a6b8 | tar xf - -C "$scratch"
+cmake -S "$scratch" -B "$scratch/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build "$scratch/build"
+python3 tests/range_bounds.py build/release/axc --reference "$scratch/build/axc" > "$scratch/ranges.jsonl"
+```
+
+The six programs assert exact stdout, stderr and process status at O0/O3
+against independent literal and integer-range oracles, not just agreement
+with the reference compiler. The [raw archive](../metrics/verification/range-bounds.json)
+pins the actual reference and measured candidate compiler digests and
+the tested source generator; current release runs are required separately
+by the report validator. Only distinct source/expected-result identities
+count toward the test inventory. No language or production-code change
+was necessary.
+
+### Focused counted-range frontend mutation
+
+The native range tests pin observable behavior. Their six source programs
+also add seeds covering nested range and call syntax, lexical shadowing,
+large signed literals and trapping expressions to the lexer/parser/type
+checker. Frontend mutation does not execute the generated programs and
+does not establish numerical agreement.
+
+The recorded campaign ran on the historical verified compiler source
+tree at `335af5c861ccd492dab78af153d3ee6e44ff3a23`, with the six
+additional inputs and the original thirteen seed files. The same
+instrumented binary initialized the original and augmented corpora
+with seed 142857. The archived logs show 670 versus 679 libFuzzer
+counters and 1,764 versus 1,974 features reached, respectively.
+These are instrumentation counters, not source line coverage. Seed
+initialization is excluded from cumulative fuzz executions.
+
+To reproduce the setup, from the current working tree choose an absolute
+scratch directory outside the repository, then run:
+
+```sh
+scratch=$(mktemp -d)
+git worktree add --detach "$scratch/reference" 335af5c861ccd492dab78af153d3ee6e44ff3a23
+cp tests/fuzz/corpus/range-*.ax "$scratch/reference/tests/fuzz/corpus/"
+cp tests/range_bounds.py "$scratch/reference/tests/"
+cp scripts/{range_fuzz_preflight,range_fuzz_evidence,capture_range_fuzz}.py "$scratch/reference/scripts/"
+cd "$scratch/reference"
+cmake --preset fuzz -DBUILD_TESTING=OFF
+cmake --build --preset fuzz --target fuzz_frontend
+export ASAN_OPTIONS=detect_leaks=0:halt_on_error=1
+export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+python3 scripts/range_fuzz_preflight.py "$scratch/preflight"
+scripts/fuzz.sh frontend 180
+# Use the actual timestamp printed by the new run.
+python3 scripts/capture_range_fuzz.py metrics/fuzz-frontend-REPLACE_WITH_TIMESTAMP.json \
+  "$scratch/preflight/preflight.json" "$scratch/preflight/original.log" \
+  "$scratch/preflight/augmented.log" "$scratch/replay"
+```
+
+The original [campaign record](../metrics/fuzz-frontend-20261227T120924Z.json)
+and [compressed raw log](../metrics/fuzz-frontend-20261227T120924Z.log.gz)
+record 1,318,787 completed executions, without a reported sanitizer
+failure or crash artifact. The [provenance](../metrics/verification/range-fuzz-replay.json)
+pins the actual instrumented binary, source and seed hashes. The
+[deduplicated corpus](../metrics/verification/range-fuzz-corpus.tar.gz)
+contains all 1,214 distinct retained byte inputs including the initial
+seeds; its [same-binary replay](../metrics/verification/range-fuzz-replay.log.gz)
+completed 1,215 executions independently. Neither the seed initialization
+runs nor the replay count toward cumulative campaign executions. Local
+LeakSanitizer was disabled; that does not establish absence of leaks.
+A second detached historical worktree independently built the target and
+ran the documented seed preflight with identical compiler-source and seed
+hashes. Its compiler binary digest differed; the counter counts were
+again 670 and 679, and feature counts 1,765 and 1,974. The one-feature
+difference is why the recorded comparisons refer to the measured binary.
+A fresh campaign can produce different counts and corpus contents.
+
+### Defect register counting
+
+The report's defect count is by unique incident heading (BUG-NNN). The
+three classification fields are required once per incident. A documented
+fix counts toward `fixes_with_test` only if at least one regression
+reference resolves to an existing file under tests. A repository-relative
+plain path and a Markdown link relative to docs/BUGS.md are both accepted.
+Duplicate references cannot inflate the count. This is a documentation
+inventory, not a substitute for actual test-run evidence or a count of
+distinct native inputs. [Regression checks](../tests/defect_evidence_checks.py)
+run in the inventory CI group and clean release report replay.

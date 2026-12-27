@@ -152,6 +152,7 @@ class Campaigns(unittest.TestCase):
 
 
 from frontend_boundary_checks import FrontendBoundaryEvidence
+from range_fuzz_checks import RangeFuzzEvidence
 
 
 if __name__ == '__main__':

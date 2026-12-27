@@ -111,6 +111,8 @@ fi
 if [[ -n ${AXIOM_AXC:-} ]]; then
     compiler=$AXIOM_AXC
     [[ -x $compiler && -f $compiler ]] || fail "AXIOM_AXC must point to an executable axc"
+    # AXIOM_AXC is a path, even if it has no slash. Do not search PATH.
+    [[ $compiler == /* ]] || compiler="$PWD/$compiler"
 else
     root=$(cd -- "$(dirname -- "$0")" && pwd)
     build="$root/build/quickstart"

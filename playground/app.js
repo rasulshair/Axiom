@@ -106,6 +106,15 @@ function loadExample() {
   source.setSelectionRange(0, 0);
   syncSize(); clear("Select a view and inspect the source.");
 }
+function downloadSource() {
+  // A user-initiated browser download only: no API request or server write.
+  const url = URL.createObjectURL(new Blob([source.value], {type:"text/plain;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url; link.download = "playground.ax";
+  document.body.append(link);
+  link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
 function element(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -241,10 +250,11 @@ for (const event of ["click","keyup","select"]) source.addEventListener(event,sy
 for (const control of [mode,passes,route,level,unroll,slp,remarks]) control.addEventListener("change",() => {syncControls(); clear();});
 $("example").addEventListener("change",loadExample);
 $("reset").addEventListener("click",loadExample);
+$("download-source").addEventListener("click",downloadSource);
 $("inspect").addEventListener("click",inspect);
 $("function").addEventListener("change",renderGraph);
 window.addEventListener("resize",drawEdges);
 syncControls();
 fetch("/api/examples").then(response => {if(!response.ok) throw Error("examples");return response.json();})
-  .then(data => {examples=data;ready=true;loadExample();$("inspect").disabled=false;})
+  .then(data => {examples=data;ready=true;loadExample();$("inspect").disabled=false;$("download-source").disabled=false;})
   .catch(() => setStatus("Unable to load local examples",true));

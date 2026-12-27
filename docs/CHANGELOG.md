@@ -2,6 +2,31 @@
 
 ## Unreleased · December 27, 2026
 
+- Refresh the working technical report with pinned current correctness,
+  fuzzing, local workflow, pass measurements and unresolved release gaps.
+
+- Count fixed defect references correctly when the regression path is a
+  Markdown link; count each documented incident at most once.
+
+- Add focused range-bound frontend mutation seeds and archive a completed
+  sanitizer-instrumented campaign with exact seed and corpus replay evidence.
+
+- Check ordered, snapshotted counted-range bounds against the accepted
+  compiler and all six current scalar routes, including signed endpoints and
+  trapping endpoints.
+
+- Resolve an explicit bare relative AXIOM_AXC compiler path from the caller's
+  directory, including a relocated installation.
+
+- Expose the existing large-offset population variance example in the local
+  viewer; inspect its typed loop and compare original and edited native results.
+
+- Download exact edited `.ax` source locally from the playground and run the
+  downloaded numerical example separately from the browser.
+
+- Keep large LLVM and assembly output in the local scrollable inspection panel
+  instead of expanding the desktop source editor and the entire page.
+
 - Reveal off-screen diagnostic targets in the local editor, including long
   unwrapped lines and empty EOF after horizontal scrolling.
 

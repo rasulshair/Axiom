@@ -288,3 +288,71 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [Baseline](../metrics/verification/scroll-browser-red.json) and
   [fixed observations](../metrics/verification/scroll-browser-green.json)
   retain viewport geometry, exact diagnostic labels and selection results.
+
+### BUG-018 — Large inspection output expanded the desktop editor
+
+- Found by: test
+- Phase: playground
+- Severity: usability
+- Minimal repro: Inspect the SAXPY numerical kernel from
+  `bench/boundary_bench.py` with one hundred leading comment lines at O3 LLVM
+  or O0 native assembly on a desktop viewport. The editor and whole page
+  grow to fit the result's intrinsic height instead of keeping it in the
+  result pane. The narrow stacked layout already behaved correctly.
+- Root cause: The implicit grid row and flexible main box were sized from
+  the output content's intrinsic size despite the intended viewport height.
+- Fix: Give the desktop grid an explicit shrinkable row and retain the
+  specified main height. Restore auto-height rows for the narrow stacked
+  layout. Keep output unabridged and the panel's existing scroll container.
+- Regression test: tests/playground_layout_browser.py
+  [Baseline](../metrics/verification/layout-browser-red.json) and
+  [fixed observations](../metrics/verification/layout-browser-green.json)
+  compare measured editor/document heights, full output digests, scroll
+  endpoints, and source-located remarks.
+
+### BUG-019 — Explicit bare relative compiler path was searched on PATH
+
+- Found by: test
+- Phase: driver
+- Severity: rejects-valid
+- Minimal repro: From the directory containing a built or installed `axc`,
+  run `AXIOM_AXC=axc /path/to/Axiom/axiom check /path/to/Axiom/examples/variance.ax`.
+  The explicit local file passed the executable check but the shell tried
+  a command lookup; with no compiler on PATH it returned 127.
+- Root cause: A bare filename is checked relative to the current directory
+  by Bash's file tests, but a subsequent command invocation without a
+  slash is searched on PATH.
+- Fix: Resolve a validated nonabsolute `AXIOM_AXC` path relative to the
+  caller before invocation. Absolute and slash-relative paths keep their
+  existing behavior. No language, compiler code or default build changes.
+- Regression test: [launcher_path.py](../tests/launcher_path.py), included
+  in driver checks; [relocated install](../tests/install.py) and
+  [clean quickstart](../tests/quickstart.sh). [Red](../metrics/verification/launcher-path-red.json)
+  and [green](../metrics/verification/launcher-path-green.json) records
+  compare check, direct O3 and graph O3 with both Axiom scalar passes.
+
+### BUG-020 — Linked regression reference was omitted from the defect inventory
+
+- Found by: test
+- Phase: reporting
+- Severity: wrong-output
+- Minimal repro: Generate the reports with BUG-019's leading Markdown
+  regression-test link. The verified launcher regression exists, but the
+  previous collector counted only 18 references among 19 documented fixes.
+- Root cause: The collector extracted a whitespace-delimited token without
+  interpreting the Markdown link, and counted matching lines rather than
+  counting fixed incident IDs.
+- Fix: Evaluate each uniquely numbered incident, check exactly one category
+  field per incident, and recognize root-relative test paths or Markdown
+  links relative to the defect register. Count each documented fix with
+  at least one existing referenced file in tests only once. Missing files
+  and incidents without a documented fix do not count.
+- Regression test: tests/defect_evidence_checks.py
+
+The [integrated baseline](../metrics/verification/defect-count-red.log)
+and [candidate record](../metrics/verification/defect-count-green.log)
+show the same 19-entry register corrected from 18 to 19 references before
+this new incident was added. The number counts defects with documented
+fixes and existing regression files, not distinct tests or independently
+passing executions. The inventory CI group and release-evidence replay
+exercise the parser.

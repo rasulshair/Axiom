@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "campaign": "frontend-20261227T120924Z",
+  "preflight": {
+    "schema": 1,
+    "compiler_revision": "335af5c861ccd492dab78af153d3ee6e44ff3a23",
+    "binary_sha256": "0cee94afc64ba9c01ab33686d8c69706f69b9980bf8a59691b4abe892bf32ba7",
+    "clang": "Debian clang version 18.1.8 (18+b1)",
+    "sources": {
+      "CMakeLists.txt": "56f241c29fadf694f02c5a5d922eb53a8e8b462b6082c6c432b8dce75b9a6752",
+      "CMakePresets.json": "8e8d7389b02476672b62c7c2bfa7201dc8c5f347f8a0dff36883fab778bfb576",
+      "include/axiom/array_rse.hpp": "c10226da2da09260de69b6855f29fd7190f956ab29f66ef0698ed81dea86f86c",
+      "include/axiom/ast.hpp": "53f37bb5ae74c51f2f9b18160d4437aa7491ddc8747867410bf098d965f64d3e",
+      "include/axiom/backend.hpp": "fa14467614bf7c57b0acfb38c2387821e7e2e130add1ce759b43d326bc85b6ad",
+      "include/axiom/constants.hpp": "84191528106c963ccef3d9203a9e4fc6816685515934ccffff2a4ebe2997d34d",
+      "include/axiom/ir.hpp": "b54bc6c2cce7af96e6d5076da994a14760360d2e8afccad8b3d21dda29a7580e",
+      "include/axiom/lexer.hpp": "ac80d97489349bb28e680b990bbb1f8cb28104990fe6bf02df5d1123cfb58ba0",
+      "include/axiom/liveness.hpp": "5dd3ca455836965e31e708f0c0d919b5ac354a17ae221caa7c0aaf38e73961ee",
+      "include/axiom/opt.hpp": "8a8523a14c8b48572463485a3ba444a7ba89a3e911950336676a8be93f929963",
+      "include/axiom/parallel.hpp": "e821cff8dddbcf23295709d4c26190560dcc1a9fe3486d347c59f9a5c5d59053",
+      "include/axiom/sema.hpp": "5110ccfdcccd1071feaf982606255a42e59f2a2705c5c224e4b7420788ad4b94",
+      "src/ast/ast.cpp": "a6310053474b3e509856e6bc2188b9e57c063dde684d556e5fcc90e64d8e1eb8",
+      "src/backend/backend.cpp": "ae820df7fdfc2f0bac0098df497b4386ab15e8b44263e076c9bf215aa722db62",
+      "src/backend/pipeline.cpp": "f272ed87faf14a9fc498abf3d63ef95b2ad3d680be2ec2a1eee73d0e6fe67857",
+      "src/diag/diagnostics.cpp": "09daf9c3ff987053e9baebe2e79fcb379416f59fd31fe3a82b307c12896a8ec7",
+      "src/driver/main.cpp": "b2cc80aaf6d31be1aef6d5f6b5a56059b105bf9ac967ef30e529503c70c35e5b",
+      "src/ir/array_rse.cpp": "d20c99d671d4fa8ce63f02fc0269ab4434bc9d7dfc204f6200818ec50ea60b90",
+      "src/ir/constants.cpp": "1952b06b9deb0455a2abf95c2434e349700f9194dbdc150fce84a99a33ceca80",
+      "src/ir/ir.cpp": "29cbc00439d87bf0d3a54a104ce7ea1d15f8e5856882516a697f2f46632b9359",
+      "src/ir/liveness.cpp": "a3a445c575441c12dae22f417286dc64736a4ed0056f3abb507f2761422794d0",
+      "src/ir/parallel.cpp": "3bc882b00e28339887348c4e7dfdafcb51f0b557780073d53215297037797373",
+      "src/irgen/lower.cpp": "7d6cd7eee94758837c505aa4af1ff6eed6627d3e502f69727862a150028b9b6c",
+      "src/lexer/lexer.cpp": "0ebf83b6542b1288e484feac1e9c287eb2806e711da743e5267b7976c8a88844",
+      "src/opt/opt.cpp": "ed9f8741c1c734858fb9f7cb04a3e38a7795185ec696dc4b472cc74f1a1d70d2",
+      "src/parser/parser.cpp": "262b06c25203289ad2eab62c4dbf63cc68b5d191cb596809e07986d5ead086d2",
+      "src/sema/sema.cpp": "8d91a961cb44b84269b4f8d83da00ea49255bf4f14945f43ff3c5d3bdafce533",
+      "tests/fuzz/frontend.cpp": "c46b7a5e164505e0a67d9c0be32d8050e7c9d942a43591a33b94fdbafef3f8a7"
+    },
+    "seeds": {
+      "tests/errors/type55.ax": {
+        "sha256": "ff6c231c47341b224f060789458de466e5220d34e0ffca5a33ba471906e2f7dc",
+        "source": "// ERROR: integer literal out of range\nfn main() -> i64 { return -0009223372036854775809; }\n"
+      },
+      "tests/errors/type56.ax": {
+        "sha256": "78df6c297e1c6f62ac80836d85fda7d4d88552d3699f8402c270cbda500fa6a8",
+        "source": "// ERROR: integer literal out of range\nfn main() -> i64 { return 09223372036854775808; }\n"
+      },
+      "tests/errors/type57.ax": {
+        "sha256": "154fbde8189e7088362febcc74edbeb526295a1b9da0cecdfdd125738c7e22d4",
+        "source": "// ERROR: integer literal out of range\nfn main() -> i64 { return -19223372036854775808; }\n"
+      },
+      "tests/fuzz/corpus/array.ax": {
+        "sha256": "b69ad38123c682ce7d4153b97bf5a8c7d77f3261b1f017d96ee806dcf332c8a4",
+        "source": "fn fill(x: mut [f64; 3]) { for i in 0..3 { x[i] = (i as f64) * 2.0; } }\nfn main() -> i64 { let mut a: [f64; 3]; fill(a); print(a[2]); return 0; }\n"
+      },
+      "tests/fuzz/corpus/bad.ax": {
+        "sha256": "578bb9346c05f310cabe04da869d31069e48b1f361999e800afcf19346cb2e23",
+        "source": "fn bad(x: [f64; 0]) { if true { return 3.0e+2; } else { let v = !false; } }\n"
+      },
+      "tests/fuzz/corpus/float-conversion-ties.ax": {
+        "sha256": "5da87b9b09c6592f99c629073cefaed5c362a5dbe3ffd0af1812271573dff83b",
+        "source": "fn main()->i64 {\n    print((9007199254740993 as f64)==9007199254740992.0);\n    print((9007199254740995 as f64)==9007199254740996.0);\n    print((-9007199254740993 as f64)==-9007199254740992.0);\n    print((9223372036854775807 as f64)==9223372036854775808.0);\n    print((-9223372036854775808 as f64)==-9223372036854775808.0);\n    return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/float-decimal-rounding.ax": {
+        "sha256": "14eda982b67a2718b6257d1a72e98a1378ae973b0aeff0970f2e108b72620f04",
+        "source": "fn main()->i64 {\n    print(5e-324 > 0.0);\n    print(5e-324 / 2.0 == 0.0);\n    print(2.2250738585072014e-308 / 2.0 > 0.0);\n    print(2.2250738585072011e-308 < 2.2250738585072014e-308);\n    print(1.00000000000000011102230246251565404236316680908203125 == 1.0);\n    print(1.00000000000000011102230246251565404236316680908203126 > 1.0);\n    let largest=1.7976931348623157e308;\n    print(largest+largest > largest);\n    return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/float-malformed-exponent.ax": {
+        "sha256": "092a058c2a2bf627aad7c600bf4f45eda38db06b2fde3188ac9eb264e1c7eb55",
+        "source": "fn broken(x:f64)->f64 { return 1e+; }\nfn main()->i64 { return 0; }\n"
+      },
+      "tests/fuzz/corpus/float-out-of-range.ax": {
+        "sha256": "93f1f80b5d96ede1fbc39f6b3e090b1ed2c1d72c19001e894b1818a257a58ea3",
+        "source": "fn tooBig()->f64 { return 1.0e999999; }\nfn tooSmall()->f64 { return 1e-999999; }\nfn main()->i64 { return 0; }\n"
+      },
+      "tests/fuzz/corpus/float-signed-zero-join.ax": {
+        "sha256": "4f24d5a90866dd5af02139132e0c0f870e6c56e629a14901c5234fee5bf907c8",
+        "source": "fn choose(b:bool)->f64 {\n    let mut z=0.0;\n    if b {z=-0.0;} else {z=0.0;}\n    return z;\n}\nfn main()->i64 {\n    print(1.0/choose(true)<0.0);\n    print(1.0/choose(false)>0.0);\n    let mut x=-0.0;\n    for i in 0..3 {\n        print(1.0/x<0.0);\n        x=-x;\n    }\n    print(1.0/(0.0 * -1.0)<0.0);\n    print(1.0/abs(-0.0)>0.0);\n    return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/float-unordered-and-infinity.ax": {
+        "sha256": "6649d9b73bb43c6331041fbd287080be8828813af018ab4024f2f1321bcd0f35",
+        "source": "fn main()->i64 {\n    let n=sqrt(-1.0);\n    let inf=1.0/0.0;\n    print(n==n);\n    print(n!=n);\n    print(n<0.0);\n    print(n<=0.0);\n    print(n>0.0);\n    print(n>=0.0);\n    print(0.0<n);\n    print(0.0>=n);\n    let q=0.0*n;\n    print(q!=q);\n    let r=inf-inf;\n    print(r!=r);\n    print(min(n,2.0)==2.0);\n    print(max(2.0,n)==2.0);\n    let m=min(n,n);\n    print(m!=m);\n    return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/range-effectful-bounds.ax": {
+        "sha256": "c99174edbf6b8db6e178162dd0027b4b1b08b3485faa837fbe91a9c22ccdab37",
+        "source": "fn low(a:mut [f64;1])->i64 {\n    print(a[0]); a[0]=2.0; return 1;\n}\nfn high(a:mut [f64;1])->i64 {\n    print(a[0]); a[0]=3.0; return 4;\n}\nfn main()->i64 {\n    let mut a:[f64;1]; a[0]=1.0;\n    for i in low(a)..high(a) {print(i); print(a[0]); a[0]=9.0;}\n    print(a[0]); return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/range-lower-traps.ax": {
+        "sha256": "10d26609b3669537b8807d7e960df33ae4fef36053f19c0ef4626cb7be154f56",
+        "source": "fn note(x:i64)->i64 {print(x);return x;}\nfn main()->i64 {\n    for i in note(10)/0..note(20) { print(i); }\n    print(99);return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/range-shadowed-snapshots.ax": {
+        "sha256": "b01b07ed7b4b585ce684020ce1fca949db7b45daf44c0c4b67def1d317211054",
+        "source": "fn note(x:i64)->i64 {print(x);return x;}\nfn main()->i64 {\n    let mut lower=1; let mut upper=3;\n    for i in note(lower)..note(upper) {\n        lower=9; upper=0; print(i);\n        for i in note(i)..note(i+2) {print(i+10);}\n        print(i+100);\n    }\n    print(lower);print(upper);return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/range-signed-extreme-endpoints.ax": {
+        "sha256": "4de3236cb0de0d67eedc6aec1ce3eba73a32e330b5506d69265dbd10587ee7c3",
+        "source": "fn note(x:i64)->i64 {print(x);return x;}\nfn main()->i64 {\n    for i in note(-9223372036854775808)..note(-9223372036854775806) { print(i); }\n    for i in note(9223372036854775805)..note(9223372036854775807) { print(i); }\n    for i in note(9223372036854775807)..note(-9223372036854775808) {print(1/0);}\n    return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/range-upper-traps.ax": {
+        "sha256": "221ac928837d9120a7f8c92feb8dc8ce061d1e2d791282103062af89393f24fd",
+        "source": "fn note(x:i64)->i64 {print(x);return x;}\nfn main()->i64 {\n    for i in note(10)..note(20)/0 { print(i); }\n    print(99);return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/range-zero-trip-effects.ax": {
+        "sha256": "c61743f8c5e3202a0703cc03db7cda9376cf0b7de8873fac3bedd4208fefb3a4",
+        "source": "fn note(x:i64)->i64 {print(x);return x;}\nfn main()->i64 {\n    for i in note(3)..note(3) {print(1/0);}\n    for i in note(4)..note(2) {print(1/0);}\n    print(99); return 0;\n}\n"
+      },
+      "tests/fuzz/corpus/small.ax": {
+        "sha256": "adbec32d1a8ab8b33619973f5d25be6f421d5dc7bee472b432a3b395bf824589",
+        "source": "fn main() -> i64 { let mut n = 1; for i in 0..10 { n = n+i; } print(n); return 0; }\n"
+      },
+      "tests/lit/regress/bug003.ax": {
+        "sha256": "82f8855340f38cba169abbff78a859a982398eb0cec4be67c5d22c44cb4a7c3f",
+        "source": "// RUN: %axc -O0 %s -o %t && %t | %check %s --match-full-lines\n// RUN: %axc -O3 %s -o %t && %t | %check %s --match-full-lines\n// CHECK: -9223372036854775808\n// CHECK-NEXT: true\n// CHECK-NEXT: 9223372036854775807\nfn main() -> i64 {\n    let low = -09223372036854775808;\n    print(low);\n    print(-0009223372036854775808 == -9223372036854775808);\n    print(low - 1);\n    return 0;\n}\n"
+      }
+    },
+    "purpose": "Targeted mutation of ordered range-bound calls, zero-trip and shadowed scopes, signed boundaries and trapping expressions. Frontend only; native correctness is a separate oracle."
+  },
+  "campaign_log_sha256": "358572ffdb6e5a481978eefa2e5b527b084bfadc771bc81fbff0b28bcede0784",
+  "seed_log_sha256": {
+    "original": "6d34e5e106fefe909a864675abc844368caab299f3f7bf07b74ff1d43bda9d7d",
+    "augmented": "3afcfc7337faa23fa33c0761255614aa77aa2e004ecd3c8d8d4d5f9f057a0529"
+  },
+  "seed_coverage": {
+    "original": [
+      670,
+      1764
+    ],
+    "augmented": [
+      679,
+      1974
+    ]
+  },
+  "archive_sha256": "67e6cbd21ff3e6a5ac0fb72beedc5112f92640d202156064663fcd6c9c2f4d04",
+  "replay_log_sha256": "6efd54867048410af375d7fa3274321497999278a84a09dde2d4f81c8e8733f8",
+  "replay_binary_sha256": "0cee94afc64ba9c01ab33686d8c69706f69b9980bf8a59691b4abe892bf32ba7",
+  "replay_returncode": 0,
+  "replay_command": [
+    "build/fuzz/fuzz_frontend",
+    "build/range-replay",
+    "-runs=0",
+    "-seed=142857",
+    "-max_len=4096",
+    "-timeout=10",
+    "-print_final_stats=1"
+  ],
+  "replay_files": 1214,
+  "included_in_campaign_totals": false
+}
