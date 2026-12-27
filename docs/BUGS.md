@@ -248,3 +248,23 @@ The graph remains experimental; this defect did not affect the accepted direct c
 - Regression test: tests/playground_http_bounds.py
   [Raw red/green observations](../metrics/verification/playground-http-regression.json).
   The two prior disconnects and eleven passing controls are retained.
+
+### BUG-016 — Multibyte diagnostic selection obscured the byte range
+
+- Found by: test
+- Phase: playground
+- Severity: usability
+- Minimal repro: Inspect `fn main()->i64 { let x = é; return 0; }`
+  in the local viewer. Both invalid byte diagnostics navigate to the same
+  selected character, but the editor previously showed only its first
+  byte's column, even after clicking a continuation-byte diagnostic.
+- Root cause: The source position indicator used only the selection
+  start. UTF-16 editor selections cannot isolate UTF-8 continuation bytes.
+- Fix: Show the selected single-line byte range when it spans more than
+  one byte. Preserve the lexer coordinates, single-byte caret and EOF
+  insertion point. No change to language semantics or compiler output.
+- Regression test: tests/playground_coordinates_browser.py
+  [Baseline](../metrics/verification/coordinate-browser-red.json) and
+  [fixed observations](../metrics/verification/coordinate-browser-green.json)
+  retain exact diagnostic clicks and repaired LLVM. The existing adapter
+  tests also compare CLI and viewer coordinates across both compiler routes.

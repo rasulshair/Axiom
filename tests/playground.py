@@ -150,6 +150,31 @@ class InspectorTests(unittest.TestCase):
         self.assertEqual(failed['remarks'],[])
         self.assertEqual(failed['error'],text)
 
+    def test_eof_and_multibyte_diagnostics(self):
+        from playground_coordinates_browser import cases
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'edit.ax'
+            artifact = Path(folder)/'existing'
+            for name, source, _, locations, _ in cases():
+                with self.subTest(case=name):
+                    path.write_bytes(source.encode('utf-8'))
+                    artifact.write_bytes(b'keep')
+                    expected = [{'line': line, 'column': col, 'text': 'error: '+msg}
+                                for line, col, msg in locations]
+                    baseline = subprocess.run([COMPILER, '--check', path], capture_output=True, timeout=8)
+                    graph = subprocess.run([COMPILER, '--via-ir', path, '-o', artifact],
+                                           capture_output=True, timeout=8)
+                    self.assertEqual((baseline.returncode, baseline.stdout), (1, b''))
+                    self.assertEqual((graph.returncode, graph.stdout, graph.stderr),
+                                     (1, b'', baseline.stderr))
+                    self.assertEqual(artifact.read_bytes(), b'keep')
+                    for route in ('direct', 'graph'):
+                        result = self.inspect(source, mode='llvm', route=route, level=3)
+                        self.assertFalse(result['ok'])
+                        self.assertEqual(result['diagnostics'], expected)
+                        self.assertEqual(result['output'], '')
+                        self.assertEqual(result['error'], baseline.stderr.decode().replace(str(path), 'playground.ax'))
+
     def test_bad_source_and_location(self):
         r = self.inspect('fn main()->i64 { return true; }')
         self.assertFalse(r['ok'])

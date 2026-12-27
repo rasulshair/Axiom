@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 153 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.14% of lines and 91.28% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.14% of lines and 91.39% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -119,7 +119,7 @@ The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) co
 The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.json) completed 1,381,333 executions with six additional seeds for decimal rounding, integer conversion, signed zeros, unordered values and malformed/extreme exponents. The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains 1204 files; the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed 1205 executions, excluded from the campaign total. No sanitizer failure was reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. [Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 15 confirmed compiler/tooling defect(s) and 15 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 16 confirmed compiler/tooling defect(s) and 16 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -147,15 +147,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 9450 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 9645 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|3784|
 |include|241|
-|playground|628|
+|playground|633|
 |runtime|200|
-|scripts|6007|
+|scripts|6070|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -166,7 +166,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|9450|
+|tests|9645|
 
 ## Compilation
 
@@ -472,6 +472,8 @@ The [browser record](verification/playground-browser.json) pins exact viewer/tes
 The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
 The [grouped-edit browser record](verification/playground-grouped-browser.json) pins the newer verified compiler revision 5c0cd8f. 7 inspections in real Chromium checked 5 exact diagnostic clicks and the restored LLVM output after three ordinary edits. No external requests or page errors were recorded. [Reproduce the separate workflow](../docs/DEVELOPMENT.md#grouped-expression-browser-recovery). This adds no distinct native test identities or adoption evidence.
+
+The [source-coordinate red/green record](verification/coordinate-browser-green.json) checks 6 erroneous edits and 11 diagnostic clicks in real Chromium. The [baseline](verification/coordinate-browser-red.json) displayed only the first byte of a selected multibyte character for 6 clicks; the fixed editor displays the full selected byte range. EOF carets and compiler coordinates are unchanged; the repaired LLVM is identical in both runs. No page errors or external requests, no new native identities. [Reproduce](../docs/DEVELOPMENT.md#source-coordinate-browser-recovery).
 
 ## Generated native parallel differential checks
 

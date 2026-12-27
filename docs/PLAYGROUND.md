@@ -177,3 +177,12 @@ request remains available. No native execution endpoint is added.
 Run `python3 tests/playground_http_bounds.py build/release/axc` to
 reproduce the request sequence. See the
 [response observations](../metrics/verification/playground-http-regression.json).
+
+### Source coordinates
+
+Select a diagnostic to highlight its source. Columns are one-based UTF-8
+byte positions, not Unicode character counts. When an invalid multibyte
+character produces several byte diagnostics, clicking any of them selects
+the whole character; the editor shows its selected byte range. A missing
+closing delimiter at end-of-file selects the empty insertion point.
+[Reproduce the browser and CLI coordinate checks](DEVELOPMENT.md#source-coordinate-browser-recovery).

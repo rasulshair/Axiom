@@ -31,6 +31,7 @@ from record_playground import validate_playground
 from playground_http_evidence import validate as validate_playground_http
 from playground_clean_evidence import validate as validate_clean_playground
 from playground_grouped_evidence import validate as validate_grouped_browser
+from playground_coordinates_evidence import validate as validate_coordinate_browser
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
@@ -300,6 +301,10 @@ def report():
     validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
+    coordinates = validate_coordinate_browser(
+        read('verification/coordinate-browser-red.json'), read('verification/coordinate-browser-green.json'),
+        (METRICS/'verification/coordinate-browser-red.log').read_text(),
+        (METRICS/'verification/coordinate-browser-green.log').read_text())
     http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
@@ -858,7 +863,14 @@ def report():
               f'The [grouped-edit browser record](verification/playground-grouped-browser.json) pins the newer verified compiler revision 5c0cd8f. '
               f'{grouped_browser[0]} inspections in real Chromium checked {grouped_browser[1]} exact diagnostic clicks and the restored LLVM output after three ordinary edits. '
               'No external requests or page errors were recorded. [Reproduce the separate workflow](../docs/DEVELOPMENT.md#grouped-expression-browser-recovery). '
-              'This adds no distinct native test identities or adoption evidence.']
+              'This adds no distinct native test identities or adoption evidence.', '',
+              f'The [source-coordinate red/green record](verification/coordinate-browser-green.json) checks '
+              f'{coordinates[0]} erroneous edits and {coordinates[1]} diagnostic clicks in real Chromium. '
+              f'The [baseline](verification/coordinate-browser-red.json) displayed only the first byte of '
+              f'a selected multibyte character for {coordinates[2]} clicks; the fixed editor displays the full '
+              'selected byte range. EOF carets and compiler coordinates are unchanged; the repaired LLVM '
+              'is identical in both runs. No page errors or external requests, no new native identities. '
+              '[Reproduce](../docs/DEVELOPMENT.md#source-coordinate-browser-recovery).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

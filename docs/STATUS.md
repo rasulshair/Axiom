@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 26, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 27, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -2132,3 +2132,43 @@ independent adoption.
 Next: check source navigation and diagnostic coordinates for ordinary
 tab, CRLF and multibyte-comment edits in the compiler and local viewer;
 retain byte-based source locations and do not change the language contract.
+
+## December 27 — Source-coordinate editing clarity
+
+The prior grouped-edit head
+[4d5f863](https://github.com/rasulshair/Axiom/commit/4d5f863666f89e73906b5612d581916b8c723bec)
+passed both four-job push and PR workflows. The local
+[coordinate regression](../tests/playground_coordinates_browser.py) reproduced
+six misleading position labels while selecting unexpected UTF-8 bytes.
+The [red](../metrics/verification/coordinate-browser-red.json) and
+[green](../metrics/verification/coordinate-browser-green.json) observations
+show eleven clicks over six invalid inputs: all EOF insertion points were
+correct, and the fixed editor displays the full selected byte range for
+accented and astral characters. The compiler's byte-based errors, selection
+and repaired LLVM remain unchanged. The direct and graph drivers reject
+the same malformed sources and preserve an existing output artifact.
+All four prior Chromium workflows and grouped editing also passed.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+coverage passed 153/153 CTest entries. Clang/GCC debug and dedicated
+ASan/UBSan had fatal checks enabled, with local leak detection disabled.
+Coverage was 96.14% source lines and 91.39% branches; formatting and static
+analysis reported no actionable project findings. The
+[clean quickstart](../metrics/verification/coordinate-quickstart.log)
+and [test-disabled loopback smoke](../metrics/verification/playground-slp-clean.json)
+passed. All 242 release-evidence tests passed and two clean archive
+report regenerations matched the nine tracked output digests. The initial GCC debug build lacked the extracted shared sanitizer
+dependencies; the failed setup was corrected in the local environment and
+the configuration rebuilt and tested, without weakening project checks.
+The 446 selected identities, 20,953,477 archived fuzz executions and 54
+comparable benchmark cases are unchanged. No native compiler source or
+experimental defaults changed. No independent user feedback or new
+performance claims.
+
+The development-to-main [PR #19](https://github.com/rasulshair/Axiom/pull/19)
+remains open; required main branch protection could not be read through
+the GitHub integration, so no merge or new release decision was made.
+
+Next: reveal off-screen diagnostic targets in both editor axes. Real
+browser probes showed correct selection but no scrolling for a long file
+or expression; validate the correction across desktop and narrow layouts.

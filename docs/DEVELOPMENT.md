@@ -1109,3 +1109,28 @@ observations and local-only request check. The original run used Chromium
 The [archive validator](../scripts/playground_grouped_evidence.py) treats
 the saved run as historical evidence rather than as a claim about later
 viewer revisions. Browser testing is optional and adds no runtime dependency.
+
+### Source-coordinate browser recovery
+
+The lexer uses one-based UTF-8 byte locations, including the individual
+bytes of an unexpected non-ASCII character. In a browser the selection
+indexes are UTF-16, so an editor cannot select just one continuation byte.
+The editor now displays the entire selected single-line byte range when
+it spans multiple bytes; a single-byte selection or empty EOF caret
+retains the ordinary column display. No compiler diagnostic coordinates
+or accepted syntax changed.
+
+```sh
+ctest --test-dir build/release -R '^playground$' --output-on-failure
+python3 tests/playground_coordinates_browser.py build/release/axc /tmp/coordinate-browser.json --chromium /path/to/chromium
+```
+
+The test uses actual missing delimiters (including EOF after a UTF-8
+comment), a two-byte accented character and a four-byte astral character.
+The [baseline](../metrics/verification/coordinate-browser-red.json)
+and [fixed](../metrics/verification/coordinate-browser-green.json)
+browser records pin the same compiler binary, exact source fingerprints,
+selection offsets, diagnostic labels, position display and corrected LLVM.
+The archive validator rejects altered or omitted observations. The
+existing adapter CTest group checks both native routes against the CLI
+diagnostics, including preservation of an existing output artifact.

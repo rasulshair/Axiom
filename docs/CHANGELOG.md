@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · December 27, 2026
+
+- Show the selected UTF-8 byte range for multibyte diagnostic targets in
+  the local viewer. Verify exact EOF carets and unchanged compiler diagnostics.
+
 ## Unreleased · December 26, 2026
 
 - Verify grouped-expression editing, exact diagnostic navigation and corrected

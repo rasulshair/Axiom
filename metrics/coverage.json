@@ -121,9 +121,9 @@
           "summary": {
             "branches": {
               "count": 10,
-              "covered": 9,
-              "notcovered": 1,
-              "percent": 90
+              "covered": 10,
+              "notcovered": 0,
+              "percent": 100
             },
             "functions": {
               "count": 2,
@@ -148,9 +148,9 @@
             },
             "regions": {
               "count": 13,
-              "covered": 12,
-              "notcovered": 1,
-              "percent": 92.3076923076923
+              "covered": 13,
+              "notcovered": 0,
+              "percent": 100
             }
           }
         },
@@ -425,9 +425,9 @@
           "summary": {
             "branches": {
               "count": 72,
-              "covered": 70,
-              "notcovered": 2,
-              "percent": 97.22222222222221
+              "covered": 71,
+              "notcovered": 1,
+              "percent": 98.61111111111111
             },
             "functions": {
               "count": 7,
@@ -501,9 +501,9 @@
           "summary": {
             "branches": {
               "count": 146,
-              "covered": 143,
-              "notcovered": 3,
-              "percent": 97.94520547945206
+              "covered": 144,
+              "notcovered": 2,
+              "percent": 98.63013698630137
             },
             "functions": {
               "count": 21,
@@ -576,9 +576,9 @@
       "totals": {
         "branches": {
           "count": 2960,
-          "covered": 2702,
-          "notcovered": 258,
-          "percent": 91.28378378378378
+          "covered": 2705,
+          "notcovered": 255,
+          "percent": 91.38513513513513
         },
         "functions": {
           "count": 199,
@@ -603,9 +603,9 @@
         },
         "regions": {
           "count": 3389,
-          "covered": 3283,
-          "notcovered": 106,
-          "percent": 96.87223369725582
+          "covered": 3284,
+          "notcovered": 105,
+          "percent": 96.901740926527
         }
       }
     }

@@ -12,7 +12,15 @@ function setStatus(message, error = false) {
 function syncSize() {
   const prefix = source.value.slice(0, source.selectionStart);
   const lines = prefix.split("\n");
-  $("position").textContent = `Line ${lines.length}, column ${encoder.encode(lines.at(-1)).length + 1}`;
+  const column = encoder.encode(lines.at(-1)).length + 1;
+  const selected = source.value.slice(source.selectionStart, source.selectionEnd);
+  // A DOM selection cannot isolate one continuation byte of a UTF-8 character.
+  // Show the selected byte range rather than implying that every diagnostic
+  // within that character points at its first byte.
+  const length = selected.includes("\n") ? 0 : encoder.encode(selected).length;
+  $("position").textContent = length > 1
+    ? `Line ${lines.length}, byte columns ${column}–${column + length - 1}`
+    : `Line ${lines.length}, column ${column}`;
   $("size").textContent = `${encoder.encode(source.value).length.toLocaleString()} bytes · 64 KiB limit`;
 }
 function locate(line, col) {
