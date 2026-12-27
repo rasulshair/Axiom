@@ -2,6 +2,9 @@
 
 ## Unreleased · December 27, 2026
 
+- Reveal off-screen diagnostic targets in the local editor, including long
+  unwrapped lines and empty EOF after horizontal scrolling.
+
 - Show the selected UTF-8 byte range for multibyte diagnostic targets in
   the local viewer. Verify exact EOF carets and unchanged compiler diagnostics.
 

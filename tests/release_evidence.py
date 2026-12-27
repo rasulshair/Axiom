@@ -1171,6 +1171,7 @@ from long_expression_evidence_checks import LongExpressionEvidence
 from right_expression_evidence_checks import RightExpressionEvidence
 from playground_grouped_evidence_checks import GroupedBrowserEvidence
 from playground_coordinates_evidence_checks import CoordinateBrowserEvidence
+from playground_scroll_evidence_checks import ScrollBrowserEvidence
 
 
 if __name__ == '__main__':

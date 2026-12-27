@@ -1134,3 +1134,26 @@ selection offsets, diagnostic labels, position display and corrected LLVM.
 The archive validator rejects altered or omitted observations. The
 existing adapter CTest group checks both native routes against the CLI
 diagnostics, including preservation of an existing output artifact.
+
+### Revealing off-screen source locations
+
+The viewer's source input uses unwrapped lines. A DOM selection does not
+necessarily scroll that textarea; selecting a real diagnostic at line 103
+or byte column 230 previously left the correct selection outside its visible
+region. Navigation now checks the vertical line bounds and uses an invisible
+DOM text range in the actual editor font for horizontal positioning, including
+tab stops, Unicode glyphs and the empty EOF insertion point. It moves an axis
+only if the target is outside that axis's viewport. No compiler coordinate or
+diagnostic format changes.
+
+```sh
+python3 tests/playground_scroll_browser.py build/release/axc /tmp/scroll-browser.json --chromium /path/to/chromium
+```
+
+The [baseline browser record](../metrics/verification/scroll-browser-red.json)
+and [fixed browser record](../metrics/verification/scroll-browser-green.json)
+retain measured viewport geometry, selection and diagnostic labels at desktop
+and narrow mobile widths. The cases cover long files and lines, reverse clicks
+back near the start, and EOF both after a multibyte comment and on an empty
+line. The archive validator checks visible geometry rather than trusting
+only a stored success marker. Browser verification remains optional.

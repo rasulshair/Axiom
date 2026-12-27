@@ -268,3 +268,23 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [fixed observations](../metrics/verification/coordinate-browser-green.json)
   retain exact diagnostic clicks and repaired LLVM. The existing adapter
   tests also compare CLI and viewer coordinates across both compiler routes.
+
+### BUG-017 — Diagnostic navigation left selected source off-screen
+
+- Found by: test
+- Phase: playground
+- Severity: usability
+- Minimal repro: Inspect a file with a type mistake after one hundred
+  comment lines, scroll the editor to the start, and select the diagnostic.
+  The highlighted character was still outside the textarea viewport.
+  The same occurred horizontally for a long expression.
+- Root cause: Setting DOM selection offsets does not require a browser
+  to scroll the textarea content into view.
+- Fix: Check the target's vertical line bounds and horizontal DOM text
+  range using the editor font; reveal the target when outside either
+  viewport axis. Handle empty EOF lines without retaining stale horizontal
+  scroll. Keep exact UTF-8 locations and complete selected characters.
+- Regression test: tests/playground_scroll_browser.py
+  [Baseline](../metrics/verification/scroll-browser-red.json) and
+  [fixed observations](../metrics/verification/scroll-browser-green.json)
+  retain viewport geometry, exact diagnostic labels and selection results.

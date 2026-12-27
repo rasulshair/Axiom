@@ -32,6 +32,7 @@ from playground_http_evidence import validate as validate_playground_http
 from playground_clean_evidence import validate as validate_clean_playground
 from playground_grouped_evidence import validate as validate_grouped_browser
 from playground_coordinates_evidence import validate as validate_coordinate_browser
+from playground_scroll_evidence import validate as validate_scroll_browser
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
@@ -305,6 +306,10 @@ def report():
         read('verification/coordinate-browser-red.json'), read('verification/coordinate-browser-green.json'),
         (METRICS/'verification/coordinate-browser-red.log').read_text(),
         (METRICS/'verification/coordinate-browser-green.log').read_text())
+    scroll = validate_scroll_browser(
+        read('verification/scroll-browser-red.json'), read('verification/scroll-browser-green.json'),
+        (METRICS/'verification/scroll-browser-red.log').read_text(),
+        (METRICS/'verification/scroll-browser-green.log').read_text())
     http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
@@ -870,7 +875,13 @@ def report():
               f'a selected multibyte character for {coordinates[2]} clicks; the fixed editor displays the full '
               'selected byte range. EOF carets and compiler coordinates are unchanged; the repaired LLVM '
               'is identical in both runs. No page errors or external requests, no new native identities. '
-              '[Reproduce](../docs/DEVELOPMENT.md#source-coordinate-browser-recovery).']
+              '[Reproduce](../docs/DEVELOPMENT.md#source-coordinate-browser-recovery).', '',
+              f'The [off-screen source navigation workflow](verification/scroll-browser-green.json) '
+              f'checks {scroll[0]} real diagnostic selections at desktop and narrow viewport widths. '
+              f'The [baseline](verification/scroll-browser-red.json) left {scroll[1]} selected targets '
+              'outside the editor viewport; every candidate target was revealed, including empty EOF '
+              'after horizontal scrolling. No external requests or page errors. '
+              '[Reproduce](../docs/DEVELOPMENT.md#revealing-off-screen-source-locations).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

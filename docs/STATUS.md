@@ -2172,3 +2172,40 @@ the GitHub integration, so no merge or new release decision was made.
 Next: reveal off-screen diagnostic targets in both editor axes. Real
 browser probes showed correct selection but no scrolling for a long file
 or expression; validate the correction across desktop and narrow layouts.
+
+## December 27 — Revealing diagnostic targets in long source files
+
+The byte-range change was published at
+[40105da](https://github.com/rasulshair/Axiom/commit/40105daa9565bfdc1ec8871fe1e427692b3e2959).
+The next independent regression examined diagnostics after one hundred
+comment lines and in long unwrapped expressions. The
+[baseline browser record](../metrics/verification/scroll-browser-red.json)
+shows eight off-screen targets across desktop and narrow widths; the
+[corrected browser record](../metrics/verification/scroll-browser-green.json)
+shows all fourteen clicks revealed their selected source, including
+reverse jumps and a final empty EOF line after horizontal scrolling.
+The editor uses actual font/DOM geometry rather than interpreting byte
+offsets as pixel counts. No compiler coordinates, language semantics or
+native code changed. The existing coordinate, grouped-edit, graph, unroll,
+SLP and remark Chromium workflows passed on the new viewer. A separate
+typed-graph probe at line 102 also selected the exact instruction location.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+coverage passed 153/153 CTest entries again. Local fatal ASan/UBSan and
+formatting/static analysis passed (leak detection disabled; no actionable
+project diagnostics). Source coverage remains 96.14% lines and 91.39%
+branches. The [clean quickstart](../metrics/verification/scroll-quickstart.log)
+and [test-disabled loopback smoke](../metrics/verification/playground-slp-clean.json)
+passed; all 248 release-evidence checks passed and two clean archive
+report regenerations matched nine tracked outputs. The selected native
+identity inventory remains 446, archived fuzz executions 20,953,477, and
+comparable benchmark cases 54. These are not new fuzz or performance
+measurements. No independent adoption evidence.
+
+Next: review containment of large LLVM/assembly output in the desktop
+viewer. A repeated SAXPY source with leading comments produced a very
+tall editor and document in a real 850 px viewport; the selected remark
+was still visible. Check whether preserving the source and controls in a
+bounded editor/output layout improves the long-output inspection workflow,
+including narrow layouts, before making any change. Keep viewer local
+and the reference path unchanged.

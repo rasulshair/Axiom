@@ -186,3 +186,8 @@ character produces several byte diagnostics, clicking any of them selects
 the whole character; the editor shows its selected byte range. A missing
 closing delimiter at end-of-file selects the empty insertion point.
 [Reproduce the browser and CLI coordinate checks](DEVELOPMENT.md#source-coordinate-browser-recovery).
+
+Navigation also scrolls the editor to reveal a selected target that is
+outside its visible rows or columns. Long files and unwrapped expressions
+do not require manually searching for the highlighted character.
+[Reproduce the desktop and mobile checks](DEVELOPMENT.md#revealing-off-screen-source-locations).
