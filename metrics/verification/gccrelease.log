@@ -1,7 +1,7 @@
 Internal ctest changing into directory: ./build/gccrelease
 Test project ./build/gccrelease
         Start   1: ArrayRSE.RemovesOnlyProvenStoreAndPreservesChecks
-  1/153 Test   #1: ArrayRSE.RemovesOnlyProvenStoreAndPreservesChecks ........   Passed    0.01 sec
+  1/153 Test   #1: ArrayRSE.RemovesOnlyProvenStoreAndPreservesChecks ........   Passed    0.00 sec
         Start   2: ArrayRSE.RejectsMalformedGraphWithoutPartialRewrite
   2/153 Test   #2: ArrayRSE.RejectsMalformedGraphWithoutPartialRewrite ......   Passed    0.00 sec
         Start   3: ArrayRSE.RejectsNonunitInduction
@@ -15,9 +15,9 @@ Test project ./build/gccrelease
         Start   7: ArrayRSE.RefusesExpressionBeyondProofBudget
   7/153 Test   #7: ArrayRSE.RefusesExpressionBeyondProofBudget ..............   Passed    0.00 sec
         Start   8: ParallelProof.LocalElementwise
-  8/153 Test   #8: ParallelProof.LocalElementwise ...........................   Passed    0.01 sec
+  8/153 Test   #8: ParallelProof.LocalElementwise ...........................   Passed    0.00 sec
         Start   9: ParallelProof.ElementwiseWithIndexCast
-  9/153 Test   #9: ParallelProof.ElementwiseWithIndexCast ...................   Passed    0.02 sec
+  9/153 Test   #9: ParallelProof.ElementwiseWithIndexCast ...................   Passed    0.00 sec
         Start  10: ParallelProof.DistinctBorrowedArrays
  10/153 Test  #10: ParallelProof.DistinctBorrowedArrays .....................   Passed    0.00 sec
         Start  11: ParallelProof.RepeatedBorrowedReference
@@ -57,17 +57,17 @@ Test project ./build/gccrelease
         Start  28: ExecuteGraph.DetectSemanticDifferenceInValidGraphs
  28/153 Test  #28: ExecuteGraph.DetectSemanticDifferenceInValidGraphs .......   Passed    0.00 sec
         Start  29: ExecuteGraph.CompareAllPasses
- 29/153 Test  #29: ExecuteGraph.CompareAllPasses ............................   Passed    0.01 sec
+ 29/153 Test  #29: ExecuteGraph.CompareAllPasses ............................   Passed    0.00 sec
         Start  30: ExecuteArrays.IndependentSourceModel
- 30/153 Test  #30: ExecuteArrays.IndependentSourceModel .....................   Passed    0.01 sec
+ 30/153 Test  #30: ExecuteArrays.IndependentSourceModel .....................   Passed    0.00 sec
         Start  31: ExecuteArrays.DetectArrayDataChange
  31/153 Test  #31: ExecuteArrays.DetectArrayDataChange ......................   Passed    0.00 sec
         Start  32: ExecuteArrays.InitializationProofOracle
- 32/153 Test  #32: ExecuteArrays.InitializationProofOracle ..................   Passed    0.01 sec
+ 32/153 Test  #32: ExecuteArrays.InitializationProofOracle ..................   Passed    0.00 sec
         Start  33: Constants.RejectInvalidGraph
  33/153 Test  #33: Constants.RejectInvalidGraph .............................   Passed    0.00 sec
         Start  34: Constants.ParameterAndReturnedArm
- 34/153 Test  #34: Constants.ParameterAndReturnedArm ........................   Passed    0.01 sec
+ 34/153 Test  #34: Constants.ParameterAndReturnedArm ........................   Passed    0.00 sec
         Start  35: Constants.UnknownLogicalJoin
  35/153 Test  #35: Constants.UnknownLogicalJoin .............................   Passed    0.00 sec
         Start  36: Constants.PreserveBareNegativeLiteralAndDoubleNegation
@@ -113,7 +113,7 @@ Test project ./build/gccrelease
         Start  56: IR.Terminator
  56/153 Test  #56: IR.Terminator ............................................   Passed    0.00 sec
         Start  57: IR.ShortCircuitGuardsDivision
- 57/153 Test  #57: IR.ShortCircuitGuardsDivision ............................   Passed    0.01 sec
+ 57/153 Test  #57: IR.ShortCircuitGuardsDivision ............................   Passed    0.00 sec
         Start  58: IR.MetadataAndResult
  58/153 Test  #58: IR.MetadataAndResult .....................................   Passed    0.00 sec
         Start  59: IR.TypedOperands
@@ -123,15 +123,15 @@ Test project ./build/gccrelease
         Start  61: IR.BranchTargets
  61/153 Test  #61: IR.BranchTargets .........................................   Passed    0.00 sec
         Start  62: IR.BlockBoundaries
- 62/153 Test  #62: IR.BlockBoundaries .......................................   Passed    0.01 sec
+ 62/153 Test  #62: IR.BlockBoundaries .......................................   Passed    0.00 sec
         Start  63: IR.Dominance
- 63/153 Test  #63: IR.Dominance .............................................   Passed    0.00 sec
+ 63/153 Test  #63: IR.Dominance .............................................   Passed    0.01 sec
         Start  64: IR.JoinArguments
  64/153 Test  #64: IR.JoinArguments .........................................   Passed    0.00 sec
         Start  65: IR.PlainContinuation
  65/153 Test  #65: IR.PlainContinuation .....................................   Passed    0.00 sec
         Start  66: IR.UnsupportedArmDoesNotPrintAPrefix
- 66/153 Test  #66: IR.UnsupportedArmDoesNotPrintAPrefix .....................   Passed    0.02 sec
+ 66/153 Test  #66: IR.UnsupportedArmDoesNotPrintAPrefix .....................   Passed    0.00 sec
         Start  67: IR.BackEdgeRequiresDominatingHeader
  67/153 Test  #67: IR.BackEdgeRequiresDominatingHeader ......................   Passed    0.00 sec
         Start  68: IR.BackEdgeCannotBypassJoinArguments
@@ -189,124 +189,124 @@ Test project ./build/gccrelease
         Start  94: Optimizer.PreservesNonFiniteAndCalls
  94/153 Test  #94: Optimizer.PreservesNonFiniteAndCalls .....................   Passed    0.00 sec
         Start  95: version
- 95/153 Test  #95: version ..................................................   Passed    0.08 sec
+ 95/153 Test  #95: version ..................................................   Passed    0.05 sec
         Start  96: syntax
- 96/153 Test  #96: syntax ...................................................   Passed    1.13 sec
+ 96/153 Test  #96: syntax ...................................................   Passed    0.76 sec
         Start  97: types
- 97/153 Test  #97: types ....................................................   Passed    1.73 sec
+ 97/153 Test  #97: types ....................................................   Passed    1.30 sec
         Start  98: golden
- 98/153 Test  #98: golden ...................................................   Passed   17.76 sec
+ 98/153 Test  #98: golden ...................................................   Passed   18.19 sec
         Start  99: parallel_runtime
- 99/153 Test  #99: parallel_runtime .........................................   Passed    0.06 sec
+ 99/153 Test  #99: parallel_runtime .........................................   Passed    0.04 sec
         Start 100: parallel_dispatch
-100/153 Test #100: parallel_dispatch ........................................   Passed    0.08 sec
+100/153 Test #100: parallel_dispatch ........................................   Passed    0.12 sec
         Start 101: examples
-101/153 Test #101: examples .................................................   Passed    2.74 sec
+101/153 Test #101: examples .................................................   Passed    2.44 sec
         Start 102: differential
-102/153 Test #102: differential .............................................   Passed    7.03 sec
+102/153 Test #102: differential .............................................   Passed    8.98 sec
         Start 103: graph_differential
-103/153 Test #103: graph_differential .......................................   Passed    6.09 sec
+103/153 Test #103: graph_differential .......................................   Passed    7.00 sec
         Start 104: driver
-104/153 Test #104: driver ...................................................   Passed    2.73 sec
+104/153 Test #104: driver ...................................................   Passed    3.69 sec
         Start 105: native_mode
-105/153 Test #105: native_mode ..............................................   Passed    1.37 sec
+105/153 Test #105: native_mode ..............................................   Passed    1.72 sec
         Start 106: literal_temp_paths
-106/153 Test #106: literal_temp_paths .......................................   Passed    0.96 sec
+106/153 Test #106: literal_temp_paths .......................................   Passed    1.42 sec
         Start 107: artifact_output
-107/153 Test #107: artifact_output ..........................................   Passed    0.46 sec
+107/153 Test #107: artifact_output ..........................................   Passed    0.77 sec
         Start 108: input_path
-108/153 Test #108: input_path ...............................................   Passed    0.26 sec
+108/153 Test #108: input_path ...............................................   Passed    0.48 sec
         Start 109: stdout_identity
-109/153 Test #109: stdout_identity ..........................................   Passed    0.34 sec
+109/153 Test #109: stdout_identity ..........................................   Passed    0.36 sec
         Start 110: object_stream
-110/153 Test #110: object_stream ............................................   Passed    0.41 sec
+110/153 Test #110: object_stream ............................................   Passed    0.49 sec
         Start 111: dump_output
-111/153 Test #111: dump_output ..............................................   Passed    0.32 sec
+111/153 Test #111: dump_output ..............................................   Passed    0.40 sec
         Start 112: ir_tiling
-112/153 Test #112: ir_tiling ................................................   Passed   11.39 sec
+112/153 Test #112: ir_tiling ................................................   Passed   12.61 sec
         Start 113: ir_row_blocks
-113/153 Test #113: ir_row_blocks ............................................   Passed    5.80 sec
+113/153 Test #113: ir_row_blocks ............................................   Passed    5.32 sec
         Start 114: parallel_codegen
-114/153 Test #114: parallel_codegen .........................................   Passed    2.61 sec
+114/153 Test #114: parallel_codegen .........................................   Passed    2.69 sec
         Start 115: parallel_generated
-115/153 Test #115: parallel_generated .......................................   Passed   12.87 sec
+115/153 Test #115: parallel_generated .......................................   Passed   12.94 sec
         Start 116: playground
-116/153 Test #116: playground ...............................................   Passed    2.07 sec
+116/153 Test #116: playground ...............................................   Passed    1.39 sec
         Start 117: playground_http_bounds
-117/153 Test #117: playground_http_bounds ...................................   Passed    0.13 sec
+117/153 Test #117: playground_http_bounds ...................................   Passed    0.14 sec
         Start 118: parallel_proof
-118/153 Test #118: parallel_proof ...........................................   Passed    0.43 sec
+118/153 Test #118: parallel_proof ...........................................   Passed    0.39 sec
         Start 119: float_edges
-119/153 Test #119: float_edges ..............................................   Passed    3.81 sec
+119/153 Test #119: float_edges ..............................................   Passed    3.79 sec
         Start 120: heap_boundaries
-120/153 Test #120: heap_boundaries ..........................................   Passed    6.23 sec
+120/153 Test #120: heap_boundaries ..........................................   Passed    6.27 sec
         Start 121: variance_example
-121/153 Test #121: variance_example .........................................   Passed    2.07 sec
+121/153 Test #121: variance_example .........................................   Passed    2.13 sec
         Start 122: long_expressions
 122/153 Test #122: long_expressions .........................................   Passed    0.71 sec
         Start 123: right_expressions
-123/153 Test #123: right_expressions ........................................   Passed    2.90 sec
+123/153 Test #123: right_expressions ........................................   Passed    2.81 sec
         Start 124: ir_constants
-124/153 Test #124: ir_constants .............................................   Passed    9.81 sec
+124/153 Test #124: ir_constants .............................................   Passed   10.37 sec
         Start 125: campaigns
-125/153 Test #125: campaigns ................................................   Passed    4.45 sec
+125/153 Test #125: campaigns ................................................   Passed    5.47 sec
         Start 126: ir_slp
-126/153 Test #126: ir_slp ...................................................   Passed   24.49 sec
+126/153 Test #126: ir_slp ...................................................   Passed   22.64 sec
         Start 127: ir_unroll
-127/153 Test #127: ir_unroll ................................................   Passed    4.05 sec
+127/153 Test #127: ir_unroll ................................................   Passed    3.58 sec
         Start 128: test_identity_rules
-128/153 Test #128: test_identity_rules ......................................   Passed    0.07 sec
+128/153 Test #128: test_identity_rules ......................................   Passed    0.06 sec
         Start 129: ir_matvec_fp
-129/153 Test #129: ir_matvec_fp .............................................   Passed    4.12 sec
+129/153 Test #129: ir_matvec_fp .............................................   Passed    3.95 sec
         Start 130: matvec_fp_evidence
-130/153 Test #130: matvec_fp_evidence .......................................   Passed    0.07 sec
+130/153 Test #130: matvec_fp_evidence .......................................   Passed    0.06 sec
         Start 131: ir_stencil_fp
-131/153 Test #131: ir_stencil_fp ............................................   Passed    5.06 sec
+131/153 Test #131: ir_stencil_fp ............................................   Passed    5.41 sec
         Start 132: stencil_fp_evidence
-132/153 Test #132: stencil_fp_evidence ......................................   Passed    0.08 sec
+132/153 Test #132: stencil_fp_evidence ......................................   Passed    0.07 sec
         Start 133: saxpy_runtime_evidence
-133/153 Test #133: saxpy_runtime_evidence ...................................   Passed    0.27 sec
+133/153 Test #133: saxpy_runtime_evidence ...................................   Passed    0.28 sec
         Start 134: remarks_locations
-134/153 Test #134: remarks_locations ........................................   Passed    1.18 sec
+134/153 Test #134: remarks_locations ........................................   Passed    0.94 sec
         Start 135: remarks_location_evidence
-135/153 Test #135: remarks_location_evidence ................................   Passed    0.07 sec
+135/153 Test #135: remarks_location_evidence ................................   Passed    0.09 sec
         Start 136: saxpy_source_location_evidence
-136/153 Test #136: saxpy_source_location_evidence ...........................   Passed    0.13 sec
+136/153 Test #136: saxpy_source_location_evidence ...........................   Passed    0.12 sec
         Start 137: saxpy_padding_evidence
-137/153 Test #137: saxpy_padding_evidence ...................................   Passed    0.24 sec
+137/153 Test #137: saxpy_padding_evidence ...................................   Passed    0.22 sec
         Start 138: ir_array_rse
-138/153 Test #138: ir_array_rse .............................................   Passed   13.56 sec
+138/153 Test #138: ir_array_rse .............................................   Passed   12.77 sec
         Start 139: array_rse_evidence
-139/153 Test #139: array_rse_evidence .......................................   Passed    0.14 sec
+139/153 Test #139: array_rse_evidence .......................................   Passed    0.18 sec
         Start 140: stencil_profitability_evidence
-140/153 Test #140: stencil_profitability_evidence ...........................   Passed    0.41 sec
+140/153 Test #140: stencil_profitability_evidence ...........................   Passed    0.31 sec
         Start 141: ir_array_rse_generated
-141/153 Test #141: ir_array_rse_generated ...................................   Passed    2.45 sec
+141/153 Test #141: ir_array_rse_generated ...................................   Passed    2.38 sec
         Start 142: array_rse_generated_evidence
-142/153 Test #142: array_rse_generated_evidence .............................   Passed    0.06 sec
+142/153 Test #142: array_rse_generated_evidence .............................   Passed    0.05 sec
         Start 143: saxpy_rse_timing_evidence
-143/153 Test #143: saxpy_rse_timing_evidence ................................   Passed    0.13 sec
+143/153 Test #143: saxpy_rse_timing_evidence ................................   Passed    0.12 sec
         Start 144: saxpy_redundant_store_evidence
 144/153 Test #144: saxpy_redundant_store_evidence ...........................   Passed    0.11 sec
         Start 145: matvec_evidence
-145/153 Test #145: matvec_evidence ..........................................   Passed    0.16 sec
+145/153 Test #145: matvec_evidence ..........................................   Passed    0.18 sec
         Start 146: slp_evidence
-146/153 Test #146: slp_evidence .............................................   Passed    0.27 sec
+146/153 Test #146: slp_evidence .............................................   Passed    0.23 sec
         Start 147: storage_evidence
-147/153 Test #147: storage_evidence .........................................   Passed    0.16 sec
+147/153 Test #147: storage_evidence .........................................   Passed    0.13 sec
         Start 148: unroll_evidence
-148/153 Test #148: unroll_evidence ..........................................   Passed    0.19 sec
+148/153 Test #148: unroll_evidence ..........................................   Passed    0.18 sec
         Start 149: boundary_hyperfine_evidence
-149/153 Test #149: boundary_hyperfine_evidence ..............................   Passed    0.82 sec
+149/153 Test #149: boundary_hyperfine_evidence ..............................   Passed    0.78 sec
         Start 150: boundary_evidence
-150/153 Test #150: boundary_evidence ........................................   Passed    0.13 sec
+150/153 Test #150: boundary_evidence ........................................   Passed    0.15 sec
         Start 151: trials
-151/153 Test #151: trials ...................................................   Passed    0.20 sec
+151/153 Test #151: trials ...................................................   Passed    0.18 sec
         Start 152: inventory
-152/153 Test #152: inventory ................................................   Passed    0.16 sec
+152/153 Test #152: inventory ................................................   Passed    0.14 sec
         Start 153: install_local
-153/153 Test #153: install_local ............................................   Passed    0.29 sec
+153/153 Test #153: install_local ............................................   Passed    0.24 sec
 
 100% tests passed, 0 tests failed out of 153
 
-Total Test time (real) = 168.37 sec
+Total Test time (real) = 171.12 sec

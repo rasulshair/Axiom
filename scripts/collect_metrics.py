@@ -33,6 +33,7 @@ from playground_clean_evidence import validate as validate_clean_playground
 from playground_grouped_evidence import validate as validate_grouped_browser
 from playground_coordinates_evidence import validate as validate_coordinate_browser
 from playground_scroll_evidence import validate as validate_scroll_browser
+from playground_layout_evidence import validate as validate_layout_browser
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
@@ -310,6 +311,10 @@ def report():
         read('verification/scroll-browser-red.json'), read('verification/scroll-browser-green.json'),
         (METRICS/'verification/scroll-browser-red.log').read_text(),
         (METRICS/'verification/scroll-browser-green.log').read_text())
+    layout = validate_layout_browser(
+        read('verification/layout-browser-red.json'), read('verification/layout-browser-green.json'),
+        (METRICS/'verification/layout-browser-red.log').read_text(),
+        (METRICS/'verification/layout-browser-green.log').read_text())
     http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
@@ -881,7 +886,13 @@ def report():
               f'The [baseline](verification/scroll-browser-red.json) left {scroll[1]} selected targets '
               'outside the editor viewport; every candidate target was revealed, including empty EOF '
               'after horizontal scrolling. No external requests or page errors. '
-              '[Reproduce](../docs/DEVELOPMENT.md#revealing-off-screen-source-locations).']
+              '[Reproduce](../docs/DEVELOPMENT.md#revealing-off-screen-source-locations).', '',
+              f'The [long-output layout workflow](verification/layout-browser-green.json) checks {layout[0]} '
+              f'LLVM and assembly inspections at three viewport widths. The [baseline](verification/layout-browser-red.json) '
+              f'expanded the desktop document and source editor in {layout[1]} inspections instead of containing output. '
+              'The fixed viewer retains a bounded editor, scrollable complete output and visible source-located remarks. '
+              'Output digests are identical across all comparisons; no external requests or page errors. '
+              '[Reproduce](../docs/DEVELOPMENT.md#containing-long-inspection-output).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

@@ -288,3 +288,24 @@ The graph remains experimental; this defect did not affect the accepted direct c
   [Baseline](../metrics/verification/scroll-browser-red.json) and
   [fixed observations](../metrics/verification/scroll-browser-green.json)
   retain viewport geometry, exact diagnostic labels and selection results.
+
+### BUG-018 — Large inspection output expanded the desktop editor
+
+- Found by: test
+- Phase: playground
+- Severity: usability
+- Minimal repro: Inspect the SAXPY numerical kernel from
+  `bench/boundary_bench.py` with one hundred leading comment lines at O3 LLVM
+  or O0 native assembly on a desktop viewport. The editor and whole page
+  grow to fit the result's intrinsic height instead of keeping it in the
+  result pane. The narrow stacked layout already behaved correctly.
+- Root cause: The implicit grid row and flexible main box were sized from
+  the output content's intrinsic size despite the intended viewport height.
+- Fix: Give the desktop grid an explicit shrinkable row and retain the
+  specified main height. Restore auto-height rows for the narrow stacked
+  layout. Keep output unabridged and the panel's existing scroll container.
+- Regression test: tests/playground_layout_browser.py
+  [Baseline](../metrics/verification/layout-browser-red.json) and
+  [fixed observations](../metrics/verification/layout-browser-green.json)
+  compare measured editor/document heights, full output digests, scroll
+  endpoints, and source-located remarks.

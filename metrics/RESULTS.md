@@ -119,7 +119,7 @@ The [saved initialization-proof corpus](verification/array-rse-corpus.tar.gz) co
 The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.json) completed 1,381,333 executions with six additional seeds for decimal rounding, integer conversion, signed zeros, unordered values and malformed/extreme exponents. The [saved corpus](verification/frontend-boundary-corpus.tar.gz) contains 1204 files; the [same-binary replay](verification/frontend-boundary-corpus-replay.log.gz) completed 1205 executions, excluded from the campaign total. No sanitizer failure was reported; leak detection was disabled locally. This is frontend robustness, not a numeric execution oracle. [Preflight and replay provenance](verification/frontend-boundary-corpus-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 17 confirmed compiler/tooling defect(s) and 17 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 18 confirmed compiler/tooling defect(s) and 18 regression test(s) for fixes. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -147,7 +147,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 9788 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 9968 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -155,7 +155,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|673|
 |runtime|200|
-|scripts|6138|
+|scripts|6238|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -166,7 +166,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|9788|
+|tests|9968|
 
 ## Compilation
 
@@ -476,6 +476,8 @@ The [grouped-edit browser record](verification/playground-grouped-browser.json) 
 The [source-coordinate red/green record](verification/coordinate-browser-green.json) checks 6 erroneous edits and 11 diagnostic clicks in real Chromium. The [baseline](verification/coordinate-browser-red.json) displayed only the first byte of a selected multibyte character for 6 clicks; the fixed editor displays the full selected byte range. EOF carets and compiler coordinates are unchanged; the repaired LLVM is identical in both runs. No page errors or external requests, no new native identities. [Reproduce](../docs/DEVELOPMENT.md#source-coordinate-browser-recovery).
 
 The [off-screen source navigation workflow](verification/scroll-browser-green.json) checks 14 real diagnostic selections at desktop and narrow viewport widths. The [baseline](verification/scroll-browser-red.json) left 8 selected targets outside the editor viewport; every candidate target was revealed, including empty EOF after horizontal scrolling. No external requests or page errors. [Reproduce](../docs/DEVELOPMENT.md#revealing-off-screen-source-locations).
+
+The [long-output layout workflow](verification/layout-browser-green.json) checks 6 LLVM and assembly inspections at three viewport widths. The [baseline](verification/layout-browser-red.json) expanded the desktop document and source editor in 4 inspections instead of containing output. The fixed viewer retains a bounded editor, scrollable complete output and visible source-located remarks. Output digests are identical across all comparisons; no external requests or page errors. [Reproduce](../docs/DEVELOPMENT.md#containing-long-inspection-output).
 
 ## Generated native parallel differential checks
 

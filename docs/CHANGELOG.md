@@ -2,6 +2,9 @@
 
 ## Unreleased · December 27, 2026
 
+- Keep large LLVM and assembly output in the local scrollable inspection panel
+  instead of expanding the desktop source editor and the entire page.
+
 - Reveal off-screen diagnostic targets in the local editor, including long
   unwrapped lines and empty EOF after horizontal scrolling.
 

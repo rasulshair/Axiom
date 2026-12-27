@@ -1157,3 +1157,26 @@ and narrow mobile widths. The cases cover long files and lines, reverse clicks
 back near the start, and EOF both after a multibyte comment and on an empty
 line. The archive validator checks visible geometry rather than trusting
 only a stored success marker. Browser verification remains optional.
+
+### Containing long inspection output
+
+Inspecting longer LLVM or assembly previously let the output's intrinsic
+height expand the entire desktop grid, including the source editor. The
+explicit shrinkable row and non-growing main flex item preserve the desktop
+height while the existing output pane scrolls. The narrow view retains
+stacked natural rows, with a bounded results pane. No compiler code, output
+limits, content or native execution behavior changed.
+
+```sh
+python3 tests/playground_layout_browser.py build/release/axc /tmp/layout-browser.json --chromium /path/to/chromium
+```
+
+The optional real-browser workflow inspects an edited SAXPY kernel with
+leading comments in LLVM O3 and assembly O0 at 1280, 1024 and 390 pixels.
+It compares the full displayed output with the local adapter, reaches the
+last output line, verifies a located optimization remark selects the correct
+visible source, and compares editor height before/after inspection. The
+[baseline](../metrics/verification/layout-browser-red.json) and
+[fixed](../metrics/verification/layout-browser-green.json) raw measurements
+are pinned to exact sources and the same compiler binary; the archive
+validator recomputes the geometry claims and rejects changed output digests.

@@ -191,3 +191,9 @@ Navigation also scrolls the editor to reveal a selected target that is
 outside its visible rows or columns. Long files and unwrapped expressions
 do not require manually searching for the highlighted character.
 [Reproduce the desktop and mobile checks](DEVELOPMENT.md#revealing-off-screen-source-locations).
+
+Long LLVM or assembly output stays independently scrollable on desktop;
+source, mode and inspection controls remain accessible. The narrow view
+keeps stacked editor and results, with a bounded result pane. Selecting an
+optimization remark still navigates to its source.
+[Reproduce long-output inspection](DEVELOPMENT.md#containing-long-inspection-output).

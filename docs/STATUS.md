@@ -2209,3 +2209,44 @@ was still visible. Check whether preserving the source and controls in a
 bounded editor/output layout improves the long-output inspection workflow,
 including narrow layouts, before making any change. Keep viewer local
 and the reference path unchanged.
+
+## December 27 — Bounded long-output inspection and merged recovery point
+
+Development head [cbefa05](https://github.com/rasulshair/Axiom/commit/cbefa0524549d37356746bdb975d55b3a8d814fd)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/52100467714)
+and four [pull-request](https://github.com/rasulshair/Axiom/actions/runs/52100469553)
+CI jobs. After confirming the exact head, clean mergeability, repository
+rules and permissions, [PR #19](https://github.com/rasulshair/Axiom/pull/19)
+was squash-merged into [c22f016](https://github.com/rasulshair/Axiom/commit/c22f016de91180cddee1345fd06917c0b89dce2d).
+The merged tree exactly matches the development tree; the next substantive
+development commit includes this main revision as an additional parent.
+The [main CI run](https://github.com/rasulshair/Axiom/actions/runs/52101792928)
+was queued at the initial readback. No new release decision or tag.
+
+The next [baseline browser record](../metrics/verification/layout-browser-red.json)
+reproduced desktop output-driven grid expansion in four LLVM/assembly
+inspections. At 1280×850 the LLVM result grew the source editor from 564
+pixels to 7,437; at 1024×768 it grew from 482 to 9,607. The
+[fixed record](../metrics/verification/layout-browser-green.json) confirms
+all six inspections at three widths stay bounded, scroll to the end of
+complete output and retain visible, correctly selected remarks. The narrow
+390 px layout already passed. The output digests are identical across
+red/green, and the earlier seven browser workflows passed again. No compiler
+or native output behavior changed; there were no external requests or page
+errors. No independent user feedback or adoption evidence.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+coverage passed 153/153 CTest entries; fatal ASan/UBSan passed with local
+leak detection disabled. Source coverage remains 96.14% lines and 91.39%
+branches; formatting/static analysis passed with no actionable project
+diagnostics. The [clean quickstart](../metrics/verification/layout-quickstart.log)
+and [test-disabled loopback smoke](../metrics/verification/playground-slp-clean.json)
+passed. All 256 release-evidence checks and two clean report archive
+regenerations matched nine tracked outputs. The selected native identities
+(446), archived fuzz executions (20,953,477) and comparable benchmark cases
+(54) remain unchanged; no repeat runs counted as new measurements.
+
+Next: make the documented edit-to-terminal workflow simpler: provide an
+explicit browser-only `.ax` download and verify exact source bytes, native
+output from the saved file, and no server write or execution. Keep the local
+trust boundary intact and do not save source automatically.
