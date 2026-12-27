@@ -34,6 +34,7 @@ from playground_grouped_evidence import validate as validate_grouped_browser
 from playground_coordinates_evidence import validate as validate_coordinate_browser
 from playground_scroll_evidence import validate as validate_scroll_browser
 from playground_layout_evidence import validate as validate_layout_browser
+from playground_download_evidence import validate as validate_download_browser
 from native_mode_evidence import validate as validate_native_mode
 from literal_path_evidence import validate as validate_literal_path
 from float_edges_evidence import validate as validate_float_edges
@@ -315,6 +316,10 @@ def report():
         read('verification/layout-browser-red.json'), read('verification/layout-browser-green.json'),
         (METRICS/'verification/layout-browser-red.log').read_text(),
         (METRICS/'verification/layout-browser-green.log').read_text())
+    download = validate_download_browser(
+        read('verification/download-browser-red.json'), read('verification/download-browser-green.json'),
+        (METRICS/'verification/download-browser-red.log').read_text(),
+        (METRICS/'verification/download-browser-green.log').read_text())
     http_failures,http_cases=validate_playground_http(read('verification/playground-http-regression.json'),
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     native_link = read('verification/native-link-regression.json')
@@ -892,7 +897,13 @@ def report():
               f'expanded the desktop document and source editor in {layout[1]} inspections instead of containing output. '
               'The fixed viewer retains a bounded editor, scrollable complete output and visible source-located remarks. '
               'Output digests are identical across all comparisons; no external requests or page errors. '
-              '[Reproduce](../docs/DEVELOPMENT.md#containing-long-inspection-output).']
+              '[Reproduce](../docs/DEVELOPMENT.md#containing-long-inspection-output).', '',
+              f'The [source-download workflow](verification/download-browser-green.json) checks {download[0]} '
+              f'actual Chromium downloads and {download[1]} native executions of an edited matrix-vector source. '
+              'The exact UTF-8 bytes are preserved, and direct O3 and opt-in graph/SLP runs outside the checkout '
+              'print 12, 32 and 52. The browser makes no request for the download, changes no inspection output '
+              'and does not execute the program. [Baseline](verification/download-browser-red.json) · '
+              '[Reproduce](../docs/DEVELOPMENT.md#downloading-edited-source).']
     lines += ['', '## Generated native parallel differential checks', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

@@ -155,8 +155,9 @@ Open **http://127.0.0.1:8765** locally. Choose an example, edit the source,
 select a view, and click **Inspect**. Clicking an instruction or diagnostic
 selects its source location. The numerical examples include an editable
 matrix-vector product. In LLVM IR or assembly, select Typed graph and O2/O3
-to inspect the optional SLP policy. The viewer never runs compiled programs;
-use `./axiom run` separately. See the [walkthrough and limitations](docs/PLAYGROUND.md).
+to inspect the optional SLP policy. Use **Download .ax** to keep the
+current edit, then run the trusted downloaded file with `./axiom run`
+separately. The viewer never executes compiled programs. See the [walkthrough and limitations](docs/PLAYGROUND.md).
 
 ## Inspect compilation
 

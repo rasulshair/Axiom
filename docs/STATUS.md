@@ -2250,3 +2250,47 @@ Next: make the documented edit-to-terminal workflow simpler: provide an
 explicit browser-only `.ax` download and verify exact source bytes, native
 output from the saved file, and no server write or execution. Keep the local
 trust boundary intact and do not save source automatically.
+
+## December 27 — Download edited programs without a manual copy
+
+The layout fix was published at
+[0528910](https://github.com/rasulshair/Axiom/commit/0528910d5d61abba689d7a1c6ceeb21a13a71629)
+and [PR #20](https://github.com/rasulshair/Axiom/pull/20) opened.
+[Main CI](https://github.com/rasulshair/Axiom/actions/runs/52101792928)
+completed all four jobs successfully.
+
+A real browser [baseline](../metrics/verification/download-browser-red.json)
+confirmed that the documented edit-to-terminal workflow required manual
+copying. The new explicit Download .ax action uses a browser Blob of the
+current editor text; it does not send the source, write on the server or
+execute code. The [fixed browser record](../metrics/verification/download-browser-green.json)
+confirms exact 706 UTF-8 bytes at desktop and narrow widths, preserved
+inspection output, unchanged downloaded bytes after reset, and independently
+expected native output 12, 32, 52 in both direct and opt-in graph/SLP O3
+paths. The downloaded file was compiled outside the checkout. All eight
+prior browser workflows passed again. For a local workflow:
+
+```sh
+python3 -m playground.server --compiler build/quickstart/axc
+```
+
+Edit the matrix-vector example, click Download .ax, then compile the saved
+file with the local compiler as described in [PLAYGROUND.md](PLAYGROUND.md).
+No external requests or browser errors were observed. No native compiler
+or language changes, independent adoption or performance claims.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+coverage passed 153/153 CTest entries. Fatal ASan/UBSan passed with local
+leak detection disabled; formatting/static analysis passed with no
+actionable project diagnostics. Source coverage remains 96.14% lines and
+91.39% branches. The [clean quickstart](../metrics/verification/download-quickstart.log)
+and [test-disabled loopback smoke](../metrics/verification/playground-slp-clean.json)
+passed; all 264 release-evidence checks passed. The selected native identity
+inventory remains 446, archived fuzz executions 20,953,477 and comparable
+benchmark cases 54; reruns are not counted as new tests or measurements.
+
+Next: expose the existing stable population-variance numerical example in
+the local viewer's fixed example allowlist. Verify original and edited
+native results against an independent oracle, inspect the loop/typed
+graph/LLVM, and validate the clean supported workflow. Keep the server
+loopback-only, the baseline intact and experimental options opt-in.

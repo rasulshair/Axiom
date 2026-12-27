@@ -2,6 +2,9 @@
 
 ## Unreleased · December 27, 2026
 
+- Download exact edited `.ax` source locally from the playground and run the
+  downloaded numerical example separately from the browser.
+
 - Keep large LLVM and assembly output in the local scrollable inspection panel
   instead of expanding the desktop source editor and the entire page.
 

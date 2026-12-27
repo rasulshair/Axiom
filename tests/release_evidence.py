@@ -1173,6 +1173,7 @@ from playground_grouped_evidence_checks import GroupedBrowserEvidence
 from playground_coordinates_evidence_checks import CoordinateBrowserEvidence
 from playground_scroll_evidence_checks import ScrollBrowserEvidence
 from playground_layout_evidence_checks import LayoutBrowserEvidence
+from playground_download_evidence_checks import DownloadBrowserEvidence
 
 
 if __name__ == '__main__':

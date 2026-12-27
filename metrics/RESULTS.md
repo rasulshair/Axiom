@@ -147,15 +147,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 9968 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 10128 lines recognized by tokei and 694 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
 |bench|3784|
 |include|241|
-|playground|673|
+|playground|683|
 |runtime|200|
-|scripts|6238|
+|scripts|6301|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -166,7 +166,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|9968|
+|tests|10128|
 
 ## Compilation
 
@@ -478,6 +478,8 @@ The [source-coordinate red/green record](verification/coordinate-browser-green.j
 The [off-screen source navigation workflow](verification/scroll-browser-green.json) checks 14 real diagnostic selections at desktop and narrow viewport widths. The [baseline](verification/scroll-browser-red.json) left 8 selected targets outside the editor viewport; every candidate target was revealed, including empty EOF after horizontal scrolling. No external requests or page errors. [Reproduce](../docs/DEVELOPMENT.md#revealing-off-screen-source-locations).
 
 The [long-output layout workflow](verification/layout-browser-green.json) checks 6 LLVM and assembly inspections at three viewport widths. The [baseline](verification/layout-browser-red.json) expanded the desktop document and source editor in 4 inspections instead of containing output. The fixed viewer retains a bounded editor, scrollable complete output and visible source-located remarks. Output digests are identical across all comparisons; no external requests or page errors. [Reproduce](../docs/DEVELOPMENT.md#containing-long-inspection-output).
+
+The [source-download workflow](verification/download-browser-green.json) checks 2 actual Chromium downloads and 4 native executions of an edited matrix-vector source. The exact UTF-8 bytes are preserved, and direct O3 and opt-in graph/SLP runs outside the checkout print 12, 32 and 52. The browser makes no request for the download, changes no inspection output and does not execute the program. [Baseline](verification/download-browser-red.json) · [Reproduce](../docs/DEVELOPMENT.md#downloading-edited-source).
 
 ## Generated native parallel differential checks
 

@@ -1180,3 +1180,26 @@ visible source, and compares editor height before/after inspection. The
 [fixed](../metrics/verification/layout-browser-green.json) raw measurements
 are pinned to exact sources and the same compiler binary; the archive
 validator recomputes the geometry claims and rejects changed output digests.
+
+### Downloading edited source
+
+The viewer previously required manually copying editor text to a file before
+running an edited numerical program. The explicit **Download .ax** button
+creates a UTF-8 Blob from the current textarea at click time and lets the
+browser save `playground.ax`. No endpoint, automatic storage, server file
+write, permission expansion or native execution was added.
+
+```sh
+python3 tests/playground_download_browser.py build/release/axc /tmp/download-browser.json --chromium /path/to/chromium
+```
+
+The real browser workflow edits the matrix-vector input and prepends a Unicode
+comment, inspects exact LLVM, downloads the editor at desktop and narrow
+widths, compares every saved byte, and invokes the launcher separately in a
+scratch directory with spaces. Direct O3 and opt-in graph/SLP both print
+12, 32 and 52. Resetting the viewer leaves the downloaded file intact; the
+existing inspection stays visible and no request occurs during download.
+[Baseline](../metrics/verification/download-browser-red.json) and
+[fixed record](../metrics/verification/download-browser-green.json) pin the
+compiler and exact source maps. The archive validator checks the complete
+set of downloads, source/output identities and both native routes.
