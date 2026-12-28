@@ -1,0 +1,21 @@
+bin/axc	755
+bin/libaxiom_rt.a	644
+share/axiom/examples/fit.ax	644
+share/axiom/examples/fit.out	644
+share/axiom/examples/matvec.ax	644
+share/axiom/examples/matvec.out	644
+share/axiom/examples/variance.ax	644
+share/axiom/examples/variance.out	644
+65ae08bccd99e0c142d1d9748d4602f6b7915f60a3e6e59cd3c91d10c9bad594  ./bin/axc
+5b0327d15ef6a9499d79f05adda1ae774c4f37b8dfec0eb0a7a8186163eeb3f1  ./bin/libaxiom_rt.a
+cb26572c665abd1785fed8c7441211336191d3678f71b4c8c76cf65f839d11bf  ./share/axiom/examples/fit.ax
+faee5ebe0e86871ec17cce152b2f0d45c89cb96ae99c3e5a9e8b00b5aaebf2a3  ./share/axiom/examples/fit.out
+66ddc1f98004335dee4530bbc79f7c656c8538687a2dd6a76ed3d4a5d673b989  ./share/axiom/examples/matvec.ax
+117c11a3dd6171ffd5197e048d1137f133ed0d86a2ad23887868e7736ba3abeb  ./share/axiom/examples/matvec.out
+8b1f54c34c163de63bf2ec939b17b82822b9aa1d396063ff2d0824f1ff3f1180  ./share/axiom/examples/variance.ax
+211fc19d434b88d0df1b1fd2f7258b1a576bc4fc946c5aa6a01c633db8d82545  ./share/axiom/examples/variance.out
+Both minimal installations match in file paths, modes and content
+Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS
+Bare relative AXIOM_AXC uses relocated installed compiler PASS
+Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS
+Bare relative AXIOM_AXC uses relocated installed compiler PASS

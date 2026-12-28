@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
-  "clang": "Debian clang version 18.1.8 (18+b1)",
-  "llvm": "18.1.8",
-  "compiler_sha256": "26639f52c785d7ec3e2bd062569bb09af4d7f405488f713baa035d0067e3816f",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.39",
+  "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "llvm": "18.1.3",
+  "compiler_sha256": "330caf86d55ef7579d9c517439a899d03d846401e52f40d6a45c22418b207b30",
   "source_hashes": {
-    "CMakeLists.txt": "93fe844e7c769342441ccc5d0f6d395b992f9dd58d00489366a58770515f396a",
+    "CMakeLists.txt": "a1e36d0cfb02d7d8a374f8de509a3f2e3b0d3f1f0a5638c78e4835757831477e",
     "CMakePresets.json": "8e8d7389b02476672b62c7c2bfa7201dc8c5f347f8a0dff36883fab778bfb576",
     "axiom": "ca71a5c1058e82b2ee45f45daf839cac0191d4a640f4b5d6866179fe9db3708a",
     "bench/boundary_bench.py": "91ff194b9f2fcdba207e3f70c113a576017fbe27899a0b457a004042fe79777e",

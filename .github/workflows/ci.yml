@@ -38,6 +38,15 @@ jobs:
           CMAKE_BUILD_PARALLEL_LEVEL: "2"
           LLVM_DIR: /usr/lib/llvm-18/lib/cmake/llvm
         run: scripts/coverage.sh
+      - name: Verify opt-in relocated parallel installation
+        if: matrix.tool == 'clang' && matrix.mode == 'release'
+        env:
+          CC: clang-18
+          CXX: clang++-18
+        run: |
+          cmake -S . -B build/parallel-install -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DAX_PARALLEL_RUNTIME=ON -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm
+          cmake --build build/parallel-install --target axc -j 2
+          python3 tests/install.py cmake build/parallel-install
       - name: Archive coverage and diagnostics
         if: matrix.tool == 'clang' && matrix.mode == 'release'
         uses: actions/upload-artifact@v4

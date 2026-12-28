@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · December 28, 2026
+
+- Fix golden test shell path expansion for checkout and output paths with spaces and literal percent characters ([BUG-021](BUGS.md)). Reuse existing fixtures in the filesystem-layout regression.
+- Include the editable parallel sample and expected output in explicitly enabled parallel-runtime installations; verify relocated default and opt-in package inventories and edited numerical results. Ordinary installations remain serial by default.
+
 ## Unreleased · December 27, 2026
 
 - Refresh the working technical report with pinned current correctness,

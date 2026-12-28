@@ -356,3 +356,28 @@ this new incident was added. The number counts defects with documented
 fixes and existing regression files, not distinct tests or independently
 passing executions. The inventory CI group and release-evidence replay
 exercise the parser.
+
+### BUG-021 — Golden test paths with spaces split into shell arguments
+
+- Found by: test
+- Phase: testing
+- Severity: broken-test
+- Minimal repro: Configure and build in a checkout whose full path contains
+  a space, then run `ctest --test-dir build/release -R '^golden$'`.
+  On Ubuntu 24.04.5 with lit 18.1.3dev, 41 of 42 fixtures failed after
+  ordinary unquoted `%s`, `%S` and `%t` expansion split the paths.
+- Root cause: The compiler and FileCheck substitutions were shell-quoted,
+  but lit's default source and temporary path substitutions were not.
+- Fix: Supply quoted path words through a module-importable lit ShTest
+  format before the built-in substitutions. Also protect literal percent
+  and regex replacement escapes; keep shell suffix concatenation and the
+  existing test fixtures unchanged.
+- Regression test: tests/lit_paths.py
+
+The [red](../metrics/verification/lit-20261228-path-red.log) and
+[green](../metrics/verification/lit-20261228-path-green.log) records reuse
+three fixtures in a temporary checkout and output path containing a space,
+an apostrophe and a literal `%s`. The corrected complete golden suite also
+passed in the original space-containing checkout. These are existing
+numerical/diagnostic cases under a different filesystem layout, not three
+new distinct language tests. No compiler or runtime source changed.
