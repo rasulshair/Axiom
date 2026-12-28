@@ -2,6 +2,8 @@
 
 ## Unreleased · December 28, 2026
 
+- Compare binary64 boundary arithmetic and square-root refusal across direct, serial graph and explicit worker kernels with an independent oracle and raw LLVM evidence.
+
 - Fix golden test shell path expansion for checkout and output paths with spaces and literal percent characters ([BUG-021](BUGS.md)). Reuse existing fixtures in the filesystem-layout regression.
 - Include the editable parallel sample and expected output in explicitly enabled parallel-runtime installations; verify relocated default and opt-in package inventories and edited numerical results. Ordinary installations remain serial by default.
 

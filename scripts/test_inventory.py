@@ -274,6 +274,15 @@ def _inventory(root):
     for name,src,answer in range_cases():
         inv.axiom('range-bounds',src,'metrics/verification/range-bounds.json#'+name,
                   json.dumps(answer,separators=(',',':')))
+    from parallel_float_evidence import validate as validate_parallel_float
+    from parallel_float_edges import cases as parallel_float_cases
+    float_record=json.loads(gzip.decompress((verification/'parallel-float-edges.json.gz').read_bytes()))
+    count,_,_=validate_parallel_float(float_record,detail,root)
+    need(count==len(list(parallel_float_cases())) and 'parallel_float_edges' in groups,
+         'parallel float identity inventory')
+    for name,src,answer,_ in parallel_float_cases():
+        inv.axiom('parallel-float-edges',src,'metrics/verification/parallel-float-edges.json.gz#'+name,
+                  json.dumps((0,answer,''),separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}

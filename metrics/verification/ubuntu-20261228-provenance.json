@@ -19,7 +19,7 @@
     "lit-20261228-pinned-green.log": "014f751b29c451ede618b46900f528859607cf654692551af06273b8e44e580a",
     "ubuntu-20261228-main-report-replay.log": "4a5fe9cc812d496692b0d3d66e65639cbad6b3ab3b064639e744c5e1a710f0b5",
     "ubuntu-20261228-candidate-workflow.log": "fe00a834bcc864df2a7e9b84f3fe208358c3eac52af23b5fddd479fe8213781f",
-    "playground-slp-clean.json": "d0c94f58e073ea92d1efcec347b604782bc2a9882603d155bae976effc7e507b",
-    "ubuntu-20261228-candidate-default-package.log": "79ac189ababb7bf9349e8df0229d45163985eaf85cc2682b51dfa18a15c59b31"
+    "ubuntu-20261228-candidate-default-package.log": "79ac189ababb7bf9349e8df0229d45163985eaf85cc2682b51dfa18a15c59b31",
+    "ubuntu-20261228-candidate-loopback.json": "d0c94f58e073ea92d1efcec347b604782bc2a9882603d155bae976effc7e507b"
   }
 }

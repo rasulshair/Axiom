@@ -1189,6 +1189,7 @@ from launcher_path_evidence_checks import LauncherPathEvidence
 from range_bounds_evidence_checks import RangeBoundsEvidence
 from range_fuzz_checks import RangeFuzzEvidence
 from defect_evidence_checks import DefectEvidence
+from parallel_float_evidence_checks import ParallelFloatEvidence
 
 
 if __name__ == '__main__':
