@@ -1,0 +1,49 @@
+-- The C compiler identification is Clang 18.1.3
+-- The CXX compiler identification is Clang 18.1.3
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/clang-18 - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++-18 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test HAVE_FFI_CALL
+-- Performing Test HAVE_FFI_CALL - Success
+-- Found FFI: /usr/lib/x86_64-linux-gnu/libffi.so
+-- Could NOT find LibEdit (missing: LibEdit_INCLUDE_DIRS LibEdit_LIBRARIES)
+-- Performing Test Terminfo_LINKABLE
+-- Performing Test Terminfo_LINKABLE - Success
+-- Found Terminfo: /usr/lib/x86_64-linux-gnu/libtinfo.so
+-- Could NOT find ZLIB (missing: ZLIB_LIBRARY ZLIB_INCLUDE_DIR)
+-- Could NOT find zstd (missing: zstd_LIBRARY zstd_INCLUDE_DIR)
+-- Found LibXml2: /usr/lib/x86_64-linux-gnu/libxml2.so (found version "2.9.14")
+-- Could NOT find CURL (missing: CURL_LIBRARY CURL_INCLUDE_DIR)
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/Candidate clean/build/clean
+[1/19] Building CXX object CMakeFiles/axc.dir/src/driver/main.cpp.o
+[2/19] Building CXX object CMakeFiles/axc.dir/src/backend/backend.cpp.o
+[3/19] Building CXX object CMakeFiles/axc.dir/src/irgen/lower.cpp.o
+[4/19] Building CXX object CMakeFiles/front.dir/src/sema/sema.cpp.o
+[5/19] Building CXX object CMakeFiles/front.dir/src/parser/parser.cpp.o
+[6/19] Building CXX object CMakeFiles/axc.dir/src/backend/pipeline.cpp.o
+[7/19] Building CXX object CMakeFiles/front.dir/src/ast/ast.cpp.o
+[8/19] Building CXX object CMakeFiles/front.dir/src/diag/diagnostics.cpp.o
+[9/19] Building CXX object CMakeFiles/front.dir/src/lexer/lexer.cpp.o
+[10/19] Building CXX object CMakeFiles/front.dir/src/ir/liveness.cpp.o
+[11/19] Building CXX object CMakeFiles/front.dir/src/ir/ir.cpp.o
+[12/19] Building CXX object CMakeFiles/front.dir/src/ir/constants.cpp.o
+[13/19] Building CXX object CMakeFiles/front.dir/src/ir/parallel.cpp.o
+[14/19] Building CXX object CMakeFiles/front.dir/src/ir/array_rse.cpp.o
+[15/19] Building C object CMakeFiles/axiom_rt.dir/runtime/axiom_rt.c.o
+[16/19] Linking C static library libaxiom_rt.a
+[17/19] Building CXX object CMakeFiles/front.dir/src/opt/opt.cpp.o
+[18/19] Linking CXX static library libfront.a
+[19/19] Linking CXX executable axc
+Minimal installation omits parallel archive and example PASS
+Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS
+Bare relative AXIOM_AXC uses relocated installed compiler PASS
+PASS clean test-disabled checkout: five examples, edited matrix-vector and variance sources, SLP LLVM output, source-located remarks, loopback server

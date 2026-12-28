@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 27, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 28, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -2516,3 +2516,75 @@ all its CI checks before considering a squash, then perform a clean
 supported Ubuntu 24.04 installation/reproduction of the reviewed
 revision using the documented minimal packages and edited numerical
 examples. Keep the direct baseline and opt-in extension gates intact.
+
+
+## December 28 — Supported installation and checkout-path verification
+
+[PR #20](https://github.com/rasulshair/Axiom/pull/20) was squash-merged as
+[`83ea9b1`](https://github.com/rasulshair/Axiom/commit/83ea9b122d6e27639941168ee4fd68a28f4ec79e).
+All eight development [push](https://github.com/rasulshair/Axiom/actions/runs/52109307472)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/52109312074)
+checks and four [exact main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/52110594321)
+passed. Main and development at `c1c8830` shared the tree
+`e73cd79dda9333d1a12891d7ca3d79b6ab890768`. No open reported user issues
+or independent adoption were observed.
+
+The exact main archive passed the [minimal Ubuntu 24.04.5 quick start](../metrics/verification/ubuntu-20261228-quickstart.log),
+including edited numerical examples, shape diagnostics, LLVM/assembly,
+relocation and native graph comparisons using Clang/LLVM 18.1.3. The
+[loopback record](../metrics/verification/ubuntu-20261228-loopback.json)
+checks the five-example inventory, edited matvec/variance and source-located
+remarks in a test-disabled build. Two independent source directories and
+relocated prefixes on that userspace produced [identical installed file
+paths, modes and SHA-256 digests](../metrics/verification/ubuntu-20261228-install-reproduction.log)
+for the eight minimal package files. This compares one host/toolchain and
+uses a clean Ubuntu Base userspace in a Linux namespace, not a new physical
+machine or proof of reproducibility on other systems. The first namespace
+attempt had no `/dev/fd` and stopped during the SIMD check; fresh rebuild
+with the normal proc-backed descriptors passed. The exact archive [report
+replay](../metrics/verification/ubuntu-20261228-main-report-replay.log)
+also passed all 302 evidence checks and twice matched all nine saved
+outputs; no timing or fuzz rerun is claimed.
+
+The full verification uncovered [BUG-021](BUGS.md#bug-021--golden-test-paths-with-spaces-split-into-shell-arguments):
+41 of 42 lit fixtures failed in a source path with spaces after correcting
+a separate missing `/dev/shm` namespace setup. A shell-quoted path adapter
+and [filesystem-layout test](../tests/lit_paths.py) preserve the existing
+fixture bytes and expected outputs. A separate opt-in package usability
+check found the installed parallel runtime lacked its editable source and
+expected output; the [red](../metrics/verification/parallel-20261228-package-red.log)
+and [green](../metrics/verification/parallel-20261228-package-green.log)
+checks confirm the corrected conditional inventory, installed program
+execution, and edited example (20/204 becomes 22/238). The minimal package
+still excludes the parallel runtime and sample; the explicit installation
+option includes both and all modes keep the original serial default.
+
+The same path regression (3 fixtures) and the entire 42-fixture suite also
+passed with the CI-pinned [lit 18.1.8](../metrics/verification/lit-20261228-pinned-green.log).
+
+A separate clean candidate source directory passed the [test-disabled
+installation and real local viewer](../metrics/verification/ubuntu-20261228-candidate-workflow.log).
+The [recorded candidate source hashes](../metrics/verification/playground-slp-clean.json)
+replace the earlier smoke record because CMake is part of its fingerprint.
+The [candidate default package](../metrics/verification/ubuntu-20261228-candidate-default-package.log)
+matched the verified main installation in all eight file paths, modes
+and SHA-256 digests, including the compiler and serial runtime.
+
+All five [candidate local configurations](../metrics/verification/matrix.json)
+passed 155/155 CTest groups, as did the separate [coverage build](../metrics/coverage-tests.log).
+Clang/LLVM 18.1.3 and GCC 13.3.0 ran on Ubuntu 24.04.5;
+fatal ASan/UBSan passed with local LeakSanitizer disabled.
+[Formatting and static analysis](../metrics/analysis.json) passed with
+no actionable diagnostics across 15 project translation units.
+[Coverage](../metrics/coverage.txt) remains 96.14% source lines and
+91.39% branches. No compiler/runtime source or numerical benchmark
+timing changed. The selected identity count remains 452; the archived
+fuzz count 22,272,264 and 54 comparable workloads are unchanged.
+The 1,000-identity and 500-million-execution goals remain unmet.
+The candidate does not change the accepted v1.0 reference or enable
+any experiment by default.
+
+Next: confirm the exact development head and PR checks, then extend
+the independent numerical oracle for the opt-in parallel path to
+cover binary64 signed zero, subnormals, overflow, NaN, separate
+multiply/add rounding and refusal of unsupported operations.

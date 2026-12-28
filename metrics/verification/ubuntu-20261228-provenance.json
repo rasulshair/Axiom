@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "main_commit": "83ea9b122d6e27639941168ee4fd68a28f4ec79e",
+  "main_tree": "e73cd79dda9333d1a12891d7ca3d79b6ab890768",
+  "source_archive_sha256": "6c65c8a71163203d40665eecafa179123592a14e61e4c758e2dc2586dbba23ee",
+  "base_image": "ubuntu-base-24.04.5-base-amd64.tar.gz",
+  "base_image_sha256": "e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86",
+  "image_source": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/",
+  "notes": "Verified HTTPS published SHA256 and image signature using bundled Ubuntu key; apt signed metadata; clean Ubuntu Base userspace on same kernel. Minimal package recipes omit recommended packages. Prior failed namespace attempts not included as successes. Main archive quickstart/loopback/reproduction predate packaging candidate. Opt-in package and lit red/green are candidate evidence, not baseline source measurements. Published text logs normalize trailing horizontal whitespace; original tool output retained privately.",
+  "evidence_sha256": {
+    "ubuntu-20261228-quickstart.log": "57030688ca052053dc0c99fe1cc17862591cb1d941272ddaf715e510533883c0",
+    "ubuntu-20261228-install-reproduction.log": "57aebd2d2be21909b52487e9fc3e14cf17e1019292ced8f9fd1cc2e2e2d1f7a9",
+    "ubuntu-20261228-loopback.json": "68756b2d6757ca7dae32082688eda5c4acb6c25aa8a15b0aeb542cb81285fc9b",
+    "parallel-20261228-package-red.log": "b0400e20cff5589693133621b932b248f8b87077bd75d4ca2e5281c485fcfe2e",
+    "parallel-20261228-package-green.log": "61e8ac709b4308541f992ca1186be205739d88d3eb251b0c8a492ea676bd601b",
+    "parallel-20261228-ci-install.log": "b581c0cd7cbbd4837d7e4d6381a7eedb26877c12f0813d5c7f1e1f2d40af1556",
+    "lit-20261228-path-red.log": "a605f4e9db9dad9f44c2dd5cf6d3d1f349e19024b9e685879436c4b47756cda8",
+    "lit-20261228-path-green.log": "ccaf20f4f68a7d5ca8893b8cce540798ac2223e595a09b5f9532d680b68702b9",
+    "lit-20261228-pinned-green.log": "014f751b29c451ede618b46900f528859607cf654692551af06273b8e44e580a",
+    "ubuntu-20261228-main-report-replay.log": "4a5fe9cc812d496692b0d3d66e65639cbad6b3ab3b064639e744c5e1a710f0b5",
+    "ubuntu-20261228-candidate-workflow.log": "fe00a834bcc864df2a7e9b84f3fe208358c3eac52af23b5fddd479fe8213781f",
+    "playground-slp-clean.json": "d0c94f58e073ea92d1efcec347b604782bc2a9882603d155bae976effc7e507b",
+    "ubuntu-20261228-candidate-default-package.log": "79ac189ababb7bf9349e8df0229d45163985eaf85cc2682b51dfa18a15c59b31"
+  }
+}

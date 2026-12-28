@@ -6,6 +6,8 @@ import sys
 import tempfile
 
 cmake, build = sys.argv[1:]
+build = Path(build).resolve(strict=True)
+parallel_enabled = 'AX_PARALLEL_RUNTIME:BOOL=ON' in (build / 'CMakeCache.txt').read_text().splitlines()
 with tempfile.TemporaryDirectory(prefix='axiom install ') as tmp:
     work = Path(tmp)
     prefix = work / 'stage'
@@ -14,6 +16,17 @@ with tempfile.TemporaryDirectory(prefix='axiom install ') as tmp:
     moved = work / 'new home'
     prefix.rename(moved)
     axc = moved / 'bin/axc'
+    examples = moved / 'share/axiom/examples'
+    expected_files = {'bin/axc', 'bin/libaxiom_rt.a'}
+    for name in ('fit', 'matvec', 'variance'):
+        expected_files.update(f'share/axiom/examples/{name}.{ext}' for ext in ('ax', 'out'))
+    if parallel_enabled:
+        expected_files.update(('bin/libaxiom_parallel_rt.a', 'share/axiom/examples/parallel.ax',
+                               'share/axiom/examples/parallel.out'))
+    actual_files = {p.relative_to(moved).as_posix() for p in moved.rglob('*') if p.is_file()}
+    assert actual_files == expected_files, (
+        f'installed inventory: missing {sorted(expected_files - actual_files)}, '
+        f'extra {sorted(actual_files - expected_files)}')
     example = moved / 'share/axiom/examples/fit.ax'
     expected = example.with_suffix('.out').read_bytes()
 
@@ -52,5 +65,24 @@ with tempfile.TemporaryDirectory(prefix='axiom install ') as tmp:
                                    env=dict(os.environ,AXIOM_AXC='axc'),
                                    capture_output=True,check=True,timeout=40)
         assert execution.stdout == b'1000000000005\n14\n' and not execution.stderr
+    if parallel_enabled:
+        parallel = examples / 'parallel.ax'
+        assert parallel.with_suffix('.out').read_bytes() == b'20\n204\n'
+        changed = work / 'edited parallel.ax'
+        changed.write_text(parallel.read_text().replace('b[i] = 2.0;', 'b[i] = 3.0;'))
+        assert changed.read_bytes() != parallel.read_bytes()
+        for source, expected in ((parallel, b'20\n204\n'), (changed, b'22\n238\n')):
+            for flags in (['-O3'], ['-O3','--via-ir','--parallel-workers','1'],
+                          ['-O3','--via-ir','--parallel-workers','4']):
+                run(axc, source, *flags, '-o', result)
+                assert run(result) == expected, (source, flags)
+            ir = run(axc, source, '-O0', '--via-ir', '--parallel-workers', '4', '--emit-llvm')
+            assert b'@ax_team_run' in ir and b'ax.parallel.scaled_sum.' in ir
+            serial_ir = run(axc, source, '-O0', '--via-ir', '--parallel-workers', '1', '--emit-llvm')
+            assert b'@ax_team_run' not in serial_ir
+            print(f'{source.name}: direct/serial/4-worker output {expected.decode().splitlines()}')
+        print('Relocated opt-in parallel example and edited inputs PASS')
+    else:
+        print('Minimal installation omits parallel archive and example PASS')
     print('Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS')
     print('Bare relative AXIOM_AXC uses relocated installed compiler PASS')

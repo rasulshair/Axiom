@@ -1,0 +1,15 @@
+tokei 12.1.2 compiled with serialization support: json
+..............................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 302 tests in 3.478s
+
+OK
+03bfe08341526eb2003a999a19b7ccefb4420d40519a23cf79e6a860a015481a  README.md
+fb432d033d524b537ce7f55bb4a026984d52f462828eeaaf4602e0b3d097002c  metrics/BENCHMARKS.md
+014a83ec5e733948b37fc7768b4157f3d65436183873d74e66425ec815d48a79  metrics/RESULTS.md
+53480c92d0b59e6b8f3dd98be3e353a6ad4e2e77ce293b7e5096c5c049000503  metrics/bench.json
+b4423420fa4e309baff5dba0ff2c6d1854834555bb574868b985639755d93162  metrics/bugs.json
+3ee418a6bc232a06e785be1c721bf2884227ed0ee6201b6d5b121fdf09204261  metrics/inventory.json
+a1bbb50889a8a5c2f9223d9caa624c14a8191f09a1286cea178c2eac31c738f1  metrics/loc.json
+5027e63fff8dc64e80e1718c4c129695c1d064a2ba702d49f1046e32b1fe2e7d  metrics/summary.json
+0c80fd11831761763dda909325251a662a885e69aea440e48165343b7aa250dc  metrics/test-inventory.json

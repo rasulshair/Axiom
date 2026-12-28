@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/work/Axiom second/tests/install.py", line 27, in <module>
+    assert actual_files == expected_files, f'installed inventory: missing {sorted(expected_files - actual_files)}, extra {sorted(actual_files - expected_files)}'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: installed inventory: missing ['share/axiom/examples/parallel.ax', 'share/axiom/examples/parallel.out'], extra []

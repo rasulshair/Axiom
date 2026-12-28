@@ -1,0 +1,15 @@
+lit 18.1.8
+-- Testing: 3 tests, 2 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
+
+Testing Time: 1.91s
+
+Total Discovered Tests: 3
+  Passed: 3 (100.00%)
+-- Testing: 42 tests, 2 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
+
+Testing Time: 19.78s
+
+Total Discovered Tests: 42
+  Passed: 42 (100.00%)

@@ -37,6 +37,15 @@ scripts/quality.sh
 scripts/coverage.sh
 ```
 
+The [golden path regression](../tests/lit_paths.py) exercises actual lit
+source, source-directory and temporary-file substitutions using three existing
+fixtures in a temporary directory with spaces, an apostrophe and a literal
+percent sequence. Run `ctest --test-dir build/release -R '^golden(_paths)?$'`
+from a configured checkout; the full golden suite must also work when the
+checkout path contains spaces. The small [format adapter](../tests/lit/quoted_paths.py)
+quotes shell words before lit's unquoted defaults, without editing fixture
+source bytes or their expected answers.
+
 Debug builds enable AddressSanitizer and UndefinedBehaviorSanitizer. Generated LLVM modules must pass verification before and after optimization. Record any disabled checks and environment limitations alongside the results. The [measurement protocol](../bench/README.md) describes timing and correctness comparisons.
 
 ## Source path verification
@@ -612,16 +621,26 @@ archive alongside the matching compiler:
 cmake -S . -B build/parallel -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DBUILD_TESTING=OFF -DAX_PARALLEL_RUNTIME=ON
 cmake --build build/parallel --target axc
-cmake --install build/parallel --prefix "$HOME/.local/axiom-parallel"
-"$HOME/.local/axiom-parallel/bin/axc" examples/parallel.ax --via-ir \
-  --parallel-workers 4 -O3 -o /tmp/axiom-parallel-example
-/tmp/axiom-parallel-example
+prefix="$HOME/.local/axiom-parallel"  # choose an unused dedicated prefix
+cmake --install build/parallel --prefix "$prefix"
+work=$(mktemp -d)
+"$prefix/bin/axc" "$prefix/share/axiom/examples/parallel.ax" --via-ir \
+  --parallel-workers 4 -O3 -o "$work/example"
+"$work/example" | diff -u "$prefix/share/axiom/examples/parallel.out" -
+python3 tests/install.py cmake build/parallel
 ```
 
-The expected output is `20`, `204`. The installed compiler can be
-relocated with both matching archives. The ordinary minimal install still
-omits the parallel archive and gives an actionable error if requested
-native code actually needs it.
+The expected output is `20`, `204`; an empty diff confirms the result.
+The opt-in package includes the matching parallel archive and editable
+sample with its expected answer. The installed compiler can be relocated
+with both matching archives. Change the sample's `b[i] = 2.0;` to `3.0` in
+an editable copy: the result becomes `22`, `238`. The installation test
+checks the exact package inventory, direct and graph (one and four worker)
+outputs, and LLVM dispatch only for the four-worker path. CI runs this
+check on a separate test-disabled opt-in build. The ordinary minimal install
+still omits the parallel archive and sample and gives an actionable error
+if requested native code actually needs the archive. No automatic parallel
+execution is enabled.
 
 ```sh
 ctest --test-dir build/release -R '^parallel_codegen$' --output-on-failure
