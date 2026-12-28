@@ -962,6 +962,8 @@ def report():
               f'reference, with {parallel_float[2]} observed callback IR shapes. '
               'The independent arithmetic source includes signed zeros, subnormals, overflow, NaN, and '
               'separate multiply/add rounding; the square-root source must remain serial. '
+              'The explicit SLP and unroll schedules are tested at O3 around eight-element and '
+              '32-worker boundaries; no automatic scheduling or specific vector width is inferred. '
               'Requested workers do not establish actual worker counts. [Raw output and LLVM IR](verification/parallel-float-edges.json.gz).', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '

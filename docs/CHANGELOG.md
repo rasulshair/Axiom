@@ -2,6 +2,8 @@
 
 ## Unreleased · December 28, 2026
 
+- Exercise explicit SLP/unroll schedules with worker callbacks and serial refusal at binary64 vector-size and worker-limit boundaries; verify exact flags and output/dispatch evidence.
+
 - Compare binary64 boundary arithmetic and square-root refusal across direct, serial graph and explicit worker kernels with an independent oracle and raw LLVM evidence.
 
 - Fix golden test shell path expansion for checkout and output paths with spaces and literal percent characters ([BUG-021](BUGS.md)). Reuse existing fixtures in the filesystem-layout regression.

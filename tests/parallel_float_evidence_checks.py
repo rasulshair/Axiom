@@ -17,7 +17,7 @@ class ParallelFloatEvidence(unittest.TestCase):
         self.record = json.loads(gzip.decompress(archive.read_bytes()))
 
     def test_complete(self):
-        self.assertEqual(validate(self.record), (2, 44, 16))
+        self.assertEqual(validate(self.record), (14, 112, 32))
 
     def test_missing_observation(self):
         self.record['records'].pop()
@@ -48,6 +48,13 @@ class ParallelFloatEvidence(unittest.TestCase):
         row['llvm_ir'] = row['llvm_ir'].replace('@ax_team_run(', '@unused_team_run(')
         row['ir_sha256'] = digest(row['llvm_ir'])
         with self.assertRaisesRegex(ValueError, 'callback shape mismatch'):
+            validate(self.record)
+
+    def test_mislabeled_schedule(self):
+        row = next(r for r in self.record['records']
+                   if r['mode'] == 'graph-32-slp-unroll-late')
+        row['flags'] = [flag for flag in row['flags'] if flag != '--ir-slp']
+        with self.assertRaisesRegex(ValueError, 'incorrect route flags'):
             validate(self.record)
 
     def test_reference_fingerprint(self):

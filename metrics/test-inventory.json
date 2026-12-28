@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 454,
+  "unique_test_identities": 466,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -16,7 +16,7 @@
     "long-expression": 4,
     "matvec-fp": 6,
     "negative": 86,
-    "parallel-float-edges": 2,
+    "parallel-float-edges": 14,
     "parallel-generated": 56,
     "procedure": 4,
     "range-bounds": 6,
@@ -101,6 +101,19 @@
           "category": "golden",
           "evidence": "tests/lit/run/short.ax",
           "source_sha256": "8b2bc8e4b3edd80464ea7d223d5547732be9858f83d27beef0e04b721c9389fa"
+        }
+      ]
+    },
+    {
+      "id": "axiom:06a4db7c00e67b5c29f31889e15f6d75f44471b5b0f960d67a26e6a812cf4bbd",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-31",
+          "source_sha256": "0653436f2aadbe69ccc31e2e7500268be9d4a1843ae0a5973f481ead67bc2095",
+          "expected_sha256": "0301f4c6eaecf32e8602a16e695f1fdf6e578179f4e37018d45c2a872bc5debd",
+          "expected_kind": "utf8-oracle"
         }
       ]
     },
@@ -203,6 +216,19 @@
           "category": "golden",
           "evidence": "tests/lit/run/skip.ax",
           "source_sha256": "847bc86642a7c852d07da3aab2fe64c05a98c709ea5801a0fdb1170d1e98eae4"
+        }
+      ]
+    },
+    {
+      "id": "axiom:0a4f6a64292d1a5561a8864cf94d4f33aa2632347e55be4205808dd110e8a8be",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-8",
+          "source_sha256": "95152d23c8720f47326c4fcfe8f50c45dccb2ccee2f225c3b8cedf37985157c4",
+          "expected_sha256": "2550681eefb5d3cd94be5ac9114a6e520a39c30b587bf8a573e7543a180d9d53",
+          "expected_kind": "utf8-oracle"
         }
       ]
     },
@@ -1245,6 +1271,19 @@
       ]
     },
     {
+      "id": "axiom:427e228789ad904e10d5e50830f198ae49f4bf34b625f34b4cc9412d4583592c",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-33",
+          "source_sha256": "a6cdb959c51a93981250c11ba86b77d9c7df8b7e24f3b375897e0f0f2fae0970",
+          "expected_sha256": "51d8d6e255beb366970de46269c315ccbc0350f3906a241618599c0857ac4dc8",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:42a401c3ee5e1271d8d301180186a1c12a386d4cebfe8ee5c7ecd6e3180c1cf1",
       "primary_category": "negative",
       "observations": [
@@ -1557,6 +1596,19 @@
           "evidence": "metrics/verification/array-rse-paths.json#float-arithmetic-unknown",
           "source_sha256": "8ff67a1ba72cf72a965b3692f8e7be17d02d677a64d88a927e57b327b176530d",
           "expected_sha256": "169de4de205b00675d1db649f4c8a49f7a79ba5818c94ad7f4d8001acc17e2ba",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:5243af96ef61970f2f4eb62c087c808bc79547edc0f40e5e77ddbce988a4ba57",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-7",
+          "source_sha256": "b45f245d99b5b48b4ecc8b3d7e0a380ff0304fa69648a1dfe409e406901dc549",
+          "expected_sha256": "6167f07ef3c1df3378d9b7115ae08cc863c906ed33233be3392b419577d7a2dc",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -1919,6 +1971,19 @@
       ]
     },
     {
+      "id": "axiom:664aa1b17b49f8df238d24a2fdc70757692891ad30625ee950ccf77e59d0af14",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-9",
+          "source_sha256": "8e3e2c041b04f2cb3255427c50e42f0e5878a7e6d94b6e7fe9187137a6a9018d",
+          "expected_sha256": "c673b7c5e6bc6737c0ec2d2f86ebeedabbed0845c9c5ae1a1960a62c81b603f5",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:67536d358f1bb9eb2a20bbccaa0caf351bee35cedafa7478925204869576c411",
       "primary_category": "constant",
       "observations": [
@@ -2248,6 +2313,19 @@
       ]
     },
     {
+      "id": "axiom:760ef7c07f01b6d2aed79066ce0e48a50b6a080c901912b3ab56ecb8935e98c9",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-7",
+          "source_sha256": "b06e896ff1009078460b838ce1da364db818595daaf6714ad2d9c2a82ceb41a4",
+          "expected_sha256": "2550681eefb5d3cd94be5ac9114a6e520a39c30b587bf8a573e7543a180d9d53",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:77bcd131fa5fc398facf02fe6315048db14f71020802150c9e6550049f36aaf8",
       "primary_category": "array-rse",
       "observations": [
@@ -2347,6 +2425,19 @@
           "evidence": "tests/errors/type56.ax",
           "source_sha256": "78df6c297e1c6f62ac80836d85fda7d4d88552d3699f8402c270cbda500fa6a8",
           "expected_sha256": "450b0785a468fd10d3394299b69ae24311dd9a1e3b1f11f11f22e2ee1711ceff",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:7c55c8d879c2109fdbcb3d62373c3fc03009b478a4167669ace2d691fc788255",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-8",
+          "source_sha256": "1065160629a11fa51a89ce4e3d7d1e52db91f7771ac2ea89e548e7aae13b97bd",
+          "expected_sha256": "6167f07ef3c1df3378d9b7115ae08cc863c906ed33233be3392b419577d7a2dc",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -2550,6 +2641,19 @@
       ]
     },
     {
+      "id": "axiom:87d7037cc4ecae5db655b16c849f4726c352088f7626fb4c7e189347f2b044e0",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-9",
+          "source_sha256": "ea781d5a6e90ea6f6593c8112335b9ca439a55a7706874428cf74795be3cc5ad",
+          "expected_sha256": "acbd96ae82d2a1edd46dc515c1107a669a2d8170762fb673c7e6a051df547718",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:88f9c7f03743f11baf0cef8cd8f705eb3be43494864d5159fb350a1d057102e8",
       "primary_category": "negative",
       "observations": [
@@ -2636,6 +2740,19 @@
           "evidence": "metrics/verification/array-rse-paths.json#stencil-changed-boundary",
           "source_sha256": "b669c3693d0809f5ff74610417dc0af6e75408ce4b57a95037b29714f2eedee0",
           "expected_sha256": "1ec2f34b42585148547c0c1f776e75c96ee1aa1f8fa7adabac431a6a12549c47",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:8e58fbfd9675b02c939108fc5c854519238fed771cb07a23ec7ba4bee6a01c3d",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-33",
+          "source_sha256": "1322e642a30f56df2bb07724dd061a974e8b5762abd803162b681246901b8f70",
+          "expected_sha256": "a18af320afd7143d90dfc0408c569a9cbe8a6f1fc8f39527c88acfda9c285cfc",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -2961,6 +3078,19 @@
           "evidence": "metrics/verification/parallel-generated.jsonl#reduction-7",
           "source_sha256": "600ef5a0b55a6be43707a16fa34ae19d42df1cf98ecdfc8dafb4a81431adc3c9",
           "expected_sha256": "a53f1c63e069c60298e1b7eae434d00ed5babe26826d11b6ab67ba19c355e44c",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:9c906091e5c5ed8d05f3fdea590e33c42b2bcde8ad86765ca224762bfd2086c7",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-32",
+          "source_sha256": "37b328045e7fd3c7407f8e6564fc220b517c39bbbc75fb2f6114d53600301d73",
+          "expected_sha256": "602af5a721984cb9f2aeea7d204adfe81c41295e58ba753ca7402d17690894dd",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -3678,6 +3808,19 @@
       ]
     },
     {
+      "id": "axiom:c499690e84adcc107df52d56786d254ddb9f84ea72b49bebc605ce5490381aa6",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-31",
+          "source_sha256": "8522f6adbb712af0118abc092b11122d868921f60632fbae0f01aed6a74d1c5c",
+          "expected_sha256": "8fa4c389e822a997a849b26ae3306baec7a7757ad0a1ea629e33da31cc83e17c",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:c4a1ed1b63fd7be506d0f0e53eb2d07248eb1552094b4c3ca15f11758b946895",
       "primary_category": "negative",
       "observations": [
@@ -3699,6 +3842,19 @@
           "evidence": "tests/errors/type11.ax",
           "source_sha256": "29dc5a367e052536963b8cd8cf6de8b17ff4f0dd6a61d67c6d936ce2616dc3f9",
           "expected_sha256": "4191e945b0f2be00f879e55279a07a28b7ccb391546f02c080b4c46aecbe878e",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:c8f766a84fdff0018334e4b5ff98612e6b8881cb334c821b09c27868a7e229cb",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-32",
+          "source_sha256": "66a0682e2ed52f17a4236d36667e991f1024ca088d6c41d980cbe00a48ea8372",
+          "expected_sha256": "22ec91fa9d7fcde7c6d3c22f1b9554211e24fbafaa23797bce01eb78a567cc74",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -5789,8 +5945,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "0d1250273dceff5c40fe9319c4f37a1811e8947f7a0fabd06b36cfcd7ca0e711",
-    "release-detail.log": "4dabe68ee28480ec686ab946c4370da5e8b8b9174652d2522c184b8f67655fdf",
-    "matrix.json": "2f30438d2e7c060ea6ce9168a5eb9cb479792287bdca7c42aee5d7dff84ef36e"
+    "release.log": "6da3eed119f5e66d77fb3bffed2589359f6bd039ebdb05856f2c0ac404f5031b",
+    "release-detail.log": "c42261519fa47e3732b94b3f54a847fe0da8b3645c2276693922678af00864e2",
+    "matrix.json": "013b516c16d0e118dab6954356ecacafde6f6c22a6516d010732473968d47cbf"
   }
 }

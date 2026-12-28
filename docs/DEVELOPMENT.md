@@ -667,7 +667,14 @@ multiply/add rounding. A second loop uses square root, outside the
 outlining subset; it must retain the same answers **without** a callback.
 Both cases compare direct and serial graph with requested 2, 4, 17 and 32
 workers, with optional graph constant/liveness passes on and off, at O0
-and O3. Distinct source programs count once, not once per configuration.
+and O3. The original two sources also test explicit SLP, no unroll,
+late unroll and SLP plus late unroll at O3. Additional independent
+arithmetic/refusal shapes have lengths 7/8/9 and 31/32/33. Compare
+direct, serial graph, requested 32 workers and the composed SLP plus
+late-unroll schedule at O3 around the recorded eight-double vector
+width and the worker ceiling. These are shape boundaries, not evidence
+that a particular vector width was selected or that all workers ran.
+Distinct source programs count once, not once per configuration.
 
 ```sh
 ctest --test-dir build/release -R '^parallel_float_edges$' --output-on-failure
@@ -677,7 +684,7 @@ The [recording](../metrics/verification/parallel-float-edges.json.gz)
 contains raw program stdout and LLVM IR for the same run with the exact
 previous main direct compiler as an additional reference. The
 [evidence validator](../scripts/parallel_float_evidence.py) verifies input
-and output digests, complete mode coverage, callback dispatch calls and
+and output digests, exact route flags, complete mode coverage, callback dispatch calls and
 the reference fingerprint from the recorded clean installation.
 Reproduce using a verified relocated compiler from
 [83ea9b1](https://github.com/rasulshair/Axiom/commit/83ea9b122d6e27639941168ee4fd68a28f4ec79e)
