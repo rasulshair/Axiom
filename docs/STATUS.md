@@ -2644,3 +2644,51 @@ considering a merge. Then verify the composed explicit SLP/unroll
 schedules and parallel worker callbacks against the independent
 binary64 oracles; do not select an automatic schedule or count
 repeated compiler configurations as new source identities.
+
+## December 28 · explicit schedules and outline boundaries
+
+The package/path change [PR #21](https://github.com/rasulshair/Axiom/pull/21)
+merged at [8ac01bf](https://github.com/rasulshair/Axiom/commit/8ac01bffdd535980373fad23ba5ed485b7fbb750);
+all four [main jobs](https://github.com/rasulshair/Axiom/actions/runs/52286835401)
+passed. The binary64 edge change [PR #22](https://github.com/rasulshair/Axiom/pull/22)
+passed all four [push](https://github.com/rasulshair/Axiom/actions/runs/52287946850)
+and four [pull request jobs](https://github.com/rasulshair/Axiom/actions/runs/52288000609).
+Its [squash](https://github.com/rasulshair/Axiom/commit/09fc2cc3cf411f2ee9deeb4cd804f787d34855f4)
+was fetched back with the identical development tree. The exact
+[post-merge main run](https://github.com/rasulshair/Axiom/actions/runs/52289986151)
+passed all four jobs on that merged revision.
+
+The [binary64 regression](../tests/parallel_float_edges.py) now checks
+explicit SLP, no unroll, late unroll and combined SLP/late unroll with
+the original callback and square-root refusal sources. Independent
+arithmetic and refusal cases of lengths 7/8/9 and 31/32/33 compare
+direct, serial graph, requested 32 workers and explicitly composed
+schedules at O3. The sizes straddle the recorded eight-double vector
+width and the 32-worker limit, without assuming actual vector width or
+worker participation. The [raw archive](../metrics/verification/parallel-float-edges.json.gz)
+contains 112 native output/IR observations, including 16 exact installed
+main direct references. All outputs matched the independent oracle;
+32 actual callback/dispatch shapes matched eligibility. The evidence
+validator rejects mislabeled flags in addition to missing or repeated
+observations and changed outputs/IR. No compiler or runtime code, language
+contract or automatic schedule changed. This is numerical correctness
+evidence rather than a timing or general race-freedom claim.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+the separate [coverage build](../metrics/coverage-tests.log) passed
+156/156 CTest groups; fatal ASan/UBSan passed with local LeakSanitizer
+disabled. Formatting/static analysis passed across 15 translation
+units without actionable project diagnostics. All 312 release-evidence
+checks passed and both clean report generations matched nine tracked
+digests. Coverage remains 96.14% source lines and 91.39% branches;
+the [selected identity inventory](../metrics/test-inventory.json) is
+466 distinct cases, up by the twelve independent length/refusal shapes.
+Documented historical fuzz executions (22,272,264) and comparable
+benchmark cases (54) did not change. The 1,000-test and 500-million-fuzz
+targets remain unmet. No new independent user feedback or performance
+measurements were observed.
+
+Next: verify exact hosted push and PR checks for the composed-schedule
+regression. Then extend the repeatable native race/fallback verification
+to the composed arithmetic callbacks; preserve the default direct path and
+keep scheduling and parallel options explicitly opt-in.

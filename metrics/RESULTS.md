@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 454 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 466 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -81,7 +81,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |long-expression|4|
 |matvec-fp|6|
 |negative|86|
-|parallel-float-edges|2|
+|parallel-float-edges|14|
 |parallel-generated|56|
 |procedure|4|
 |range-bounds|6|
@@ -154,7 +154,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 10915 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 10949 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -162,7 +162,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|6813|
+|scripts|6816|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -173,7 +173,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|10915|
+|tests|10949|
 
 ## Compilation
 
@@ -494,7 +494,7 @@ The [explicit compiler-path workflow](verification/launcher-path-green.json) fix
 
 ## Generated native parallel differential checks
 
-The [binary64 worker oracle](../tests/parallel_float_edges.py) checks 2 distinct source programs across 44 native observations including the exact-main direct reference, with 16 observed callback IR shapes. The independent arithmetic source includes signed zeros, subnormals, overflow, NaN, and separate multiply/add rounding; the square-root source must remain serial. Requested workers do not establish actual worker counts. [Raw output and LLVM IR](verification/parallel-float-edges.json.gz).
+The [binary64 worker oracle](../tests/parallel_float_edges.py) checks 14 distinct source programs across 112 native observations including the exact-main direct reference, with 32 observed callback IR shapes. The independent arithmetic source includes signed zeros, subnormals, overflow, NaN, and separate multiply/add rounding; the square-root source must remain serial. The explicit SLP and unroll schedules are tested at O3 around eight-element and 32-worker boundaries; no automatic scheduling or specific vector width is inferred. Requested workers do not establish actual worker counts. [Raw output and LLVM IR](verification/parallel-float-edges.json.gz).
 
 The [deterministic generator](../tests/parallel_generated.py) executed 56 distinct source programs in 5 native modes (direct O3, serial graph, requested-four-worker O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent expectation: 20 outlined kernels and 36 rejected kernels. All full output bytes, including negative zero, matched the independently constructed arithmetic oracle. The 6 trapping cases also matched exact source location, diagnostic and exit code for every mode. The programs cover multiple outputs, repeated stores, nonmultiple lengths, heap-sized arrays, repeated and forwarded aliases, shifted access, dynamic bounds and ordered reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr digests. Repeated modes do not count as distinct programs; these are not timed cases or additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).
 

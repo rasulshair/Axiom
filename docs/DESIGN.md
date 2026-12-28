@@ -406,7 +406,11 @@ separate multiply/add rounding against an independent oracle. A pure
 square-root operation is intentionally outside this initial proof and
 retains serial lowering. Its [raw native outputs and LLVM IR](../metrics/verification/parallel-float-edges.json.gz)
 demonstrate both the allowed arithmetic shape and refusal without expanding
-the set of accepted operations. It does not establish actual worker counts
+the set of accepted operations. Explicit SLP and unroll passes are also
+tested together with the worker outline around vector-size and worker-limit
+boundaries. A schedule selection cannot bypass the same eligibility proof,
+and its different IR must still agree with the independent native oracle.
+The tests do not establish actual worker counts
 or general floating-point parallel legality.
 
 Successful setup can select the null serial handle after a partial setup
