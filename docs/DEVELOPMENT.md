@@ -657,6 +657,45 @@ serial graph, and checks every element outside the timer. See the
 [protocol](../bench/README.md#compiled-parallel-kernels). No automatic
 profitability or new language semantics are enabled.
 
+### Binary64 worker edge cases
+
+The [parallel floating-point regression](../tests/parallel_float_edges.py)
+uses a Python binary64 oracle, not compiler output as its expected answer.
+A canonical independent 17-element loop checks signed zero by reciprocals,
+subnormal rounding, overflow, unordered NaN comparisons and ordered
+multiply/add rounding. A second loop uses square root, outside the
+outlining subset; it must retain the same answers **without** a callback.
+Both cases compare direct and serial graph with requested 2, 4, 17 and 32
+workers, with optional graph constant/liveness passes on and off, at O0
+and O3. Distinct source programs count once, not once per configuration.
+
+```sh
+ctest --test-dir build/release -R '^parallel_float_edges$' --output-on-failure
+```
+
+The [recording](../metrics/verification/parallel-float-edges.json.gz)
+contains raw program stdout and LLVM IR for the same run with the exact
+previous main direct compiler as an additional reference. The
+[evidence validator](../scripts/parallel_float_evidence.py) verifies input
+and output digests, complete mode coverage, callback dispatch calls and
+the reference fingerprint from the recorded clean installation.
+Reproduce using a verified relocated compiler from
+[83ea9b1](https://github.com/rasulshair/Axiom/commit/83ea9b122d6e27639941168ee4fd68a28f4ec79e)
+and a fresh output name. Set `reference_prefix` to that verified
+installation directory:
+
+```sh
+python3 tests/parallel_float_edges.py build/release/axc \
+  --reference "$reference_prefix/bin/axc" \
+  --reference-revision 83ea9b122d6e27639941168ee4fd68a28f4ec79e \
+  --record /tmp/axiom-parallel-float.json.gz
+```
+
+The result verifies numerical behavior and the emitted dispatch/refusal
+shape, not the number of workers actually created, profitability,
+general parallel legality, or a race-proof guarantee. The experimental
+route remains opt-in.
+
 ## Local inspection playground verification
 
 The normal CTest group requires only Python's standard library and a

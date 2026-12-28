@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 452,
+  "unique_test_identities": 454,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -16,6 +16,7 @@
     "long-expression": 4,
     "matvec-fp": 6,
     "negative": 86,
+    "parallel-float-edges": 2,
     "parallel-generated": 56,
     "procedure": 4,
     "range-bounds": 6,
@@ -636,6 +637,19 @@
       ]
     },
     {
+      "id": "axiom:20f97d17eb3e4344fbf0368beb8b10acf7c46c578d54bf9f8fbc5f890dcbb975",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic",
+          "source_sha256": "6fd9445d2cb4f6156a48cef44dcedab340ba9ffebf1e38a84ee983c6318902c3",
+          "expected_sha256": "8a823a29a0d0e0faaa3bffb3890dfd68f5737e9fa288bd5f1099ef9c114981a3",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:21de205b0ed5451caef16192b92dc1af2f5a54d79db89dfe794dd26c017d46df",
       "primary_category": "array-rse-generated",
       "observations": [
@@ -1098,6 +1112,19 @@
           "evidence": "metrics/verification/array-rse-paths.json#wrap-sub",
           "source_sha256": "288c256ec0bc45ae8c2b6bf0634801820d6e7440bd525b94022d66416d181cf9",
           "expected_sha256": "c746ea0678c6d62358de8a6bc8953d4c4a8195b8cea497a543fd7d32b921478a",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:3c95e1a2c9dcdadd2c51ba35ac5c01d29a49fb45bb3e7b6fcf35fde96ebc29be",
+      "primary_category": "parallel-float-edges",
+      "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal",
+          "source_sha256": "f831b5bc5e76668d4b485291d4fd5f7b5d7d7804f00812306e465dade4c354a6",
+          "expected_sha256": "be8e1d39cb5cac97b7300ed2addcb9bc51098b39da841365a89f9fd46360cc37",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -5762,8 +5789,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "3991260f9b04a622c1e803c795a5db3a90fe08e8e778d9b5370cd4c255cc2e8d",
-    "release-detail.log": "8ec9dab90252eccec1bd8cb10ea5b2d945784d28a1e3a055f5d5811aafe11373",
-    "matrix.json": "65ba5a059e2f60910f60c30fc4a43952ca6a9821e603bfe90766f92b43a9d8e9"
+    "release.log": "0d1250273dceff5c40fe9319c4f37a1811e8947f7a0fabd06b36cfcd7ca0e711",
+    "release-detail.log": "4dabe68ee28480ec686ab946c4370da5e8b8b9174652d2522c184b8f67655fdf",
+    "matrix.json": "2f30438d2e7c060ea6ce9168a5eb9cb479792287bdca7c42aee5d7dff84ef36e"
   }
 }

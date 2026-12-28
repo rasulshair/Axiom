@@ -55,6 +55,7 @@ from stdout_identity_evidence import validate as validate_stdout_identity
 from object_stream_evidence import validate as validate_object_stream
 from dump_output_evidence import validate as validate_dump_output
 from parallel_generated_evidence import validate_parallel_generated
+from parallel_float_evidence import validate as validate_parallel_float
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
 from unroll_evidence import validate as validate_unroll
@@ -386,6 +387,9 @@ def report():
 
     generated_native = validate_parallel_generated(
         [json.loads(line) for line in (METRICS/'verification/parallel-generated.jsonl').read_text().splitlines()])
+    parallel_float = validate_parallel_float(
+        json.loads(gzip.decompress((METRICS/'verification/parallel-float-edges.json.gz').read_bytes())),
+        (METRICS/'verification/release-detail.log').read_text(),ROOT)
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
     boundary_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in boundary]
     full_boundary_record=read('verification/boundary-hyperfine.json')
@@ -953,6 +957,12 @@ def report():
               'revalidate the behavior. The explicit compiler is used relative to the caller, without PATH lookup. '
               '[Baseline](verification/launcher-path-red.json) · [Reproduce](../docs/DEVELOPMENT.md#explicit-compiler-paths).']
     lines += ['', '## Generated native parallel differential checks', '',
+              f'The [binary64 worker oracle](../tests/parallel_float_edges.py) checks {parallel_float[0]} distinct '
+              f'source programs across {parallel_float[1]} native observations including the exact-main direct '
+              f'reference, with {parallel_float[2]} observed callback IR shapes. '
+              'The independent arithmetic source includes signed zeros, subnormals, overflow, NaN, and '
+              'separate multiply/add rounding; the square-root source must remain serial. '
+              'Requested workers do not establish actual worker counts. [Raw output and LLVM IR](verification/parallel-float-edges.json.gz).', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '
               'O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent '

@@ -399,6 +399,16 @@ or stack context can be released. The induction slot and header/body
 snapshots can be discarded only because the proof rejects escaping uses.
 Any other loop, including ordered reductions, remains serial.
 
+The callback's arithmetic whitelist is a correctness boundary, not a
+profitability heuristic. The [binary64 regression](../tests/parallel_float_edges.py)
+checks observable signed zero, subnormal rounding, overflow, NaN and
+separate multiply/add rounding against an independent oracle. A pure
+square-root operation is intentionally outside this initial proof and
+retains serial lowering. Its [raw native outputs and LLVM IR](../metrics/verification/parallel-float-edges.json.gz)
+demonstrate both the allowed arithmetic shape and refusal without expanding
+the set of accepted operations. It does not establish actual worker counts
+or general floating-point parallel legality.
+
 Successful setup can select the null serial handle after a partial setup
 failure; this executes the identical callback over the whole range. An
 unexpected dispatch failure aborts, not retries possibly completed work.

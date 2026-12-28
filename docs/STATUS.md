@@ -2564,7 +2564,7 @@ passed with the CI-pinned [lit 18.1.8](../metrics/verification/lit-20261228-pinn
 
 A separate clean candidate source directory passed the [test-disabled
 installation and real local viewer](../metrics/verification/ubuntu-20261228-candidate-workflow.log).
-The [recorded candidate source hashes](../metrics/verification/playground-slp-clean.json)
+The [recorded candidate source hashes](../metrics/verification/ubuntu-20261228-candidate-loopback.json)
 replace the earlier smoke record because CMake is part of its fingerprint.
 The [candidate default package](../metrics/verification/ubuntu-20261228-candidate-default-package.log)
 matched the verified main installation in all eight file paths, modes
@@ -2588,3 +2588,59 @@ Next: confirm the exact development head and PR checks, then extend
 the independent numerical oracle for the opt-in parallel path to
 cover binary64 signed zero, subnormals, overflow, NaN, separate
 multiply/add rounding and refusal of unsupported operations.
+
+## December 28 — Parallel binary64 oracle
+
+The package/path changes were published on development as
+[742fbdd](https://github.com/rasulshair/Axiom/commit/742fbdd17287adb120e0485dfd14196c9c931b0f)
+with verified matching tree. All eight exact-head [push](https://github.com/rasulshair/Axiom/actions/runs/52285207525)
+and [pull request](https://github.com/rasulshair/Axiom/actions/runs/52285287252)
+jobs succeeded; [PR #21](https://github.com/rasulshair/Axiom/pull/21)
+was squash-merged at [8ac01bf](https://github.com/rasulshair/Axiom/commit/8ac01bffdd535980373fad23ba5ed485b7fbb750).
+The merged tree matches development exactly. The [merged main run](https://github.com/rasulshair/Axiom/actions/runs/52286835401)
+was queued at merge readback; GCC release had passed at follow-up,
+while the other three jobs were still in progress. No remaining
+post-merge CI success is inferred.
+The verified installed reference from [83ea9b1](https://github.com/rasulshair/Axiom/commit/83ea9b122d6e27639941168ee4fd68a28f4ec79e)
+is the direct comparison for the independent [binary64 edge regression](../tests/parallel_float_edges.py).
+A canonical 17-element independent loop checks signed zero, subnormal
+rounding, overflow, NaN and nonfused multiply/add cancellation. A second
+source uses square root, outside the permitted independent arithmetic
+subset and therefore retained serial. An independent Python binary64
+oracle generates exact boolean answers rather than using a compiler
+route as its own oracle.
+
+The [raw archive](../metrics/verification/parallel-float-edges.json.gz)
+contains 44 native observations (including four exact-main direct
+reference observations) and their LLVM IR: the first source has 43
+boolean assertions, the second 37. All outputs matched; the positive
+source has 16 recorded callback code shapes with matching team dispatch
+calls; the negative source has none. The [validator](../scripts/parallel_float_evidence.py)
+checks the archived reference fingerprint, source/expected result,
+complete route and optimization-level inventory and emitted IR. These
+are two distinct source identities, not 44 distinct tests or evidence of
+actual worker utilization. No automatic parallel feature, compiler
+source, runtime code, language semantics or performance policy changed.
+A [clean test-disabled viewer smoke](../metrics/verification/parallel-float-20261228-clean-workflow.log)
+also passed with the updated CMake-hashed snapshot. No independent
+user feedback was observed.
+
+All five [local configurations](../metrics/verification/matrix.json)
+and the [coverage build](../metrics/coverage-tests.log) passed 156/156
+CTest groups, including the candidate and refusal regression.
+Fatal ASan/UBSan passed with local LeakSanitizer disabled; formatting
+and [static analysis](../metrics/analysis.json) passed across 15 project
+translation units with no actionable diagnostics. All 311 release-evidence
+checks passed; two clean report generations matched all nine tracked
+digests. Coverage is still 96.14% source lines and 91.39% branches. The independent case
+inventory now contains 454 selected identities. Historical 22,272,264
+documented fuzz executions and 54 comparable benchmark cases are
+unchanged; 1,000 distinct tests and 500 million fuzz executions remain
+unmet. The accepted direct source baseline and opt-in extension
+acceptance gates remain unchanged.
+
+Next: confirm the exact published head and all PR checks before
+considering a merge. Then verify the composed explicit SLP/unroll
+schedules and parallel worker callbacks against the independent
+binary64 oracles; do not select an automatic schedule or count
+repeated compiler configurations as new source identities.
