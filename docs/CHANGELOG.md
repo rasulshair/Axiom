@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · December 29, 2026
+
+- Verify composed SLP/late-unroll callbacks with actual ThreadSanitizer instrumentation, normal worker creation/join and injected partial setup failure with serial fallback; retain independent direct/native output and reproducible lifecycle evidence.
+
 ## Unreleased · December 28, 2026
 
 - Exercise explicit SLP/unroll schedules with worker callbacks and serial refusal at binary64 vector-size and worker-limit boundaries; verify exact flags and output/dispatch evidence.

@@ -1190,6 +1190,7 @@ from range_bounds_evidence_checks import RangeBoundsEvidence
 from range_fuzz_checks import RangeFuzzEvidence
 from defect_evidence_checks import DefectEvidence
 from parallel_float_evidence_checks import ParallelFloatEvidence
+from parallel_schedule_evidence_checks import ParallelScheduleEvidence
 
 
 if __name__ == '__main__':

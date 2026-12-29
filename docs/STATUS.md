@@ -2692,3 +2692,65 @@ Next: verify exact hosted push and PR checks for the composed-schedule
 regression. Then extend the repeatable native race/fallback verification
 to the composed arithmetic callbacks; preserve the default direct path and
 keep scheduling and parallel options explicitly opt-in.
+
+## December 29 — Composed schedule race and partial setup fallback
+
+[PR #23](https://github.com/rasulshair/Axiom/pull/23) merged at
+[67e2d30](https://github.com/rasulshair/Axiom/commit/67e2d30f2c0d1795951e1a691499b2c75bbee79d);
+all four [merged main jobs](https://github.com/rasulshair/Axiom/actions/runs/52297378488)
+passed. The fetched development head `da2db00` and main had the same tree
+`419f5a42fb700245bbe7fb995eb9015818a2bbb0`. The previously accepted
+v1.0 baseline remains [d0daefd](https://github.com/rasulshair/Axiom/commit/d0daefdde1502682b19a494c4e697a227745a6b8).
+
+The [standalone live verifier](../scripts/verify_parallel_schedule.py)
+compares the actual direct O3 compiler against an independent binary64
+oracle and the explicitly composed SLP/late-unroll path at lengths 31
+and 33 with requested 32 workers. Each emitted function definition is
+marked for ThreadSanitizer; the outlined function must contain actual
+TSan memory-read/write instrumentation. A test-only linker wrapper
+records thread creation and joining and can fail the second creation
+without modifying the runtime. Both normal runs observed 31 successful
+thread creations and joins. Each forced-failure run observed two creation
+attempts, one successful creation and one join. The two direct and four
+instrumented observations returned exact independently expected stdout;
+the lifecycle line was the only stderr in the instrumented runs.
+No TSan diagnostic appeared. The
+[raw archive](../metrics/verification/parallel-schedule-race.json.gz)
+contains source and executable fingerprints, complete emitted and
+instrumented LLVM, exact outputs and worker-lifecycle records. Ten
+[archive checks](../tests/parallel_schedule_evidence_checks.py) reject
+changed source, missing/mislabeled runs, incorrect direct/native output,
+missing instrumentation and incorrect lifecycle evidence. The Clang
+release CI job validates the archive; live TSan is an explicit separate
+supported-host check.
+
+This is correctness and race/fallback verification for the exercised
+programs, not proof of general race freedom, thread utilization or a
+performance measurement. The two cases already belong to the binary64
+inventory. No compiler/runtime source, default behavior, automatic
+schedule or language contract changed. The direct baseline and the
+opt-in restrictions remain intact.
+
+A clean archived checkout of the prior merged tree on Ubuntu 24.04.5
+with Clang/LLVM 18.1.3 passed the test-disabled first-run command
+`bash tests/quickstart.sh`, including editable examples, diagnostics,
+typed graph/LLVM/assembly inspection and relocated installation.
+[Raw workflow log](../metrics/verification/ubuntu-20261229-quickstart.log).
+This is a tested workflow, not evidence of independent adoption.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+the separate [coverage build](../metrics/coverage-tests.log) passed
+156/156 CTest groups. Fatal ASan/UBSan passed with local LeakSanitizer
+disabled; formatting and static analysis across 15 translation units
+had no actionable project diagnostics. All 322 release-evidence checks
+passed; reports can be replayed from tracked inputs with
+`bash tests/reproduce.sh HEAD`. Coverage is 96.14% source lines
+(3,511/3,652) and 91.39% branches. The 466 selected test identities,
+22,272,264 historical documented fuzz executions and 54 comparable
+benchmark cases are unchanged. The test and fuzz targets remain unmet.
+No new independent feedback or timing measurements were collected.
+
+Next: verify hosted checks for this race/fallback change, then extend
+the binary64 regression to compose the two scalar passes with SLP and
+late unroll, checking independent output, direct O3 and proof refusal;
+keep all four choices opt-in.
