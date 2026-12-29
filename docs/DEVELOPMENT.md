@@ -703,6 +703,48 @@ shape, not the number of workers actually created, profitability,
 general parallel legality, or a race-proof guarantee. The experimental
 route remains opt-in.
 
+### Composed-schedule race and setup-fallback verification
+
+Run on the supported Linux toolchain with Clang 18 ThreadSanitizer:
+
+```sh
+python3 scripts/verify_parallel_schedule.py build/release/axc /tmp/axiom-schedule-race.json.gz
+python3 tests/parallel_schedule_evidence_checks.py
+```
+
+Use a fresh output filename. The first command compiles the existing
+31- and 33-element binary64 arithmetic programs through the direct O3
+path and through the graph path with explicitly requested 32 workers,
+SLP and late unroll. It marks every emitted function definition for TSan
+and verifies actual read/write instrumentation in the outlined callback.
+A test-only GNU linker wrapper observes successful thread creation and
+joining. Both normal execution and an injected failure of the second
+thread creation must return the same independently expected stdout as
+the direct compiler. The normal run must create and join 31 threads;
+the failure run must create and join exactly one before synchronous
+fallback. Any unexpected stderr, sanitizer report, nonzero exit or
+incomplete worker lifecycle rejects the record. The wrapper is never
+linked into installed or ordinary native programs.
+
+The [archived raw record](../metrics/verification/parallel-schedule-race.json.gz)
+retains the LLVM before and after instrumentation, exact output and
+stderr, binary/source fingerprints and the verified compiler-base
+revision. The recorder requires the compiler's tracked production
+source to match HEAD. Build the supplied compiler from that checkout;
+a file digest identifies the actual binary but cannot alone prove how
+an externally supplied binary was built. The second command validates
+the committed archive, including early failure on tampered results. The
+Clang release CI job validates the archive; live TSan remains a separate
+explicit check rather than a promise about the hosted runner.
+New measurements must use matching source fingerprints; do not edit
+historical evidence to make a changed compiler appear verified.
+
+This is a separate native race test, not a sanitizer claim for the
+ordinary executable or a proof of race freedom for all inputs. Created
+threads are not necessarily all executing a callback. The source cases
+already belong to the binary64 inventory, so neither the repeated routes
+nor the race/fallback checks enlarge the distinct-source count.
+
 ## Local inspection playground verification
 
 The normal CTest group requires only Python's standard library and a

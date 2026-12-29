@@ -56,6 +56,7 @@ from object_stream_evidence import validate as validate_object_stream
 from dump_output_evidence import validate as validate_dump_output
 from parallel_generated_evidence import validate_parallel_generated
 from parallel_float_evidence import validate as validate_parallel_float
+from parallel_schedule_evidence import validate as validate_parallel_schedule
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
 from unroll_evidence import validate as validate_unroll
@@ -390,6 +391,8 @@ def report():
     parallel_float = validate_parallel_float(
         json.loads(gzip.decompress((METRICS/'verification/parallel-float-edges.json.gz').read_bytes())),
         (METRICS/'verification/release-detail.log').read_text(),ROOT)
+    parallel_schedule = validate_parallel_schedule(
+        json.loads(gzip.decompress((METRICS/'verification/parallel-schedule-race.json.gz').read_bytes())), ROOT)
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
     boundary_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in boundary]
     full_boundary_record=read('verification/boundary-hyperfine.json')
@@ -965,6 +968,13 @@ def report():
               'The explicit SLP and unroll schedules are tested at O3 around eight-element and '
               '32-worker boundaries; no automatic scheduling or specific vector width is inferred. '
               'Requested workers do not establish actual worker counts. [Raw output and LLVM IR](verification/parallel-float-edges.json.gz).', '',
+              f'The [composed-schedule race check](../scripts/verify_parallel_schedule.py) verified '
+              f'{parallel_schedule[0]} existing binary64 source shapes in {parallel_schedule[1]} instrumented native runs '
+              'with explicit SLP and late unroll at O3, plus two direct O3 reference runs. In normal runs the test-only wrapper observed 31 successful '
+              'thread creations and joins; after intentionally failing the second creation, it observed one successful '
+              'creation and join. Both paths matched the independent oracle and no TSan diagnostic appeared. '
+              'The result verifies these observed runs, not general race freedom, worker utilization or speedup. '
+              '[Raw IR, output and lifecycle evidence](verification/parallel-schedule-race.json.gz).', '',
               f'The [deterministic generator](../tests/parallel_generated.py) executed {generated_native[0]} distinct '
               f'source programs in {generated_native[1]} native modes (direct O3, serial graph, requested-four-worker '
               'O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent '

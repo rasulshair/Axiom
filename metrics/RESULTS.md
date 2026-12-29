@@ -154,7 +154,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 10949 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 11045 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -162,7 +162,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|6816|
+|scripts|6986|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -173,7 +173,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|10949|
+|tests|11045|
 
 ## Compilation
 
@@ -495,6 +495,8 @@ The [explicit compiler-path workflow](verification/launcher-path-green.json) fix
 ## Generated native parallel differential checks
 
 The [binary64 worker oracle](../tests/parallel_float_edges.py) checks 14 distinct source programs across 112 native observations including the exact-main direct reference, with 32 observed callback IR shapes. The independent arithmetic source includes signed zeros, subnormals, overflow, NaN, and separate multiply/add rounding; the square-root source must remain serial. The explicit SLP and unroll schedules are tested at O3 around eight-element and 32-worker boundaries; no automatic scheduling or specific vector width is inferred. Requested workers do not establish actual worker counts. [Raw output and LLVM IR](verification/parallel-float-edges.json.gz).
+
+The [composed-schedule race check](../scripts/verify_parallel_schedule.py) verified 2 existing binary64 source shapes in 4 instrumented native runs with explicit SLP and late unroll at O3, plus two direct O3 reference runs. In normal runs the test-only wrapper observed 31 successful thread creations and joins; after intentionally failing the second creation, it observed one successful creation and join. Both paths matched the independent oracle and no TSan diagnostic appeared. The result verifies these observed runs, not general race freedom, worker utilization or speedup. [Raw IR, output and lifecycle evidence](verification/parallel-schedule-race.json.gz).
 
 The [deterministic generator](../tests/parallel_generated.py) executed 56 distinct source programs in 5 native modes (direct O3, serial graph, requested-four-worker O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent expectation: 20 outlined kernels and 36 rejected kernels. All full output bytes, including negative zero, matched the independently constructed arithmetic oracle. The 6 trapping cases also matched exact source location, diagnostic and exit code for every mode. The programs cover multiple outputs, repeated stores, nonmultiple lengths, heap-sized arrays, repeated and forwarded aliases, shifted access, dynamic bounds and ordered reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr digests. Repeated modes do not count as distinct programs; these are not timed cases or additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).
 

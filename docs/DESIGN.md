@@ -410,8 +410,17 @@ the set of accepted operations. Explicit SLP and unroll passes are also
 tested together with the worker outline around vector-size and worker-limit
 boundaries. A schedule selection cannot bypass the same eligibility proof,
 and its different IR must still agree with the independent native oracle.
-The tests do not establish actual worker counts
-or general floating-point parallel legality.
+The ordinary numerical tests do not establish actual worker counts
+or general floating-point parallel legality. A separate
+[composed-schedule race check](../scripts/verify_parallel_schedule.py)
+instruments actual outlined LLVM definitions and links a test-only
+thread lifecycle observer. It requires the normal run to create and
+join 31 noncaller threads, then injects partial setup failure and checks
+that the one successfully created thread is joined and the numerical
+result remains unchanged. This exercises the synchronous fallback
+without modifying the runtime or adding a production failure switch.
+Thread creation does not prove each thread processed data, and clean
+TSan results are limited to those instrumented observations.
 
 Successful setup can select the null serial handle after a partial setup
 failure; this executes the identical callback over the whole range. An
