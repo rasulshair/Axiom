@@ -2,6 +2,7 @@
 
 ## Unreleased · December 29, 2026
 
+- Compare all four explicit scalar and schedule options together against independently installed direct O3 and the binary64 oracle; keep call-refused kernels serial, check installation provenance and retain raw IR. Instrument all seven eligible callbacks under TSan and verify normal/partial setup lifecycle and numerical fallback.
 - Verify composed SLP/late-unroll callbacks with actual ThreadSanitizer instrumentation, normal worker creation/join and injected partial setup failure with serial fallback; retain independent direct/native output and reproducible lifecycle evidence.
 
 ## Unreleased · December 28, 2026

@@ -421,6 +421,15 @@ result remains unchanged. This exercises the synchronous fallback
 without modifying the runtime or adding a production failure switch.
 Thread creation does not prove each thread processed data, and clean
 TSan results are limited to those instrumented observations.
+The [combined-pass regression](../tests/parallel_float_composed.py) separately
+composes constant propagation and dead-store elimination with explicit SLP
+and late unroll. It compares direct O3 and the serial/parallel graph
+against the same independent binary64 oracle. Refused calls remain serial
+even when all four options are requested; no automatic schedule is selected.
+The [all-pass race verifier](../scripts/verify_parallel_composed_race.py)
+adds real memory instrumentation and thread lifecycle/fallback observations
+for all seven eligible shapes, with the same separately installed main
+reference; it does not promote the parallel proof to automatic operation.
 
 Successful setup can select the null serial handle after a partial setup
 failure; this executes the identical callback over the whole range. An

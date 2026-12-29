@@ -283,6 +283,14 @@ def _inventory(root):
     for name,src,answer,_ in parallel_float_cases():
         inv.axiom('parallel-float-edges',src,'metrics/verification/parallel-float-edges.json.gz#'+name,
                   json.dumps((0,answer,''),separators=(',',':')))
+    from parallel_composed_evidence import validate as validate_parallel_composed
+    composed_record=json.loads(gzip.decompress((verification/'parallel-composed.json.gz').read_bytes()))
+    count,_,_=validate_parallel_composed(composed_record,detail,root)
+    need(count==len(list(parallel_float_cases())) and 'parallel_float_composed' in groups,
+         'composed parallel identity inventory')
+    for name,src,answer,_ in parallel_float_cases():
+        inv.axiom('parallel-float-edges',src,'metrics/verification/parallel-composed.json.gz#'+name,
+                  json.dumps((0,answer,''),separators=(',',':')))
     result=inv.result()
     result['release_evidence']={name:sha((verification/name).read_bytes()) for name in
                                 ('release.log','release-detail.log','matrix.json')}

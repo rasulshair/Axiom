@@ -69,11 +69,11 @@ Note: Google Test filter = ArrayRSE.RefusesTrappingRemainderInProof
 [----------] Global test environment set-up.
 [----------] 1 test from ArrayRSE
 [ RUN      ] ArrayRSE.RefusesTrappingRemainderInProof
-[       OK ] ArrayRSE.RefusesTrappingRemainderInProof (0 ms)
-[----------] 1 test from ArrayRSE (0 ms total)
+[       OK ] ArrayRSE.RefusesTrappingRemainderInProof (2 ms)
+[----------] 1 test from ArrayRSE (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
+[==========] 1 test from 1 test suite ran. (2 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -489,7 +489,7 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] 1 test from Constants (31 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (31 ms total)
+[==========] 1 test from 1 test suite ran. (32 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1310,9 +1310,9 @@ type8.ax PASS
 type9.ax PASS
 
 -- Testing: 42 tests, 2 workers --
-Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
+Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96
 
-Testing Time: 19.69s
+Testing Time: 19.38s
 
 Total Discovered Tests: 42
   Passed: 42 (100.00%)
@@ -1320,7 +1320,7 @@ Total Discovered Tests: 42
 -- Testing: 3 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 1.60s
+Testing Time: 1.79s
 
 Total Discovered Tests: 3
   Passed: 3 (100.00%)
@@ -1792,9 +1792,25 @@ PASS independent-arithmetic-33: 1322e642a30f56df2bb07724dd061a974e8b5762abd80316
 PASS sqrt-refusal-33: a6cdb959c51a93981250c11ba86b77d9c7df8b7e24f3b375897e0f0f2fae0970 a7ce75e1ffafaec4911aa3df1f82ca625453f2659870bb305d4ca76d789c32ee 71 assertions; candidate=False
 PASS 96 binary64 native comparisons; callback presence/refusal matched
 
+PASS composed independent-arithmetic: 6fd9445d2cb4f6156a48cef44dcedab340ba9ffebf1e38a84ee983c6318902c3 5712ad674072c7141d7553205e08acb13a74e676c045de17130d176259909072 candidate=True
+PASS composed sqrt-refusal: f831b5bc5e76668d4b485291d4fd5f7b5d7d7804f00812306e465dade4c354a6 354170ac93b4263e5e8f679b87a706e9c70058acdd68ca3bfbb5ffc56c14ba98 candidate=False
+PASS composed independent-arithmetic-7: b06e896ff1009078460b838ce1da364db818595daaf6714ad2d9c2a82ceb41a4 fcfa6cd56f1841a504316b9e5c9abda36d207c3ff622e247e169b8ab9663b849 candidate=True
+PASS composed sqrt-refusal-7: b45f245d99b5b48b4ecc8b3d7e0a380ff0304fa69648a1dfe409e406901dc549 666d202695e722afe3facd74367d34a605fb7ab1006c8fac5fd4213b20bfbd90 candidate=False
+PASS composed independent-arithmetic-8: 95152d23c8720f47326c4fcfe8f50c45dccb2ccee2f225c3b8cedf37985157c4 fcfa6cd56f1841a504316b9e5c9abda36d207c3ff622e247e169b8ab9663b849 candidate=True
+PASS composed sqrt-refusal-8: 1065160629a11fa51a89ce4e3d7d1e52db91f7771ac2ea89e548e7aae13b97bd 666d202695e722afe3facd74367d34a605fb7ab1006c8fac5fd4213b20bfbd90 candidate=False
+PASS composed independent-arithmetic-9: 8e3e2c041b04f2cb3255427c50e42f0e5878a7e6d94b6e7fe9187137a6a9018d 8cab5f80e5599d5b39b94e1e48ac5b0ddbb4de11f728f0ee6096368abc3fe37c candidate=True
+PASS composed sqrt-refusal-9: ea781d5a6e90ea6f6593c8112335b9ca439a55a7706874428cf74795be3cc5ad dc746e81e8521754f92f7e8f8a7697b231b80bac0dba60f2ce72ef5e584a3d8e candidate=False
+PASS composed independent-arithmetic-31: 0653436f2aadbe69ccc31e2e7500268be9d4a1843ae0a5973f481ead67bc2095 df7171bc803ebbfcec61f75837b0fa772f31951292bbd0fa863689b43068a40b candidate=True
+PASS composed sqrt-refusal-31: 8522f6adbb712af0118abc092b11122d868921f60632fbae0f01aed6a74d1c5c 96ccd7f6e1be1abeda457d85f2e7bcc887d6e588a108feefa1bf681bcd4b6488 candidate=False
+PASS composed independent-arithmetic-32: 66a0682e2ed52f17a4236d36667e991f1024ca088d6c41d980cbe00a48ea8372 10f9f40897935e9d6c7550d63b0d579fd59f0c6dac5ce3207c1708f51d7e93a0 candidate=True
+PASS composed sqrt-refusal-32: 37b328045e7fd3c7407f8e6564fc220b517c39bbbc75fb2f6114d53600301d73 ed4a56d938d89fead25fa0cb69285b4a27e77836aba726ae6dfda50a1167e4d6 candidate=False
+PASS composed independent-arithmetic-33: 1322e642a30f56df2bb07724dd061a974e8b5762abd803162b681246901b8f70 6aabed44fc527fa29ef3f3fe4ab293585e99c553b7d0f44b130bcb1c09343ece candidate=True
+PASS composed sqrt-refusal-33: a6cdb959c51a93981250c11ba86b77d9c7df8b7e24f3b375897e0f0f2fae0970 a7ce75e1ffafaec4911aa3df1f82ca625453f2659870bb305d4ca76d789c32ee candidate=False
+PASS 42 composed binary64 native comparisons; callback presence/refusal matched
+
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 2.124s
+Ran 18 tests in 2.216s
 
 OK
 
@@ -2182,7 +2198,7 @@ Constant propagation graph and native comparisons PASS
 
 .................................
 ----------------------------------------------------------------------
-Ran 33 tests in 5.908s
+Ran 33 tests in 5.638s
 
 OK
 
@@ -2282,13 +2298,13 @@ PASS precision stencil oracle rejects reordered native neighbor addition
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.039s
+Ran 13 tests in 0.025s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.404s
+Ran 12 tests in 0.396s
 
 OK
 
@@ -2296,19 +2312,19 @@ Source-located vectorization remarks and artifact transparency PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.035s
+Ran 9 tests in 0.033s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.167s
+Ran 8 tests in 0.158s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.409s
+Ran 12 tests in 0.310s
 
 OK
 
@@ -2356,7 +2372,7 @@ PASS stencil-runtime-initialization
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.114s
+Ran 14 tests in 0.116s
 
 OK
 
@@ -2368,7 +2384,7 @@ test_raw_graph_replay (__main__.Replay.test_raw_graph_replay) ... ok
 test_timer_exceeds_process (__main__.Replay.test_timer_exceeds_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.369s
+Ran 6 tests in 0.333s
 
 OK
 
@@ -2381,67 +2397,67 @@ PASS 359 eight independent loop and mutation classes, all full outputs
 
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 0.008s
+Ran 4 tests in 0.006s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.132s
+Ran 12 tests in 0.120s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.125s
+Ran 8 tests in 0.145s
 
 OK
 
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.155s
+Ran 20 tests in 0.161s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.263s
+Ran 11 tests in 0.239s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.111s
+Ran 11 tests in 0.112s
 
 OK
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.170s
+Ran 10 tests in 0.178s
 
 OK
 
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 1.302s
+Ran 29 tests in 1.225s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.138s
+Ran 14 tests in 0.261s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.256s
+Ran 14 tests in 0.246s
 
 OK
 
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.010s
+Ran 7 tests in 0.012s
 
 OK
 Inventory order, record preservation and failed scan recovery PASS
