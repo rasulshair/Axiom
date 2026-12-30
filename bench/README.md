@@ -809,9 +809,23 @@ provenance in a disposable checkout as described in
 [dependent multi-dispatch verification](../docs/DEVELOPMENT.md#dependent-multi-dispatch-verification).
 The recorder rejects an installed compiler or runtime whose digest does
 not match that provenance; record a new dated cohort, not altered old
-evidence. The current production files must match the pinned compiler
-revision. Then, on a quiet local machine with at least two available
-logical CPUs and the supported LLVM 18 toolchain:
+evidence. The production files in that worktree must match the pinned compiler
+revision. The [published recorder checkpoint](https://github.com/rasulshair/Axiom/commit/48b19e23105ad3b31cc9264bafbb9ce3507c8e5a)
+has the same compiler/runtime source as the recorded installation. If the
+current compiler has changed, use that historical checkout for this protocol:
+
+```sh
+historical=$(mktemp -d)
+git worktree add --detach "$historical" 48b19e23105ad3b31cc9264bafbb9ce3507c8e5a
+cd "$historical"
+```
+
+The archive replay below still works on newer checkouts. A newly built
+compiler may differ in binary digest even when the source matches; record
+fresh genuine installation provenance for a new cohort in the disposable
+worktree, never replace the archived public evidence. Then, on a quiet
+local machine with at least two available logical CPUs and the supported
+LLVM 18 toolchain:
 
 ```sh
 scratch=$(mktemp -d)

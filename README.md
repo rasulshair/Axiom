@@ -94,8 +94,9 @@ remains serial):
 ./axiom run examples/parallel.ax -O3 --via-ir --parallel-workers=4
 ```
 
-Expect `20` and `204` on separate lines. The worker count includes the
-caller; uncertain loops remain serial. [Inspect the generated code](docs/IR.md#running-independent-kernels-with-an-explicit-worker-count).
+Expect `20` and `204` on separate lines. The installed compiler accepts
+`--parallel-workers=4` or `--parallel-workers 4`; the launcher uses the
+equals form. The worker count includes the caller; uncertain loops remain serial. [Inspect the generated code](docs/IR.md#running-independent-kernels-with-an-explicit-worker-count).
 Small kernels may be slower.
 See the [editable example and graph trace](docs/IR.md#inspecting-independent-loops).
 

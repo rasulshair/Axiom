@@ -73,14 +73,15 @@ with tempfile.TemporaryDirectory(prefix='axiom install ') as tmp:
         assert changed.read_bytes() != parallel.read_bytes()
         for source, expected in ((parallel, b'20\n204\n'), (changed, b'22\n238\n')):
             for flags in (['-O3'], ['-O3','--via-ir','--parallel-workers','1'],
-                          ['-O3','--via-ir','--parallel-workers','4']):
+                          ['-O3','--via-ir','--parallel-workers','4'],
+                          ['-O3','--via-ir','--parallel-workers=4']):
                 run(axc, source, *flags, '-o', result)
                 assert run(result) == expected, (source, flags)
             ir = run(axc, source, '-O0', '--via-ir', '--parallel-workers', '4', '--emit-llvm')
             assert b'@ax_team_run' in ir and b'ax.parallel.scaled_sum.' in ir
             serial_ir = run(axc, source, '-O0', '--via-ir', '--parallel-workers', '1', '--emit-llvm')
             assert b'@ax_team_run' not in serial_ir
-            print(f'{source.name}: direct/serial/4-worker output {expected.decode().splitlines()}')
+            print(f'{source.name}: direct/serial/4-worker (both spellings) output {expected.decode().splitlines()}')
         print('Relocated opt-in parallel example and edited inputs PASS')
     else:
         print('Minimal installation omits parallel archive and example PASS')

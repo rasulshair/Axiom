@@ -625,12 +625,15 @@ prefix="$HOME/.local/axiom-parallel"  # choose an unused dedicated prefix
 cmake --install build/parallel --prefix "$prefix"
 work=$(mktemp -d)
 "$prefix/bin/axc" "$prefix/share/axiom/examples/parallel.ax" --via-ir \
-  --parallel-workers 4 -O3 -o "$work/example"
+  --parallel-workers=4 -O3 -o "$work/example"
 "$work/example" | diff -u "$prefix/share/axiom/examples/parallel.out" -
 python3 tests/install.py cmake build/parallel
 ```
 
-The expected output is `20`, `204`; an empty diff confirms the result.
+The installed `axc` accepts both `--parallel-workers=4` (the same spelling
+as the launcher) and `--parallel-workers 4`. Counts must be 1 through 32;
+choose only one spelling for a given invocation. The explicit graph route
+is still required. The expected output is `20`, `204`; an empty diff confirms the result.
 The opt-in package includes the matching parallel archive and editable
 sample with its expected answer. The installed compiler can be relocated
 with both matching archives. Change the sample's `b[i] = 2.0;` to `3.0` in

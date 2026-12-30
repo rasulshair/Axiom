@@ -2,6 +2,8 @@
 
 ## Unreleased · December 30, 2026
 
+- Accept the launcher's `--parallel-workers=N` spelling in the installed compiler as well as the existing spaced form; preserve opt-in mode, worker limits and exact numerical results.
+
 - Measure the existing compiled numerical cohort with observed actual team size and separate setup/teardown timing; reject mislabeled fallback and retain per-process raw numerical and LLVM evidence.
 
 - Verify dependent first/second/first worker dispatch, serial shifted alias refusal and precise traps after completed dispatch; observe actual team reuse, callback ordering and partial-creation fallback under TSan.
