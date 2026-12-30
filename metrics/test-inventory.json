@@ -110,6 +110,13 @@
       "observations": [
         {
           "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#independent-arithmetic-31",
+          "source_sha256": "0653436f2aadbe69ccc31e2e7500268be9d4a1843ae0a5973f481ead67bc2095",
+          "expected_sha256": "0301f4c6eaecf32e8602a16e695f1fdf6e578179f4e37018d45c2a872bc5debd",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-31",
           "source_sha256": "0653436f2aadbe69ccc31e2e7500268be9d4a1843ae0a5973f481ead67bc2095",
           "expected_sha256": "0301f4c6eaecf32e8602a16e695f1fdf6e578179f4e37018d45c2a872bc5debd",
@@ -223,6 +230,13 @@
       "id": "axiom:0a4f6a64292d1a5561a8864cf94d4f33aa2632347e55be4205808dd110e8a8be",
       "primary_category": "parallel-float-edges",
       "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#independent-arithmetic-8",
+          "source_sha256": "95152d23c8720f47326c4fcfe8f50c45dccb2ccee2f225c3b8cedf37985157c4",
+          "expected_sha256": "2550681eefb5d3cd94be5ac9114a6e520a39c30b587bf8a573e7543a180d9d53",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-8",
@@ -666,6 +680,13 @@
       "id": "axiom:20f97d17eb3e4344fbf0368beb8b10acf7c46c578d54bf9f8fbc5f890dcbb975",
       "primary_category": "parallel-float-edges",
       "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#independent-arithmetic",
+          "source_sha256": "6fd9445d2cb4f6156a48cef44dcedab340ba9ffebf1e38a84ee983c6318902c3",
+          "expected_sha256": "8a823a29a0d0e0faaa3bffb3890dfd68f5737e9fa288bd5f1099ef9c114981a3",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic",
@@ -1148,6 +1169,13 @@
       "observations": [
         {
           "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#sqrt-refusal",
+          "source_sha256": "f831b5bc5e76668d4b485291d4fd5f7b5d7d7804f00812306e465dade4c354a6",
+          "expected_sha256": "be8e1d39cb5cac97b7300ed2addcb9bc51098b39da841365a89f9fd46360cc37",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal",
           "source_sha256": "f831b5bc5e76668d4b485291d4fd5f7b5d7d7804f00812306e465dade4c354a6",
           "expected_sha256": "be8e1d39cb5cac97b7300ed2addcb9bc51098b39da841365a89f9fd46360cc37",
@@ -1274,6 +1302,13 @@
       "id": "axiom:427e228789ad904e10d5e50830f198ae49f4bf34b625f34b4cc9412d4583592c",
       "primary_category": "parallel-float-edges",
       "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#sqrt-refusal-33",
+          "source_sha256": "a6cdb959c51a93981250c11ba86b77d9c7df8b7e24f3b375897e0f0f2fae0970",
+          "expected_sha256": "51d8d6e255beb366970de46269c315ccbc0350f3906a241618599c0857ac4dc8",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-33",
@@ -1604,6 +1639,13 @@
       "id": "axiom:5243af96ef61970f2f4eb62c087c808bc79547edc0f40e5e77ddbce988a4ba57",
       "primary_category": "parallel-float-edges",
       "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#sqrt-refusal-7",
+          "source_sha256": "b45f245d99b5b48b4ecc8b3d7e0a380ff0304fa69648a1dfe409e406901dc549",
+          "expected_sha256": "6167f07ef3c1df3378d9b7115ae08cc863c906ed33233be3392b419577d7a2dc",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-7",
@@ -1976,6 +2018,13 @@
       "observations": [
         {
           "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#independent-arithmetic-9",
+          "source_sha256": "8e3e2c041b04f2cb3255427c50e42f0e5878a7e6d94b6e7fe9187137a6a9018d",
+          "expected_sha256": "c673b7c5e6bc6737c0ec2d2f86ebeedabbed0845c9c5ae1a1960a62c81b603f5",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-9",
           "source_sha256": "8e3e2c041b04f2cb3255427c50e42f0e5878a7e6d94b6e7fe9187137a6a9018d",
           "expected_sha256": "c673b7c5e6bc6737c0ec2d2f86ebeedabbed0845c9c5ae1a1960a62c81b603f5",
@@ -2318,6 +2367,13 @@
       "observations": [
         {
           "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#independent-arithmetic-7",
+          "source_sha256": "b06e896ff1009078460b838ce1da364db818595daaf6714ad2d9c2a82ceb41a4",
+          "expected_sha256": "2550681eefb5d3cd94be5ac9114a6e520a39c30b587bf8a573e7543a180d9d53",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-7",
           "source_sha256": "b06e896ff1009078460b838ce1da364db818595daaf6714ad2d9c2a82ceb41a4",
           "expected_sha256": "2550681eefb5d3cd94be5ac9114a6e520a39c30b587bf8a573e7543a180d9d53",
@@ -2433,6 +2489,13 @@
       "id": "axiom:7c55c8d879c2109fdbcb3d62373c3fc03009b478a4167669ace2d691fc788255",
       "primary_category": "parallel-float-edges",
       "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#sqrt-refusal-8",
+          "source_sha256": "1065160629a11fa51a89ce4e3d7d1e52db91f7771ac2ea89e548e7aae13b97bd",
+          "expected_sha256": "6167f07ef3c1df3378d9b7115ae08cc863c906ed33233be3392b419577d7a2dc",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-8",
@@ -2646,6 +2709,13 @@
       "observations": [
         {
           "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#sqrt-refusal-9",
+          "source_sha256": "ea781d5a6e90ea6f6593c8112335b9ca439a55a7706874428cf74795be3cc5ad",
+          "expected_sha256": "acbd96ae82d2a1edd46dc515c1107a669a2d8170762fb673c7e6a051df547718",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-9",
           "source_sha256": "ea781d5a6e90ea6f6593c8112335b9ca439a55a7706874428cf74795be3cc5ad",
           "expected_sha256": "acbd96ae82d2a1edd46dc515c1107a669a2d8170762fb673c7e6a051df547718",
@@ -2748,6 +2818,13 @@
       "id": "axiom:8e58fbfd9675b02c939108fc5c854519238fed771cb07a23ec7ba4bee6a01c3d",
       "primary_category": "parallel-float-edges",
       "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#independent-arithmetic-33",
+          "source_sha256": "1322e642a30f56df2bb07724dd061a974e8b5762abd803162b681246901b8f70",
+          "expected_sha256": "a18af320afd7143d90dfc0408c569a9cbe8a6f1fc8f39527c88acfda9c285cfc",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-33",
@@ -3086,6 +3163,13 @@
       "id": "axiom:9c906091e5c5ed8d05f3fdea590e33c42b2bcde8ad86765ca224762bfd2086c7",
       "primary_category": "parallel-float-edges",
       "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#sqrt-refusal-32",
+          "source_sha256": "37b328045e7fd3c7407f8e6564fc220b517c39bbbc75fb2f6114d53600301d73",
+          "expected_sha256": "602af5a721984cb9f2aeea7d204adfe81c41295e58ba753ca7402d17690894dd",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-32",
@@ -3813,6 +3897,13 @@
       "observations": [
         {
           "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#sqrt-refusal-31",
+          "source_sha256": "8522f6adbb712af0118abc092b11122d868921f60632fbae0f01aed6a74d1c5c",
+          "expected_sha256": "8fa4c389e822a997a849b26ae3306baec7a7757ad0a1ea629e33da31cc83e17c",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#sqrt-refusal-31",
           "source_sha256": "8522f6adbb712af0118abc092b11122d868921f60632fbae0f01aed6a74d1c5c",
           "expected_sha256": "8fa4c389e822a997a849b26ae3306baec7a7757ad0a1ea629e33da31cc83e17c",
@@ -3850,6 +3941,13 @@
       "id": "axiom:c8f766a84fdff0018334e4b5ff98612e6b8881cb334c821b09c27868a7e229cb",
       "primary_category": "parallel-float-edges",
       "observations": [
+        {
+          "category": "parallel-float-edges",
+          "evidence": "metrics/verification/parallel-composed.json.gz#independent-arithmetic-32",
+          "source_sha256": "66a0682e2ed52f17a4236d36667e991f1024ca088d6c41d980cbe00a48ea8372",
+          "expected_sha256": "22ec91fa9d7fcde7c6d3c22f1b9554211e24fbafaa23797bce01eb78a567cc74",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-float-edges",
           "evidence": "metrics/verification/parallel-float-edges.json.gz#independent-arithmetic-32",
@@ -5945,8 +6043,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "8561481c8e919ccf4ae84d27781cf44bdd3238d1528b67da0cc567fe519dfe9c",
-    "release-detail.log": "e6118ac2cf38e4343bb6721c5ab35988a0a2cda5ce9c993ec5c454e98eab169f",
-    "matrix.json": "e38cc072ee01bebbd3af1ad7c10d953bb3dd00ddd9a0d1f09273edb766f51bfc"
+    "release.log": "6d3369c76529bd8c913a49cec238cbac5ea3eb9046e6c6f79170e28ccb63d7e9",
+    "release-detail.log": "ce1655d821c25f30a5d2cdc23d4c50ec8910937768e3a87a147b2eec4e9dbaa3",
+    "matrix.json": "2ab4462e0239616f09982ae50a5b0ff4648f72093adc69d42b77d80f0e0e5968"
   }
 }

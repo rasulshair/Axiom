@@ -703,6 +703,100 @@ shape, not the number of workers actually created, profitability,
 general parallel legality, or a race-proof guarantee. The experimental
 route remains opt-in.
 
+### All four graph options with a separate installed direct baseline
+
+The complete explicit composition is exercised by
+[parallel_float_composed.py](../tests/parallel_float_composed.py), without
+changing the source-fingerprinted binary64 generator. The regular test
+uses direct O3, serial graph (one requested worker), and graph with 32
+requested workers; both graph choices explicitly enable constant
+propagation, dead-store elimination, SLP, and late unroll. The 14 existing
+inputs exercise independent floating-point arithmetic and call refusal.
+All output is compared against the independent binary64 oracle. A callback
+and an actual dispatch call must both be present only in eligible
+requested-parallel cases; a requested worker count is not evidence of how
+many threads processed work.
+
+A minimal default installation deliberately omits the optional parallel
+runtime. To test the composition in a clean test-disabled candidate,
+build and install as follows (configure the verified main reference
+separately with the flag OFF):
+
+```sh
+cmake -S . -B build/combined -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTING=OFF -DAX_PARALLEL_RUNTIME=ON
+cmake --build build/combined
+cmake --install build/combined --prefix /tmp/axiom-combined
+python3 tests/parallel_float_composed.py /tmp/axiom-combined/bin/axc
+ctest --test-dir build/release -R '^parallel_float_composed$' --output-on-failure
+```
+
+The [published archive](../metrics/verification/parallel-composed.json.gz)
+adds the direct O3 reference built and installed from a separate verified
+main tree. The [installation log](../metrics/verification/ubuntu-20261229-composed-install.log)
+and [provenance](../metrics/verification/ubuntu-20261229-composed-provenance.json)
+identify both archived source revisions, actual compiler fingerprints and
+the opt-in runtime archive. For fresh evidence from a verified pair, install the separately archived
+minimal reference and runtime-enabled candidate into a scratch parent
+under the protocol names `dec29-reference-install` and
+`dec29-parallel-install`. Retain both actual CMake install command logs
+and, from the scratch parent, append:
+
+```sh
+sha256sum dec29-reference-install/bin/{axc,libaxiom_rt.a}
+test ! -e dec29-reference-install/bin/libaxiom_parallel_rt.a
+sha256sum dec29-parallel-install/bin/{axc,libaxiom_rt.a,libaxiom_parallel_rt.a}
+```
+
+The [provenance recorder](../scripts/record_composed_install.py) checks
+those actual files and hash lines and resolves the verified revisions'
+trees. Its output reproduced the recorded provenance byte for byte.
+Use a new scratch log and provenance file rather than changing the old
+archive:
+
+```sh
+python3 scripts/record_composed_install.py SCRATCH_PARENT ACTUAL_INSTALL_LOG NEW_PROVENANCE \
+  --compiler-revision CANDIDATE_SHA --reference-revision REFERENCE_SHA
+```
+
+When deliberately refreshing these reports, keep the new archive and
+its corresponding actual installation log/provenance together.
+Record native evidence with `--reference REFERENCE --compiler-revision
+SHA --reference-revision SHA --record NEW_FILE`. The file digest alone
+does not prove the supplied executable was built from the cited Git
+revision; use separately archived, verified sources. Preserve historical
+evidence; never change a past measurement's fingerprints to match new
+sources. Archive checks:
+
+```sh
+python3 tests/parallel_composed_evidence_checks.py
+```
+
+This is a numerical/legality regression, not a profitability claim.
+The [all-pass native race verifier](../scripts/verify_parallel_composed_race.py)
+uses the same installed pair and linker observer as the earlier
+composed-schedule protocol, but instruments all seven eligible lengths
+with both scalar passes and both explicit schedule choices selected.
+
+```sh
+python3 scripts/verify_parallel_composed_race.py \
+  CANDIDATE_AXC REFERENCE_AXC /tmp/axiom-composed-race.json.gz \
+  --compiler-revision CANDIDATE_SHA --reference-revision REFERENCE_SHA
+python3 tests/parallel_composed_race_checks.py
+```
+
+Use a fresh output and matching actual installation provenance. Each
+native instrumented executable links the runtime source and test-only
+observer; it does not use the uninstrumented installed parallel archive
+for the instrumented run. In normal execution and an injected failure
+of the second thread creation, actual callback read/write instrumentation,
+the complete thread lifecycle and the same independent output must agree.
+The [raw archive](../metrics/verification/parallel-composed-race.json.gz)
+records the real native evidence. Live TSan is an explicit supported-host
+check; hosted Clang release validates the saved archive. No general
+race-freedom or worker-utilization guarantee is inferred. Repeated flag
+routes do not increase the unique identity count.
+
 ### Composed-schedule race and setup-fallback verification
 
 Run on the supported Linux toolchain with Clang 18 ThreadSanitizer:

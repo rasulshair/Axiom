@@ -57,6 +57,8 @@ from dump_output_evidence import validate as validate_dump_output
 from parallel_generated_evidence import validate_parallel_generated
 from parallel_float_evidence import validate as validate_parallel_float
 from parallel_schedule_evidence import validate as validate_parallel_schedule
+from parallel_composed_evidence import validate as validate_parallel_composed
+from parallel_composed_race_evidence import validate as validate_parallel_composed_race
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
 from unroll_evidence import validate as validate_unroll
@@ -303,7 +305,7 @@ def report():
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
-    validate_clean_playground(read('verification/playground-slp-clean.json'), ROOT)
+    validate_clean_playground(read('verification/playground-slp-clean-20261229.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
     coordinates = validate_coordinate_browser(
@@ -393,6 +395,11 @@ def report():
         (METRICS/'verification/release-detail.log').read_text(),ROOT)
     parallel_schedule = validate_parallel_schedule(
         json.loads(gzip.decompress((METRICS/'verification/parallel-schedule-race.json.gz').read_bytes())), ROOT)
+    parallel_composed = validate_parallel_composed(
+        json.loads(gzip.decompress((METRICS/'verification/parallel-composed.json.gz').read_bytes())),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    parallel_composed_race = validate_parallel_composed_race(
+        json.loads(gzip.decompress((METRICS/'verification/parallel-composed-race.json.gz').read_bytes())), ROOT)
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
     boundary_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in boundary]
     full_boundary_record=read('verification/boundary-hyperfine.json')
@@ -910,7 +917,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261229.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -968,6 +975,18 @@ def report():
               'The explicit SLP and unroll schedules are tested at O3 around eight-element and '
               '32-worker boundaries; no automatic scheduling or specific vector width is inferred. '
               'Requested workers do not establish actual worker counts. [Raw output and LLVM IR](verification/parallel-float-edges.json.gz).', '',
+              f'The [combined scalar/scheduling regression](../tests/parallel_float_composed.py) verifies '
+              f'{parallel_composed[0]} existing binary64 programs across {parallel_composed[1]} installed native observations '
+              f'including separate main direct O3 and candidate direct O3, with {parallel_composed[2]} actual callback IR shapes. '
+              'Both scalar passes, SLP and late unroll are explicit, together, on serial and requested-32-worker graph paths. '
+              'Refused programs remain serial. These are existing identities, not new source programs, worker-participation or timing measurements. '
+              '[Raw output and IR](verification/parallel-composed.json.gz) · [Installed provenance](verification/ubuntu-20261229-composed-provenance.json).', '',
+              f'The [all-pass native race and fallback check](../scripts/verify_parallel_composed_race.py) instruments all '
+              f'{parallel_composed_race[0]} eligible existing binary64 shapes across {parallel_composed_race[1]} native TSan runs '
+              'plus separate direct O3 references. Normal runs observed 31 creations and joins; injected second-create failure '
+              'observed one creation and one join before synchronous fallback. All native outputs matched the oracle, and no TSan diagnostics appeared. '
+              'This is tested race/fallback behavior, not general race freedom or a count of active processing threads. '
+              '[Raw instrumented IR and outputs](verification/parallel-composed-race.json.gz).', '',
               f'The [composed-schedule race check](../scripts/verify_parallel_schedule.py) verified '
               f'{parallel_schedule[0]} existing binary64 source shapes in {parallel_schedule[1]} instrumented native runs '
               'with explicit SLP and late unroll at O3, plus two direct O3 reference runs. In normal runs the test-only wrapper observed 31 successful '

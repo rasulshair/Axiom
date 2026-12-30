@@ -2754,3 +2754,83 @@ Next: verify hosted checks for this race/fallback change, then extend
 the binary64 regression to compose the two scalar passes with SLP and
 late unroll, checking independent output, direct O3 and proof refusal;
 keep all four choices opt-in.
+
+## December 29 — All four explicit passes with an installed reference
+
+[PR #24](https://github.com/rasulshair/Axiom/pull/24) passed all four
+[push jobs](https://github.com/rasulshair/Axiom/actions/runs/52503759037)
+and all four [PR jobs](https://github.com/rasulshair/Axiom/actions/runs/52503843895)
+at development `957965b`. It was squash-merged as
+[655e333](https://github.com/rasulshair/Axiom/commit/655e333485ee2bca008ebd67540019db187af0e9);
+the fetched main tree exactly matches that development revision.
+All four [merged main jobs](https://github.com/rasulshair/Axiom/actions/runs/52505694078) passed.
+
+The [combined-pass regression](../tests/parallel_float_composed.py) uses
+the same 14 binary64 inputs without changing the original generator.
+Both a clean default installation from the prior main `67e2d30` and the
+explicit runtime-enabled installation from `957965b` have the same
+compiler executable digest. The candidate runtime library is separately
+fingerprinted; the default install excludes it. An initial attempt with
+the default build correctly refused native parallel linking with the
+documented `AX_PARALLEL_RUNTIME=ON` diagnostic; enabling that setting
+allowed the combined path to run. The [install log](../metrics/verification/ubuntu-20261229-composed-install.log)
+and [provenance](../metrics/verification/ubuntu-20261229-composed-provenance.json)
+identify the exact installed pair.
+The [provenance recorder](../scripts/record_composed_install.py) reproduced
+that exact archived JSON from the actual installed files and hash log; a
+mislabeled runtime hash line was rejected.
+
+All 56 archived native observations (14 each of separate main direct O3,
+candidate direct O3, serial graph with all four options, and requested-32
+parallel graph with all four options) matched the independent oracle.
+All seven eligible parallel cases contained an outline and actual
+dispatch call; all other configurations, including the seven refused
+call cases, lacked an outline and dispatch. The new regular CTest group
+runs the 42 current-compiler comparisons. Ten focused archive checks
+reject altered flags, outputs, source and reference provenance, missing
+release proof, repeated rows and incorrect callback/refusal shapes.
+[Raw native evidence](../metrics/verification/parallel-composed.json.gz).
+No new unique source inputs, performance or fuzz measurements, production
+compiler/runtime changes, automatic optimization schedule or language
+contract changes. The new regular test and archive are explicitly opt-in
+for native parallel output; normal installation remains minimal.
+
+A fresh test-disabled candidate checkout (with the new CTest registration
+in its CMake inputs) passed the editable quickstart, relocation and real
+loopback viewer smoke test. The [new recorded viewer evidence](../metrics/verification/playground-slp-clean-20261229.json)
+contains the current source fingerprints; the previous viewer record is
+retained unchanged. [Raw quickstart and viewer log](../metrics/verification/ubuntu-20261229-composed-clean-workflow.log).
+The default build still omits the experimental runtime. These are
+verified workflows, not evidence of independent adoption.
+
+The [all-pass native race verifier](../scripts/verify_parallel_composed_race.py)
+also instrumented every eligible shape (seven), using the separate
+installed main direct O3 reference. All 14 instrumented configurations
+(normal and injected second-create failure for each shape) matched the
+independent oracle, with actual callback read/write instrumentation.
+Each normal run recorded 31 created/joined threads. Each injected
+failure recorded two attempts, one creation and one join before fallback.
+No TSan diagnostic appeared. Nine [focused race archive checks](../tests/parallel_composed_race_checks.py)
+passed; [raw output and IR](../metrics/verification/parallel-composed-race.json.gz).
+These are additional mode observations of the same existing programs,
+not new unique identities, evidence of active processing by each thread,
+or a general race-freedom guarantee.
+
+All five [local configurations](../metrics/verification/matrix.json) and
+the separate [coverage build](../metrics/coverage-tests.log) passed
+157/157 CTest groups. Fatal ASan/UBSan passed with local LeakSanitizer
+disabled. Formatting and static analysis passed across 15 translation
+units with no actionable project diagnostics. All 341 release-evidence
+checks passed; reports replay from tracked inputs with
+`bash tests/reproduce.sh HEAD`. Coverage is 96.14% source
+lines (3,511/3,652) and 91.39% branches. The combined-pass observations
+are linked to 14 existing test identities: the conservative total remains
+466; no new fuzz executions or comparable case measurements were
+collected (22,272,264 historical fuzz executions and 54 comparable
+benchmark cases). The distinct-case and cumulative-fuzz targets remain
+unmet; no independent user feedback was observed.
+
+Next: verify hosted checks for the combined-pass regression, then
+extend the generated numerical and precise checked-trap regression
+to the complete explicit composition, preserving alias proof refusal,
+separately installed direct O3 baseline and default semantics.

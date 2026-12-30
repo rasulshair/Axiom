@@ -767,7 +767,7 @@ class PlaygroundRemarksEvidence(unittest.TestCase):
 
 class PlaygroundCleanEvidence(unittest.TestCase):
     def setUp(self):
-        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean.json').read_text())
+        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean-20261229.json').read_text())
 
     def test_complete(self):
         metrics.validate_clean_playground(self.record,ROOT)
@@ -1191,6 +1191,8 @@ from range_fuzz_checks import RangeFuzzEvidence
 from defect_evidence_checks import DefectEvidence
 from parallel_float_evidence_checks import ParallelFloatEvidence
 from parallel_schedule_evidence_checks import ParallelScheduleEvidence
+from parallel_composed_evidence_checks import ParallelComposedEvidence
+from parallel_composed_race_checks import ParallelComposedRaceEvidence
 
 
 if __name__ == '__main__':

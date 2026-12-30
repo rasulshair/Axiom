@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "reference_revision": "67e2d30f2c0d1795951e1a691499b2c75bbee79d",
+  "reference_tree": "419f5a42fb700245bbe7fb995eb9015818a2bbb0",
+  "compiler_revision": "957965b42388c4361c360e655971eeeffe48e1dc",
+  "compiler_tree": "6d35b945c7d3f62f5afcf1916d877ffacb51b03f",
+  "reference_runtime_enabled": false,
+  "compiler_runtime_enabled": true,
+  "reference_sha256": "65ae08bccd99e0c142d1d9748d4602f6b7915f60a3e6e59cd3c91d10c9bad594",
+  "compiler_sha256": "65ae08bccd99e0c142d1d9748d4602f6b7915f60a3e6e59cd3c91d10c9bad594",
+  "runtime_sha256": "3117892cebd041f48c0787860d80f3653038006eda6d8d5e1ce41ddb09bd8546",
+  "install_log_sha256": "f3fd2daa9badb0bc6be140e279add7c02af6cf84b7bb83964a94a37e3292d773"
+}
