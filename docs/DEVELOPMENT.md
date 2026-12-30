@@ -1664,3 +1664,76 @@ Duplicate references cannot inflate the count. This is a documentation
 inventory, not a substitute for actual test-run evidence or a count of
 distinct native inputs. [Regression checks](../tests/defect_evidence_checks.py)
 run in the inventory CI group and clean release report replay.
+
+### Dependent multi-dispatch verification
+
+The [nine generated inputs](../tests/parallel_multi_dispatch.py) test
+successive dependent worker dispatches, same-array shifted refusal and
+precise checked traps after successful output. The native archive compares
+separate installed direct reference and opt-in parallel compiler routes.
+The static IR checks target multiplicity, not basic-block listing order.
+The seven nontrapping inputs also exercise the actual compiled callbacks
+under TSan with a link-only dispatcher observer and injected failure of
+the second pthread creation. Trapping processes are checked separately
+by the native test; they do not claim explicit team destruction.
+
+To reproduce on the recorded Ubuntu/LLVM 18 toolchain, use a disposable
+checkout containing these tests, with production files matching the
+historical candidate and no local production changes. Build and install
+the exact pinned revision pair separately. Use fresh scratch paths:
+
+```sh
+scratch=$(mktemp -d)
+reference=844a548d75e3293954b8c7928db23f676654dd58
+candidate=d2b69986d49caf87898aa39b1af084d19eb25759
+git worktree add --detach "$scratch/reference" "$reference"
+git worktree add --detach "$scratch/parallel" "$candidate"
+(
+  cd "$scratch"
+  for role in reference parallel; do
+    parallel=OFF
+    if [ "$role" = parallel ]; then parallel=ON; fi
+    set -x
+    CC=clang-18 CXX=clang++-18 cmake -S "$role" -B "dec30-multi-$role-build" \
+      -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
+      -DAX_PARALLEL_RUNTIME="$parallel" -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm
+    cmake --build "dec30-multi-$role-build" --target axc
+    cmake --install "dec30-multi-$role-build" --prefix "$scratch/dec30-multi-$role-install"
+    set +x
+  done
+  sha256sum dec30-multi-reference-install/bin/{axc,libaxiom_rt.a} \
+    dec30-multi-parallel-install/bin/{axc,libaxiom_rt.a,libaxiom_parallel_rt.a}
+) > "$scratch/install.log" 2>&1
+# Only in the disposable checkout: keep the previous evidence intact.
+evidence=metrics/verification
+for item in ubuntu-20261230-multi-dispatch-install.log \
+  ubuntu-20261230-multi-dispatch-provenance.json parallel-multi-dispatch.json.gz \
+  parallel-multi-dispatch-race.json.gz; do
+  if [ -f "$evidence/$item" ]; then mv "$evidence/$item" "$scratch/prior-$item"; fi
+done
+cp "$scratch/install.log" "$evidence/ubuntu-20261230-multi-dispatch-install.log"
+python3 scripts/record_composed_install.py "$scratch" \
+  "$evidence/ubuntu-20261230-multi-dispatch-install.log" \
+  "$evidence/ubuntu-20261230-multi-dispatch-provenance.json" \
+  --compiler-revision "$candidate" --reference-revision "$reference" --prefix dec30-multi
+python3 tests/parallel_multi_dispatch.py "$scratch/dec30-multi-parallel-install/bin/axc" \
+  --reference "$scratch/dec30-multi-reference-install/bin/axc" \
+  --record "$evidence/parallel-multi-dispatch.json.gz" \
+  --compiler-revision "$candidate" --reference-revision "$reference"
+python3 scripts/verify_parallel_multi_dispatch_race.py \
+  "$scratch/dec30-multi-parallel-install/bin/axc" "$scratch/dec30-multi-reference-install/bin/axc" \
+  "$evidence/parallel-multi-dispatch-race.json.gz" \
+  --compiler-revision "$candidate" --reference-revision "$reference"
+python3 tests/parallel_multi_dispatch_checks.py
+python3 tests/parallel_multi_dispatch_race_checks.py
+```
+
+The two archive checks replay byte-accurate evidence; they do not
+themselves execute the compiler. Compiler and binary fingerprints may
+differ on an independent build; the numerical answers, dispatch targets,
+actual lifecycle and precise diagnostics must not. Preserve the prior
+logs and use a new dated record rather than relabeling runs.
+
+[Native observations](../metrics/verification/parallel-multi-dispatch.json.gz) ·
+[Instrumented callbacks and observed lifecycle](../metrics/verification/parallel-multi-dispatch-race.json.gz) ·
+[Install provenance](../metrics/verification/ubuntu-20261230-multi-dispatch-provenance.json).

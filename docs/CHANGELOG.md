@@ -2,6 +2,10 @@
 
 ## Unreleased · December 30, 2026
 
+- Measure the existing compiled numerical cohort with observed actual team size and separate setup/teardown timing; reject mislabeled fallback and retain per-process raw numerical and LLVM evidence.
+
+- Verify dependent first/second/first worker dispatch, serial shifted alias refusal and precise traps after completed dispatch; observe actual team reuse, callback ordering and partial-creation fallback under TSan.
+
 - Exercise the entire four-pass composition across the existing generated numerical, alias/refusal, and precise trap cases against a separately installed minimal direct reference, verify callback legality and retain the full native outputs and LLVM IR. Verify the generated eligible callbacks with actual ThreadSanitizer instrumentation and observed partial-team fallback.
 
 ## Unreleased · December 29, 2026

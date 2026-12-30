@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 158 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 159 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 466 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 475 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -83,6 +83,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |negative|86|
 |parallel-float-edges|14|
 |parallel-generated|56|
+|parallel-multi-dispatch|9|
 |procedure|4|
 |range-bounds|6|
 |right-expression|4|
@@ -154,15 +155,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 11473 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 11904 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|3784|
+|bench|3984|
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|7508|
+|scripts|7878|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -173,7 +174,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|11473|
+|tests|11904|
 
 ## Compilation
 
@@ -472,9 +473,26 @@ The [native lowering](../src/irgen/lower.cpp) outlines only an exact verified ca
 
 A separate [race verification](verification/compiled-parallel-race) marked all emitted function definitions for Clang ThreadSanitizer, confirmed memory-access instrumentation within the outlined callback, then compiled and executed 4 cases with 24,836 element outputs checked exactly. No sanitizer diagnostics were recorded. This verifies those instrumented workloads, not general race freedom or a production-build sanitizer claim. No additional comparable multi-language cases are counted. [Design](../docs/DESIGN.md#explicit-native-parallel-lowering).
 
+## Compiled worker counts and observed setup/teardown
+
+The [observed-team cohort](../bench/measure_compiled_team.py) reuses the same two compiled numerical workloads with every explicit scalar and scheduling option enabled and no inlining. The 8 compiled extent/worker combinations produced 32 verified process observations on 8 pinned logical CPUs on the recorded shared host (AMD EPYC 9V74 80-Core Processor). Four rotated rounds measure one first and five reused calls per process. A link-only observer records actual successful team size and normal creation/destruction separately, outside the source kernel timer; unexpected serial fallback invalidates an observation. All timed calls check every element, and actual final stdout, raw stderr and emitted IR are retained. One-worker serial graph has no team; setup and teardown are not applicable. Team size does not establish active worker occupancy. First dispatch can include workers reaching their wait loops; shared-host dispersion and explicit scheduling limit generalization. This is not a comparison against the differently flagged historical timings, an automatic worker threshold, or a new comparable workload.
+
+|Extent|Observed team size / serial|Creation (µs)|First call (µs)|Reused calls (µs)|Teardown (µs)|Reused / serial median|
+|---:|---:|---:|---:|---:|---:|---:|
+|1,024|serial|—|0.371 (0.340–0.511)|0.230 (0.220–0.311)|—|1.000×|
+|1,024|2|68.879 (53.030–83.696)|51.908 (41.202–86.651)|20.896 (13.690–60.281)|93.702 (72.129–127.963)|90.852×|
+|1,024|4|158.800 (98.940–240.613)|100.367 (70.687–2404.979)|40.762 (29.194–706.376)|125.935 (101.373–270.012)|177.224×|
+|1,024|8|329.174 (239.271–648.729)|183.337 (107.232–240.352)|98.469 (57.136–1478.331)|256.091 (222.316–411.191)|428.123×|
+|1,000,000|serial|—|1578.411 (1093.771–2193.110)|1227.352 (878.696–3026.616)|—|1.000×|
+|1,000,000|2|79.149 (66.230–89.705)|2028.167 (724.083–53001.025)|777.824 (489.759–16826.055)|157.047 (139.961–185.640)|0.634×|
+|1,000,000|4|198.385 (129.034–427.179)|961.070 (779.216–3767.815)|781.584 (486.254–3403.696)|236.898 (118.479–2277.722)|0.637×|
+|1,000,000|8|738.480 (265.871–2161.551)|1015.808 (773.356–3394.060)|867.820 (525.453–37711.846)|541.038 (262.727–977.676)|0.707×|
+
+Phase values are median (min–max) of the actual samples. [Structured records](verification/compiled-team.jsonl) · [Raw IR and complete output](verification/compiled-team-raw.zip) · [Reproduction](../bench/README.md#observed-compiled-team-lifecycle).
+
 ## Local compiler inspection workflow
 
-The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261230.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
+The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261230-multi.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
 
 The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
@@ -507,6 +525,10 @@ The [deterministic generator](../tests/parallel_generated.py) executed 56 distin
 The [complete explicit composition](../tests/parallel_generated_composed.py) checks the same 56 programs in 224 installed native observations, including the separately installed direct O3 reference, with 20 observed dispatch shapes. All 24 trapping observations matched the exact prior stdout, source coordinate, diagnostic and exit status. Alias, dependent, dynamic, ordered-reduction and trapping kernels remain serial. These are additional mode observations, not additional source identities or timing measurements. [Raw output and IR](verification/parallel-generated-composed.json.gz) · [Installed provenance](verification/ubuntu-20261230-generated-composed-provenance.json).
 
 The [generated race and fallback verifier](../scripts/verify_parallel_generated_race.py) instruments all 20 eligible generated callbacks, with 40 normal and second-create-failure native TSan observations. The separate direct O3 references and both instrumented runs matched exact output; each normal team created and joined 31 threads, while injected partial setup created and joined one before synchronous fallback. No TSan diagnostic appeared. These observations do not establish general race freedom, active utilization or speedup. [Raw instrumented IR and outputs](verification/parallel-generated-race.json.gz).
+
+The [dependent multi-dispatch inputs](../tests/parallel_multi_dispatch.py) add 9 distinct source identities and 36 installed native observations. There are 27 static dispatch sites across parallel observations and 8 precise post-dispatch trap observations. The same-array shift remains serial and exact output follows its sequential dependency. [Raw native results](verification/parallel-multi-dispatch.json.gz) · [Installed provenance](verification/ubuntu-20261230-multi-dispatch-provenance.json).
+
+The [test-only dynamic wrapper](../tests/parallel_multi_dispatch_wrapper.c) observed three successful dependent dispatches in each of 14 actual TSan runs across 7 nontrapping sources. First, second, first callback identity, team pointer, extent and team size were stable as expected; 32-worker teams and null-team synchronous fallback both matched the independent output. Both callback bodies contained TSan read/write instrumentation. These observations are not general race-freedom or performance claims. [Raw instrumented results](verification/parallel-multi-dispatch-race.json.gz).
 
 ## Matched repeated SAXPY boundary workloads
 

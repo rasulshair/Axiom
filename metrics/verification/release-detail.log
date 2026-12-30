@@ -173,11 +173,11 @@ Note: Google Test filter = ParallelProof.DynamicBoundAndRank
 [----------] Global test environment set-up.
 [----------] 1 test from ParallelProof
 [ RUN      ] ParallelProof.DynamicBoundAndRank
-[       OK ] ParallelProof.DynamicBoundAndRank (0 ms)
-[----------] 1 test from ParallelProof (0 ms total)
+[       OK ] ParallelProof.DynamicBoundAndRank (1 ms)
+[----------] 1 test from ParallelProof (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -368,11 +368,11 @@ Note: Google Test filter = ExecuteGraph.CompareAllPasses
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteGraph
 [ RUN      ] ExecuteGraph.CompareAllPasses
-[       OK ] ExecuteGraph.CompareAllPasses (1 ms)
-[----------] 1 test from ExecuteGraph (1 ms total)
+[       OK ] ExecuteGraph.CompareAllPasses (2 ms)
+[----------] 1 test from ExecuteGraph (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
+[==========] 1 test from 1 test suite ran. (2 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -381,11 +381,11 @@ Note: Google Test filter = ExecuteArrays.IndependentSourceModel
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteArrays
 [ RUN      ] ExecuteArrays.IndependentSourceModel
-[       OK ] ExecuteArrays.IndependentSourceModel (1 ms)
-[----------] 1 test from ExecuteArrays (1 ms total)
+[       OK ] ExecuteArrays.IndependentSourceModel (0 ms)
+[----------] 1 test from ExecuteArrays (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
+[==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -407,11 +407,11 @@ Note: Google Test filter = ExecuteArrays.InitializationProofOracle
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteArrays
 [ RUN      ] ExecuteArrays.InitializationProofOracle
-[       OK ] ExecuteArrays.InitializationProofOracle (3 ms)
-[----------] 1 test from ExecuteArrays (3 ms total)
+[       OK ] ExecuteArrays.InitializationProofOracle (2 ms)
+[----------] 1 test from ExecuteArrays (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (3 ms total)
+[==========] 1 test from 1 test suite ran. (2 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -485,11 +485,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (17 ms)
-[----------] 1 test from Constants (17 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (23 ms)
+[----------] 1 test from Constants (23 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (17 ms total)
+[==========] 1 test from 1 test suite ran. (23 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -953,11 +953,11 @@ Note: Google Test filter = IRArrays.DiscardReferenceWithoutLoad
 [----------] Global test environment set-up.
 [----------] 1 test from IRArrays
 [ RUN      ] IRArrays.DiscardReferenceWithoutLoad
-[       OK ] IRArrays.DiscardReferenceWithoutLoad (0 ms)
-[----------] 1 test from IRArrays (0 ms total)
+[       OK ] IRArrays.DiscardReferenceWithoutLoad (1 ms)
+[----------] 1 test from IRArrays (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
+[==========] 1 test from 1 test suite ran. (3 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1312,7 +1312,7 @@ type9.ax PASS
 -- Testing: 42 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 24.32s
+Testing Time: 25.36s
 
 Total Discovered Tests: 42
   Passed: 42 (100.00%)
@@ -1320,7 +1320,7 @@ Total Discovered Tests: 42
 -- Testing: 3 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 2.17s
+Testing Time: 1.75s
 
 Total Discovered Tests: 3
   Passed: 3 (100.00%)
@@ -1866,9 +1866,20 @@ PASS generated-composed trap-17: a3ce8990c124a3b6e649d593e406fa16205a86f79aae89c
 PASS generated-composed trap-33: 39527771c52f91bc58168ac8b173cf803f39b81485301d3065b64fd9bcf7c9c9 7e332bcee418f7d700927c946d36341f0651d6d90997b58d3d5441dec96b2e74 11907435e2795e6617501f9f5b535d16b09d6f772687eee989753f0ecea60087 exit=2 eligible=False
 PASS 168 generated all-pass native comparisons; exact checked traps and callback legality matched
 
+PASS multi-dispatch chain-1: 844658ab138dccd6ce3692077ba7945a8b0d0f9bd7d328f25cf3c9ca256690d9 62017028c527f2ec2f0d3d306f52e59e42ea87ee3e8e2c75426e2e63d822746d e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 exit=0
+PASS multi-dispatch chain-17: d7dbccace5e5a80ee319eaaa7f6833bd15c0ad8f823dd72c1a08294b905c69a2 aa32991e92273a3eefa8d1540bb7ade50593992a83b6573f8f2ec7f81165a89c e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 exit=0
+PASS multi-dispatch chain-33: 13b6073074116470c0e90083231cfe13a0ec2d0858ffa7da75c601c3dd939d06 b115d62eab60880304cb07f379d657c6da50820255666149ebeb584d7cf77be2 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 exit=0
+PASS multi-dispatch chain-8193: fa602137a8c311df095c524441fe21c2dbcf4c8ecb554e92e9556f8bcb0b0228 0ecc5dc0ede122e24d971924281d2cdf2a77abf4caa059e67ed18a662dbd32ac e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 exit=0
+PASS multi-dispatch shift-7: edc7494942a1696089becd17b0135a2e527b5eb045c0cccd272f97233eb27601 52281688194e632392a51b807f553270ef298d501fdd73e7b43cae53a1a874d0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 exit=0
+PASS multi-dispatch shift-33: fef5729d84c7e5c8c37e728d73007ad1cd0bf9539443017b098a49552531dd83 0ac1795548a42b45d096458ddfe000d972cdb8ea36faccdc05a7d41b9c228fdd e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 exit=0
+PASS multi-dispatch shift-257: 5938f1ae8ada3b7cfe0020cd907e4082ec037b9be46df51a322c67933a562f61 d785d05c7d92df533f3ca80025668e79f61df6dc2982a882672b118232ab9402 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 exit=0
+PASS multi-dispatch trap-9: e9190eff27a5cafb35c369ffb4ba143e7e320996002a098260814be4c9ee55d3 bde7dbb800aa9c45af87af73dd62986261fb21ed2e7f9ab189d61e90dddde0df f4f70719fa9eb3101977f2de57fa84cb4585a041d4da3cc470e9a8745a0e0758 exit=2
+PASS multi-dispatch trap-33: 269688ff1eebe9e9be894e2fdb5a8a8454d6d43a596d6010497d142a2d248e89 24f80ec859f79da09ef889709f99660c86c04f22bcfd711596d14116d19ca966 086359de205280bd79cd03a8ca62ff71eac038759d85ed1ae757a95db0038a75 exit=2
+PASS 27 multi-dispatch native comparisons; exact dependent outputs and checked traps matched
+
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 2.408s
+Ran 18 tests in 2.314s
 
 OK
 
@@ -2256,7 +2267,7 @@ Constant propagation graph and native comparisons PASS
 
 .................................
 ----------------------------------------------------------------------
-Ran 33 tests in 5.601s
+Ran 33 tests in 7.530s
 
 OK
 
@@ -2342,7 +2353,7 @@ PASS ordered matvec oracle rejects reversed native reduction
 
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.006s
+Ran 6 tests in 0.012s
 
 OK
 
@@ -2356,13 +2367,13 @@ PASS precision stencil oracle rejects reordered native neighbor addition
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.021s
+Ran 13 tests in 0.026s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.329s
+Ran 12 tests in 0.407s
 
 OK
 
@@ -2370,19 +2381,19 @@ Source-located vectorization remarks and artifact transparency PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.026s
+Ran 9 tests in 0.042s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.146s
+Ran 8 tests in 0.144s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.250s
+Ran 12 tests in 0.337s
 
 OK
 
@@ -2430,7 +2441,7 @@ PASS stencil-runtime-initialization
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.138s
+Ran 14 tests in 0.130s
 
 OK
 
@@ -2442,7 +2453,7 @@ test_raw_graph_replay (__main__.Replay.test_raw_graph_replay) ... ok
 test_timer_exceeds_process (__main__.Replay.test_timer_exceeds_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.342s
+Ran 6 tests in 0.385s
 
 OK
 
@@ -2455,67 +2466,67 @@ PASS 359 eight independent loop and mutation classes, all full outputs
 
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 0.010s
+Ran 4 tests in 0.008s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.143s
+Ran 12 tests in 0.146s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.106s
+Ran 8 tests in 0.156s
 
 OK
 
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.148s
+Ran 20 tests in 0.177s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.339s
+Ran 11 tests in 0.247s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.105s
+Ran 11 tests in 0.114s
 
 OK
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.195s
+Ran 10 tests in 0.172s
 
 OK
 
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 1.752s
+Ran 29 tests in 1.004s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.117s
+Ran 14 tests in 0.147s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.264s
+Ran 14 tests in 0.291s
 
 OK
 
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.021s
+Ran 7 tests in 0.010s
 
 OK
 Inventory order, record preservation and failed scan recovery PASS
