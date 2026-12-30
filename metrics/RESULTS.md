@@ -155,15 +155,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 11803 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 11904 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|3784|
+|bench|3984|
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|7748|
+|scripts|7878|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -174,7 +174,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|11803|
+|tests|11904|
 
 ## Compilation
 
@@ -472,6 +472,23 @@ The [native lowering](../src/irgen/lower.cpp) outlines only an exact verified ca
 |1,000,000|8|761.478|342.435 (188.288–473.959)|0.480×|
 
 A separate [race verification](verification/compiled-parallel-race) marked all emitted function definitions for Clang ThreadSanitizer, confirmed memory-access instrumentation within the outlined callback, then compiled and executed 4 cases with 24,836 element outputs checked exactly. No sanitizer diagnostics were recorded. This verifies those instrumented workloads, not general race freedom or a production-build sanitizer claim. No additional comparable multi-language cases are counted. [Design](../docs/DESIGN.md#explicit-native-parallel-lowering).
+
+## Compiled worker counts and observed setup/teardown
+
+The [observed-team cohort](../bench/measure_compiled_team.py) reuses the same two compiled numerical workloads with every explicit scalar and scheduling option enabled and no inlining. The 8 compiled extent/worker combinations produced 32 verified process observations on 8 pinned logical CPUs on the recorded shared host (AMD EPYC 9V74 80-Core Processor). Four rotated rounds measure one first and five reused calls per process. A link-only observer records actual successful team size and normal creation/destruction separately, outside the source kernel timer; unexpected serial fallback invalidates an observation. All timed calls check every element, and actual final stdout, raw stderr and emitted IR are retained. One-worker serial graph has no team; setup and teardown are not applicable. Team size does not establish active worker occupancy. First dispatch can include workers reaching their wait loops; shared-host dispersion and explicit scheduling limit generalization. This is not a comparison against the differently flagged historical timings, an automatic worker threshold, or a new comparable workload.
+
+|Extent|Observed team size / serial|Creation (µs)|First call (µs)|Reused calls (µs)|Teardown (µs)|Reused / serial median|
+|---:|---:|---:|---:|---:|---:|---:|
+|1,024|serial|—|0.371 (0.340–0.511)|0.230 (0.220–0.311)|—|1.000×|
+|1,024|2|68.879 (53.030–83.696)|51.908 (41.202–86.651)|20.896 (13.690–60.281)|93.702 (72.129–127.963)|90.852×|
+|1,024|4|158.800 (98.940–240.613)|100.367 (70.687–2404.979)|40.762 (29.194–706.376)|125.935 (101.373–270.012)|177.224×|
+|1,024|8|329.174 (239.271–648.729)|183.337 (107.232–240.352)|98.469 (57.136–1478.331)|256.091 (222.316–411.191)|428.123×|
+|1,000,000|serial|—|1578.411 (1093.771–2193.110)|1227.352 (878.696–3026.616)|—|1.000×|
+|1,000,000|2|79.149 (66.230–89.705)|2028.167 (724.083–53001.025)|777.824 (489.759–16826.055)|157.047 (139.961–185.640)|0.634×|
+|1,000,000|4|198.385 (129.034–427.179)|961.070 (779.216–3767.815)|781.584 (486.254–3403.696)|236.898 (118.479–2277.722)|0.637×|
+|1,000,000|8|738.480 (265.871–2161.551)|1015.808 (773.356–3394.060)|867.820 (525.453–37711.846)|541.038 (262.727–977.676)|0.707×|
+
+Phase values are median (min–max) of the actual samples. [Structured records](verification/compiled-team.jsonl) · [Raw IR and complete output](verification/compiled-team-raw.zip) · [Reproduction](../bench/README.md#observed-compiled-team-lifecycle).
 
 ## Local compiler inspection workflow
 

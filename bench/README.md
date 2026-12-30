@@ -783,3 +783,62 @@ timer resolution but does not remove shared-host scheduling variation.
 Retain identical-binary controls, outliers and adverse pairs. This is a
 repeat-count sensitivity analysis, not another Hyperfine workload identity
 or an automatic policy.
+
+## Observed compiled team lifecycle
+
+The earlier [compiled kernel comparison](#compiled-parallel-kernels)
+identified requested workers but could not distinguish successful team
+construction from silent serial fallback. The [new recorder](measure_compiled_team.py)
+reuses the same 1,024- and 1,000,000-element workloads and source oracle,
+with explicit constant propagation, dead-store elimination, SLP and
+late unroll on the graph route, plus no inlining. All modes have the
+same flags except the requested worker count. It compiles actual object
+files with the installed compiler and links the matching installed
+runtime archives. The [test-only observer](cpp/compiled_team_observer.c)
+wraps team create and destroy, checks the actual team size and normal
+lifetime, and measures those two phases outside the source-level kernel
+timer. It does not wrap dispatch or modify the compiler/runtime. A
+request of one has no team or phase marker. Reject a requested parallel
+sample if actual size differs, creation/destruction is missing, or the
+team pointer differs. Every first and reused call checks every output
+element, and the final full stdout is compared byte-for-byte.
+
+Use the separately installed candidate with the [recorded install provenance](../metrics/verification/ubuntu-20261230-multi-dispatch-provenance.json).
+For a fresh build, reproduce the separate pinned installation and genuine
+provenance in a disposable checkout as described in
+[dependent multi-dispatch verification](../docs/DEVELOPMENT.md#dependent-multi-dispatch-verification).
+The recorder rejects an installed compiler or runtime whose digest does
+not match that provenance; record a new dated cohort, not altered old
+evidence. The current production files must match the pinned compiler
+revision. Then, on a quiet local machine with at least two available
+logical CPUs and the supported LLVM 18 toolchain:
+
+```sh
+scratch=$(mktemp -d)
+python3 bench/measure_compiled_team.py /absolute/path/to/parallel-install/bin/axc \
+  "$scratch/compiled-team.jsonl" "$scratch/compiled-team-raw"
+python3 scripts/compiled_team_evidence.py "$scratch/compiled-team.jsonl" "$scratch/compiled-team-raw"
+```
+
+Use unused output paths. The recorder pins up to eight logical CPUs,
+rotates worker counts over four process rounds and preserves each original
+stdout (compressed), stderr, and emitted LLVM IR. The public
+[structured](../metrics/verification/compiled-team.jsonl) and
+[raw archive](../metrics/verification/compiled-team-raw.zip) can be replayed
+without executing a benchmark:
+
+```sh
+python3 scripts/compiled_team_evidence.py metrics/verification/compiled-team.jsonl \
+  metrics/verification/compiled-team-raw.zip
+python3 tests/compiled_team_evidence_checks.py
+```
+
+[Results](../metrics/RESULTS.md#compiled-worker-counts-and-observed-setupteardown)
+report phase medians and full ranges. The first source call may include
+workers reaching their wait loops. Setup/destruction observations include
+the real runtime call and clock overhead, but no per-dispatch observer
+inside the source timer. Actual team size is not active thread occupancy.
+The host is shared, and full sample dispersion remains visible; there is
+no automatic threshold or general speedup claim. This is a separate
+explicit-pass cohort, not a direct comparison to earlier measurements
+with different flags or a new comparable workload count.

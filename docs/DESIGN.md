@@ -612,3 +612,19 @@ combines these observations with the existing injected partial-creation
 failure wrapper. No runtime ABI or language semantics change.
 [Native test](../tests/parallel_multi_dispatch.py) ·
 [TSan verifier](../scripts/verify_parallel_multi_dispatch_race.py).
+
+### Observed worker counts in compiled timing
+
+The earlier compiled timing cohort intentionally did not infer successful
+worker setup from requested counts. For the explicit complete-pass cohort,
+link a test-only observer around actual team creation and destruction:
+measure their wall times separately, verify the returned team size,
+verify that the same team is torn down, and reject a fallback rather than
+label it as a parallel measurement. Keep the real dispatch unwrapped
+inside the source timer. This is narrower than adding a production
+instrumentation ABI; no runtime state or language semantics change.
+A separate fallback probe establishes the numerical serial path without
+counting it as a successful multi-worker measurement. Result dispersion,
+first-call cost and repeated-call cost must all remain visible. Neither
+actual team size nor successful creation proves active partition occupancy.
+[Method](../bench/README.md#observed-compiled-team-lifecycle).

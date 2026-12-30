@@ -26,6 +26,7 @@ from tiling_evidence import read_tiling_rows, tiling_table, validate_tiling_corr
 from parallel_evidence import validate_parallel
 from dispatch_evidence import dispatch_table, validate_dispatch_race
 from compiled_parallel_evidence import compiled_parallel_table
+from compiled_team_evidence import table as compiled_team_table
 from codegen_race_evidence import validate_codegen_race
 from record_playground import validate_playground
 from playground_http_evidence import validate as validate_playground_http
@@ -300,6 +301,9 @@ def report():
                           (METRICS / 'verification/parallel-dispatch-tsan.log').read_bytes())
     compiled_header, compiled_results = compiled_parallel_table(
         [json.loads(line) for line in (METRICS / 'verification/compiled-parallel.jsonl').read_text().splitlines()])
+    team_header, team_binaries, team_observations, team_results = compiled_team_table(
+        [json.loads(line) for line in (METRICS/'verification/compiled-team.jsonl').read_text().splitlines()],
+        METRICS/'verification/compiled-team-raw.zip', ROOT)
     race_cases, race_elements = validate_codegen_race(METRICS / 'verification/compiled-parallel-race')
     playground = read('verification/playground-browser.json')
     validate_playground(playground,(METRICS/'verification/playground-browser.log').read_bytes())
@@ -915,6 +919,33 @@ def report():
               'instrumented workloads, not general race freedom or a production-build sanitizer claim. '
               'No additional comparable multi-language cases are counted. '
               '[Design](../docs/DESIGN.md#explicit-native-parallel-lowering).']
+    lines += ['', '## Compiled worker counts and observed setup/teardown', '',
+              f'The [observed-team cohort](../bench/measure_compiled_team.py) reuses the same two compiled numerical '
+              f'workloads with every explicit scalar and scheduling option enabled and no inlining. '
+              f'The {team_binaries} compiled extent/worker combinations produced {team_observations} verified process '
+              f'observations on {len(team_header["host"]["affinity"])} pinned logical CPUs on the recorded shared host '
+              f'({team_header["host"]["cpu"]}). Four rotated rounds measure one first and five reused calls per process. '
+              'A link-only observer records actual successful team size and normal creation/destruction separately, '
+              'outside the source kernel timer; unexpected serial fallback invalidates an observation. All timed calls '
+              'check every element, and actual final stdout, raw stderr and emitted IR are retained. One-worker serial '
+              'graph has no team; setup and teardown are not applicable. Team size does not establish active worker '
+              'occupancy. First dispatch can include workers reaching their wait loops; shared-host dispersion and '
+              'explicit scheduling limit generalization. This is not a comparison against the differently flagged '
+              'historical timings, an automatic worker threshold, or a new comparable workload.', '',
+              '|Extent|Observed team size / serial|Creation (µs)|First call (µs)|Reused calls (µs)|Teardown (µs)|Reused / serial median|',
+              '|---:|---:|---:|---:|---:|---:|---:|']
+    def phase(value):
+        if value is None:
+            return '—'
+        med,lo,hi=value
+        return f'{med:.3f} ({lo:.3f}–{hi:.3f})'
+    for (n,w),r in team_results.items():
+        lines.append(f"|{n:,}|{w if w>1 else 'serial'}|{phase(r['setup'])}|{phase(r['first'])}|"
+                     f"{phase(r['steady'])}|{phase(r['teardown'])}|{r['ratio']:.3f}×|")
+    lines += ['', 'Phase values are median (min–max) of the actual samples. '
+              '[Structured records](verification/compiled-team.jsonl) · '
+              '[Raw IR and complete output](verification/compiled-team-raw.zip) · '
+              '[Reproduction](../bench/README.md#observed-compiled-team-lifecycle).']
     lines += ['', '## Local compiler inspection workflow', '',
               f'The [browser record](verification/playground-browser.json) pins exact viewer/test sources, '
               f'the local compiler binary and Chromium {playground["browser"]}. The '

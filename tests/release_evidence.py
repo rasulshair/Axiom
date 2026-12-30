@@ -1197,6 +1197,7 @@ from parallel_generated_composed_checks import ParallelGeneratedComposedEvidence
 from parallel_generated_race_checks import ParallelGeneratedRaceEvidence
 from parallel_multi_dispatch_checks import ParallelMultiDispatchEvidence
 from parallel_multi_dispatch_race_checks import ParallelMultiDispatchRaceEvidence
+from compiled_team_evidence_checks import CompiledTeamEvidence
 
 
 if __name__ == '__main__':

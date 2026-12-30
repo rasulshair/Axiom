@@ -2976,3 +2976,60 @@ compiled parallel benchmark limitation by measuring matched explicit-pass
 kernels with observed successful team setup and teardown, rejecting
 unexpected serial fallback. Keep startup, first dispatch, reused
 dispatches and teardown separate; no automatic worker selection.
+
+## Observed compiled team timing
+
+The dependent multi-dispatch update was published at
+[216c90c](https://github.com/rasulshair/Axiom/commit/216c90cd12ef0b34ac334af52e273151240a214a)
+with the exact verified tree, and [PR #27](https://github.com/rasulshair/Axiom/pull/27)
+was opened. The preceding merged main revision [da31d89](https://github.com/rasulshair/Axiom/commit/da31d8961a6c3ae587dafa87afe4c9c9061e9714)
+passed all four [main jobs](https://github.com/rasulshair/Axiom/actions/runs/52734968450).
+
+The [observed-team benchmark](../bench/measure_compiled_team.py) uses
+the existing compiled numerical workload and all four explicit
+scalar/scheduling options. A test-only observer links the actual compiled
+objects to the installed runtime and rejects unexpected serial fallback.
+The 32 measured process observations include eight serial and 24
+successful multi-worker runs; actual team size, one creation and
+same-team teardown matched the requested counts on every parallel
+process. All 32 first and 160 reused calls checked every output, and
+the final complete numerical results matched the independent periodic
+oracle. [Actual raw data](../metrics/verification/compiled-team-raw.zip) ·
+[Structured records](../metrics/verification/compiled-team.jsonl) ·
+[Run log](../metrics/verification/ubuntu-20261230-compiled-team.log).
+Seventeen focused archive checks passed, including altered worker counts,
+phases, raw IR/output, binary fingerprints and protocol labels.
+
+On the recorded shared host with eight pinned logical CPUs, the
+million-element serial repeated-call median was 1,227.352 µs; two, four
+and eight observed workers were 777.824, 781.584 and 867.820 µs
+respectively (0.634×, 0.637× and 0.707× serial). The 1,024-element
+workload regressed substantially under every multi-worker setting. The
+[table](../metrics/RESULTS.md#compiled-worker-counts-and-observed-setupteardown)
+includes first-call, creation, repeated-call and teardown phase
+distributions with outliers. The instrumentation observes actual team
+size, not active occupancy. Different flags and shared-host variance
+preclude a comparison to the earlier historical cohort or an automatic
+worker threshold. No new comparable workload identities, new fuzz
+campaign, production behavior or language changes are claimed.
+
+All five [local matrix modes](../metrics/verification/matrix.json) and the
+[coverage build](../metrics/coverage-tests.log) passed 159/159 CTest groups
+per mode, no failures/skips. Fatal ASan/UBSan passed with leak detection
+locally disabled. Coverage remained 96.14% lines (3,511/3,652) and 91.39%
+branches (2,705/2,960). Formatting and static analysis passed over 15
+translation units with no actionable diagnostics; all 411 release-evidence
+checks passed. The archived compiled cohort is tied to its actual pinned
+installed binary, not a new measurement of a future compiler revision.
+The [report](../metrics/RESULTS.md) retains 475 distinct selected identities,
+22,272,264 cumulative documented fuzz executions and 54 comparable
+benchmark workloads. The distinct-test and fuzz targets are still open.
+
+The exact dependent-dispatch PR checks passed four jobs; its separate
+[push CI](https://github.com/rasulshair/Axiom/actions/runs/52737252640)
+was still pending at verification time. Do not infer merge readiness from
+an earlier head. Next: unify the direct compiler worker-count option with
+the launcher's documented equals spelling while preserving the spaced form,
+explicit opt-in restrictions, and historical measurement evidence. The
+installed serial/parallel example was tested locally, not independently
+adopted; no external usage feedback is available.
