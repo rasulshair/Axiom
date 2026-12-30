@@ -20,16 +20,18 @@ def hex_digest(value, size=64):
     return isinstance(value, str) and re.fullmatch(f'[a-f0-9]{{{size}}}', value)
 
 
-def validate_install(record, root=ROOT):
+def validate_install(record, root=ROOT, *, prefix='dec29',
+                     provenance_name='ubuntu-20261229-composed-provenance.json',
+                     log_name='ubuntu-20261229-composed-install.log'):
     root = Path(root)
     evidence = root/'metrics/verification'
-    provenance = json.loads((evidence/'ubuntu-20261229-composed-provenance.json').read_text())
-    log = (evidence/'ubuntu-20261229-composed-install.log').read_text()
+    provenance = json.loads((evidence/provenance_name).read_text())
+    log = (evidence/log_name).read_text()
     require(provenance.get('schema') == 1 and provenance.get('install_log_sha256') == digest(log)
             and provenance.get('reference_runtime_enabled') is False
             and provenance.get('compiler_runtime_enabled') is True, 'installation provenance')
-    for role, path in (('reference', 'dec29-reference-install/bin/axc'),
-                       ('compiler', 'dec29-parallel-install/bin/axc')):
+    for role, path in (('reference', f'{prefix}-reference-install/bin/axc'),
+                       ('compiler', f'{prefix}-parallel-install/bin/axc')):
         require(hex_digest(record.get(role+'_revision'), 40)
                 and record[role+'_revision'] == provenance.get(role+'_revision')
                 and hex_digest(provenance.get(role+'_tree'), 40)
@@ -39,7 +41,7 @@ def validate_install(record, root=ROOT):
                 'compiler/reference provenance')
     require(hex_digest(record.get('runtime_sha256'))
             and record['runtime_sha256'] == provenance.get('runtime_sha256')
-            and f"{record['runtime_sha256']}  dec29-parallel-install/bin/libaxiom_parallel_rt.a" in log.splitlines(),
+            and f"{record['runtime_sha256']}  {prefix}-parallel-install/bin/libaxiom_parallel_rt.a" in log.splitlines(),
             'runtime provenance')
     return provenance
 

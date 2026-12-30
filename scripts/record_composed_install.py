@@ -24,13 +24,15 @@ def git_tree(revision):
     return value
 
 
-def record(directory, log, compiler_revision, reference_revision):
+def record(directory, log, compiler_revision, reference_revision, *, prefix='dec29'):
     # The raw log must have been captured by the actual install commands
     # and hash invocations, not constructed from the expected values.
+    if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', prefix):
+        raise ValueError('invalid installation prefix')
     directory = Path(directory)
     lines = log.read_text().splitlines()
-    ref = directory/'dec29-reference-install/bin'
-    cand = directory/'dec29-parallel-install/bin'
+    ref = directory/f'{prefix}-reference-install/bin'
+    cand = directory/f'{prefix}-parallel-install/bin'
     if (ref/'libaxiom_parallel_rt.a').exists() or not (cand/'libaxiom_parallel_rt.a').is_file():
         raise ValueError('expected minimal reference and runtime-enabled candidate')
     for path in (ref/'axc', ref/'libaxiom_rt.a', cand/'axc', cand/'libaxiom_rt.a',
@@ -51,7 +53,8 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--compiler-revision', required=True)
     parser.add_argument('--reference-revision', required=True)
+    parser.add_argument('--prefix', default='dec29', help='shared prefix of reference/parallel install directories')
     args = parser.parse_args()
-    result = record(args.directory, args.install_log, args.compiler_revision, args.reference_revision)
+    result = record(args.directory, args.install_log, args.compiler_revision, args.reference_revision, prefix=args.prefix)
     with args.output.open('x') as stream:
         stream.write(json.dumps(result, indent=2)+'\n')

@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 157 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 158 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -154,7 +154,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,091 C++ code lines across src/ and include/. Tests have 11256 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,091 C++ code lines across src/ and include/. Tests have 11473 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -162,7 +162,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|7265|
+|scripts|7508|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -173,7 +173,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|11256|
+|tests|11473|
 
 ## Compilation
 
@@ -474,7 +474,7 @@ A separate [race verification](verification/compiled-parallel-race) marked all e
 
 ## Local compiler inspection workflow
 
-The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261229.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
+The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261230.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
 
 The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
@@ -503,6 +503,10 @@ The [all-pass native race and fallback check](../scripts/verify_parallel_compose
 The [composed-schedule race check](../scripts/verify_parallel_schedule.py) verified 2 existing binary64 source shapes in 4 instrumented native runs with explicit SLP and late unroll at O3, plus two direct O3 reference runs. In normal runs the test-only wrapper observed 31 successful thread creations and joins; after intentionally failing the second creation, it observed one successful creation and join. Both paths matched the independent oracle and no TSan diagnostic appeared. The result verifies these observed runs, not general race freedom, worker utilization or speedup. [Raw IR, output and lifecycle evidence](verification/parallel-schedule-race.json.gz).
 
 The [deterministic generator](../tests/parallel_generated.py) executed 56 distinct source programs in 5 native modes (direct O3, serial graph, requested-four-worker O0/O3 and both scalar passes). The exact typed-graph legality marker matched the independent expectation: 20 outlined kernels and 36 rejected kernels. All full output bytes, including negative zero, matched the independently constructed arithmetic oracle. The 6 trapping cases also matched exact source location, diagnostic and exit code for every mode. The programs cover multiple outputs, repeated stores, nonmultiple lengths, heap-sized arrays, repeated and forwarded aliases, shifted access, dynamic bounds and ordered reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr digests. Repeated modes do not count as distinct programs; these are not timed cases or additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).
+
+The [complete explicit composition](../tests/parallel_generated_composed.py) checks the same 56 programs in 224 installed native observations, including the separately installed direct O3 reference, with 20 observed dispatch shapes. All 24 trapping observations matched the exact prior stdout, source coordinate, diagnostic and exit status. Alias, dependent, dynamic, ordered-reduction and trapping kernels remain serial. These are additional mode observations, not additional source identities or timing measurements. [Raw output and IR](verification/parallel-generated-composed.json.gz) · [Installed provenance](verification/ubuntu-20261230-generated-composed-provenance.json).
+
+The [generated race and fallback verifier](../scripts/verify_parallel_generated_race.py) instruments all 20 eligible generated callbacks, with 40 normal and second-create-failure native TSan observations. The separate direct O3 references and both instrumented runs matched exact output; each normal team created and joined 31 threads, while injected partial setup created and joined one before synchronous fallback. No TSan diagnostic appeared. These observations do not establish general race freedom, active utilization or speedup. [Raw instrumented IR and outputs](verification/parallel-generated-race.json.gz).
 
 ## Matched repeated SAXPY boundary workloads
 

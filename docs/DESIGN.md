@@ -571,3 +571,27 @@ value numbering, sacrificing opportunities to establish exact legality
 without an expensive memory model. [Proof](../src/ir/array_rse.cpp),
 [unit tests](../tests/unit/array_rse.cpp) and
 [native counterexamples](../tests/ir_array_rse.py).
+
+
+### Complete pass composition and generated legality
+
+Test the full explicit scalar/scheduling pipeline against both independently
+constructed exact answers and a separate installed direct compiler. A test
+that only compares the two compiled paths can miss a shared bug. Checking
+the actual dispatch call as well as the callback definition distinguishes an
+eligible outline from code that never calls it. Aliased, dependent, dynamic,
+ordered reduction and trapping cases stay serial. Preserve the existing
+generated inputs and fingerprints; mode observations are aliases, not new
+test identities. The test does not establish that every requested worker
+executes a partition, nor does it measure performance. The runtime remains
+explicitly enabled only for experimental parallel installation.
+
+
+The generated all-pass race verification uses the existing test-only
+second-create failure wrapper rather than guessing from elapsed time or
+emitted dispatch calls. The verifier checks actual instrumentation inside
+the outlined callback and the full independent direct/native answer for
+normal and fallback paths, including shorter-than-team and large-tail
+shapes. Thread lifecycle counts cannot establish active worker occupancy.
+Keep this proof separate from the uninstrumented timing and legality
+archive; neither can establish general race freedom.

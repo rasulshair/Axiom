@@ -904,6 +904,109 @@ the source and independent expected outputs/diagnostics and rejects
 missing or changed observations. Repeated modes are not counted as
 new generated programs, timed benchmark cases or fuzz executions.
 
+### Complete explicit pass composition on generated cases
+
+The current-compiler regression checks the independent numerical oracle,
+exact checked exit status and source-located diagnostic, and callback
+presence/refusal under all four explicit pass flags at O3. Run it after a
+test-enabled build:
+
+```sh
+ctest --test-dir build/release -R '^parallel_generated_composed$' --output-on-failure
+python3 tests/parallel_generated_composed.py build/release/axc
+```
+
+For archive reproduction use separate test-disabled installations: a
+minimal direct reference and an explicit runtime-enabled candidate. Use
+unused paths and actual verified full Git revisions. For the recorded
+December 30 pair, extract `844a548d75e3293954b8c7928db23f676654dd58` as the
+reference source and `4933d3099e1cd3fe9eda30bbd0ed0045c35d7710` as the
+candidate source. Both trees are identical; independent installation
+exercises different runtime availability, not different compiler logic.
+Configure with `-DBUILD_TESTING=OFF` and `-DAX_PARALLEL_RUNTIME=OFF` or
+`ON`, respectively. Build and install each tree; in the parent directory of
+`dec30-reference-install` and `dec30-parallel-install`, save the actual
+install commands, output and SHA-256 lines for both `bin/axc`, both
+`bin/libaxiom_rt.a` and the candidate `bin/libaxiom_parallel_rt.a`.
+For example, in a disposable Git checkout with both pinned commits
+available, use the following commands (Bash, LLVM 18 and the documented
+Clang toolchain).
+The disposable copy keeps existing historical records untouched.
+
+```sh
+set -euo pipefail
+scratch=$(mktemp -d)
+reference=844a548d75e3293954b8c7928db23f676654dd58
+candidate=4933d3099e1cd3fe9eda30bbd0ed0045c35d7710
+mkdir "$scratch/dec30-reference-source" "$scratch/dec30-parallel-source"
+git archive "$reference" | tar -xf - -C "$scratch/dec30-reference-source"
+git archive "$candidate" | tar -xf - -C "$scratch/dec30-parallel-source"
+export CC=clang-18 CXX=clang++-18
+export LLVM_DIR="${LLVM_DIR:-/usr/lib/llvm-18/lib/cmake/llvm}"
+export PATH="/usr/lib/llvm-18/bin:$PATH"
+(
+  cd "$scratch"
+  for role in reference parallel; do
+    runtime=OFF
+    if [ "$role" = parallel ]; then runtime=ON; fi
+    set -x
+    cmake -S "dec30-$role-source" -B "dec30-$role-build" -G Ninja \
+      -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DAX_PARALLEL_RUNTIME="$runtime"
+    cmake --build "dec30-$role-build" --target axc
+    cmake --install "dec30-$role-build" --prefix "$scratch/dec30-$role-install"
+    set +x
+  done
+  sha256sum dec30-reference-install/bin/{axc,libaxiom_rt.a} \
+    dec30-parallel-install/bin/{axc,libaxiom_rt.a,libaxiom_parallel_rt.a}
+) > "$scratch/install.log" 2>&1
+# Only in the disposable checkout: move prior records away before recording.
+evidence=metrics/verification
+for item in ubuntu-20261230-generated-composed-install.log \
+  ubuntu-20261230-generated-composed-provenance.json parallel-generated-composed.json.gz \
+  parallel-generated-race.json.gz; do
+  if [ -f "$evidence/$item" ]; then mv "$evidence/$item" "$scratch/prior-$item"; fi
+done
+cp "$scratch/install.log" "$evidence/ubuntu-20261230-generated-composed-install.log"
+python3 scripts/record_composed_install.py "$scratch" \
+  "$evidence/ubuntu-20261230-generated-composed-install.log" \
+  "$evidence/ubuntu-20261230-generated-composed-provenance.json" \
+  --compiler-revision "$candidate" --reference-revision "$reference" --prefix dec30
+python3 tests/parallel_generated_composed.py "$scratch/dec30-parallel-install/bin/axc" \
+  --reference "$scratch/dec30-reference-install/bin/axc" \
+  --record "$evidence/parallel-generated-composed.json.gz" \
+  --compiler-revision "$candidate" --reference-revision "$reference"
+python3 tests/parallel_generated_composed_checks.py
+```
+
+The recorder checks the pinned provenance, current generator, complete
+observations, outputs and actual emitted LLVM before writing an unused
+result path. Compiler and executable digests can differ across builds;
+the independent numerical and legality expectations do not. It reports
+no new distinct identities or benchmark/fuzz executions.
+
+The same independently installed pair can verify the actual eligible map
+and overwrite callbacks with Clang ThreadSanitizer. Instrument the emitted
+LLVM definitions and link the same runtime and test-only lifecycle
+wrapper that the binary64 race check uses. Each shape runs normally and
+with a real injected second-create failure. The separately installed
+direct O3 reference and both instrumented runs must match the independent
+full-output oracle; the recorded stderr must contain only the expected
+creation/join marker, never a sanitizer warning. Use an unused path in
+the disposable checkout:
+
+```sh
+python3 scripts/verify_parallel_generated_race.py \
+  "$scratch/dec30-parallel-install/bin/axc" "$scratch/dec30-reference-install/bin/axc" \
+  "$evidence/parallel-generated-race.json.gz" \
+  --compiler-revision "$candidate" --reference-revision "$reference"
+python3 tests/parallel_generated_race_checks.py
+```
+
+Thread creation and joining do not imply all threads processed elements;
+the runtime limits active partitions to the actual element count. These
+checks cover the tested normal and injected paths, not all possible
+scheduling interleavings. Preserve the historical raw archives.
+
 ### Precision-sensitive stencil comparison
 
 Run the native step-wise differential check against the selected build
