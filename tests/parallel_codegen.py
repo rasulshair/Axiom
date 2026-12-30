@@ -66,7 +66,29 @@ def main(axc, linker, sanitized):
         invalid=run([str(launcher),'run',str(source),'--parallel-workers=4'],env=env)
         assert invalid.returncode==2 and 'requires --via-ir' in invalid.stderr
         flags=['--via-ir','--parallel-workers','4','-O0']
-        ir=run([axc,str(source),*flags,'--emit-llvm'],check=True).stdout
+        # Direct axc accepts the same equals spelling documented by the
+        # launcher. Both spellings retain the exact opt-in route and result.
+        equal_flags=['--via-ir','--parallel-workers=4','-O0']
+        spaced_ir=run([axc,str(source),*flags,'--emit-llvm'],check=True).stdout
+        equal_ir=run([axc,str(source),*equal_flags,'--emit-llvm'],check=True).stdout
+        assert equal_ir==spaced_ir
+        assert compile_run(axc,source,output,equal_flags)=='20\n204\n'
+        for worker in (1,32):
+            spaced=['--via-ir','--parallel-workers',str(worker),'-O3']
+            equal=['--via-ir',f'--parallel-workers={worker}','-O3']
+            assert run([axc,str(source),*spaced,'--emit-llvm'],check=True).stdout==run([axc,str(source),*equal,'--emit-llvm'],check=True).stdout
+            assert compile_run(axc,source,output,equal)=='20\n204\n'
+        for bad_count in ('','0','33','-1','4x','+4',' 4'):
+            bad=run([axc,str(source),'--via-ir',f'--parallel-workers={bad_count}'])
+            assert bad.returncode==1 and 'expected worker count from 1 through 32' in bad.stderr and not bad.stdout
+        for duplicate in (['--parallel-workers=4','--parallel-workers','2'],
+                          ['--parallel-workers','4','--parallel-workers=2'],
+                          ['--parallel-workers=4','--parallel-workers=2']):
+            bad=run([axc,str(source),'--via-ir',*duplicate])
+            assert bad.returncode==1 and 'expected one worker count from 1 through 32' in bad.stderr and not bad.stdout
+        bad=run([axc,str(source),'--parallel-workers=4'])
+        assert bad.returncode==1 and 'requires native compilation with --via-ir' in bad.stderr and not bad.stdout
+        ir=spaced_ir
         assert ir.count('call zeroext i1 @ax_team_create')==1
         assert ir.count('call zeroext i1 @ax_team_run')==2
         assert ir.count('call void @ax_team_destroy')==1

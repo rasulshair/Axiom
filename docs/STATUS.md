@@ -3033,3 +3033,62 @@ the launcher's documented equals spelling while preserving the spaced form,
 explicit opt-in restrictions, and historical measurement evidence. The
 installed serial/parallel example was tested locally, not independently
 adopted; no external usage feedback is available.
+
+## December 30 — Consistent installed worker-count spelling
+
+The observed-team cohort was published at
+[48b19e2](https://github.com/rasulshair/Axiom/commit/48b19e23105ad3b31cc9264bafbb9ce3507c8e5a)
+with its verified tree, and [PR #27](https://github.com/rasulshair/Axiom/pull/27)
+tracks both dependent-dispatch and timing changes. The previous exact PR
+checks passed; the separate push checks had not finished, so the older
+head was not merged. The new exact [push](https://github.com/rasulshair/Axiom/actions/runs/52740695919)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/52740703123)
+checks were started; merge readiness is evaluated only for the current head.
+
+An installed-compiler workflow exposed a small consistency problem:
+`axc ... --parallel-workers=4` returned usage status 1, while the launcher
+accepted that spelling and the direct spaced form worked. The [actual probe](../metrics/verification/ubuntu-20261230-worker-option-forms.log)
+and [failing regression](../metrics/verification/ubuntu-20261230-worker-flags-red.log)
+record the previous behavior. The direct parser now accepts both spellings
+through the same integer parser and preserves duplicate, range and native
+opt-in validation. No new language rule or automatic scheduling.
+
+The [parallel codegen regression](../tests/parallel_codegen.py) checks
+identical LLVM output and exact native results with one, four and 32
+workers, malformed counts, duplicate mixed spellings and missing graph
+route. The [relocated installation check](../tests/install.py) checks both
+four-worker spellings and original/edited expected answers. A clean Ubuntu
+24.04 test-disabled default quickstart, edited examples, native/IR/assembly
+inspection, relocated package and real local viewer passed. A separate
+opt-in package passed the original `20`, `204` and edited `22`, `238`
+examples using both spellings. [Raw clean workflow](../metrics/verification/ubuntu-20261230-worker-flags-clean-workflow.log.gz) ·
+[new clean source record](../metrics/verification/playground-slp-clean-20261230-worker-flags.json).
+See the [runnable installation command](DEVELOPMENT.md#opt-in-compiled-parallel-verification).
+This is a tested workflow, not feedback or evidence of independent adoption.
+Old clean records and the observed-team benchmark remain historical and
+were not rewritten; use the pinned recorder checkout for reproducing the
+historical timing protocol.
+
+The dependent-dispatch and timing head 48b19e2 passed all four exact push
+and all four PR jobs. [PR #27](https://github.com/rasulshair/Axiom/pull/27)
+was squash-merged at
+[dd96093](https://github.com/rasulshair/Axiom/commit/dd96093d0e4b782859ce0363602e77102bf3ae53),
+with the merged tree read back and matched to development. The new exact
+[main CI](https://github.com/rasulshair/Axiom/actions/runs/52742831944)
+was pending at this update. All five local matrix modes and the coverage
+build for the worker spelling fix passed 159/159 groups per mode. Fatal
+ASan/UBSan passed (local LeakSanitizer disabled). Formatting/static
+analysis passed, zero actionable diagnostics over 15 translation units.
+The source line coverage was 96.14% (3,515/3,656) and branch coverage
+91.47% (2,713/2,966). All 411 release-evidence checks passed. The current
+report retains 475 selected distinct identities, 4,095 compiler source
+lines, 22,272,264 documented fuzz executions and 54 comparable benchmark
+workloads. No new workload or fuzz execution is counted from this syntax
+improvement.
+
+Next: integrate the explicit **serial** array-store proof composition
+with constant propagation, liveness DSE, LLVM SLP and late unroll. Check
+all existing proof/counterexamples against the accepted v1.0 compiler
+and exact numerical/trap oracle; preserve index checks and keep the
+existing array-RSE/parallel incompatibility. Do not claim new test
+identities from repeated routes.

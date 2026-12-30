@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/work/evidence/worker-flag-worktree/tests/parallel_codegen.py", line 177, in <module>
+    main(args.axc,args.linker,args.sanitized)
+  File "/work/evidence/worker-flag-worktree/tests/parallel_codegen.py", line 73, in main
+    equal_ir=run([axc,str(source),*equal_flags,'--emit-llvm'],check=True).stdout
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/evidence/worker-flag-worktree/tests/parallel_codegen.py", line 11, in run
+    return subprocess.run(args, capture_output=True,text=True,timeout=60,**kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/work/evidence/dec30-multi-parallel-install/bin/axc', '/tmp/parallel native 2bb9y0_o/kernel with spaces.ax', '--via-ir', '--parallel-workers=4', '-O0', '--emit-llvm']' returned non-zero exit status 1.

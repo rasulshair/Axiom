@@ -8,21 +8,21 @@
     "src/ast": 36,
     "src/backend": 363,
     "src/diag": 21,
-    "src/driver": 281,
+    "src/driver": 285,
     "src/ir": 1531,
     "src/irgen": 819,
     "src/lexer": 86,
     "src/opt": 153,
     "src/parser": 271,
     "src/sema": 289,
-    "tests": 11904
+    "tests": 11925
   },
   "axiom_lines": {
     "tests": 738,
     "bench": 120,
     "examples": 165
   },
-  "source": 4091,
+  "source": 4095,
   "ast": [
     "Block",
     "Let",

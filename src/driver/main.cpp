@@ -70,10 +70,13 @@ struct Driver {
         if (i + 1 == argc || argv[i + 1][0] == '\0')
           throw std::invalid_argument("expected a nonempty path after -o");
         opts.output = argv[++i];
-      } else if (a == "--parallel-workers") {
-        if (opts.parallelWorkers || i + 1 == argc)
+      } else if (a == "--parallel-workers" || a.starts_with("--parallel-workers=")) {
+        const bool separate = a == "--parallel-workers";
+        if (opts.parallelWorkers || (separate && i + 1 == argc))
           throw std::invalid_argument("expected one worker count from 1 through 32");
-        std::string_view count = argv[++i];
+        std::string_view count =
+            separate ? std::string_view(argv[++i])
+                     : a.substr(std::string_view("--parallel-workers=").size());
         auto [end, error] = std::from_chars(count.data(), count.data() + count.size(),
                                             opts.parallelWorkers);
         if (error != std::errc{} || end != count.data() + count.size() ||
@@ -273,7 +276,8 @@ int main(int argc, char **argv) {
                    "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
                    "  --dump-ir | --dump-liveness | --dump-parallel | --via-ir "
                    "(experimental IR)\n  "
-                   "--parallel-workers N with --via-ir (experimental, 1..32)\n  "
+                   "--parallel-workers N or --parallel-workers=N with --via-ir "
+                   "(experimental, 1..32)\n  "
                    "--ir-unroll=none|late with --via-ir and -O1..3 (experimental)\n  "
                    "--ir-slp with --via-ir and -O2..3 (experimental)\n  "
                    "--ir-dse | --ir-cprop | --ir-array-rse with --via-ir or --dump-ir\n  "

@@ -1,0 +1,8 @@
+raw equals exit=1
+Usage: axc file.ax [-o path] [-O0|-O1|-O2|-O3] [-march=native|-mavx2] [--remarks] [--no-inline]
+  --dump-tokens | --dump-ast | --dump-typed | --check
+20
+204
+20
+204
+PASS
