@@ -595,3 +595,20 @@ normal and fallback paths, including shorter-than-team and large-tail
 shapes. Thread lifecycle counts cannot establish active worker occupancy.
 Keep this proof separate from the uninstrumented timing and legality
 archive; neither can establish general race freedom.
+
+### Dependent dispatch and observed team reuse
+
+Successive eligible kernels can read the output of an earlier dispatch.
+The runtime contract is synchronous and caller-exclusive, so the next
+kernel must not start until the preceding one has returned. The generated
+chain cases check first/second/first calls with independent arrays, plus
+a serial in-place shifted alias between the second and third calls. A
+post-dispatch checked trap must retain prior output and the exact source
+diagnostic. LLVM basic-block layout is not an execution trace: count the
+static dispatch targets, but verify actual callback order and team reuse
+with a test-only linker wrapper around the real dispatcher. The wrapper
+observes the caller thread only, forwards each actual dispatch, and
+combines these observations with the existing injected partial-creation
+failure wrapper. No runtime ABI or language semantics change.
+[Native test](../tests/parallel_multi_dispatch.py) ·
+[TSan verifier](../scripts/verify_parallel_multi_dispatch_race.py).

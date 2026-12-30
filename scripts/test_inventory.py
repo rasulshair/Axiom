@@ -170,6 +170,15 @@ def _inventory(root):
         src,output,_,trap=case(kind,n,i)
         inv.axiom('parallel-generated',src,f'metrics/verification/parallel-generated-composed.json.gz#{kind}-{n}',
                   json.dumps([2 if trap else 0,output,oracle_error(src,n,trap)],separators=(',',':')))
+    from parallel_multi_dispatch_evidence import validate as validate_multi_dispatch
+    from parallel_multi_dispatch import CASES as MULTI_CASES, program as multi_program
+    multi=json.loads(gzip.decompress((verification/'parallel-multi-dispatch.json.gz').read_bytes()))
+    count,_,_,_=validate_multi_dispatch(multi,detail,root)
+    need(count==len(MULTI_CASES) and 'parallel_multi_dispatch' in groups,'multi-dispatch identity inventory')
+    for kind,n in MULTI_CASES:
+        src,output,diagnostic=multi_program(kind,n)
+        inv.axiom('parallel-multi-dispatch',src,f'metrics/verification/parallel-multi-dispatch.json.gz#{kind}-{n}',
+                  json.dumps([2 if diagnostic else 0,output,diagnostic],separators=(',',':')))
     # Count actual independently checked test source variants, not benchmark
     # timings or alternative compiler modes. The archived validators prove
     # the observations match the current generators and expected values.

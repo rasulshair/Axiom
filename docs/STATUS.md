@@ -2915,3 +2915,64 @@ callbacks sharing one process-owned team, with dependent successive
 dispatches, a serial-refusal control and checked cleanup on partial
 setup failure, against the separate direct reference and independent
 oracle.
+
+## December 30 dependent multi-dispatch verification
+
+The generated all-pass composition landed in
+[PR #26](https://github.com/rasulshair/Axiom/pull/26) at
+[da31d89](https://github.com/rasulshair/Axiom/commit/da31d8961a6c3ae587dafa87afe4c9c9061e9714).
+All four exact [push](https://github.com/rasulshair/Axiom/actions/runs/52732824363)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/52732841632)
+jobs passed. The merged tree was verified identical to development
+at [d2b6998](https://github.com/rasulshair/Axiom/commit/d2b69986d49caf87898aa39b1af084d19eb25759).
+
+The [new test](../tests/parallel_multi_dispatch.py) checks nine distinct
+dependent multi-dispatch source inputs, including same-array shifted
+serial refusal and exact post-dispatch checked traps. The independently
+installed direct and opt-in candidates produced 36 matching native
+observations, 27 static dispatch sites in the parallel observations, and
+eight precise trapping observations. LLVM block order is not a dynamic
+trace; static target multiplicity is distinct from actual execution order.
+[Raw outputs and IR](../metrics/verification/parallel-multi-dispatch.json.gz) ·
+[Install log](../metrics/verification/ubuntu-20261230-multi-dispatch-install.log) ·
+[Provenance](../metrics/verification/ubuntu-20261230-multi-dispatch-provenance.json).
+
+Seven nontrapping inputs also passed 14 actual TSan normal and injected
+partial-creation-failure runs. The [test-only wrapper](../tests/parallel_multi_dispatch_wrapper.c)
+observed three successful calls in first/second/first callback order,
+the same team pointer, extent and size for each call, and three null-team
+dispatches on the fallback route. Normal teams created and joined 31
+threads; injected failure created and joined one thread. Each distinct
+callback body was read/write instrumented, the independent exact outputs
+matched, and no TSan warning appeared. The 11 native and 16 race archive
+checks reject incorrect proof and lifecycle claims.
+[Raw instrumented evidence](../metrics/verification/parallel-multi-dispatch-race.json.gz).
+These observations cover these inputs, not general race freedom, active
+worker occupancy, or execution speed. No production code or language
+contract changed; all experimental options remain opt-in.
+
+The [clean test-disabled workflow](../metrics/verification/ubuntu-20261230-multi-dispatch-clean-workflow.log)
+passed editable first-run/relocation examples and the real loopback viewer.
+[Viewer record](../metrics/verification/playground-slp-clean-20261230-multi.json).
+No independent usage feedback was available.
+
+All five [local matrix modes](../metrics/verification/matrix.json)
+and the [coverage build](../metrics/coverage-tests.log) passed
+159/159 CTest groups each, no failures or skips. Local fatal ASan/UBSan
+passed with LeakSanitizer disabled; source line coverage is 96.14%
+(3,511/3,652) and branch coverage 91.39% (2,705/2,960).
+Formatting and static analysis passed with no actionable diagnostics
+across 15 translation units; the test-only C wrapper passed Clang
+strict warnings. All 394 release-evidence checks passed.
+[Results](../metrics/RESULTS.md) count 475 distinct selected identities
+(+9), 406 recorded release subchecks with repeated modes, 22,272,264
+historical fuzz executions and 54 comparable benchmark workloads.
+No new timing or fuzz campaign is counted for this test-only change.
+The distinct-test and cumulative-fuzz goals remain unmet. The v1.0
+accepted source revision and ordinary compiler path are unchanged.
+
+Next: confirm exact development CI before merging. Address the existing
+compiled parallel benchmark limitation by measuring matched explicit-pass
+kernels with observed successful team setup and teardown, rejecting
+unexpected serial fallback. Keep startup, first dispatch, reused
+dispatches and teardown separate; no automatic worker selection.

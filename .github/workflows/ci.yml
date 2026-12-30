@@ -37,6 +37,8 @@ jobs:
           python3 tests/parallel_composed_race_checks.py
           python3 tests/parallel_generated_composed_checks.py
           python3 tests/parallel_generated_race_checks.py
+          python3 tests/parallel_multi_dispatch_checks.py
+          python3 tests/parallel_multi_dispatch_race_checks.py
       - name: Check formatting and static analysis
         if: matrix.tool == 'clang' && matrix.mode == 'release'
         run: scripts/quality.sh
