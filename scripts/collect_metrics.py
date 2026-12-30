@@ -59,6 +59,8 @@ from parallel_float_evidence import validate as validate_parallel_float
 from parallel_schedule_evidence import validate as validate_parallel_schedule
 from parallel_composed_evidence import validate as validate_parallel_composed
 from parallel_composed_race_evidence import validate as validate_parallel_composed_race
+from parallel_generated_composed_evidence import validate as validate_generated_composed
+from parallel_generated_race_evidence import validate as validate_generated_race
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
 from unroll_evidence import validate as validate_unroll
@@ -305,7 +307,7 @@ def report():
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
-    validate_clean_playground(read('verification/playground-slp-clean-20261229.json'), ROOT)
+    validate_clean_playground(read('verification/playground-slp-clean-20261230.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
     coordinates = validate_coordinate_browser(
@@ -400,6 +402,11 @@ def report():
         (METRICS/'verification/release-detail.log').read_text(), ROOT)
     parallel_composed_race = validate_parallel_composed_race(
         json.loads(gzip.decompress((METRICS/'verification/parallel-composed-race.json.gz').read_bytes())), ROOT)
+    generated_composed = validate_generated_composed(
+        json.loads(gzip.decompress((METRICS/'verification/parallel-generated-composed.json.gz').read_bytes())),
+        (METRICS/'verification/release-detail.log').read_text(), ROOT)
+    generated_race = validate_generated_race(
+        json.loads(gzip.decompress((METRICS/'verification/parallel-generated-race.json.gz').read_bytes())), ROOT)
     boundary = validate_boundary(read('verification/boundary-bench.json'), ROOT)
     boundary_ratios = [r['times']['direct-unchecked']['median']/r['times']['cpp']['median'] for r in boundary]
     full_boundary_record=read('verification/boundary-hyperfine.json')
@@ -917,7 +924,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261229.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261230.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -1006,7 +1013,21 @@ def report():
               'reductions. The [raw records](verification/parallel-generated.jsonl) pin source and compiler '
               'hashes, graph outline observations, mode outcomes and independently replayed stdout/stderr '
               'digests. Repeated modes do not count as distinct programs; these are not timed cases or '
-              'additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).']
+              'additional libFuzzer executions. [Reproduce](../docs/DEVELOPMENT.md#generated-native-parallel-differential).', '',
+              f'The [complete explicit composition](../tests/parallel_generated_composed.py) checks the same '
+              f'{generated_composed[0]} programs in {generated_composed[1]} installed native observations, including the separately '
+              f'installed direct O3 reference, with {generated_composed[2]} observed dispatch shapes. '
+              f'All {generated_composed[3]} trapping observations matched the exact prior stdout, source coordinate, '
+              'diagnostic and exit status. Alias, dependent, dynamic, ordered-reduction and trapping kernels remain serial. '
+              'These are additional mode observations, not additional source identities or timing measurements. '
+              '[Raw output and IR](verification/parallel-generated-composed.json.gz) · '
+              '[Installed provenance](verification/ubuntu-20261230-generated-composed-provenance.json).', '',
+              f'The [generated race and fallback verifier](../scripts/verify_parallel_generated_race.py) instruments all '
+              f'{generated_race[0]} eligible generated callbacks, with {generated_race[1]} normal and second-create-failure native TSan observations. '
+              'The separate direct O3 references and both instrumented runs matched exact output; each normal team created and joined 31 '
+              'threads, while injected partial setup created and joined one before synchronous fallback. No TSan diagnostic appeared. '
+              'These observations do not establish general race freedom, active utilization or speedup. '
+              '[Raw instrumented IR and outputs](verification/parallel-generated-race.json.gz).']
     lines += ['', '## Matched repeated SAXPY boundary workloads', '',
               f'The [original December 19 exploratory cohort](verification/boundary-bench.json) adds {len(boundary)} distinct '
               f'repeated f64 SAXPY workloads to the {len(rows)} historical cases. These are separate from '

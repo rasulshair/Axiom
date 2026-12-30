@@ -1,0 +1,5 @@
+parallel.ax: direct/serial/4-worker output ['20', '204']
+edited parallel.ax: direct/serial/4-worker output ['22', '238']
+Relocated opt-in parallel example and edited inputs PASS
+Relocated compiler, runtime, fit, rectangular matvec and edited variance examples PASS
+Bare relative AXIOM_AXC uses relocated installed compiler PASS

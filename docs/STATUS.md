@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 28, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 30, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -2834,3 +2834,84 @@ Next: verify hosted checks for the combined-pass regression, then
 extend the generated numerical and precise checked-trap regression
 to the complete explicit composition, preserving alias proof refusal,
 separately installed direct O3 baseline and default semantics.
+
+## December 30 — Generated complete-pass legality and checked traps
+
+[PR #25](https://github.com/rasulshair/Axiom/pull/25) was squash-merged
+as [844a548](https://github.com/rasulshair/Axiom/commit/844a548d75e3293954b8c7928db23f676654dd58).
+Both the exact development push and PR checks passed, and all four
+[merged-main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/52728162411)
+passed. The main tree matched development at `4933d30`. The accepted v1.0
+baseline remains unchanged; no release artifact or tag was published.
+
+Retain the typed graph and its experimental optimizations behind explicit options.
+The [generated-composition verifier](../tests/parallel_generated_composed.py)
+runs the existing 56 independently predicted source cases through direct O3,
+serial graph and parallel graph, with the complete explicit four-pass
+composition (constant propagation, dead-store elimination, LLVM SLP and
+late unroll) on the graph routes. A separately installed minimal main
+direct reference adds a fourth route; its compiler and serial runtime
+bytes matched the separately installed opt-in runtime candidate (identical
+compiler source trees). All 224 installed observations matched exact
+stdout, stderr, exit status and emitted-IR callback legality. Twenty
+eligible parallel observations contained an outline and dispatch in emitted LLVM; 24 trapping
+observations retained the prior stdout prefix, source coordinate and exact
+checked exit status. Equal/forwarded aliases, shifted dependencies,
+dynamic bounds, reductions and checked traps stayed serial.
+[Raw native output and IR](../metrics/verification/parallel-generated-composed.json.gz) ·
+[Install provenance](../metrics/verification/ubuntu-20261230-generated-composed-provenance.json) ·
+[Install log](../metrics/verification/ubuntu-20261230-generated-composed-install.log).
+Fifteen archive checks reject incomplete/mislabeled observations, stale
+provenance and altered numerical/legality evidence. The existing 56
+identities are reused, not counted again.
+
+A fresh test-disabled Ubuntu 24.04.5 checkout ran the editable quickstart,
+relocated install and the real loopback viewer with five examples, editing
+matrix-vector and variance sources and inspecting LLVM and source-located
+remarks. [Current viewer record](../metrics/verification/playground-slp-clean-20261230.json) ·
+[Quickstart and viewer log](../metrics/verification/ubuntu-20261230-generated-composed-clean-workflow.log).
+No user-facing or production compiler/runtime behavior was changed. No
+independent usage feedback was observed. The test-disabled direct install
+still omits the opt-in parallel library.
+
+The [generated native TSan verifier](../scripts/verify_parallel_generated_race.py)
+also instrumented all 20 eligible map and overwrite shapes. All 40
+instrumented normal and injected-second-create-failure observations
+matched the independent oracle, as did the separate direct O3 reference
+runs. Every normal run observed 31 successful thread creations and joins;
+each failure run observed two attempts, one creation and one join before
+synchronous fallback. No TSan diagnostic appeared. Eleven additional
+[archive checks](../tests/parallel_generated_race_checks.py) passed.
+[Raw instrumented IR, output and lifecycle markers](../metrics/verification/parallel-generated-race.json.gz).
+This verifies the tested shapes and observed setup paths, not general
+race freedom, worker occupancy or any speedup.
+
+The [relocated optional-runtime install](../metrics/verification/ubuntu-20261230-opt-in-install.log)
+also passed direct, serial graph and four-worker output for the installed
+parallel example and its edited input, plus the standard installed example
+checks. The clean check was performed in an Ubuntu userspace on the shared
+Linux kernel; it is not an independent-machine or adoption claim.
+
+All five [local configurations](../metrics/verification/matrix.json) passed
+158/158 CTest entries with zero failures, skips or disabled tests; the
+separate [coverage run](../metrics/coverage-tests.log) also passed 158/158.
+Fatal ASan/UBSan passed (local LeakSanitizer disabled). The Clang and GCC
+toolchains were the Ubuntu 24.04 distributions (Clang/LLVM 18.1.3,
+GCC 13.3; distribution lit 18.1.3dev). Formatting and static analysis
+passed across 15 translation units without actionable project diagnostics.
+All 367 release-evidence checks passed after the complete matrix and
+refreshed identity inventory were available.
+[Coverage](../metrics/coverage.txt) remains 96.14% of source lines
+(3,511/3,652) and 91.39% of branches (2,705/2,960).
+[Results](../metrics/RESULTS.md) retain 466 distinct selected identities,
+22,272,264 historical fuzz executions and 54 comparable benchmark
+cases; no new performance measurements or fuzz campaigns were collected.
+The distinct-test and cumulative-fuzz goals remain unmet. Do not enable
+automatic experimental schedules or publish a release artifact on this evidence.
+
+Next: verify hosted CI for the exact new development head before merging.
+Extend the generated all-pass verification to multiple distinct compiled
+callbacks sharing one process-owned team, with dependent successive
+dispatches, a serial-refusal control and checked cleanup on partial
+setup failure, against the separate direct reference and independent
+oracle.

@@ -162,6 +162,14 @@ def _inventory(root):
         src,output,_,trap=case(kind,n,i)
         inv.axiom('parallel-generated',src,f'metrics/verification/parallel-generated.jsonl#{kind}-{n}',
                   json.dumps([2 if trap else 0,output,oracle_error(src,n,trap)],separators=(',',':')))
+    from parallel_generated_composed_evidence import validate as validate_generated_composed
+    composed_generated=json.loads(gzip.decompress((verification/'parallel-generated-composed.json.gz').read_bytes()))
+    count,_,_,_=validate_generated_composed(composed_generated,detail,root)
+    need(count==len(generated) and 'parallel_generated_composed' in groups,'generated composition identity inventory')
+    for i,(kind,n) in enumerate(generated):
+        src,output,_,trap=case(kind,n,i)
+        inv.axiom('parallel-generated',src,f'metrics/verification/parallel-generated-composed.json.gz#{kind}-{n}',
+                  json.dumps([2 if trap else 0,output,oracle_error(src,n,trap)],separators=(',',':')))
     # Count actual independently checked test source variants, not benchmark
     # timings or alternative compiler modes. The archived validators prove
     # the observations match the current generators and expected values.

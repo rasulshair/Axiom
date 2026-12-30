@@ -36,6 +36,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#dynamic-7",
+          "source_sha256": "82979f2409d093fb53c5dda4f4646db7822600e9b697f55d2b1f54591c4965c1",
+          "expected_sha256": "82bdac22432c2b311d87eac555760daf0ec407e05257cf9b5e9120163796286e",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#dynamic-7",
           "source_sha256": "82979f2409d093fb53c5dda4f4646db7822600e9b697f55d2b1f54591c4965c1",
           "expected_sha256": "82bdac22432c2b311d87eac555760daf0ec407e05257cf9b5e9120163796286e",
@@ -276,6 +283,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#forward-9",
+          "source_sha256": "e5eafc54d59db9e2793b2df655aae3aa272ed3e63b778f6ff0abb0f8f64a7091",
+          "expected_sha256": "a9d567baf4dbe8124f75717ad3c3ad642683eb8b1da8fea9d419ba0dade49a3b",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#forward-9",
           "source_sha256": "e5eafc54d59db9e2793b2df655aae3aa272ed3e63b778f6ff0abb0f8f64a7091",
           "expected_sha256": "a9d567baf4dbe8124f75717ad3c3ad642683eb8b1da8fea9d419ba0dade49a3b",
@@ -365,6 +379,13 @@
       "id": "axiom:10f67ef72ac88f84dac45d219a85267d55c072739be61784d2f8a7316fc87987",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#trap-7",
+          "source_sha256": "c232b153bfe78110e66afcd4564bb5ab8cfc8d3bf263b79d6eb50e91a89ae5d5",
+          "expected_sha256": "0c7de4d6730c58a62b0945c3b2b01a42ee5c83b456785c73490c205adc84aaf0",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#trap-7",
@@ -493,6 +514,13 @@
       "id": "axiom:15a584e23af0d86483cf24c291c71f2c91bd8fed58b2d3a4f4854b6e4397b549",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#reduction-8",
+          "source_sha256": "87a7ee9516dbb8c2c883cb5568c7f6c08ba422339a42047aef2e19524ba2fa68",
+          "expected_sha256": "f53592efa497001c5f6cd2961e6f9a8ab1b72afe730602bc5c7a1a7bfb90bf07",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#reduction-8",
@@ -765,6 +793,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-31",
+          "source_sha256": "1815a57422233b97845437cee75c8fefdfe782da9635f315ebd01e1e98cfe233",
+          "expected_sha256": "1c5d25c530fb97c25433000a4ff053f73e223e0fb08052012b060f1a45f7055f",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-31",
           "source_sha256": "1815a57422233b97845437cee75c8fefdfe782da9635f315ebd01e1e98cfe233",
           "expected_sha256": "1c5d25c530fb97c25433000a4ff053f73e223e0fb08052012b060f1a45f7055f",
@@ -789,6 +824,13 @@
       "id": "axiom:2800a30f52d87c28b6f3d16975de1b73456ef957307c29a8d8c4846573669c13",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#dynamic-17",
+          "source_sha256": "f416528fb7f63bedffd87b8348ec89f79e066d100f9dec5d59df95d0aa29d6e2",
+          "expected_sha256": "d5e982bb6df8babbe649a9d14e3cc85251ef0b7380479342a22435ee9b6e4d20",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#dynamic-17",
@@ -872,6 +914,13 @@
       "id": "axiom:2eba98b8a71d10e902e510ecae3426e31cf3412d75dc5fe4c08901023f82615a",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#forward-17",
+          "source_sha256": "57d3c0dfcc1d6ee1bd44e9c4e408fe3eaca4e4e67ac92ab20edabe75d46ae005",
+          "expected_sha256": "741e38b6e5c7d70b7113aa5b90165aa7ea2d34d98de8169acaa385563e1ecda8",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#forward-17",
@@ -965,6 +1014,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-257",
+          "source_sha256": "932024895027ac623e9c6caa47ae337dbf085db37ca20662e9c39e0660778433",
+          "expected_sha256": "3995793bcb573220247b7c367f744dfa466f3ca5e7fe3af44e8b2debe2c71b4e",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-257",
           "source_sha256": "932024895027ac623e9c6caa47ae337dbf085db37ca20662e9c39e0660778433",
           "expected_sha256": "3995793bcb573220247b7c367f744dfa466f3ca5e7fe3af44e8b2debe2c71b4e",
@@ -976,6 +1032,13 @@
       "id": "axiom:347f9f08b3e42763afee9cd2daceb4f58d277318c70a44e5525eeed6e6813ae6",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-8193",
+          "source_sha256": "6f6563de6ef8b904a9a8c8df83304332af9ffb00783dc3723280f281900f0471",
+          "expected_sha256": "3cbfb91e8f4e230700e7bddc67b555ca549fafb78e1eb80d5c40be1c42d90d52",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-8193",
@@ -1017,6 +1080,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#shift-8",
+          "source_sha256": "27dcd57625771b09f2b28fa9ea64757afa5775039181ee63a55b660c5297543d",
+          "expected_sha256": "2fc069a383eb5ae46c0d35f201052af168b20dc253e0a7df4dcf41bef0dd3ed2",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#shift-8",
           "source_sha256": "27dcd57625771b09f2b28fa9ea64757afa5775039181ee63a55b660c5297543d",
           "expected_sha256": "2fc069a383eb5ae46c0d35f201052af168b20dc253e0a7df4dcf41bef0dd3ed2",
@@ -1054,6 +1124,13 @@
       "id": "axiom:38ba39b752809ffcea826cc5b1b2f8b16cdd4e76793446290da3132a218e84cd",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#shift-7",
+          "source_sha256": "32385e41b26e242f52a6de0a0b8a2a21fb66b9fd1c0e1b4b42eecf23cb04c0d1",
+          "expected_sha256": "48641a17511dd50a1b5dbecfab2dc628c0ee85776c34d6db137d1b377cafe3a5",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#shift-7",
@@ -1363,6 +1440,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-7",
+          "source_sha256": "c59d37255778bdd056122b6c664ee65d26b5c414c32ba640d91ce37badbc5092",
+          "expected_sha256": "f0fdac6bff747e0596d4e44d810be31a92efa4f0e38d69429cdb04a564d18eff",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-7",
           "source_sha256": "c59d37255778bdd056122b6c664ee65d26b5c414c32ba640d91ce37badbc5092",
           "expected_sha256": "f0fdac6bff747e0596d4e44d810be31a92efa4f0e38d69429cdb04a564d18eff",
@@ -1387,6 +1471,13 @@
       "id": "axiom:46bdcf8b8cbc4d8aebf1cdb12b67063af3b9729767a2dde04119bbb57179142f",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#dynamic-9",
+          "source_sha256": "96d60073db323c183f4924d313b62114d82c2025bdea085838df2ce206e0cc04",
+          "expected_sha256": "5abea1d357f8996cb5c75a3c4ce450bce27107b27b607ae767417462b963a1ab",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#dynamic-9",
@@ -1493,6 +1584,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-17",
+          "source_sha256": "692e9b6c57a3bc0ad56f29e1bff07794cf65534cb6bad74d29a7eaaa272af761",
+          "expected_sha256": "bb9c80cd731227336730d5db1c00f41ed3447a67a7ad686f9b5606c75727d386",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-17",
           "source_sha256": "692e9b6c57a3bc0ad56f29e1bff07794cf65534cb6bad74d29a7eaaa272af761",
           "expected_sha256": "bb9c80cd731227336730d5db1c00f41ed3447a67a7ad686f9b5606c75727d386",
@@ -1587,6 +1685,13 @@
       "id": "axiom:504a330b384ffb2f5a394719c2ff64ffa6ecce489054fe1205254f9179afd511",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#dynamic-8",
+          "source_sha256": "9bd69c447ce6f0cb97c2745e2dab97b31a0035777e181c89c50d20bb9741fad6",
+          "expected_sha256": "f87cc8091224fa33d47c298058dac1c559ed1da9531464bd133e93518e7dd22e",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#dynamic-8",
@@ -1776,6 +1881,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#same-array-8",
+          "source_sha256": "0113a6b3db17f84d32ee2ea526ef8ad561bbb49f514629ff81a1c2ee5488bb07",
+          "expected_sha256": "e1dfa5da92f1ad6abf463f3d85e6c0009dda8c6abb7d5abbac1606c3f622d50c",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#same-array-8",
           "source_sha256": "0113a6b3db17f84d32ee2ea526ef8ad561bbb49f514629ff81a1c2ee5488bb07",
           "expected_sha256": "e1dfa5da92f1ad6abf463f3d85e6c0009dda8c6abb7d5abbac1606c3f622d50c",
@@ -1820,6 +1932,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-17",
+          "source_sha256": "9612ffb9e6719bdfaee5e700de88f8317e9101363a0693b880e7fa1f07791f0f",
+          "expected_sha256": "dde2640bf433b03f68522073214ffe6f1c156aced01edd6dfec961fbafc2033a",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-17",
           "source_sha256": "9612ffb9e6719bdfaee5e700de88f8317e9101363a0693b880e7fa1f07791f0f",
           "expected_sha256": "dde2640bf433b03f68522073214ffe6f1c156aced01edd6dfec961fbafc2033a",
@@ -1844,6 +1963,13 @@
       "id": "axiom:5dd4dace4ab477c523862ce85999e9f187a911b1d5b6f39a5cf14b7a84a7b572",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-257",
+          "source_sha256": "4be5689bf763a4441eb126e045adad9f7152ae20d105d081aa63fe2f2fad07e9",
+          "expected_sha256": "627b07a16bf5e1d0d9ad4e7ffccbd449f22f88086e1db6c73dc7f23e40a0c8cc",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-257",
@@ -2064,6 +2190,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#forward-7",
+          "source_sha256": "22ab2489e7736d94a43d27871c70448cad0ea1b5562da2052cfe46a0895ee897",
+          "expected_sha256": "74ead3f5c6a058b18b601219a91cfb309af9f1c3fdfe2fd0fc28aa9ea77d615d",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#forward-7",
           "source_sha256": "22ab2489e7736d94a43d27871c70448cad0ea1b5562da2052cfe46a0895ee897",
           "expected_sha256": "74ead3f5c6a058b18b601219a91cfb309af9f1c3fdfe2fd0fc28aa9ea77d615d",
@@ -2142,6 +2275,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#trap-1",
+          "source_sha256": "03542ea7a264909c86adb43596bf0e5dafc30b2200dea25e4a7e15c64173ee75",
+          "expected_sha256": "67c4e6f66f7761d0ae11ca6999590f9778b7235616c69787ddd4a8c3fd34ba98",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#trap-1",
           "source_sha256": "03542ea7a264909c86adb43596bf0e5dafc30b2200dea25e4a7e15c64173ee75",
           "expected_sha256": "67c4e6f66f7761d0ae11ca6999590f9778b7235616c69787ddd4a8c3fd34ba98",
@@ -2217,6 +2357,13 @@
       "id": "axiom:6ed0b387bbb750fc1d324a0399229cd34fa6663338bb1adbc42c7ba67d4899dd",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#reduction-17",
+          "source_sha256": "5d4208de0fdd617b555c585a4c61b98713dcfee1e9b0eccd9f3b7b788110c6ca",
+          "expected_sha256": "16b33d2ca5c6f8d0ebd94371dc39939c9ec8105a29a3cded1eb3efe76c1ec358",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#reduction-17",
@@ -2426,6 +2573,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-31",
+          "source_sha256": "823ba1439563ecf1805a16bb0450d0eb0fbd06318f41e47b08f35b1d874d0460",
+          "expected_sha256": "421e2326752a64970f59789134f990859907c2900f2e82013922373bd8c5ac83",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-31",
           "source_sha256": "823ba1439563ecf1805a16bb0450d0eb0fbd06318f41e47b08f35b1d874d0460",
           "expected_sha256": "421e2326752a64970f59789134f990859907c2900f2e82013922373bd8c5ac83",
@@ -2542,6 +2696,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#reduction-1",
+          "source_sha256": "50dabdb7580092f6d3caf6be44dfc2d5b40c6b2b7d958b938fd81a65f546c039",
+          "expected_sha256": "ea33d270246b4efa5b7904c79fee7f9d76ad6f86820ff0c13f7ecd3663a66c0f",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#reduction-1",
           "source_sha256": "50dabdb7580092f6d3caf6be44dfc2d5b40c6b2b7d958b938fd81a65f546c039",
           "expected_sha256": "ea33d270246b4efa5b7904c79fee7f9d76ad6f86820ff0c13f7ecd3663a66c0f",
@@ -2592,6 +2753,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-33",
+          "source_sha256": "daa03e80e33a369249214b3f4a1654e3b7361c26b94945ac723fc64c88e7a457",
+          "expected_sha256": "a6a9e5f2c9cd6d74441187f65f076ba2aaadab89e8f856ea41c024404a500d3a",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-33",
           "source_sha256": "daa03e80e33a369249214b3f4a1654e3b7361c26b94945ac723fc64c88e7a457",
           "expected_sha256": "a6a9e5f2c9cd6d74441187f65f076ba2aaadab89e8f856ea41c024404a500d3a",
@@ -2603,6 +2771,13 @@
       "id": "axiom:81218fa18c08fd78cb0f05f9606080db749329d3cc1971faf73060a09b5800ab",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#same-array-33",
+          "source_sha256": "f5212bafe7b9a1a7a52cc54ab01b8b5c2b99163d9a224d2f8abfaee63a1e7395",
+          "expected_sha256": "ea74d8fe44e616aa393bb2845fa53a9da3e488ad5179ea8e60de92cf3669fe8c",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#same-array-33",
@@ -2696,6 +2871,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#same-array-17",
+          "source_sha256": "855f00ce8b8a3974708cb195f31aef60751460fd38d277b0cb691f48187832f5",
+          "expected_sha256": "cfb628a24fd6e05abc94446ec8b8061b8907b821bc8eba994a121306d0a07ea5",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#same-array-17",
           "source_sha256": "855f00ce8b8a3974708cb195f31aef60751460fd38d277b0cb691f48187832f5",
           "expected_sha256": "cfb628a24fd6e05abc94446ec8b8061b8907b821bc8eba994a121306d0a07ea5",
@@ -2766,6 +2948,13 @@
       "id": "axiom:8c4a3d7fc0828dcc3160babebe5322ce0e05ad08d46a5ab5dd8985f963c97159",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-1",
+          "source_sha256": "6c60742aab332e0ff085c4e30df8a8a79755481f80aa676cd526664690c11d20",
+          "expected_sha256": "ea33d270246b4efa5b7904c79fee7f9d76ad6f86820ff0c13f7ecd3663a66c0f",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-1",
@@ -2921,6 +3110,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#trap-9",
+          "source_sha256": "d7b7c0be75cbcc37fd304d5fb4d2fe01eebc327c3e3289d7b75f6ffcdd84ae9e",
+          "expected_sha256": "5ef466867fa2cbf0aa724915c529a39e04127d69c2985c185b443dea8d4dfc0d",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#trap-9",
           "source_sha256": "d7b7c0be75cbcc37fd304d5fb4d2fe01eebc327c3e3289d7b75f6ffcdd84ae9e",
           "expected_sha256": "5ef466867fa2cbf0aa724915c529a39e04127d69c2985c185b443dea8d4dfc0d",
@@ -3009,6 +3205,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#shift-1",
+          "source_sha256": "d6628dec0627c30770df91746b25cad4cdfd68affbe4b7144581e195b6f14bb5",
+          "expected_sha256": "516bb37cd9df2112b12f4752c4790bb90632a09ac5e9dee02162701225d11fc5",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#shift-1",
           "source_sha256": "d6628dec0627c30770df91746b25cad4cdfd68affbe4b7144581e195b6f14bb5",
           "expected_sha256": "516bb37cd9df2112b12f4752c4790bb90632a09ac5e9dee02162701225d11fc5",
@@ -3022,6 +3225,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#dynamic-33",
+          "source_sha256": "a33cdaf32cd5e6a085d420184fd2e16a2073ac59c7fb8816ec825f1088b9379a",
+          "expected_sha256": "fc50d9b2be8ef0f2e69fb5341715c0c11bdce3ee6570483e543281c4560a89b9",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#dynamic-33",
           "source_sha256": "a33cdaf32cd5e6a085d420184fd2e16a2073ac59c7fb8816ec825f1088b9379a",
           "expected_sha256": "fc50d9b2be8ef0f2e69fb5341715c0c11bdce3ee6570483e543281c4560a89b9",
@@ -3033,6 +3243,13 @@
       "id": "axiom:978194c2b57e0bb41986dd7036609b1821e2e21c21ed25c58ad5537f16381e6e",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#trap-17",
+          "source_sha256": "a3ce8990c124a3b6e649d593e406fa16205a86f79aae89c72ad59cf0f6f2608b",
+          "expected_sha256": "2a3d737a26f59ce18e006e57bff2b61386dce4fdcbd10611252c0b1fa5d2b45d",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#trap-17",
@@ -3061,6 +3278,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#same-array-9",
+          "source_sha256": "83feb99d89b4a4e652fd4c8d2a3ea39803c7a470ff8abc5ddbd859ba3b3e3259",
+          "expected_sha256": "ecac05360f98f38ce740089bd305ff33f4008eba2e049c4075f020e147470386",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#same-array-9",
           "source_sha256": "83feb99d89b4a4e652fd4c8d2a3ea39803c7a470ff8abc5ddbd859ba3b3e3259",
           "expected_sha256": "ecac05360f98f38ce740089bd305ff33f4008eba2e049c4075f020e147470386",
@@ -3085,6 +3309,13 @@
       "id": "axiom:9a005b080092dea34b68c10d7ba50dac62a8811b57342a8c89e24ac5cb08874d",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#dynamic-1",
+          "source_sha256": "b170a6496676280e28c0c1c750cce0f48adbd8a7b530b7b0eaed2472c3507674",
+          "expected_sha256": "169de4de205b00675d1db649f4c8a49f7a79ba5818c94ad7f4d8001acc17e2ba",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#dynamic-1",
@@ -3152,6 +3383,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#reduction-7",
+          "source_sha256": "600ef5a0b55a6be43707a16fa34ae19d42df1cf98ecdfc8dafb4a81431adc3c9",
+          "expected_sha256": "a53f1c63e069c60298e1b7eae434d00ed5babe26826d11b6ab67ba19c355e44c",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#reduction-7",
           "source_sha256": "600ef5a0b55a6be43707a16fa34ae19d42df1cf98ecdfc8dafb4a81431adc3c9",
           "expected_sha256": "a53f1c63e069c60298e1b7eae434d00ed5babe26826d11b6ab67ba19c355e44c",
@@ -3183,6 +3421,13 @@
       "id": "axiom:9d551df5cea98f662fb1e1e64edafd01269d30c7c675bed436ab142a6b2882a2",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#forward-33",
+          "source_sha256": "6811eaba5ef50b4664b41a55d036f451273043cdae4c0e1680ce0ccafe112432",
+          "expected_sha256": "5172e0393e4061a47f544677ef3284374005fea337234dde79bdeae8be5d88fd",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#forward-33",
@@ -3270,6 +3515,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#same-array-7",
+          "source_sha256": "6e59a5c5e4ed7e7f6e07704aff00b3636b656c2bae7104eeaca2702d14e9f8fe",
+          "expected_sha256": "ce126c47dbcdc638c8b1cb140d498cad9c81aefe1c51b1586954b908861c9810",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#same-array-7",
           "source_sha256": "6e59a5c5e4ed7e7f6e07704aff00b3636b656c2bae7104eeaca2702d14e9f8fe",
           "expected_sha256": "ce126c47dbcdc638c8b1cb140d498cad9c81aefe1c51b1586954b908861c9810",
@@ -3353,6 +3605,13 @@
       "id": "axiom:a340eca656534faa9cc57730d1c0aeb719a4745c878967a47bd32ff25d16f933",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-7",
+          "source_sha256": "4a38821e59524896747c488604a0f43a37db7d537d3e529dc9f4bfac1cdf1cf0",
+          "expected_sha256": "b0ffa725b6e5aa92fcfce845d8fcba59db3daf1dfadf6ce4faa57dfe48e474bf",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-7",
@@ -3642,6 +3901,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#trap-8",
+          "source_sha256": "40456dd24871803cbae5e430b4c1cf1135c3bbe67baa927ed1a67da999e76979",
+          "expected_sha256": "7014bc1f855a011cfc2ed5cc57022b36b8f953a861369a7183a831d7f48c8128",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#trap-8",
           "source_sha256": "40456dd24871803cbae5e430b4c1cf1135c3bbe67baa927ed1a67da999e76979",
           "expected_sha256": "7014bc1f855a011cfc2ed5cc57022b36b8f953a861369a7183a831d7f48c8128",
@@ -3762,6 +4028,13 @@
       "id": "axiom:c0a888d0059530036f4e5026f9b63ded35ff7bf8aa6b154184656424d64118f3",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#reduction-33",
+          "source_sha256": "d709217dd6178c51116a9dfdd7b8dbebb18358a731f9c5e6dbcb1dd5319109c4",
+          "expected_sha256": "f26e542a06e4c9eeb19a34584b2f856f7e004d43e60edddef549ef26420f7c41",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#reduction-33",
@@ -4002,6 +4275,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-1",
+          "source_sha256": "98254086b71d4b123eb68b941ea599ab5b6d7a91455ae8ca4d77a38ea1020e40",
+          "expected_sha256": "fad6046a2f4898c53644af0b95f36de86e7a6bedf7ffc75e7f7a916bd15a952c",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-1",
           "source_sha256": "98254086b71d4b123eb68b941ea599ab5b6d7a91455ae8ca4d77a38ea1020e40",
           "expected_sha256": "fad6046a2f4898c53644af0b95f36de86e7a6bedf7ffc75e7f7a916bd15a952c",
@@ -4013,6 +4293,13 @@
       "id": "axiom:cdbf5e2e2369bf52d29f6abbcb499c8f73554ffea35eaa36f8b88bfec646f539",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-33",
+          "source_sha256": "b718ddedf17f7c0ef5cb5c21dc273795b1fa943949d01d567642ddda5036ff64",
+          "expected_sha256": "9122a52274532d0e688fc9b8a4cf22e49e16de1332635bb038b6f69f74c27910",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-33",
@@ -4039,6 +4326,13 @@
       "id": "axiom:d02cbf8ab5688e8f31476fd2b8680751b04780a2c5729e7f54c2e83898534509",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#reduction-9",
+          "source_sha256": "e1c4bafb519f8ec16fb3dbf7b815aa49a5468a1948441d1b57fbf9f375b5b13f",
+          "expected_sha256": "5f9024a70404dcadff98e53a91b6e75e98e58931e444771b3358334133e26aa8",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#reduction-9",
@@ -4161,6 +4455,13 @@
       "id": "axiom:d78f5535f08bcf63b95a733938b02a9065cf622a435fdc3f162bc831a6c66cc5",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-9",
+          "source_sha256": "7174d011f3659d97483a9084baa7ac5d45facae5406689277c4a21f28f742dc8",
+          "expected_sha256": "a124490161c557996c989773b234c16eb1b4e61988dce03195e38d24fffb60c8",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-9",
@@ -4341,6 +4642,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-8",
+          "source_sha256": "4b56540f8b1bb44203d45a33ff48a15953a33fc402e6d9ecb1ef0d29b83dedff",
+          "expected_sha256": "ff5c074316b57ec622b4844b23bb3dfaa313852d199f269725a18604eecf403a",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-8",
           "source_sha256": "4b56540f8b1bb44203d45a33ff48a15953a33fc402e6d9ecb1ef0d29b83dedff",
           "expected_sha256": "ff5c074316b57ec622b4844b23bb3dfaa313852d199f269725a18604eecf403a",
@@ -4365,6 +4673,13 @@
       "id": "axiom:e0c7284ea45ff0bb2fdaee944a37319430c223116302bf92102323fc5e61f04d",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-32",
+          "source_sha256": "b38000fd3f5878ac58a88d2a74ed258d4fdcda3a0684c0d9db8ed550752bba76",
+          "expected_sha256": "2774b0fd66b70d56246afe3276fc9aacf4c9d5687b86f3ab1b4144f9a03a8f99",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-32",
@@ -4406,6 +4721,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#shift-33",
+          "source_sha256": "ca0363e0abacf5ed812bdff2204d211c925e9ba3bb8a7a7aed009845c96984c6",
+          "expected_sha256": "295dbfa60d8644cccc3558b238fbf37445b781e66d67c5db36234dd6014927d7",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#shift-33",
           "source_sha256": "ca0363e0abacf5ed812bdff2204d211c925e9ba3bb8a7a7aed009845c96984c6",
           "expected_sha256": "295dbfa60d8644cccc3558b238fbf37445b781e66d67c5db36234dd6014927d7",
@@ -4417,6 +4739,13 @@
       "id": "axiom:e454fe031181aa2cd98f6688a901c60aca49f56d4b29701a85ffd2a9b833f949",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#trap-33",
+          "source_sha256": "39527771c52f91bc58168ac8b173cf803f39b81485301d3065b64fd9bcf7c9c9",
+          "expected_sha256": "d55969571627e1def046b86644f7f83a4324b495118b4004df4f93cf5120ed58",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#trap-33",
@@ -4441,6 +4770,13 @@
       "id": "axiom:e49f4c6a7e4327a6c928b8a8c41ebcbf27be8c7b8561c4b59597dcbc9aedfa94",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#shift-17",
+          "source_sha256": "d850ee8821ddcf50393705c5614cb857074a2c93b7d4835c620f1019595cc785",
+          "expected_sha256": "f2a7df8cc7f5cec1c5581b30ea14cda1cf7c11c3c63c3e4c8aefdb9d25c84146",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#shift-17",
@@ -4478,6 +4814,13 @@
       "id": "axiom:e70546f1b193d20bf0a3d5e5ca8118de3c324db14b956af657347aab5dc1a541",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-9",
+          "source_sha256": "6dedbc875fbe0d11798eb95179c58e2ac9175701183589c69c34082f81165778",
+          "expected_sha256": "d6e2538ee908caa58c98ddd9366b6310800595979864d375c28b999fd14387df",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-9",
@@ -4567,6 +4910,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#shift-9",
+          "source_sha256": "34d4484679fe68874d16bab56a9948e8a3dc997c890263f59bcb7bb5c160244c",
+          "expected_sha256": "f366370e1644cfc66f1fff6a20ffaffa256496b73cac6865fd9e2bb964d01e41",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#shift-9",
           "source_sha256": "34d4484679fe68874d16bab56a9948e8a3dc997c890263f59bcb7bb5c160244c",
           "expected_sha256": "f366370e1644cfc66f1fff6a20ffaffa256496b73cac6865fd9e2bb964d01e41",
@@ -4578,6 +4928,13 @@
       "id": "axiom:ebeb4337b115dc5fd7a1f3f1e0529ee7d23647ab546141eda3de01b5c1575fc5",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-8193",
+          "source_sha256": "9b301d1020d8a3514383f7134b0b109dc87a54e781203693da37ea340e71eed6",
+          "expected_sha256": "fc32280fa6a25ab671172815d7d047b66d7011613dab49445f83acab6e040ab0",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-8193",
@@ -4604,6 +4961,13 @@
       "id": "axiom:ec76e407040ad41ead72d71013d95d8eabb77959ec49a617146ee42f19b549cf",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#forward-8",
+          "source_sha256": "4a4c47ab3bfd812f4276c7a464125b55232a852498edbb89f7e83f14eaf9acca",
+          "expected_sha256": "1900e057a3f18b7ab63ea686495e2c6e297ff7f6b9835a0ede749db0eaefec6b",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#forward-8",
@@ -4804,6 +5168,13 @@
       "observations": [
         {
           "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#overwrite-32",
+          "source_sha256": "89c2c79c35402649b96fc600cdaf72c61a7828919f822354fc879147b7a3e2f1",
+          "expected_sha256": "8a89630a334626f22290088ffe7d68cda78a113038d491ad7b56c03c3e543be9",
+          "expected_kind": "utf8-oracle"
+        },
+        {
+          "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#overwrite-32",
           "source_sha256": "89c2c79c35402649b96fc600cdaf72c61a7828919f822354fc879147b7a3e2f1",
           "expected_sha256": "8a89630a334626f22290088ffe7d68cda78a113038d491ad7b56c03c3e543be9",
@@ -4815,6 +5186,13 @@
       "id": "axiom:f4e34ed54b0e629e687f644793b8bd4bfe2fb1bf035187303dda3e3d25157a5f",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#map-8",
+          "source_sha256": "0560853c093eeb062c1dedbc9810a7393c9f69409c7af8d7a81c75e9460cf80c",
+          "expected_sha256": "968a6c3494a4ca260d8d5f00762f9a8195849a449d5ad4523975beafe4b9afcb",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#map-8",
@@ -4867,6 +5245,13 @@
       "id": "axiom:fa14fe4b25510e1fbf44c69dd7f1367dbd7ad791920b7db61284e86d21ba4e0f",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#forward-1",
+          "source_sha256": "0d4db993676d94bdd679cb2853a3f7e30feb6c7b41bd370beb687143b32f7a10",
+          "expected_sha256": "516bb37cd9df2112b12f4752c4790bb90632a09ac5e9dee02162701225d11fc5",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#forward-1",
@@ -4932,6 +5317,13 @@
       "id": "axiom:fd8e27a6c3d0710fab7214da8a571d26598388208aa6c474dadf03c53ec0f5cb",
       "primary_category": "parallel-generated",
       "observations": [
+        {
+          "category": "parallel-generated",
+          "evidence": "metrics/verification/parallel-generated-composed.json.gz#same-array-1",
+          "source_sha256": "d617aa5916abf78d4964a2cf06647064c14ca003954940f9a42b0d4534506544",
+          "expected_sha256": "bc67d8ecf1f70fc92c69a2fdf117c4e282a87905cd73584c87d9c7efeea173f7",
+          "expected_kind": "utf8-oracle"
+        },
         {
           "category": "parallel-generated",
           "evidence": "metrics/verification/parallel-generated.jsonl#same-array-1",
@@ -6043,8 +6435,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "6d3369c76529bd8c913a49cec238cbac5ea3eb9046e6c6f79170e28ccb63d7e9",
-    "release-detail.log": "ce1655d821c25f30a5d2cdc23d4c50ec8910937768e3a87a147b2eec4e9dbaa3",
-    "matrix.json": "2ab4462e0239616f09982ae50a5b0ff4648f72093adc69d42b77d80f0e0e5968"
+    "release.log": "77ab761295f6906b54bafb4145523ecd233e2f6438037a98e81cc81e9bd80de2",
+    "release-detail.log": "5b677b5686bcb9e7727ba40581fa101a52e697486291ef91c392f4ce4f001985",
+    "matrix.json": "d96ea0af35b4467172d8c4cc6c861ea3124b3c866ec7a082daa11fca5f6cee25"
   }
 }
