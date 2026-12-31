@@ -67,6 +67,7 @@ from parallel_multi_dispatch_race_evidence import validate as validate_multi_dis
 from parallel_o2_composed_evidence import validate as validate_parallel_o2
 from parallel_o2_race_evidence import validate as validate_parallel_o2_race
 from parallel_recursive_evidence import validate as validate_recursive
+from parallel_inspection_evidence import validate as validate_inspection
 from parallel_recursive_race_evidence import validate as validate_recursive_race
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -328,7 +329,7 @@ def report():
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
-    validate_clean_playground(read('verification/playground-slp-clean-20261231-parallel-fuzz.json'), ROOT)
+    validate_clean_playground(read('verification/playground-slp-clean-20261231-inspection.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
     coordinates = validate_coordinate_browser(
@@ -992,7 +993,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-fuzz.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-inspection.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -1148,6 +1149,18 @@ def report():
               'case retains only the legal callback. Instrumented loads/stores and the exact independent output passed, '
               'with no reported races. This bounded evidence is not general race freedom, throughput or worker occupancy. '
               '[Raw instrumented IR and lifecycle](verification/parallel-recursive-race.json.gz).']
+    inspection = validate_inspection(json.loads(gzip.decompress(
+        (METRICS/'verification/parallel-inspection-native.json.gz').read_bytes())), ROOT)
+    lines += ['', '### Scalar-pass-selected legality inspection', '',
+              'The read-only inspector reports the verified graph before or after explicitly selected scalar passes, '
+              'without creating native output or enabling scheduling. The editable [bound example](../examples/inspection/parallel_bound.ax) '
+              'demonstrates the observed variable-limit obstacle, the proven bound after cprop, alias refusal and checked trap. '
+              f'An independent [native comparison](verification/parallel-inspection-native.json.gz) retained {inspection[0]} '
+              f'accepted reference observations and {inspection[1]} previous/candidate pairs, including {inspection[2]} exact '
+              'trap observations across the paired sides. LLVM, assembly and executable digests matched for every pair. '
+              'This verifies the sampled native paths, not a proof of all inputs. '
+              '[Separate build provenance](verification/ubuntu-20261231-parallel-inspection-provenance.json) · '
+              '[clean workflow](verification/ubuntu-20261231-inspection-clean-quickstart.log.gz).']
     lines += ['', '## Matched repeated SAXPY boundary workloads', '',
               f'The [original December 19 exploratory cohort](verification/boundary-bench.json) adds {len(boundary)} distinct '
               f'repeated f64 SAXPY workloads to the {len(rows)} historical cases. These are separate from '

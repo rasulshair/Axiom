@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 483,
+  "unique_test_identities": 486,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -18,6 +18,7 @@
     "negative": 86,
     "parallel-float-edges": 14,
     "parallel-generated": 56,
+    "parallel-inspection": 3,
     "parallel-multi-dispatch": 9,
     "parallel-recursive": 6,
     "procedure": 4,
@@ -2441,6 +2442,19 @@
       ]
     },
     {
+      "id": "axiom:6f2a99add85ba9422477d977ed19b1f7c778f93fe8f596585ee6ccefaac16674",
+      "primary_category": "parallel-inspection",
+      "observations": [
+        {
+          "category": "parallel-inspection",
+          "evidence": "metrics/verification/parallel-inspection-native.json.gz#trap",
+          "source_sha256": "003128a9a64797ea65320cd649c0d972a01367146afd615ee023de2d6fc14812",
+          "expected_sha256": "d9b47d38047a99fa806699fcac4bc4b4a0aca2909e2052d4edba34955e55aff7",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:71a8200bdd0c6eac4c0f43ad4fad4d08e13a5af4b79e595ffeecce0d2c9d2f85",
       "primary_category": "call",
       "observations": [
@@ -2948,6 +2962,19 @@
           "evidence": "metrics/verification/parallel-generated.jsonl#same-array-17",
           "source_sha256": "855f00ce8b8a3974708cb195f31aef60751460fd38d277b0cb691f48187832f5",
           "expected_sha256": "cfb628a24fd6e05abc94446ec8b8061b8907b821bc8eba994a121306d0a07ea5",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:8619990de718334364f7f188e38704e28df6894bfd5085482d17d336849c44ee",
+      "primary_category": "parallel-inspection",
+      "observations": [
+        {
+          "category": "parallel-inspection",
+          "evidence": "metrics/verification/parallel-inspection-native.json.gz#bound",
+          "source_sha256": "4e597889b57c0b56146c5322bf61ae6398498193bda496454575bf6c00536501",
+          "expected_sha256": "068181bc12cdabe254f9f0a32a5681f02fdf9b278e23884d7f57cd64c0ec4d41",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -4638,6 +4665,19 @@
           "evidence": "metrics/verification/heap-boundaries.json#zero-trip-stack-and-heap",
           "source_sha256": "55faeaab6fcd9cec873916747eae4245bfab55f1cc39df328a80b71ed08c3a5e",
           "expected_sha256": "f49559ece9dd66b63c2269397e4ddf58a3e315845b97fe6a0c50fe5a1c85515b",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:d8e56ee909e13bdd14382b1263d372bd85bb29b15535b69bd832676457f6805e",
+      "primary_category": "parallel-inspection",
+      "observations": [
+        {
+          "category": "parallel-inspection",
+          "evidence": "metrics/verification/parallel-inspection-native.json.gz#alias",
+          "source_sha256": "aa2dc7dd84c8d703a3c66b9e0e4d5858ddd5ea38ed5b490d8b8e2ba2aa6d62d0",
+          "expected_sha256": "169de4de205b00675d1db649f4c8a49f7a79ba5818c94ad7f4d8001acc17e2ba",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -6654,8 +6694,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "48d593c6bd70ac84f2db9351a0178b710a681e8c59678a5c7fcc5ac3f5883ab3",
-    "release-detail.log": "d213d32917026655ab1c810a28f6eec00d53c9472aa7e3c5141501dea003eb61",
-    "matrix.json": "7f04b74ee66f2f7c499799a6aa481728453440e624954b998a004f6e26e33493"
+    "release.log": "e1089d2a5f670111191f3e02d40a71c8c167eb3ac706a2916e0bf0c56f7403aa",
+    "release-detail.log": "217e1f693f63205d0535e080a6e3f027e0f9c647f81cbe8f1a694c8f6871f451",
+    "matrix.json": "c8a0461377412503f9926c845b3d03cd19824d05c1a08f6e16d72e966ce67525"
   }
 }

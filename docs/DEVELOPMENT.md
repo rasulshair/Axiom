@@ -1955,3 +1955,23 @@ No native lowering or callback execution is inferred from graph-only
 fuzzing. Native output, worker lifecycle and TSan comparisons are
 separate gates. Local leak detection may be unavailable; record the
 actual option rather than claiming LeakSanitizer ran.
+
+
+### Comparing read-only parallel inspection with selected graph passes
+
+```sh
+ctest --test-dir build/release -R '^parallel_(proof|inspection|inspection_evidence)$' --output-on-failure
+./axiom parallel examples/inspection/parallel_bound.ax
+./axiom parallel examples/inspection/parallel_bound.ax --ir-cprop --ir-dse
+```
+
+The ordinary inspector refuses the mutable limit, while the selected
+constant propagation proves 17 iterations; the snapshot is independent
+of worker count. [The regression](../tests/parallel_inspection.py)
+compares exact old and opt-in output headings, verifies no output
+destination mutation, compares actual O0 native dispatch with pass
+selection and independently predicted output, keeps out-of-bounds and
+same-array cases refused, and checks incompatible options. This is
+inspection only; no runtime is required for the dump itself. The independent
+[test-disabled runtime-off build](../metrics/verification/ubuntu-20261231-inspection-runtime-off.log.gz)
+verified the selected inspection without a parallel runtime archive.

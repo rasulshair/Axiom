@@ -188,6 +188,14 @@ def _inventory(root):
         src,output,diagnostic=recursive_program(kind,n,depth)
         inv.axiom('parallel-recursive',src,f'metrics/verification/parallel-recursive.json.gz#{kind}-{n}-{depth}',
                   json.dumps([2 if diagnostic else 0,output,diagnostic],separators=(',',':')))
+    from parallel_inspection_evidence import validate as validate_inspection
+    from verify_parallel_inspection import cases as inspection_cases
+    inspect_raw=json.loads(gzip.decompress((verification/'parallel-inspection-native.json.gz').read_bytes()))
+    validate_inspection(inspect_raw,root)
+    need('parallel_inspection' in groups,'pass-selected inspection identity inventory')
+    for name,src,answer,diagnostic in inspection_cases(root):
+        inv.axiom('parallel-inspection',src,f'metrics/verification/parallel-inspection-native.json.gz#{name}',
+                  json.dumps([2 if diagnostic else 0,answer,diagnostic],separators=(',',':')))
     # Count actual independently checked test source variants, not benchmark
     # timings or alternative compiler modes. The archived validators prove
     # the observations match the current generators and expected values.

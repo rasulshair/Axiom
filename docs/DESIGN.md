@@ -685,3 +685,17 @@ the callee. Refusal is a safe conservative outcome, not a promised
 performance property. This test cannot establish native correctness or
 race freedom, which require the installed reference and generated
 callback tests. No new legal shapes are authorized by fuzz results.
+
+
+### Scalar-pass-selected legality inspection
+
+The inspection-only `--dump-parallel` route can apply constant propagation
+and dead-store elimination on a verified graph, in the same order as
+`--dump-ir`. This lets the programmer distinguish an unproved dynamic
+snapshot from a proven constant bound, without constructing native code
+or starting a team. The original dump remains byte-identical when no
+passes are selected. The heading names the selected graph passes.
+It is not the actual native AST/LLVM pipeline or a parallelism guarantee;
+`--ir-array-rse`, worker-count, SLP and schedule switches remain
+incompatible with the inspector. [Practical example](IR.md#inspecting-why-a-bound-becomes-provable)
+and [regression](../tests/parallel_inspection.py).

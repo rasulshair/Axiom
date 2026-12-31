@@ -16,5 +16,6 @@ struct ParallelLoop {
 /// This is a proof candidate only; it never changes a graph or emits code.
 std::vector<ParallelLoop> parallelLoops(const Graphs &program, Diagnostics &d);
 /// Print the read-only analysis of a type-checked source program.
-void dumpParallel(std::ostream &out, const Program &program, Diagnostics &d);
+void dumpParallel(std::ostream &out, const Program &program, Diagnostics &d,
+                  bool dse = false, bool cprop = false);
 } // namespace ax::ir

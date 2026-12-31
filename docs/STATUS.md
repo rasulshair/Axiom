@@ -3395,3 +3395,70 @@ evidence, not fresh benchmark timings.
 Next: expose explicitly selected scalar-pass graph legality in the
 read-only parallel inspector, retaining the original raw dump and
 comparing actual native output to the prior accepted paths.
+
+### December 31 — pass-selected read-only parallel inspection (continued)
+
+The bounded proof target and campaign were published on development at
+[976e620](https://github.com/rasulshair/Axiom/commit/976e62012f2639b5346c38a8a9676e091239318b);
+[PR 32](https://github.com/rasulshair/Axiom/pull/32) now targets that
+head. [Push CI](https://github.com/rasulshair/Axiom/actions/runs/52958224654)
+and [PR CI](https://github.com/rasulshair/Axiom/actions/runs/52958227605)
+were in progress on readback. Both [recursive push checks](https://github.com/rasulshair/Axiom/actions/runs/52956260034)
+and [recursive PR checks](https://github.com/rasulshair/Axiom/actions/runs/52956271320)
+later completed all eight green for 43d4433; they do not authorize
+merging the newer head.
+Main remains the tested O2 composition tree at 9c9dc24;
+its [four post-merge CI jobs](https://github.com/rasulshair/Axiom/actions/runs/52955954642)
+completed successfully.
+
+A concrete inspection obstacle: the untransformed graph refused the
+mutable loop limit even though constant propagation on the native path
+proved the bound, and the launcher rejected the scalar-pass switches
+in inspection mode. The [read-only diagnostics](IR.md#inspecting-why-a-bound-becomes-provable)
+now accept `--ir-cprop` and `--ir-dse` and name the selected passes
+in the heading, matching the verified graph pass order. The ordinary
+dump remains unchanged, and RSE, worker count and LLVM schedule
+switches remain unsupported for this mode.
+
+```sh
+./axiom parallel examples/inspection/parallel_bound.ax
+./axiom parallel examples/inspection/parallel_bound.ax --ir-cprop --ir-dse
+./axiom run examples/inspection/parallel_bound.ax -O0 --via-ir --ir-cprop --ir-dse --parallel-workers=4
+```
+
+The first command reports an unproved bound; the second a 17-element
+candidate, and the third prints 16. Editing the limit to 18 leaves the
+proof refused and the native checked trap intact. Reading and writing
+the same array remains conservatively serial. A dedicated
+[regression](../tests/parallel_inspection.py) checks raw and selected
+headers, no destination mutation, invalid source diagnostics, actual
+native O0 results, refusals and incompatible options. The new
+[independent comparison](../metrics/verification/parallel-inspection-native.json.gz)
+retains three editable/modified source cases, six accepted-reference
+observations and 24 previous/candidate pairs across O0/O2 and scalar
+pass combinations. All paired LLVM IR, assembly and executable hashes
+matched; 16 paired checked traps matched exactly. The comparison and
+[build provenance](../metrics/verification/ubuntu-20261231-parallel-inspection-provenance.json)
+are checked by 11 archive integrity tests. This is sampled equivalence,
+not a proof of all native inputs or new schedule legality.
+
+A fresh [test-disabled Ubuntu workflow](../metrics/verification/ubuntu-20261231-inspection-clean-quickstart.log.gz)
+passed edited examples, exact diagnostics, package relocation and
+the [local five-example viewer](../metrics/verification/playground-slp-clean-20261231-inspection.json).
+A separate [runtime-OFF build](../metrics/verification/ubuntu-20261231-inspection-runtime-off.log.gz)
+produced the selected inspection with no parallel runtime archive.
+No independent user feedback/adoption observed. Local coverage passed
+171/171 groups, 96.16% lines (3529/3670) and 91.51% branches
+(2727/2980). Formatting/static analysis passed, 15 translation units
+with zero actionable diagnostics. The [aggregate evidence audit](../tests/release_evidence.py) passed 471 checks. All five [local matrix configurations](../metrics/verification/matrix.json)
+passed 171/171 groups, zero failures/skips, including fatal ASan/UBSan
+(local LSan off). [Measured results](../metrics/RESULTS.md#scalar-pass-selected-legality-inspection)
+record 486 selected distinct identities, 4,111 compiler source lines,
+22,318,902 documented cumulative fuzz executions and 54 comparable
+workloads. No new fuzz or performance run for this inspection-only
+change; the 1,000-test and 500-million fuzz goals remain open.
+
+Next: align the local viewer's read-only parallel candidate control
+with the now explicit scalar graph pass options; test its actual
+loopback browser workflow and HTTP allowlist, without enabling native
+execution or worker scheduling in the viewer.

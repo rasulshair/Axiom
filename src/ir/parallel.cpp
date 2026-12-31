@@ -188,14 +188,25 @@ std::vector<ParallelLoop> parallelLoops(const Graphs &program, Diagnostics &d) {
   }
   return result;
 }
-void dumpParallel(std::ostream &out, const Program &program, Diagnostics &d) {
-  auto graphs = lower(program, d);
+void dumpParallel(std::ostream &out, const Program &program, Diagnostics &d, bool dse,
+                  bool cprop) {
+  auto graphs = lower(program, d, dse, cprop);
   if (!graphs)
     return;
   auto loops = parallelLoops(*graphs, d);
   if (d.failed())
     return;
-  out << "parallel analysis (inspection only; no code generation)\n";
+  out << "parallel analysis (inspection only; no code generation";
+  if (cprop || dse) {
+    out << "; graph passes: ";
+    if (cprop)
+      out << "cprop";
+    if (cprop && dse)
+      out << ',';
+    if (dse)
+      out << "dse";
+  }
+  out << ")\n";
   if (loops.empty())
     out << "no back-edge loops\n";
   for (const auto &loop : loops) {

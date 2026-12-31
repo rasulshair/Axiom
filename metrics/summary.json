@@ -1,9 +1,9 @@
 {
-  "distinct_test_identities": 483,
-  "source": 4095,
+  "distinct_test_identities": 486,
+  "source": 4111,
   "checks": 408,
-  "line_coverage": 96.14332603938732,
-  "branch_coverage": 91.46999325691166,
+  "line_coverage": 96.15803814713897,
+  "branch_coverage": 91.51006711409396,
   "fuzz_executions": 22318902,
   "fuzz_cpu_hours": 2.2044110947222224,
   "crash_files": 0,
