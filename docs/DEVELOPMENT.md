@@ -1788,3 +1788,45 @@ actual install logs. Record each file fingerprint in the corresponding
 log. The historical validator intentionally checks the historical
 paths, identities and digests; a new dated cohort needs its own evidence
 and validation record rather than replacement of historical logs.
+
+## Serial initialization proof at the SLP boundary
+
+O2 is the minimum supported optimization level for explicit SLP. The
+[O2 composition test](../tests/ir_array_rse_composed_o2.py) reuses the
+41 handwritten and six generated proof/counterexample sources rather
+than treating an optimization-level rerun as new tests. The accepted
+direct compiler, current direct compiler, and current graph compiler
+with cprop, liveness DSE, SLP and late unroll (RSE off/on) must return
+exactly the same complete output or specified trap.
+
+In addition to the independent store-removal counts, graph checks
+compare each bounds check's function, block, array dimension and
+source location before/after removal. SSA IDs may legitimately be
+renumbered. O1 with all options and O2 with RSE plus parallel workers
+must both fail with explicit diagnostics without replacing an existing
+output. The default and accepted compiler paths are unchanged.
+
+```sh
+ctest --test-dir build/release -R '^(ir_array_rse_composed_o2|array_rse_composed_o2_evidence)$' --output-on-failure
+python3 tests/array_rse_composed_o2_checks.py
+```
+
+The separately installed test-disabled candidate and accepted
+reference used LLVM 18.1.3. See the
+[actual native observations](../metrics/verification/array-rse-composed-o2.json.gz),
+[build log](../metrics/verification/ubuntu-20261231-rse-o2-builds.log.gz)
+and [install provenance](../metrics/verification/ubuntu-20261231-rse-o2-provenance.json).
+For a new record, build and install both exact trees independently, use
+the captured compiler/runtime SHA-256s and install log digest to write
+a new provenance JSON, and invoke:
+
+```sh
+python3 tests/ir_array_rse_composed_o2.py "$candidate_prefix/bin/axc" \
+  --reference "$reference_prefix/bin/axc" --provenance "$new_provenance" \
+  --record "$new_archive"
+```
+
+Do not rewrite the O3 archive or claim performance from these
+correctness observations. The O2 archive validator deliberately rejects
+O3 labels and changed check locations even if their graph hashes are
+recalculated.

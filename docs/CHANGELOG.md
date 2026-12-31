@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · December 31, 2026
+
+- Verify the complete serial graph and LLVM schedule at the O2 SLP boundary, including exact bounds-check sites and rejection without output replacement; retain independent native and build evidence.
+- Include build-essential (the unversioned C linker driver) explicitly in the full Ubuntu setup instructions.
+
 ## Unreleased · December 30, 2026
 
 - Verify all existing array-store proof inputs with the complete serial scalar/LLVM schedule combination, retaining exact graph proof checks, independent native/trap outputs and LLVM IR.

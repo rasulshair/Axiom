@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 30, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**December 31, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -3150,3 +3150,66 @@ supported optimized level, O2, against the accepted baseline and the
 same exact numerical/trap oracle before widening experimental support.
 Compare RSE off/on while preserving checks and keep RSE/parallel
 mutual exclusion; count distinct inputs only once.
+
+## December 31 — Serial proof composition at the O2 boundary
+
+The previously verified serial proof-composition tree was restored from
+its private checkpoint and fully revalidated in a clean Ubuntu 24.04.5
+userspace with Clang/LLVM 18.1.3 and GCC 13.3. The recovered tree was
+published at [91e0187](https://github.com/rasulshair/Axiom/commit/91e0187962a6955b8af3efb1f541497673db6864).
+All four jobs in the exact [push run](https://github.com/rasulshair/Axiom/actions/runs/52948249969)
+and all four in the exact [PR run](https://github.com/rasulshair/Axiom/actions/runs/52948276090)
+passed. [PR #29](https://github.com/rasulshair/Axiom/pull/29) was squash
+merged at [f91cfdd](https://github.com/rasulshair/Axiom/commit/f91cfdd880af2caa2cfdb97f0d09af7e718b7f74),
+and its tree exactly matches the verified development tree.
+The [post-merge main run](https://github.com/rasulshair/Axiom/actions/runs/52950047760)
+was in progress at this checkpoint.
+
+The new [serial O2 regression](../tests/ir_array_rse_composed_o2.py) checks
+all 47 existing RSE proof/counterexample inputs at the minimum supported
+SLP level with the accepted v1.0 direct compiler, current direct compiler
+and the complete serial graph with RSE off/on.
+[Actual installed observations](../metrics/verification/array-rse-composed-o2.json.gz)
+record 188 complete native results, including 20 exact traps, 94 LLVM
+dumps and 47 graph pairs. The proof must preserve each bounds check's
+function, block, dimension and source position, not only the total
+number of checks. Both forbidden flag combinations preserve a prior
+destination and report the specified diagnostic. The O3 archive is
+unchanged; no new unique programs or performance claims are counted.
+The [13 archive checks](../tests/array_rse_composed_o2_checks.py) test
+missing observations, mismatched results and altered check locations
+even when hashes are recomputed. The compiler/runtime source and
+default path remain unchanged.
+
+A minimal Ubuntu environment initially lacked the unversioned C linker
+driver `cc` and failed 34 CTest groups; the
+[original failed run](../metrics/verification/ubuntu-20261231-minimal-missing-cc.log.gz)
+is retained. Installing the distribution's build-essential dependencies
+resolved the setup obstacle; the full Ubuntu dependency command now
+explicitly includes build-essential. The new
+[clean test-disabled quick-start](../metrics/verification/ubuntu-20261231-o2-clean-quickstart.log.gz)
+successfully ran editable examples, a useful type error, IR/assembly,
+the relocated installation and five local-viewer examples. A separate
+[opt-in runtime installation](../metrics/verification/ubuntu-20261231-parallel-install.log.gz)
+also passed. These are tested workflows, not independent user adoption;
+no open user issues or independent feedback were observed.
+
+All five [integrated matrix modes](../metrics/verification/matrix.json)
+and the [coverage build](../metrics/coverage-tests.log) passed 163/163
+CTest groups, including fatal ASan/UBSan (local LeakSanitizer disabled).
+Formatting and static analysis passed over 15 translation units with
+zero actionable project diagnostics. All 438 release-evidence checks
+passed after the full matrix and derived reports were regenerated.
+[Current results](../metrics/RESULTS.md#serial-composition-at-the-o2-slp-boundary)
+retain 96.14% source line and 91.47% branch coverage, 475 selected
+distinct source/test identities, 4,095 compiler source lines,
+22,272,264 documented cumulative fuzz executions and 54 comparable
+benchmark workloads. The 1,000 distinct identity and 500-million fuzz
+targets remain open. Neither replay nor these flag variations adds
+fuzz executions or performance cases.
+
+Next: integrate full opt-in parallel composition at O2 (RSE remains
+incompatible), compare exact output/traps and callback refusal against
+the accepted direct compiler, and verify actual generated callback
+TSan instrumentation and partial worker-setup fallback before
+considering any broader experimental support.
