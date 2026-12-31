@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "reference_revision": "d0daefdde1502682b19a494c4e697a227745a6b8",
+  "reference_tree": "7b765a739acf530a8e18a18315bad1ac3578da23",
+  "candidate_revision": "d2b69986d49caf87898aa39b1af084d19eb25759",
+  "candidate_tree": "75bfc974bdf36f2ae3477f15157867c774a2716f",
+  "reference_sha256": "71cadb4a7671bd33f8a9dbe7dd2c06d9eb2435a2add55cf9621d1f618ae999f1",
+  "reference_runtime_sha256": "5b0327d15ef6a9499d79f05adda1ae774c4f37b8dfec0eb0a7a8186163eeb3f1",
+  "candidate_sha256": "65ae08bccd99e0c142d1d9748d4602f6b7915f60a3e6e59cd3c91d10c9bad594",
+  "candidate_runtime_sha256": "5b0327d15ef6a9499d79f05adda1ae774c4f37b8dfec0eb0a7a8186163eeb3f1",
+  "reference_install_log_sha256": "4034d8a0c8ef7221bd1f33319841ef315c646d60a4d645f47d096857d9a0d51f",
+  "candidate_install_log_sha256": "10c5dd57b6d74dfe065bac7bbe979a643da498ba80ea4fcb7050420d18b87ff1"
+}

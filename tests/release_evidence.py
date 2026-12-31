@@ -767,7 +767,7 @@ class PlaygroundRemarksEvidence(unittest.TestCase):
 
 class PlaygroundCleanEvidence(unittest.TestCase):
     def setUp(self):
-        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean-20261230-worker-flags.json').read_text())
+        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean-20261230-rse-composed.json').read_text())
 
     def test_complete(self):
         metrics.validate_clean_playground(self.record,ROOT)
@@ -1198,6 +1198,7 @@ from parallel_generated_race_checks import ParallelGeneratedRaceEvidence
 from parallel_multi_dispatch_checks import ParallelMultiDispatchEvidence
 from parallel_multi_dispatch_race_checks import ParallelMultiDispatchRaceEvidence
 from compiled_team_evidence_checks import CompiledTeamEvidence
+from array_rse_composed_checks import ComposedArrayRSEEvidence
 
 
 if __name__ == '__main__':

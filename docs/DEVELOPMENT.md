@@ -1740,3 +1740,51 @@ logs and use a new dated record rather than relabeling runs.
 [Native observations](../metrics/verification/parallel-multi-dispatch.json.gz) ·
 [Instrumented callbacks and observed lifecycle](../metrics/verification/parallel-multi-dispatch-race.json.gz) ·
 [Install provenance](../metrics/verification/ubuntu-20261230-multi-dispatch-provenance.json).
+
+## Complete serial initialization-proof composition
+
+The [composed test](../tests/ir_array_rse_composed.py) checks the 41 existing
+handwritten plus six generated local-array proof programs at O3. It
+compares ordinary direct code with the serial graph using constant
+propagation, liveness DSE, LLVM SLP and late unroll, with array RSE off/on.
+Graph dumps compare the same cprop/DSE combination before and after RSE:
+the independently expected removal counts must match and all index
+checks must remain. The native oracle checks complete output and precise
+trap location/status; the LLVM archive must contain no team dispatch.
+The already established restriction against composing RSE with parallel
+workers remains in force.
+
+```sh
+ctest --test-dir build/release -R '^(ir_array_rse_composed|array_rse_composed_evidence)$' --output-on-failure
+python3 tests/array_rse_composed_checks.py
+```
+
+The [historical archive](../metrics/verification/array-rse-composed.json.gz)
+adds a separately installed accepted v1.0 direct compiler to those three
+current routes. [Install identities](../metrics/verification/ubuntu-20261230-rse-composed-provenance.json)
+link to the actual accepted build log and existing exact candidate install.
+The candidate used the published d2b6998 compiler/runtime source (identical
+production source at 48b19e2). Build the accepted source at the revision in
+[SPEC.md](SPEC.md) and the pinned candidate using the supported LLVM 18
+toolchain. To record a new dated cohort, prepare genuine install provenance
+for those exact binaries and use the recorder from a source checkout whose
+production files match the pinned candidate. The validated archive is not
+altered if a later compiler changes. No timing or new distinct input count
+is attached to a repeated route observation.
+
+The recorder invocation, from the pinned source-compatible checkout
+containing these test scripts, is:
+
+```sh
+python3 tests/ir_array_rse_composed.py "$candidate_prefix/bin/axc" \
+  --reference "$reference_prefix/bin/axc" \
+  --provenance "$new_install_provenance" --record "$new_archive"
+```
+
+Set the provenance fields as in the preserved JSON using the actual
+candidate and accepted commit/tree IDs (`git rev-parse REV^{tree}`),
+SHA-256 hashes of both installed compilers and runtime archives, and the
+actual install logs. Record each file fingerprint in the corresponding
+log. The historical validator intentionally checks the historical
+paths, identities and digests; a new dated cohort needs its own evidence
+and validation record rather than replacement of historical logs.
