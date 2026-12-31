@@ -1,0 +1,83 @@
+PASS generated-map-1/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-1/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-7/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-7/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-8/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-8/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-9/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-9/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-17/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-17/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-31/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-31/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-32/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-32/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-33/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-33/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-257/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-257/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-map-8193/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-map-8193/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-1/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-1/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-7/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-7/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-8/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-8/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-9/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-9/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-17/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-17/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-31/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-31/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-32/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-32/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-33/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-33/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-257/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-257/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS generated-overwrite-8193/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS generated-overwrite-8193/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS float-independent-arithmetic/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS float-independent-arithmetic/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS float-independent-arithmetic-7/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS float-independent-arithmetic-7/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS float-independent-arithmetic-8/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS float-independent-arithmetic-8/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS float-independent-arithmetic-9/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS float-independent-arithmetic-9/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS float-independent-arithmetic-31/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS float-independent-arithmetic-31/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS float-independent-arithmetic-32/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS float-independent-arithmetic-32/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS float-independent-arithmetic-33/normal: axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS float-independent-arithmetic-33/fail-second: axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS multi-chain-1/normal: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=1 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS multi-chain-1/fail-second: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=1 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS multi-chain-17/normal: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=17 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS multi-chain-17/fail-second: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=17 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS multi-chain-33/normal: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=33 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS multi-chain-33/fail-second: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=33 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS multi-chain-8193/normal: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=8193 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS multi-chain-8193/fail-second: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=8193 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS multi-shift-7/normal: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=7 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS multi-shift-7/fail-second: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=7 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS multi-shift-33/normal: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=33 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS multi-shift-33/fail-second: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=33 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS multi-shift-257/normal: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=257 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS multi-shift-257/fail-second: axiom-test-dispatch runs=3 first_again=1 distinct=1 stable_team=1 stable_count=1 count=257 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS 34 O2 callback shapes, 68 instrumented normal/fallback runs

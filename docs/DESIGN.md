@@ -628,3 +628,19 @@ counting it as a successful multi-worker measurement. Result dispersion,
 first-call cost and repeated-call cost must all remain visible. Neither
 actual team size nor successful creation proves active partition occupancy.
 [Method](../bench/README.md#observed-compiled-team-lifecycle).
+
+### Minimum optimization level for complete composition
+
+The same explicit LLVM SLP option is supported at O2 and O3, but LLVM's
+optimization pipeline differs between those levels. An O3-only archive
+therefore cannot validate the O2 legality and observable-effect boundary.
+Keep the exact accepted direct O2 baseline, compare independent complete
+numeric/trapping oracles, and verify actual callback dispatch/refusal and
+bounds-check locations. Combining array RSE with parallel workers remains
+rejected. Native O2 callback race checks keep the test-only setup-failure
+wrapper and instrument actual LLVM memory operations; the resulting
+worker lifecycle and output evidence is narrower than a general race
+freedom or profitability guarantee. No new default schedule is implied.
+[Serial O2](../tests/ir_array_rse_composed_o2.py) ·
+[Parallel O2](../tests/parallel_o2_composed.py) ·
+[Race checks](../scripts/verify_parallel_o2_race.py).

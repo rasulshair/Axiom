@@ -2,6 +2,8 @@
 
 ## Unreleased · December 31, 2026
 
+- Verify the complete parallel scalar/LLVM composition at O2 against the accepted reference, including actual callback instrumentation and normal or partial-setup fallback; keep all scheduling options explicit.
+
 - Verify the complete serial graph and LLVM schedule at the O2 SLP boundary, including exact bounds-check sites and rejection without output replacement; retain independent native and build evidence.
 - Include build-essential (the unversioned C linker driver) explicitly in the full Ubuntu setup instructions.
 

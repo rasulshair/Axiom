@@ -1,0 +1,25 @@
+===== reference-v1/build/release/CMakeCache.txt =====
+BUILD_TESTING:BOOL=OFF
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++-18
+CMAKE_C_COMPILER:FILEPATH=/usr/lib/llvm-18/bin/clang-18
+LLVM_DIR:PATH=/usr/lib/llvm-18/lib/cmake/llvm
+===== candidate-dec31/build/release/CMakeCache.txt =====
+AX_PARALLEL_RUNTIME:BOOL=OFF
+BUILD_TESTING:BOOL=OFF
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++-18
+CMAKE_C_COMPILER:FILEPATH=/usr/lib/llvm-18/bin/clang-18
+LLVM_DIR:PATH=/usr/lib/llvm-18/lib/cmake/llvm
+===== candidate-dec31/build/parallel-install/CMakeCache.txt =====
+AX_PARALLEL_RUNTIME:BOOL=ON
+BUILD_TESTING:BOOL=OFF
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++-18
+CMAKE_C_COMPILER:FILEPATH=/usr/lib/llvm-18/bin/clang-18
+===== clean-parallel-o2/build/quickstart/CMakeCache.txt =====
+AX_PARALLEL_RUNTIME:BOOL=OFF
+BUILD_TESTING:BOOL=OFF
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++-18
+CMAKE_C_COMPILER:FILEPATH=/usr/bin/clang-18

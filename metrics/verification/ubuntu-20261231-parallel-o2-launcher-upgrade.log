@@ -1,0 +1,28 @@
+AX_PARALLEL_RUNTIME:BOOL=OFF
+-- Could NOT find LibEdit (missing: LibEdit_INCLUDE_DIRS LibEdit_LIBRARIES)
+-- Could NOT find ZLIB (missing: ZLIB_LIBRARY ZLIB_INCLUDE_DIR)
+-- Could NOT find zstd (missing: zstd_LIBRARY zstd_INCLUDE_DIR)
+-- Could NOT find CURL (missing: CURL_LIBRARY CURL_INCLUDE_DIR)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/clean-parallel-o2/build/quickstart
+AX_PARALLEL_RUNTIME:BOOL=ON
+PASS ordinary-to-opt-in launch at O2: 20 204
+PASS ordinary path after opt-in build
+-- Install configuration: "Release"
+-- Installing: /tmp/tmp.OBX53e7flr/install/bin/libaxiom_parallel_rt.a
+-- Installing: /tmp/tmp.OBX53e7flr/install/share/axiom/examples/parallel.ax
+-- Installing: /tmp/tmp.OBX53e7flr/install/share/axiom/examples/parallel.out
+-- Installing: /tmp/tmp.OBX53e7flr/install/bin/axc
+-- Set non-toolchain portion of runtime path of "/tmp/tmp.OBX53e7flr/install/bin/axc" to ""
+-- Installing: /tmp/tmp.OBX53e7flr/install/bin/libaxiom_rt.a
+-- Installing: /tmp/tmp.OBX53e7flr/install/share/axiom/examples/fit.ax
+-- Installing: /tmp/tmp.OBX53e7flr/install/share/axiom/examples/fit.out
+-- Installing: /tmp/tmp.OBX53e7flr/install/share/axiom/examples/matvec.ax
+-- Installing: /tmp/tmp.OBX53e7flr/install/share/axiom/examples/matvec.out
+-- Installing: /tmp/tmp.OBX53e7flr/install/share/axiom/examples/variance.ax
+-- Installing: /tmp/tmp.OBX53e7flr/install/share/axiom/examples/variance.out
+PASS relocated opt-in O2 install: 20 204

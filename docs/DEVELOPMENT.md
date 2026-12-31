@@ -1830,3 +1830,69 @@ Do not rewrite the O3 archive or claim performance from these
 correctness observations. The O2 archive validator deliberately rejects
 O3 labels and changed check locations even if their graph hashes are
 recalculated.
+
+## Complete parallel composition at O2
+
+The [native regression](../tests/parallel_o2_composed.py) evaluates the
+existing generated integer-exact numerical programs, binary64 boundary
+programs and multi-dispatch inputs at the minimum supported SLP level.
+It compares exact output, diagnostic coordinates and status through
+ordinary direct code and the opt-in graph with cprop, liveness DSE, SLP
+and late unroll, using one or 32 workers. The historical archive adds an
+independently installed accepted v1.0 direct O2 reference. LLVM inspection
+requires the expected dispatch or refusal, including distinct callbacks
+and the remaining serial dependency in the multi-dispatch cases.
+
+```sh
+ctest --test-dir build/release -R '^(parallel_o2_composed|parallel_o2_evidence)$' --output-on-failure
+python3 tests/parallel_o2_evidence_checks.py
+```
+
+The [O2 TSan recorder](../scripts/verify_parallel_o2_race.py) links actual
+emitted LLVM definitions after marking them for native instrumentation.
+For each eligible nontrapping input it checks memory-access
+instrumentation, compares the accepted O2 output, and requires normal
+and injected second-worker-creation failure lifecycle markers.
+The multi-dispatch wrapper also observes first/second/first identity,
+stable team, count and size. The fault injection and wrappers are
+test-only; the default runtime and opt-in legality rules are unchanged.
+No general race-freedom or performance claim follows from these cases.
+
+Build from the two verified source trees in
+[installation provenance](../metrics/verification/ubuntu-20261231-parallel-o2-provenance.json)
+using the supported LLVM 18 toolchain, tests disabled and
+`AX_PARALLEL_RUNTIME=ON` only for the candidate. Independently
+verify source trees and fingerprints from the logs before recording.
+The retained exact
+[native archive](../metrics/verification/parallel-o2-composed.json.gz)
+and [race archive](../metrics/verification/parallel-o2-race.json.gz)
+are validated by separate archive checkers; do not rewrite them when
+using another compiler revision or creating a new cohort.
+
+```sh
+python3 tests/parallel_o2_composed.py "$candidate_prefix/bin/axc" \
+  --reference "$reference_prefix/bin/axc" --provenance "$new_provenance" \
+  --record "$new_native_archive"
+python3 scripts/verify_parallel_o2_race.py "$candidate_prefix/bin/axc" \
+  "$reference_prefix/bin/axc" "$new_provenance" "$new_race_archive"
+```
+
+The historical provenance validator intentionally pins the dated
+installation paths, source trees and hashes. A new dated cohort needs
+its own genuine build logs and corresponding provenance validation.
+Repeated O2/O3 inputs, worker counts and fault injection runs are not
+additional distinct source identities.
+
+The installed workflow was also checked after an ordinary quick-start
+build with the parallel library disabled. The launcher reconfigured
+that same build to opt in, produced the expected output, then ordinary
+line-fit execution remained unchanged. The resulting opt-in installation
+ran the same complete O2 composition after relocation, outside the source
+tree. [Actual build options](../metrics/verification/ubuntu-20261231-parallel-o2-build-options.log)
+and [workflow log](../metrics/verification/ubuntu-20261231-parallel-o2-launcher-upgrade.log).
+
+```sh
+./axiom run examples/parallel.ax -O2 --via-ir --parallel-workers=4 \
+  --ir-cprop --ir-dse --ir-slp --ir-unroll=late
+# Expected: 20 and 204, on separate lines.
+```

@@ -567,3 +567,22 @@ in the same five variants, but elapsed samples and identical-binary
 variation preclude an unconditional policy. The results are from a single
 pinned core on a shared host, not a portable claim or additional
 benchmark identities.
+
+### Optimized-level composition boundary (December 31)
+
+The complete explicit pass combination previously compared at O3 was
+also exercised at its minimum supported SLP level, O2. The
+[serial composition record](../metrics/RESULTS.md#serial-composition-at-the-o2-slp-boundary)
+checks exact native outputs and traps with RSE off/on; graph inspection
+matches each bounds check by function, block, dimension and source
+position. The [parallel composition record](../metrics/RESULTS.md#complete-parallel-composition-at-o2)
+compares the accepted and current direct routes with the one- and
+32-worker complete graph routes. The separate native TSan evidence
+instruments eligible callback memory accesses and observes normal team
+lifecycle and partial-setup synchronous fallback, including dependent
+successive dispatches. These are correctness and lifecycle observations
+using previously identified inputs, not new benchmark measurements or
+proof of general race freedom. The accepted baseline, opt-in flags and
+RSE/parallel mutual exclusion remain unchanged. The dated quality table
+above remains a historical snapshot; current gaps are in
+[status](STATUS.md) and the [generated results](../metrics/RESULTS.md).
