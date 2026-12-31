@@ -85,6 +85,7 @@ from stencil_profitability_evidence import verify as verify_stencil_profitabilit
 from stencil_profitability_proof import validate as validate_stencil_profitability_proof
 from array_rse_evidence import validate_paths as validate_rse_paths, validate_shape as validate_rse_shape, validate_stencil_llvm
 from array_rse_generated_evidence import validate as validate_generated_rse
+from array_rse_composed_evidence import validate as validate_composed_rse
 from saxpy_rse_timing_evidence import validate as validate_rse_timing
 from saxpy_rse_long_evidence import validate as validate_rse_long
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
@@ -313,7 +314,7 @@ def report():
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
-    validate_clean_playground(read('verification/playground-slp-clean-20261230-worker-flags.json'), ROOT)
+    validate_clean_playground(read('verification/playground-slp-clean-20261230-rse-composed.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
     coordinates = validate_coordinate_browser(
@@ -962,7 +963,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261230-worker-flags.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261230-rse-composed.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -1549,6 +1550,18 @@ def report():
               '[Shape evidence](verification/saxpy-array-rse.json.gz) · '
               '[Proof](../src/ir/array_rse.cpp) · [Counterexamples](../tests/ir_array_rse.py) · '
               '[Reproduction](../bench/README.md#explicit-array-rse-control).']
+    composed_cases,composed_runs,composed_traps=validate_composed_rse(
+        json.loads(gzip.decompress((METRICS/'verification/array-rse-composed.json.gz').read_bytes())),ROOT,
+        (METRICS/'verification/release-detail.log').read_text())
+    lines += ['', '### Complete serial graph and LLVM schedule composition', '',
+              f'{composed_cases} existing source programs, {composed_runs} actual independent native observations '
+              f'({composed_traps} precise traps), including the accepted v1.0 direct route, current direct and '
+              'matched serial graph with all scalar/schedule options, with array RSE explicitly off/on. '
+              'Typed graph proof counts and index checks matched the independent expectations with constant propagation '
+              'and liveness DSE selected. Raw LLVM IR and exact output are retained; no parallel scheduling, new '
+              'source identities or timing results are claimed. The current release suite also exercises every case. '
+              '[Raw record](verification/array-rse-composed.json.gz) · '
+              '[Installation identity](verification/ubuntu-20261230-rse-composed-provenance.json).']
     generated_cases,classes,generated_runs=validate_generated_rse(
         json.loads(gzip.decompress((METRICS/'verification/array-rse-generated.json.gz').read_bytes())),ROOT)
     timed=validate_rse_timing(

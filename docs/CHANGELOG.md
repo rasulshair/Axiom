@@ -2,6 +2,8 @@
 
 ## Unreleased · December 30, 2026
 
+- Verify all existing array-store proof inputs with the complete serial scalar/LLVM schedule combination, retaining exact graph proof checks, independent native/trap outputs and LLVM IR.
+
 - Accept the launcher's `--parallel-workers=N` spelling in the installed compiler as well as the existing spaced form; preserve opt-in mode, worker limits and exact numerical results.
 
 - Measure the existing compiled numerical cohort with observed actual team size and separate setup/teardown timing; reject mislabeled fallback and retain per-process raw numerical and LLVM evidence.

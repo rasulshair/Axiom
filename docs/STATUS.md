@@ -3092,3 +3092,61 @@ all existing proof/counterexamples against the accepted v1.0 compiler
 and exact numerical/trap oracle; preserve index checks and keep the
 existing array-RSE/parallel incompatibility. Do not claim new test
 identities from repeated routes.
+
+## December 30 — Complete serial array-store proof composition
+
+The [composed regression](../tests/ir_array_rse_composed.py) compares
+all 41 handwritten and six generated initialization-proof inputs at O3:
+the accepted v1.0 direct route, the candidate direct route, the graph
+with constant propagation/liveness DSE/SLP/late unroll, and that same
+configuration with array RSE. The [native archive](../metrics/verification/array-rse-composed.json.gz)
+contains 188 native observations (20 exact traps), 94 LLVM dumps and
+47 before/after typed graph pairs. Independent store-removal expectations
+and retained index-check counts matched, and no team dispatch appeared
+in the serial LLVM output. The [raw native log](../metrics/verification/ubuntu-20261230-rse-composed-native.log),
+[install provenance](../metrics/verification/ubuntu-20261230-rse-composed-provenance.json)
+and [accepted build log](../metrics/verification/ubuntu-20261230-rse-v1-reference-build.log.gz)
+tie the archived runs to independently installed binaries: accepted
+v1.0 d0daefd and candidate d2b6998 (same production source as 48b19e2).
+The later worker-option parser fix is tested by the current matrix, not
+claimed to be the compiler in this historical archive. The
+[archive tests](../tests/array_rse_composed_checks.py) reject mismatched
+flags, sources, graph proofs, LLVM, native results, provenance and
+missing actual current-run markers. RSE and parallel remain incompatible;
+no language semantics, workload identities, timings or fuzz counts changed.
+
+The clean Ubuntu test-disabled quickstart, edited source, diagnostics,
+inspection, relocated installation and local viewer passed again
+([record](../metrics/verification/playground-slp-clean-20261230-rse-composed.json),
+[workflow log](../metrics/verification/ubuntu-20261230-rse-composed-clean-workflow.log.gz)).
+This is local workflow verification, not evidence of independent
+users or external feedback.
+
+The worker spelling fix fbaf8c9 passed all four exact push and all
+four PR jobs. [PR #28](https://github.com/rasulshair/Axiom/pull/28)
+was squash-merged at
+[fbbde62](https://github.com/rasulshair/Axiom/commit/fbbde62aefdb99be972ea6a7ff54627161b33e07).
+The merged tree matched development exactly. The preceding main
+[dd96093 run](https://github.com/rasulshair/Axiom/actions/runs/52742831944)
+passed all four jobs; the new exact
+[main run](https://github.com/rasulshair/Axiom/actions/runs/52745476920)
+was in progress.
+
+All five [local matrix modes](../metrics/verification/matrix.json)
+and the [coverage build](../metrics/coverage-tests.log) passed 161/161
+groups per mode, including fatal ASan/UBSan (local LeakSanitizer off).
+Formatting/static analysis passed over 15 translation units with no
+actionable diagnostics. All 425 release-evidence checks passed after
+the full matrix completed. The [report](../metrics/RESULTS.md#complete-serial-graph-and-llvm-schedule-composition)
+retains 96.14% line and 91.47% branch coverage, 475 distinct selected
+test identities, 4,095 compiler source lines, 22,272,264 documented
+cumulative fuzz executions and 54 comparable benchmark workloads.
+The test identity and fuzz targets remain open. The report replays
+historical measurements rather than remeasuring them. The reference
+v1.0 and opt-in restrictions remain unchanged.
+
+Next: exercise the complete serial composition at its minimum
+supported optimized level, O2, against the accepted baseline and the
+same exact numerical/trap oracle before widening experimental support.
+Compare RSE off/on while preserving checks and keep RSE/parallel
+mutual exclusion; count distinct inputs only once.
