@@ -600,3 +600,14 @@ distinguish that trace from a misordered execution. The same borrowed
 team and null-team fallback are observed without changing the runtime.
 [Results and evidence](../metrics/RESULTS.md#recursive-frame-ownership-and-worker-reuse).
 No general race-freedom or recursive parallel speedup claim follows.
+
+### Coverage-guided legality checking
+
+A bounded structured generator exercises the parallel-loop legality
+classifier after scalar graph transformations. It compares interpreted
+local-array values, checked trap positions and ordered effects to an
+independent source model and checks the actual reference sets on
+eligible candidates. Separate valid call-site variants test whole-program
+alias conservatism. [Campaign and replay](../metrics/RESULTS.md#fuzz-campaigns)
+are separate from the native and race observations; no replay execution
+is counted as an additional fuzz campaign.

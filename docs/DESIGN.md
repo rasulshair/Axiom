@@ -671,3 +671,17 @@ interleaving with equal call count. TSan instruments both callback
 memory accesses, and the partial-startup mode must use the synchronous
 null-team fallback. It does not measure worker occupancy or prove race
 freedom for arbitrary programs. No new legal shape or ABI is introduced.
+
+### Generated parallel proof adversaries
+
+The conservative proof sees verified source-level identities, not
+pointer arithmetic or a runtime alias check. The [fuzz oracle](../tests/fuzz/parallel_oracle.hpp)
+generates valid bounded local loops with exact independent contents and
+observations, then checks the precise sets of array definitions read
+and written for all scalar pass combinations. A separate whole-program
+generator varies direct and forwarded calls; a single repeated actual
+reference can invalidate borrowed-array conclusions for every call to
+the callee. Refusal is a safe conservative outcome, not a promised
+performance property. This test cannot establish native correctness or
+race freedom, which require the installed reference and generated
+callback tests. No new legal shapes are authorized by fuzz results.

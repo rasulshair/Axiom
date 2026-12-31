@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 kind=${1:-frontend}
 seconds=${2:-600}
-case "$kind" in lexer|parser|frontend|logic|flow|execute|array|arrayrse) ;; *) exit 2;; esac
+case "$kind" in lexer|parser|frontend|logic|flow|execute|array|arrayrse|parallel) ;; *) exit 2;; esac
 [[ $seconds =~ ^[1-9][0-9]*$ ]] || { echo 'Expected a positive duration in seconds' >&2; exit 2; }
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 work="build/corpus-$kind-$stamp"
@@ -34,6 +34,12 @@ elif kind=='arrayrse':
     limit=8
     for mode in range(10):
         (pathlib.Path(work)/f'seed-{mode}').write_bytes(bytes([5,mode,1,4,2,3,120,mode%2]))
+elif kind=='parallel':
+    # Direct seeds for each local-loop or borrowed-array proof shape.
+    corpus=[]
+    limit=5
+    for mode in range(18):
+        (pathlib.Path(work)/f'seed-{mode}').write_bytes(bytes([5,mode,4,120,mode%2]))
 elif kind=='logic':
     # This target consumes expression descriptions, not Axiom source text.
     corpus=[]
@@ -45,11 +51,11 @@ command=['build/fuzz/fuzz_'+kind,work,*corpus,'-max_total_time='+seconds,
 if any(path.with_suffix(ext).exists() for ext in ('.log.gz', '.json')):
     sys.exit(f'Refusing to overwrite {path}')
 provenance={}
-if kind=='arrayrse':
+if kind in ('arrayrse','parallel'):
     sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
     paths=[*pathlib.Path('src').rglob('*.cpp'),*pathlib.Path('include').rglob('*.hpp'),
            pathlib.Path('CMakeLists.txt'),pathlib.Path('CMakePresets.json'),
-           *pathlib.Path('tests/fuzz').glob('*.hpp'),pathlib.Path('tests/fuzz/arrayrse.cpp')]
+           *pathlib.Path('tests/fuzz').glob('*.hpp'),pathlib.Path(f'tests/fuzz/{kind}.cpp')]
     provenance=dict(
         compiler_revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
         binary_sha256=sha(pathlib.Path(command[0])),

@@ -767,7 +767,7 @@ class PlaygroundRemarksEvidence(unittest.TestCase):
 
 class PlaygroundCleanEvidence(unittest.TestCase):
     def setUp(self):
-        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean-20261231-recursive.json').read_text())
+        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean-20261231-parallel-fuzz.json').read_text())
 
     def test_complete(self):
         metrics.validate_clean_playground(self.record,ROOT)

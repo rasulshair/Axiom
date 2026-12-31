@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 481,
+  "unique_test_identities": 483,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -28,7 +28,7 @@
     "simd": 9,
     "stencil-fp": 6,
     "tiling": 20,
-    "unit": 94,
+    "unit": 96,
     "variance-example": 4
   },
   "entries": [
@@ -6410,13 +6410,24 @@
       ]
     },
     {
+      "id": "unit:ParallelProof.BoundedGeneratedLocalOracle",
+      "primary_category": "unit",
+      "observations": [
+        {
+          "category": "unit",
+          "evidence": "tests/unit/parallel.cpp#ParallelProof.BoundedGeneratedLocalOracle",
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
+        }
+      ]
+    },
+    {
       "id": "unit:ParallelProof.ConstantOutputAndRangeBounds",
       "primary_category": "unit",
       "observations": [
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.ConstantOutputAndRangeBounds",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6427,7 +6438,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.DistinctBorrowedArrays",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6438,7 +6449,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.DynamicBoundAndRank",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6449,7 +6460,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.ElementwiseWithIndexCast",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6460,7 +6471,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.EmptyWorkRejected",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6471,7 +6482,18 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.ForwardedUncertainReferences",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
+        }
+      ]
+    },
+    {
+      "id": "unit:ParallelProof.GeneratedBorrowedCallSiteOracle",
+      "primary_category": "unit",
+      "observations": [
+        {
+          "category": "unit",
+          "evidence": "tests/unit/parallel.cpp#ParallelProof.GeneratedBorrowedCallSiteOracle",
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6482,7 +6504,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.IndependentLoops",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6493,7 +6515,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.LocalElementwise",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6504,7 +6526,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.MalformedGraph",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6515,7 +6537,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.RecurrencesAndEffects",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6526,7 +6548,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.RepeatedBorrowedReference",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6537,7 +6559,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.ShiftedIndexAndTraps",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6548,7 +6570,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.UnsupportedControlFlow",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6559,7 +6581,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.VerifiedGraphExposesHeaderSnapshot",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6570,7 +6592,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.VerifiedNonunitBackEdge",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6581,7 +6603,7 @@
         {
           "category": "unit",
           "evidence": "tests/unit/parallel.cpp#ParallelProof.VerifiedUnknownOutsideScalarCapture",
-          "source_sha256": "b7b0d49dd5a757057cc835045572d2aa3c6836584cd5d489e643fe15915abaeb"
+          "source_sha256": "f2864315cc9c8cbab9d5fb130945412e8315da00fc23d1124d0cd57857cb207b"
         }
       ]
     },
@@ -6632,8 +6654,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "693227cdfb8beb4a9d5b13187e12de353c2cd980623eb4bd0e75d5cd44546b62",
-    "release-detail.log": "c85f3da03caf473b7760fa2497e4d16c2c22c846ad08809dddb70c79e4af0aee",
-    "matrix.json": "4b38ac7ea0f3cfc164831903ca864eab52004097e2b07a2be9d450fb69d43ef4"
+    "release.log": "48d593c6bd70ac84f2db9351a0178b710a681e8c59678a5c7fcc5ac3f5883ab3",
+    "release-detail.log": "d213d32917026655ab1c810a28f6eec00d53c9472aa7e3c5141501dea003eb61",
+    "matrix.json": "7f04b74ee66f2f7c499799a6aa481728453440e624954b998a004f6e26e33493"
   }
 }

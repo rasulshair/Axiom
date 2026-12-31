@@ -1,6 +1,8 @@
 #include "axiom/parallel.hpp"
+#include "../fuzz/parallel_oracle.hpp"
 #include "axiom/sema.hpp"
 #include <algorithm>
+#include <array>
 #include <gtest/gtest.h>
 #include <sstream>
 using namespace ax;
@@ -188,5 +190,25 @@ TEST(ParallelProof, MalformedGraph) {
     }
   EXPECT_TRUE(ir::parallelLoops(*graph, d).empty());
   EXPECT_TRUE(d.failed());
+}
+TEST(ParallelProof, BoundedGeneratedLocalOracle) {
+  // Always exercise the local positive and counterexample shapes in normal
+  // CI; both reference roles and partial/full extents vary deterministically.
+  for (uint8_t mode = 0; mode < 12; ++mode)
+    for (uint8_t swap = 0; swap < 2; ++swap)
+      for (uint8_t extent : {uint8_t{0}, uint8_t{13}}) {
+        const std::array<uint8_t, 5> input{extent, mode, extent, 120, swap};
+        ax::test::checkParallel(input);
+      }
+}
+TEST(ParallelProof, GeneratedBorrowedCallSiteOracle) {
+  // Whole-program alias facts must remain conservative at every call site,
+  // including two forwarded arguments and repeated references.
+  for (uint8_t mode = 12; mode < 18; ++mode)
+    for (uint8_t swap = 0; swap < 2; ++swap)
+      for (uint8_t extent : {uint8_t{0}, uint8_t{13}}) {
+        const std::array<uint8_t, 5> input{extent, mode, extent, 120, swap};
+        ax::test::checkParallel(input);
+      }
 }
 } // namespace

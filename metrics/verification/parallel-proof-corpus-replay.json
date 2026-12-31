@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "campaign": "parallel-20261231T110750Z",
+  "compiler_revision": "0523479bafa675630c6b580f327f58e48d59558c",
+  "binary_sha256": "70cd140f4aeea696a046a0893afc9ebab328f69fb1a0de27ad08464639050c03",
+  "archive_sha256": "0cad94c60c9b42a42b679f59f4dcc1e6047cf79163c46b28f6b30cfc3841b739",
+  "log_sha256": "e57c89b992ce382ca9540343fb0842ea14cde42892c90628eacea4577cc21197",
+  "command": [
+    "build/fuzz/fuzz_parallel",
+    "build/parallel-corpus-replay",
+    "-runs=0",
+    "-max_len=5",
+    "-timeout=10",
+    "-print_final_stats=1"
+  ],
+  "returncode": 0,
+  "corpus_files": 184,
+  "executions": 185,
+  "asan": "detect_leaks=0:halt_on_error=1",
+  "ubsan": "halt_on_error=1:print_stacktrace=1",
+  "included_in_campaign_totals": false
+}

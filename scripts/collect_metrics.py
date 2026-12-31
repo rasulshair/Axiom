@@ -156,7 +156,7 @@ def fuzz_campaigns(folder=METRICS):
     samples = {}
     digests = set()
     required = ('lexer', 'parser', 'frontend')
-    generated = {'logic': 128, 'flow': 16, 'execute': 16, 'array': 16, 'arrayrse': 8}
+    generated = {'logic': 128, 'flow': 16, 'execute': 16, 'array': 16, 'arrayrse': 8, 'parallel': 5}
     original = [folder / f'fuzz-{target}.json' for target in required]
     additional = sorted(set(folder.glob('fuzz-*.json')) - set(original))
     for path in original + additional:
@@ -172,7 +172,7 @@ def fuzz_campaigns(folder=METRICS):
         done = re.findall(r'^Done (\d+) runs in \d+ second\(s\)$', log, re.M)
         seeds = re.findall(r'^INFO: Seed: (\d+)$', log, re.M)
         if target in generated:
-            seed_count = {'array': 5, 'arrayrse': 10}.get(target, 3)
+            seed_count = {'array': 5, 'arrayrse': 10, 'parallel': 18}.get(target, 3)
             lengths = [flag for flag in run['command'] if flag.startswith('-max_len=')]
             require(lengths == [f'-max_len={generated[target]}']
                     and run['command'][1] == f'build/corpus-{name}'
@@ -185,8 +185,8 @@ def fuzz_campaigns(folder=METRICS):
                 and done == totals == [str(run['executions'])] and run['executions'] > 0
                 and run['returncode'] == 0 and 'ERROR:' not in log and 'runtime error:' not in log,
                 f'incomplete or inconsistent {name} campaign')
-        if target in ('array', 'arrayrse'):
-            seed_count, max_bytes = (5, 16) if target == 'array' else (10, 8)
+        if target in ('array', 'arrayrse', 'parallel'):
+            seed_count, max_bytes = {'array': (5, 16), 'arrayrse': (10, 8), 'parallel': (18, 5)}[target]
             require(run.get('compiler_revision') and re.fullmatch(r'[0-9a-f]{40}', run['compiler_revision'])
                     and re.fullmatch(r'[0-9a-f]{64}', run['binary_sha256'])
                     and len(run['seeds']) == seed_count and all(
@@ -201,6 +201,15 @@ def fuzz_campaigns(folder=METRICS):
                         and {'tests/fuzz/arrayrse.cpp', 'tests/fuzz/arrayrse_oracle.hpp',
                              'src/ir/array_rse.cpp', 'CMakeLists.txt'} <= run['source_sha256'].keys(),
                         f'inconsistent initialization proof provenance for {name}')
+            if target == 'parallel':
+                require(run['seeds'] == {f'seed-{mode}': bytes([5,mode,4,120,mode%2]).hex()
+                                        for mode in range(18)}
+                        and {'tests/fuzz/parallel.cpp', 'tests/fuzz/parallel_oracle.hpp',
+                             'tests/fuzz/execute_oracle.hpp', 'src/ir/parallel.cpp', 'CMakeLists.txt',
+                             'CMakePresets.json'} <= run['source_sha256'].keys()
+                        and run['asan'] and 'halt_on_error=1' in run['asan']
+                        and run['ubsan'] == 'halt_on_error=1:print_stacktrace=1',
+                        f'inconsistent parallel proof provenance for {name}')
         samples[name] = run
     return samples
 
@@ -319,7 +328,7 @@ def report():
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
-    validate_clean_playground(read('verification/playground-slp-clean-20261231-recursive.json'), ROOT)
+    validate_clean_playground(read('verification/playground-slp-clean-20261231-parallel-fuzz.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
     coordinates = validate_coordinate_browser(
@@ -488,13 +497,22 @@ def report():
         (METRICS / 'verification/array-rse-corpus.tar.gz').read_bytes(),
         gzip.decompress((METRICS / 'verification/array-rse-corpus-replay.log.gz').read_bytes()),
         kind='arrayrse')
+    parallel_replay = read('verification/parallel-proof-corpus-replay.json')
+    parallel_campaign = parallel_replay['campaign']
+    require(parallel_campaign.startswith('parallel-') and parallel_campaign in fuzz,
+            'missing parallel proof campaign')
+    parallel_files, parallel_replays = validate_array_replay(fuzz[parallel_campaign], parallel_replay,
+        (METRICS / 'verification/parallel-proof-corpus.tar.gz').read_bytes(),
+        gzip.decompress((METRICS / 'verification/parallel-proof-corpus-replay.log.gz').read_bytes()),
+        kind='parallel')
     executions = sum(t['executions'] for t in fuzz.values())
     logic = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'logic')
     flow = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'flow')
     execute = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'execute')
     array_runs = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'array')
     array_rse_runs = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'arrayrse')
-    source_inputs = executions - logic - flow - execute - array_runs - array_rse_runs
+    parallel_runs = sum(t['executions'] for name, t in fuzz.items() if name.split('-', 1)[0] == 'parallel')
+    source_inputs = executions - logic - flow - execute - array_runs - array_rse_runs - parallel_runs
     crashes = {f for t in fuzz.values() for f in t['crash_artifacts']}
     ratios = [item['ratio'] for item in rows]
     passed = sum(r <= 1.3 for r in ratios)
@@ -512,7 +530,7 @@ def report():
           branch_coverage=branch, fuzz_executions=executions, fuzz_cpu_hours=cpu, crash_files=len(crashes),
           source_fuzz_executions=source_inputs, logic_fuzz_executions=logic, flow_fuzz_executions=flow,
           execute_fuzz_executions=execute, array_fuzz_executions=array_runs,
-          array_rse_fuzz_executions=array_rse_runs,
+          array_rse_fuzz_executions=array_rse_runs, parallel_proof_fuzz_executions=parallel_runs,
           hot_loops=total, vectorized=hot, mean_fold_percent=fold, mean_dce_percent=dce,
           within_target=passed, cases=len(rows), median_ratio=median,
           boundary_cases=len(boundary), matvec_cases=len(matvec), dot_cases=len(dot), stencil_cases=len(stencil),
@@ -589,8 +607,9 @@ def report():
               f"[generated Boolean programs](../docs/DEVELOPMENT.md#generated-boolean-programs) for {logic:,}, "
               f"[generated control flow](../docs/DEVELOPMENT.md#generated-control-flow) for {flow:,}, "
               f"[bounded graph execution](../docs/DEVELOPMENT.md#bounded-graph-execution) for {execute:,}, "
-              f"[generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for {array_runs:,}, and "
-              f"[initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for {array_rse_runs:,}. "
+              f"[generated array programs](../docs/DEVELOPMENT.md#generated-array-programs) for {array_runs:,}, "
+              f"[initialization proof programs](../docs/DEVELOPMENT.md#coverage-guided-initialization-proof) for {array_rse_runs:,}, and "
+              f"[parallel legality proof programs](../docs/DEVELOPMENT.md#coverage-guided-parallel-legality-proof) for {parallel_runs:,}. "
               "Execution counts include repeated inputs. "
               f"Unique crash artifacts recorded across the campaigns numbered {len(crashes)}. "
               'Each archived log covers the compiler at that milestone. '
@@ -605,6 +624,11 @@ def report():
               f'contains {rse_files} files. The [same-binary replay](verification/array-rse-corpus-replay.log.gz) '
               f'completed {rse_replays} executions, excluded from the campaign total. '
               '[Replay provenance](verification/array-rse-corpus-replay.json).', '',
+              f'The [saved parallel-legality corpus](verification/parallel-proof-corpus.tar.gz) '
+              f'contains {parallel_files} files. The [same-binary replay](verification/parallel-proof-corpus-replay.log.gz) '
+              f'completed {parallel_replays} executions, excluded from campaign totals. The campaign separately '
+              'covers bounded local-array graph execution and whole-program alias refusal, not generated native code '
+              'or thread race freedom. [Replay provenance](verification/parallel-proof-corpus-replay.json).', '',
               f'The focused [float boundary frontend campaign](fuzz-{front_campaign}.json) '
               f'completed {front_count:,} executions with six additional seeds for decimal rounding, '
               'integer conversion, signed zeros, unordered values and malformed/extreme exponents. '
@@ -968,7 +992,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-recursive.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-fuzz.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '

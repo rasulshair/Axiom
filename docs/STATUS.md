@@ -3336,3 +3336,62 @@ Next: integrate a structured parallel-legality fuzz target for bounded
 valid local graphs and conservative whole-program call-site facts;
 compare the exact independent observations before/after scalar passes,
 verify read/write sets, refusal modes and same-binary corpus replay.
+
+### December 31 — bounded parallel-legality fuzz oracle (continued)
+
+The prior recursive checkpoint is published on development
+([43d4433](https://github.com/rasulshair/Axiom/commit/43d44336186360b69e38ce6f70d90fb96fc41a8b)).
+The complete O2 composition checkpoint passed all eight push and PR
+matrix jobs and was squash-merged through [PR 31](https://github.com/rasulshair/Axiom/pull/31)
+to [9c9dc24](https://github.com/rasulshair/Axiom/commit/9c9dc241041d99732d6def4717751c3ce8202a47);
+the main tree matches the tested development tree. The accepted direct
+v1.0 route and language contract remain unchanged.
+
+The new [structured target](../tests/fuzz/parallel.cpp) and
+[independent oracle](../tests/fuzz/parallel_oracle.hpp) check bounded
+local loops, exact binary64 array contents and signed zero, checked
+traps, ordered effects, eligibility and precise read/write reference
+sets before and after scalar graph transformations. A separate
+whole-program generator varies direct, forwarded, repeated and mixed
+call sites to exercise conservative array-alias refusal. The two new
+[unit tests](../tests/unit/parallel.cpp) exercise the generated
+oracles in ordinary CI too. No production/compiler/runtime change.
+
+The completed [sanitized campaign](../metrics/fuzz-parallel-20261231T110750Z.json)
+ran 46,638 actual executions with exit 0 and no crash artifacts;
+the [raw log](../metrics/fuzz-parallel-20261231T110750Z.log.gz)
+records the final count. The source fingerprints match the integrated
+target, not a later build. The
+[same-binary replay](../metrics/verification/parallel-proof-corpus-replay.json)
+covered 184 saved inputs (185 actual replay executions, excluded from
+the cumulative campaign count). The earlier draft-target pilot is also
+excluded. Fatal ASan and UBSan were enabled, local LSan disabled.
+Deliberately weakening the local independence proof or repeated-reference
+refusal caused the corresponding seeds to fail
+([local mutation](../metrics/verification/parallel-proof-mutation-local.log.gz),
+[borrowed mutation](../metrics/verification/parallel-proof-mutation-borrowed.log.gz));
+the [restored target](../metrics/verification/parallel-proof-restored.log.gz)
+passed both. These test-sensitivity mutations are not compiler defects
+or campaign crashes. No native execution, speedup or general race
+freedom is inferred from this graph-level campaign.
+
+A [clean test-disabled workflow](../metrics/verification/ubuntu-20261231-parallel-fuzz-clean-quickstart.log.gz)
+passed editable examples, helpful error, inspection, relocation and the
+[five-example local viewer](../metrics/verification/playground-slp-clean-20261231-parallel-fuzz.json).
+No independent adoption or user feedback observed. Remaining acceptance
+targets are measured against the unchanged specification; do not count
+the repeated runs as new identities. All five [local matrix configurations](../metrics/verification/matrix.json)
+and the [coverage suite](../metrics/coverage-tests.log) passed 169/169
+groups, zero failures or skips, including fatal ASan/UBSan (local LSan
+off). Formatting and static analysis passed with 15 translation units
+and zero actionable diagnostics. [Measured results](../metrics/RESULTS.md#fuzz-campaigns)
+record 483 selected distinct identities, 22,318,902 cumulative fuzz
+executions, 54 comparable benchmark workloads, 4,095 compiler source
+lines and 96.14% source line / 91.47% branch coverage. The 1,000-test
+and 500-million-execution goals remain open. All 460 aggregate release-evidence
+checks passed. The report outputs are regenerated from the recorded raw
+evidence, not fresh benchmark timings.
+
+Next: expose explicitly selected scalar-pass graph legality in the
+read-only parallel inspector, retaining the original raw dump and
+comparing actual native output to the prior accepted paths.

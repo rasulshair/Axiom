@@ -6,7 +6,7 @@ import tarfile
 
 
 def validate_array_replay(campaign, record, archive, log, *, kind="array"):
-    limit = {"array": 16, "arrayrse": 8}[kind]
+    limit = {"array": 16, "arrayrse": 8, "parallel": 5}[kind]
     directory = f"build/{kind}-corpus-replay"
     def require(ok, message):
         if not ok:
@@ -20,10 +20,11 @@ def validate_array_replay(campaign, record, archive, log, *, kind="array"):
                                       '-runs=0', f'-max_len={limit}', '-timeout=10', '-print_final_stats=1']
             and record['returncode'] == 0 and record['included_in_campaign_totals'] is False
             and record['asan'] and record['ubsan'], 'invalid array replay provenance')
-    if kind == 'arrayrse':
+    if kind in ('arrayrse', 'parallel'):
         require(record['binary_sha256'] == campaign['binary_sha256']
-                and record['compiler_revision'] == campaign['compiler_revision'],
-                'changed initialization proof replay binary or base')
+                and record['compiler_revision'] == campaign['compiler_revision']
+                and (kind != 'parallel' or (record['asan'], record['ubsan']) == (campaign['asan'], campaign['ubsan'])),
+                'changed proof replay binary or base')
     seen = set()
     seeds = campaign['seeds']
     with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as bundle:
