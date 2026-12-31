@@ -64,6 +64,8 @@ from parallel_generated_composed_evidence import validate as validate_generated_
 from parallel_generated_race_evidence import validate as validate_generated_race
 from parallel_multi_dispatch_evidence import validate as validate_multi_dispatch
 from parallel_multi_dispatch_race_evidence import validate as validate_multi_dispatch_race
+from parallel_o2_composed_evidence import validate as validate_parallel_o2
+from parallel_o2_race_evidence import validate as validate_parallel_o2_race
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
 from unroll_evidence import validate as validate_unroll
@@ -315,7 +317,7 @@ def report():
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
-    validate_clean_playground(read('verification/playground-slp-clean-20261231-rse-o2.json'), ROOT)
+    validate_clean_playground(read('verification/playground-slp-clean-20261231-parallel-o2.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
     coordinates = validate_coordinate_browser(
@@ -964,7 +966,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-rse-o2.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-o2.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -1080,6 +1082,27 @@ def report():
               '32-worker teams and null-team synchronous fallback both matched the independent output. '
               'Both callback bodies contained TSan read/write instrumentation. These observations are not general race-freedom '
               'or performance claims. [Raw instrumented results](verification/parallel-multi-dispatch-race.json.gz).']
+    parallel_o2 = validate_parallel_o2(
+        json.loads(gzip.decompress((METRICS/'verification/parallel-o2-composed.json.gz').read_bytes())),
+        ROOT, (METRICS/'verification/release-detail.log').read_text())
+    parallel_o2_race = validate_parallel_o2_race(
+        json.loads(gzip.decompress((METRICS/'verification/parallel-o2-race.json.gz').read_bytes())), ROOT)
+    lines += ['', '### Complete parallel composition at O2', '',
+              f'The [O2 native regression](../tests/parallel_o2_composed.py) exercises {parallel_o2[0]} existing '
+              f'generated, binary64 and successive-dispatch source programs in {parallel_o2[1]} installed observations, '
+              f'including {parallel_o2[2]} precise traps and {parallel_o2[3]} parallel-route programs with actual IR dispatch. '
+              'The independently installed accepted v1.0 direct and current direct, serial-all and 32-worker-all modes preserve '
+              'exact output and diagnostic; dependence, alias and other refusals remain serial. '
+              '[Raw outcomes and LLVM](verification/parallel-o2-composed.json.gz) · '
+              '[Installed provenance](verification/ubuntu-20261231-parallel-o2-provenance.json).', '',
+              f'The [O2 race verifier](../scripts/verify_parallel_o2_race.py) checks {parallel_o2_race[0]} eligible nontrapping '
+              f'callback shapes through {parallel_o2_race[1]} actual Clang TSan runs. Both normal and injected second-create '
+              'failure return the exact baseline result; normal setup joins all 31 created workers, partial setup joins one '
+              'and selects synchronous fallback. In successive dispatch cases the first/second/first callback identity and '
+              'team reuse are observed, and both callback bodies contain TSan memory instrumentation. '
+              'No diagnostic was reported in these runs. This is not proof of general race freedom or speedup. '
+              '[Raw instrumented IR and lifecycle output](verification/parallel-o2-race.json.gz). No new unique source identities '
+              'or benchmark workloads are counted.']
     lines += ['', '## Matched repeated SAXPY boundary workloads', '',
               f'The [original December 19 exploratory cohort](verification/boundary-bench.json) adds {len(boundary)} distinct '
               f'repeated f64 SAXPY workloads to the {len(rows)} historical cases. These are separate from '

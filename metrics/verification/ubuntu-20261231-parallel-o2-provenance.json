@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "serial_provenance_sha256": "07aaf2bd49f5609b8a63e91e741b7babf9eb575bbc04d3cca11048ab1ba554fb",
+  "install_log_sha256": "3c3f9886b0dcc05f6b4ba5e8f3a6809401b08441bc2a4a87c06b6d70e0409251",
+  "reference_revision": "d0daefdde1502682b19a494c4e697a227745a6b8",
+  "reference_tree": "7b765a739acf530a8e18a18315bad1ac3578da23",
+  "reference_sha256": "71cadb4a7671bd33f8a9dbe7dd2c06d9eb2435a2add55cf9621d1f618ae999f1",
+  "compiler_revision": "91e0187962a6955b8af3efb1f541497673db6864",
+  "compiler_tree": "894b67d19f8aef23c0a5c31eed684609a5970dd5",
+  "compiler_sha256": "b7a8cd3440a8dcbf6cf72d824cdecfb296112ddabad45ed2206466f1c0fd59d4",
+  "runtime_sha256": "3117892cebd041f48c0787860d80f3653038006eda6d8d5e1ce41ddb09bd8546"
+}

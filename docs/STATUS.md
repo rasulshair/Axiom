@@ -3213,3 +3213,65 @@ incompatible), compare exact output/traps and callback refusal against
 the accepted direct compiler, and verify actual generated callback
 TSan instrumentation and partial worker-setup fallback before
 considering any broader experimental support.
+
+## December 31 — Complete opt-in parallel composition at O2
+
+The recovery's [post-merge main CI](https://github.com/rasulshair/Axiom/actions/runs/52950047760)
+finished with all four jobs successful. Serial O2 was published at
+[cc7dca4](https://github.com/rasulshair/Axiom/commit/cc7dca4ed4ff5b75213b5e47c0985639fbb5ff8d).
+All four jobs in the exact [push CI](https://github.com/rasulshair/Axiom/actions/runs/52950714931)
+and all four in the exact [PR CI](https://github.com/rasulshair/Axiom/actions/runs/52950745388)
+passed; [PR #30](https://github.com/rasulshair/Axiom/pull/30) was squash
+merged at [c0b3498](https://github.com/rasulshair/Axiom/commit/c0b3498c677f7cb0a7887f96da12c685cbef43ad).
+The merged tree equals the verified development tree.
+[Main CI](https://github.com/rasulshair/Axiom/actions/runs/52952738340)
+was queued at readback.
+
+The [parallel O2 regression](../tests/parallel_o2_composed.py) extends
+composition verification to the minimum supported optimized level.
+The [installed native archive](../metrics/verification/parallel-o2-composed.json.gz)
+compares the accepted v1.0 direct compiler with current direct,
+complete serial and complete 32-worker modes on 79 existing source
+identities, 316 observations, 32 precise traps and 36 parallel-route
+dispatch shapes. It checks the exact output, diagnostics and actual LLVM
+callback presence or refusal, not just the number of loops.
+The [generated callback TSan verifier](../scripts/verify_parallel_o2_race.py)
+observed 34 eligible nontrapping shapes across 68 actual instrumented
+normal and partial-startup-fallback runs, with exact numerical output
+and worker lifecycle markers. The successive-dispatch cases preserve
+callback identity/order and team reuse. No reported TSan diagnostics;
+these bounded tests establish neither general race freedom nor speedup.
+[Raw race archive](../metrics/verification/parallel-o2-race.json.gz).
+No language, compiler/runtime source, default route or legality change.
+
+The clean test-disabled [quickstart](../metrics/verification/ubuntu-20261231-parallel-o2-clean-quickstart.log.gz)
+passed editable examples, a useful type error, LLVM/assembly and a
+relocated installation; [five local-viewer examples](../metrics/verification/playground-slp-clean-20261231-parallel-o2.json)
+also passed. The [launcher upgrade log](../metrics/verification/ubuntu-20261231-parallel-o2-launcher-upgrade.log)
+records a normal test-disabled build transitioning to the opt-in runtime
+on this command and producing 20 then 204:
+
+```sh
+./axiom run examples/parallel.ax -O2 --via-ir --parallel-workers=4 --ir-cprop --ir-dse --ir-slp --ir-unroll=late
+```
+
+The ordinary fit example and relocated opt-in executable succeeded.
+No independent user feedback or adoption is claimed.
+
+All five [local matrix modes](../metrics/verification/matrix.json) and
+[coverage tests](../metrics/coverage-tests.log) passed 165/165 groups,
+including fatal ASan/UBSan (local LeakSanitizer disabled). Static analysis
+and formatting passed. All 450 release-evidence checks passed after
+regenerating reports. [Current results](../metrics/RESULTS.md#complete-parallel-composition-at-o2)
+retain 96.14% line and 91.47% branch source coverage, 475 distinct
+selected identities, 4,095 compiler source lines, 22,272,264 documented
+cumulative fuzz executions and 54 comparable benchmark workloads.
+The 1,000 distinct identity and 500-million fuzz targets remain open;
+these mode reruns contribute neither additional unique identities nor
+new benchmark cases. The accepted baseline and experimental opt-in
+requirements remain unchanged.
+
+Next: test recursive pre/post-dispatch order and frame-local array
+ownership (stack/heap, independent and repeated arguments, exact
+innermost trap and zero-depth case), using an independent oracle,
+native reference comparison and actual callback instrumentation.
