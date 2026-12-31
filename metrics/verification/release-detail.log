@@ -368,11 +368,11 @@ Note: Google Test filter = ExecuteGraph.CompareAllPasses
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteGraph
 [ RUN      ] ExecuteGraph.CompareAllPasses
-[       OK ] ExecuteGraph.CompareAllPasses (2 ms)
-[----------] 1 test from ExecuteGraph (2 ms total)
+[       OK ] ExecuteGraph.CompareAllPasses (1 ms)
+[----------] 1 test from ExecuteGraph (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -485,11 +485,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (21 ms)
-[----------] 1 test from Constants (21 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (19 ms)
+[----------] 1 test from Constants (19 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (21 ms total)
+[==========] 1 test from 1 test suite ran. (19 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1312,7 +1312,7 @@ type9.ax PASS
 -- Testing: 42 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 21.79s
+Testing Time: 17.38s
 
 Total Discovered Tests: 42
   Passed: 42 (100.00%)
@@ -1320,7 +1320,7 @@ Total Discovered Tests: 42
 -- Testing: 3 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 2.25s
+Testing Time: 1.66s
 
 Total Discovered Tests: 3
   Passed: 3 (100.00%)
@@ -1879,7 +1879,7 @@ PASS 27 multi-dispatch native comparisons; exact dependent outputs and checked t
 
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 2.593s
+Ran 18 tests in 1.558s
 
 OK
 
@@ -2267,7 +2267,7 @@ Constant propagation graph and native comparisons PASS
 
 .................................
 ----------------------------------------------------------------------
-Ran 33 tests in 6.024s
+Ran 33 tests in 5.741s
 
 OK
 
@@ -2339,7 +2339,7 @@ PASS explicit unroll policies, checked and unchecked numerical cases, strict FP,
 
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.002s
+Ran 6 tests in 0.001s
 
 OK
 
@@ -2353,7 +2353,7 @@ PASS ordered matvec oracle rejects reversed native reduction
 
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.006s
+Ran 6 tests in 0.005s
 
 OK
 
@@ -2367,13 +2367,13 @@ PASS precision stencil oracle rejects reordered native neighbor addition
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.018s
+Ran 13 tests in 0.023s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.439s
+Ran 12 tests in 0.378s
 
 OK
 
@@ -2381,19 +2381,19 @@ Source-located vectorization remarks and artifact transparency PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.028s
+Ran 9 tests in 0.030s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.183s
+Ran 8 tests in 0.173s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.360s
+Ran 12 tests in 0.369s
 
 OK
 
@@ -2441,7 +2441,7 @@ PASS stencil-runtime-initialization
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.181s
+Ran 14 tests in 0.122s
 
 OK
 
@@ -2453,7 +2453,7 @@ test_raw_graph_replay (__main__.Replay.test_raw_graph_replay) ... ok
 test_timer_exceeds_process (__main__.Replay.test_timer_exceeds_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.361s
+Ran 6 tests in 0.410s
 
 OK
 
@@ -2466,7 +2466,7 @@ PASS 359 eight independent loop and mutation classes, all full outputs
 
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 0.017s
+Ran 4 tests in 0.008s
 
 OK
 
@@ -2520,67 +2520,122 @@ PASS generated-359 composed proof, preserved checks and exact native outputs
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.129s
+Ran 14 tests in 0.145s
+
+OK
+
+PASS literal O2 composed proof, preserved checks and exact native outputs
+PASS integer-formula O2 composed proof, preserved checks and exact native outputs
+PASS partial-in-range O2 composed proof, preserved checks and exact native outputs
+PASS partial-outside O2 composed proof, preserved checks and exact native outputs
+PASS empty O2 composed proof, preserved checks and exact native outputs
+PASS different-value O2 composed proof, preserved checks and exact native outputs
+PASS negative-zero O2 composed proof, preserved checks and exact native outputs
+PASS same-negative-zero O2 composed proof, preserved checks and exact native outputs
+PASS call-clobber O2 composed proof, preserved checks and exact native outputs
+PASS write-clobber O2 composed proof, preserved checks and exact native outputs
+PASS branch-body O2 composed proof, preserved checks and exact native outputs
+PASS duplicate-loop-write O2 composed proof, preserved checks and exact native outputs
+PASS unknown-bound O2 composed proof, preserved checks and exact native outputs
+PASS parameter-array O2 composed proof, preserved checks and exact native outputs
+PASS runtime-invariant O2 composed proof, preserved checks and exact native outputs
+PASS runtime-changed O2 composed proof, preserved checks and exact native outputs
+PASS two-arrays O2 composed proof, preserved checks and exact native outputs
+PASS unknown-float O2 composed proof, preserved checks and exact native outputs
+PASS different-snapshots O2 composed proof, preserved checks and exact native outputs
+PASS alias-wrapper O2 composed proof, preserved checks and exact native outputs
+PASS multiply-formula O2 composed proof, preserved checks and exact native outputs
+PASS exact-decimal O2 composed proof, preserved checks and exact native outputs
+PASS float-arithmetic-unknown O2 composed proof, preserved checks and exact native outputs
+PASS inexact-integer-conversion O2 composed proof, preserved checks and exact native outputs
+PASS loop-call O2 composed proof, preserved checks and exact native outputs
+PASS nested-lifetime O2 composed proof, preserved checks and exact native outputs
+PASS heap-local O2 composed proof, preserved checks and exact native outputs
+PASS rank-two O2 composed proof, preserved checks and exact native outputs
+PASS bounds O2 composed proof, preserved checks and exact native outputs
+PASS division O2 composed proof, preserved checks and exact native outputs
+PASS rem-overflow O2 composed proof, preserved checks and exact native outputs
+PASS wrap-add O2 composed proof, preserved checks and exact native outputs
+PASS wrap-sub O2 composed proof, preserved checks and exact native outputs
+PASS wrap-mul O2 composed proof, preserved checks and exact native outputs
+PASS loop-rem-zero O2 composed proof, preserved checks and exact native outputs
+PASS loop-rem-overflow O2 composed proof, preserved checks and exact native outputs
+PASS proof-budget O2 composed proof, preserved checks and exact native outputs
+PASS stencil-single-interior O2 composed proof, preserved checks and exact native outputs
+PASS stencil-changed-boundary O2 composed proof, preserved checks and exact native outputs
+PASS stencil-tail-first O2 composed proof, preserved checks and exact native outputs
+PASS stencil-runtime-initialization O2 composed proof, preserved checks and exact native outputs
+PASS generated-17 O2 composed proof, preserved checks and exact native outputs
+PASS generated-31 O2 composed proof, preserved checks and exact native outputs
+PASS generated-67 O2 composed proof, preserved checks and exact native outputs
+PASS generated-113 O2 composed proof, preserved checks and exact native outputs
+PASS generated-211 O2 composed proof, preserved checks and exact native outputs
+PASS generated-359 O2 composed proof, preserved checks and exact native outputs
+PASS composed O2 boundary rejections and existing output preservation
+
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.158s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.183s
+Ran 12 tests in 0.195s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.139s
+Ran 8 tests in 0.129s
 
 OK
 
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.163s
+Ran 20 tests in 0.161s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.241s
+Ran 11 tests in 0.295s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.112s
+Ran 11 tests in 0.113s
 
 OK
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.179s
+Ran 10 tests in 0.163s
 
 OK
 
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 1.087s
+Ran 29 tests in 0.985s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.120s
+Ran 14 tests in 0.110s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.388s
+Ran 14 tests in 0.351s
 
 OK
 
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.010s
+Ran 7 tests in 0.011s
 
 OK
 Inventory order, record preservation and failed scan recovery PASS

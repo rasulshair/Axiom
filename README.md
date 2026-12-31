@@ -124,7 +124,7 @@ For the full test suite, sanitizers and benchmarks, start in the repository root
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y clang-18 llvm-18-dev llvm-18-tools libclang-rt-18-dev \
+sudo apt-get install -y build-essential clang-18 llvm-18-dev llvm-18-tools libclang-rt-18-dev \
   clang-format-18 clang-tidy-18 g++-13 cmake ninja-build libgtest-dev \
   libbenchmark-dev hyperfine python3-venv
 python3 -m venv .venv
