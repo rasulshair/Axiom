@@ -2,6 +2,7 @@
 
 ## Unreleased · December 31, 2026
 
+- Verify [recursive frame ownership and worker reuse](DESIGN.md#recursive-dispatch-and-frame-local-storage) across O2/O3, exact traps and actual instrumented callback order.
 - Verify the complete parallel scalar/LLVM composition at O2 against the accepted reference, including actual callback instrumentation and normal or partial-setup fallback; keep all scheduling options explicit.
 
 - Verify the complete serial graph and LLVM schedule at the O2 SLP boundary, including exact bounds-check sites and rejection without output replacement; retain independent native and build evidence.

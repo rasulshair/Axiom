@@ -1,0 +1,33 @@
+PASS stack-17-3/-O2/normal: axiom-test-recursive runs=6 trace=AAABBB distinct=2 stable_team=1 stable_count=1 count=17 null_runs=0 team_size=32 stable_size=1 successful=6
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS stack-17-3/-O2/fail-second: axiom-test-recursive runs=6 trace=AAABBB distinct=2 stable_team=1 stable_count=1 count=17 null_runs=6 team_size=1 stable_size=1 successful=6
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS stack-17-3/-O3/normal: axiom-test-recursive runs=6 trace=AAABBB distinct=2 stable_team=1 stable_count=1 count=17 null_runs=0 team_size=32 stable_size=1 successful=6
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS stack-17-3/-O3/fail-second: axiom-test-recursive runs=6 trace=AAABBB distinct=2 stable_team=1 stable_count=1 count=17 null_runs=6 team_size=1 stable_size=1 successful=6
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS heap-8193-3/-O2/normal: axiom-test-recursive runs=6 trace=AAABBB distinct=2 stable_team=1 stable_count=1 count=8193 null_runs=0 team_size=32 stable_size=1 successful=6
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS heap-8193-3/-O2/fail-second: axiom-test-recursive runs=6 trace=AAABBB distinct=2 stable_team=1 stable_count=1 count=8193 null_runs=6 team_size=1 stable_size=1 successful=6
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS heap-8193-3/-O3/normal: axiom-test-recursive runs=6 trace=AAABBB distinct=2 stable_team=1 stable_count=1 count=8193 null_runs=0 team_size=32 stable_size=1 successful=6
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS heap-8193-3/-O3/fail-second: axiom-test-recursive runs=6 trace=AAABBB distinct=2 stable_team=1 stable_count=1 count=8193 null_runs=6 team_size=1 stable_size=1 successful=6
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS tail-33-4/-O2/normal: axiom-test-recursive runs=8 trace=AAAABBBB distinct=2 stable_team=1 stable_count=1 count=33 null_runs=0 team_size=32 stable_size=1 successful=8
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS tail-33-4/-O2/fail-second: axiom-test-recursive runs=8 trace=AAAABBBB distinct=2 stable_team=1 stable_count=1 count=33 null_runs=8 team_size=1 stable_size=1 successful=8
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS tail-33-4/-O3/normal: axiom-test-recursive runs=8 trace=AAAABBBB distinct=2 stable_team=1 stable_count=1 count=33 null_runs=0 team_size=32 stable_size=1 successful=8
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS tail-33-4/-O3/fail-second: axiom-test-recursive runs=8 trace=AAAABBBB distinct=2 stable_team=1 stable_count=1 count=33 null_runs=8 team_size=1 stable_size=1 successful=8
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS alias-33-3/-O2/normal: axiom-test-recursive runs=3 trace=AAA distinct=1 stable_team=1 stable_count=1 count=33 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS alias-33-3/-O2/fail-second: axiom-test-recursive runs=3 trace=AAA distinct=1 stable_team=1 stable_count=1 count=33 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS alias-33-3/-O3/normal: axiom-test-recursive runs=3 trace=AAA distinct=1 stable_team=1 stable_count=1 count=33 null_runs=0 team_size=32 stable_size=1 successful=3
+axiom-test-team attempts=31 created=31 joined=31 injected=0
+PASS alias-33-3/-O3/fail-second: axiom-test-recursive runs=3 trace=AAA distinct=1 stable_team=1 stable_count=1 count=33 null_runs=3 team_size=1 stable_size=1 successful=3
+axiom-test-team attempts=2 created=1 joined=1 injected=1
+PASS 8 recursive level/shape pairs, 16 actual instrumented runs

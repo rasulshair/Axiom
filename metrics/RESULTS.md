@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 165 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 167 CTest entries. The release configuration ran 406 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -62,7 +62,7 @@ The sanitizer matrix completed without an ASan or UBSan report. Check the [recor
 
 ## Distinct test identities
 
-The [selected identity inventory](test-inventory.json) records 475 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
+The [selected identity inventory](test-inventory.json) records 481 unique IDs backed by passing release logs or validated native archives. This is a conservative inventory, not a proof that every program exercises distinct semantics. Benchmark and fuzz executions, repeated flag/configuration runs, and suites without explicit identity evidence are excluded.
 Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid characters but ignoring comments and formatting. Source hashes, aliases and available expected-result hashes are retained. The release logs establish group outcomes; archived generated cases are additionally matched to their current source and oracle. The result is not an exhaustive test count.
 
 |Primary category|Selected identities|
@@ -84,6 +84,7 @@ Unit tests use suite/name; Axiom cases use a token fingerprint retaining invalid
 |parallel-float-edges|14|
 |parallel-generated|56|
 |parallel-multi-dispatch|9|
+|parallel-recursive|6|
 |procedure|4|
 |range-bounds|6|
 |right-expression|4|
@@ -155,7 +156,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,095 C++ code lines across src/ and include/. Tests have 12464 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,095 C++ code lines across src/ and include/. Tests have 12722 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -163,7 +164,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|241|
 |playground|683|
 |runtime|200|
-|scripts|8256|
+|scripts|8446|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -174,7 +175,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|12464|
+|tests|12722|
 
 ## Compilation
 
@@ -492,7 +493,7 @@ Phase values are median (min–max) of the actual samples. [Structured records](
 
 ## Local compiler inspection workflow
 
-The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-o2.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
+The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-recursive.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
 
 The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
@@ -535,6 +536,12 @@ The [test-only dynamic wrapper](../tests/parallel_multi_dispatch_wrapper.c) obse
 The [O2 native regression](../tests/parallel_o2_composed.py) exercises 79 existing generated, binary64 and successive-dispatch source programs in 316 installed observations, including 32 precise traps and 36 parallel-route programs with actual IR dispatch. The independently installed accepted v1.0 direct and current direct, serial-all and 32-worker-all modes preserve exact output and diagnostic; dependence, alias and other refusals remain serial. [Raw outcomes and LLVM](verification/parallel-o2-composed.json.gz) · [Installed provenance](verification/ubuntu-20261231-parallel-o2-provenance.json).
 
 The [O2 race verifier](../scripts/verify_parallel_o2_race.py) checks 34 eligible nontrapping callback shapes through 68 actual Clang TSan runs. Both normal and injected second-create failure return the exact baseline result; normal setup joins all 31 created workers, partial setup joins one and selects synchronous fallback. In successive dispatch cases the first/second/first callback identity and team reuse are observed, and both callback bodies contain TSan memory instrumentation. No diagnostic was reported in these runs. This is not proof of general race freedom or speedup. [Raw instrumented IR and lifecycle output](verification/parallel-o2-race.json.gz). No new unique source identities or benchmark workloads are counted.
+
+### Recursive frame ownership and worker reuse
+
+The [recursive source generator](../tests/parallel_recursive.py) exercises 6 distinct programs in 48 independently installed native observations at O2 and O3, including 8 precise traps and 10 parallel-route programs with outlined callbacks. Stack and heap frame-local arrays, a tail extent, alias refusal, zero depth and output before the innermost trap are compared to the accepted direct compiler and an independent exact oracle. [Raw native results and LLVM](verification/parallel-recursive.json.gz).
+
+The [recursive race verifier](../scripts/verify_parallel_recursive_race.py) observes 8 eligible source/level pairs and 16 normal and partial-startup-fallback TSan runs. The test-only wrapper identifies callbacks by first appearance and checks the same team, extent and size; AAABBB (three frames) and AAAABBBB (four frames) distinguish descent from unwind, and the repeated-alias case retains only the legal callback. Instrumented loads/stores and the exact independent output passed, with no reported races. This bounded evidence is not general race freedom, throughput or worker occupancy. [Raw instrumented IR and lifecycle](verification/parallel-recursive-race.json.gz).
 
 ## Matched repeated SAXPY boundary workloads
 

@@ -1896,3 +1896,31 @@ and [workflow log](../metrics/verification/ubuntu-20261231-parallel-o2-launcher-
   --ir-cprop --ir-dse --ir-slp --ir-unroll=late
 # Expected: 20 and 204, on separate lines.
 ```
+
+### Recursive frame and worker reuse checks
+
+The [recursive regression](../tests/parallel_recursive.py) builds six
+sources with O2/O3 and direct, complete serial and complete opt-in
+parallel modes. It checks stack and heap local arrays across recursive
+frames, a nonmultiple extent and fourth frame, repeated-array alias
+refusal, precise checked trap ordering and the zero-depth case.
+
+From a supported LLVM 18 build:
+
+```sh
+ctest --test-dir build/release -R '^parallel_recursive' --output-on-failure
+```
+
+For installed comparison use the accepted v1.0 compiler and a separate
+candidate build with the experimental runtime enabled. See the options
+of `tests/parallel_recursive.py --help` and
+`scripts/verify_parallel_recursive_race.py --help` for the required
+paths. The latter instruments the actual outlined callback bodies with
+Clang TSan and a test-only lifecycle wrapper on the calling thread.
+The [native archive](../metrics/verification/parallel-recursive.json.gz)
+and [instrumented archive](../metrics/verification/parallel-recursive-race.json.gz)
+retain source hashes, exact output/diagnostics and LLVM. Archive
+mutation tests reject same-count reordered callbacks and wrong-frame
+output, altered instrumentation, missing runs, bad fallback and invalid
+provenance. Preserve the accepted reference and keep the runtime
+opt-in; this test does not broaden the legality proof.

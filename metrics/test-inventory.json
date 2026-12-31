@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unique_test_identities": 475,
+  "unique_test_identities": 481,
   "categories": {
     "alias": 1,
     "array": 4,
@@ -19,6 +19,7 @@
     "parallel-float-edges": 14,
     "parallel-generated": 56,
     "parallel-multi-dispatch": 9,
+    "parallel-recursive": 6,
     "procedure": 4,
     "range-bounds": 6,
     "right-expression": 4,
@@ -507,6 +508,19 @@
           "evidence": "metrics/verification/constant-paths.jsonl#negative-zero",
           "source_sha256": "82250e11b16d611f45cf9d224b6c68868c74007256aa04fa981280184a66e082",
           "expected_sha256": "99bda51a0ebe5dd4cbd75055aeb962dbddf0e8cdc567f6b522b6ab5f8a9220b9",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:145d90a22d515e86bd207ef349c179988c3d28fb059578395508b76bed8f22df",
+      "primary_category": "parallel-recursive",
+      "observations": [
+        {
+          "category": "parallel-recursive",
+          "evidence": "metrics/verification/parallel-recursive.json.gz#trap-17-3",
+          "source_sha256": "79b7b5e019091084d85381f7c3f11aacbb6e3e4781620d2054bf5cb56910d0da",
+          "expected_sha256": "3f7f0523fcb53b911c1cf3f6aa194639b48e268ab65de8091cbd36012d5fca04",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -1117,6 +1131,19 @@
           "evidence": "examples/branches.ax",
           "source_sha256": "924bad492d10cb93a66cc3aecd177991305c3fd6aaf96ad2544ab2edf50e7c6b",
           "expected_sha256": "d226717144d0d007f6d1a53b792e4957846c18263a56a5f7f7a17c933965e489",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:3834e0c1caae9fd09dd78292e9361d2ce973d3ce1865a12ddb4b254f356d49a0",
+      "primary_category": "parallel-recursive",
+      "observations": [
+        {
+          "category": "parallel-recursive",
+          "evidence": "metrics/verification/parallel-recursive.json.gz#empty-33-0",
+          "source_sha256": "f7c7c7e0e4c097e10b8d4beed276f68aea19b27024b578b8fa0e270eed1c0a83",
+          "expected_sha256": "ee53cce319657ae5f2a1314802ca408915fb461a7a3824bdef639eb1b379fe67",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -2926,6 +2953,19 @@
       ]
     },
     {
+      "id": "axiom:86f6eeda6dfac5bff78df02d1f2ee4d0fcf1f57ef109b85b550c2a0c46eaba39",
+      "primary_category": "parallel-recursive",
+      "observations": [
+        {
+          "category": "parallel-recursive",
+          "evidence": "metrics/verification/parallel-recursive.json.gz#tail-33-4",
+          "source_sha256": "50b4c54655ecb8f4498b510a68ca84e67349ead3e2fabf45c84b4a2609e934fe",
+          "expected_sha256": "e510032a7f08ba7de042c3f8568781a30cc628d00adca37fb98b5fe27a2fbc6d",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:87d7037cc4ecae5db655b16c849f4726c352088f7626fb4c7e189347f2b044e0",
       "primary_category": "parallel-float-edges",
       "observations": [
@@ -4244,6 +4284,19 @@
       ]
     },
     {
+      "id": "axiom:c43a9663327589fe87effa4c8fec160436b52d603ae47b41eed88526462b5448",
+      "primary_category": "parallel-recursive",
+      "observations": [
+        {
+          "category": "parallel-recursive",
+          "evidence": "metrics/verification/parallel-recursive.json.gz#stack-17-3",
+          "source_sha256": "3a82509f11386a630dd7bc54d6eadf9086cfcb2d0fd21e7f6c0caa7503cab27d",
+          "expected_sha256": "08207c300bacb95935d057edd4dc29be5e1555f287ca75dda5d7bddbb3df2de2",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:c499690e84adcc107df52d56786d254ddb9f84ea72b49bebc605ce5490381aa6",
       "primary_category": "parallel-float-edges",
       "observations": [
@@ -4742,6 +4795,19 @@
       ]
     },
     {
+      "id": "axiom:df8d4d45347b6cf095bb8ea493e19e5ca4a6fe5a082a343c347fed92f78c08f5",
+      "primary_category": "parallel-recursive",
+      "observations": [
+        {
+          "category": "parallel-recursive",
+          "evidence": "metrics/verification/parallel-recursive.json.gz#alias-33-3",
+          "source_sha256": "bb638682e63f8cd22b95fab824410ef557216312db3c02ccca9308a189ae3edb",
+          "expected_sha256": "9bcafada06ccbadb5005a2b28490f75db9129735ae73d251381d1a88d3592eb8",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
       "id": "axiom:df987a2f0482d784519ee3d143a68f1a0ffa89504b8e88b5944bd4f42288d3fc",
       "primary_category": "parallel-generated",
       "observations": [
@@ -5045,6 +5111,19 @@
           "evidence": "metrics/verification/parallel-generated.jsonl#map-8193",
           "source_sha256": "9b301d1020d8a3514383f7134b0b109dc87a54e781203693da37ea340e71eed6",
           "expected_sha256": "fc32280fa6a25ab671172815d7d047b66d7011613dab49445f83acab6e040ab0",
+          "expected_kind": "utf8-oracle"
+        }
+      ]
+    },
+    {
+      "id": "axiom:ec26f0e2cdf0de34a4a29182f035ac17d9155af189de6facfba4eb20af3c15bf",
+      "primary_category": "parallel-recursive",
+      "observations": [
+        {
+          "category": "parallel-recursive",
+          "evidence": "metrics/verification/parallel-recursive.json.gz#heap-8193-3",
+          "source_sha256": "ddd21e0cc96d92e2a6bc4fed91558b28625386774587005382541893d59e2cca",
+          "expected_sha256": "07d787a972ddd0e91a7712d08211025e99a3c090c15cef630d6949970609d883",
           "expected_kind": "utf8-oracle"
         }
       ]
@@ -6553,8 +6632,8 @@
   ],
   "scope": "Conservative selected unit and Axiom input identities; excludes benchmark/fuzz runs, mode/configuration reruns and uncovered suites. Token identity is not proof of semantic inequivalence.",
   "release_evidence": {
-    "release.log": "10d8ca5ec723212535ebb57689a7e4bb566a33a5ad0ca77cdb0c55f3e9dfe94e",
-    "release-detail.log": "e32e3bb982ce02d719be79acb4bb8257fd383d3df63e5ad7389774bce0f2ef06",
-    "matrix.json": "92708a1cc10733ca4d3303e5a4d177eea74a18919a4ad4444e0d84640eea3d32"
+    "release.log": "693227cdfb8beb4a9d5b13187e12de353c2cd980623eb4bd0e75d5cd44546b62",
+    "release-detail.log": "c85f3da03caf473b7760fa2497e4d16c2c22c846ad08809dddb70c79e4af0aee",
+    "matrix.json": "4b38ac7ea0f3cfc164831903ca864eab52004097e2b07a2be9d450fb69d43ef4"
   }
 }

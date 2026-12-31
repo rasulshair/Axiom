@@ -3275,3 +3275,64 @@ Next: test recursive pre/post-dispatch order and frame-local array
 ownership (stack/heap, independent and repeated arguments, exact
 innermost trap and zero-depth case), using an independent oracle,
 native reference comparison and actual callback instrumentation.
+
+## December 31 — Recursive array frames and synchronous dispatch order
+
+Serial O2 post-merge [main CI](https://github.com/rasulshair/Axiom/actions/runs/52952738340)
+completed all four jobs. Complete parallel O2 was published with the
+verified tree at [e065288](https://github.com/rasulshair/Axiom/commit/e065288a422418deb2ead9b5db8f0e799ac2d840).
+[PR #31](https://github.com/rasulshair/Axiom/pull/31), its exact
+[push checks](https://github.com/rasulshair/Axiom/actions/runs/52953644004)
+and [PR checks](https://github.com/rasulshair/Axiom/actions/runs/52953677813)
+were in progress when this local matrix finished; no previous head
+authorizes merging a later head.
+
+The [recursive frame regression](../tests/parallel_recursive.py) adds
+six distinct generated sources: stack and heap frames, a nonmultiple
+extent and fourth frame, repeated-argument refusal, checked trap in the
+innermost frame after observable output, and zero-depth return. The
+[installed raw native observations](../metrics/verification/parallel-recursive.json.gz)
+compare the accepted direct baseline and current direct/serial-all/
+32-worker-all modes at O2 and O3: 48 observations, eight exact traps and
+ten parallel-route programs with outlined callback targets. Zero depth
+dispatches neither target. The numerical oracle preserves each
+frame's local temporary across recursive descent and unwind.
+
+The [runtime observer](../tests/parallel_recursive_wrapper.c) labels
+callbacks by first appearance on the calling thread, not by their
+memory addresses in a report. The [TSan verifier](../scripts/verify_parallel_recursive_race.py)
+checks eight eligible source/level pairs in sixteen actual normal and
+injected partial-startup fallback runs. Three-frame traces of AAABBB
+and four-frame traces of AAAABBBB distinguish descent from unwind;
+the repeated-argument case retains only the independent second
+callback. Exact results, team identity/extent/size and completed calls
+match the independent model. Both callback memory accesses are
+instrumented. The [raw race archive](../metrics/verification/parallel-recursive-race.json.gz)
+and [ten mutation checks](../tests/parallel_recursive_checks.py) reject
+reordered same-count callbacks, changed output, missing fallback,
+altered instrumentation and bad provenance. No reported TSan
+diagnostics. This does not prove general race freedom or measure
+worker occupancy or speedup. No compiler/runtime source or default
+route change.
+
+A fresh [clean test-disabled workflow](../metrics/verification/ubuntu-20261231-recursive-clean-quickstart.log.gz)
+passed the editable examples, diagnostics, inspection and relocation;
+the [five-example local viewer](../metrics/verification/playground-slp-clean-20261231-recursive.json)
+passed. No independent user activity or feedback observed.
+
+All five [local matrix configurations](../metrics/verification/matrix.json)
+and the [coverage suite](../metrics/coverage-tests.log) passed 167/167
+groups, zero failures or skips, including fatal ASan/UBSan (local LSan
+disabled). Formatting and static analysis passed. All 460 release
+evidence checks passed after regeneration. [Verified results](../metrics/RESULTS.md#recursive-frame-ownership-and-worker-reuse)
+retain 96.14% line and 91.47% branch source coverage, 481 distinct
+selected identities (six new inputs counted once), 4,095 compiler
+source lines, 22,272,264 cumulative documented fuzz executions and 54
+comparable benchmark workloads. The 1,000 distinct identity and
+500-million fuzz targets remain open. Keep experimental flags opt-in
+and the accepted v1.0 baseline unchanged.
+
+Next: integrate a structured parallel-legality fuzz target for bounded
+valid local graphs and conservative whole-program call-site facts;
+compare the exact independent observations before/after scalar passes,
+verify read/write sets, refusal modes and same-binary corpus replay.
