@@ -644,3 +644,44 @@ freedom or profitability guarantee. No new default schedule is implied.
 [Serial O2](../tests/ir_array_rse_composed_o2.py) ·
 [Parallel O2](../tests/parallel_o2_composed.py) ·
 [Race checks](../scripts/verify_parallel_o2_race.py).
+
+### Recursive dispatch and frame-local storage
+
+[Native test](../tests/parallel_recursive.py) ·
+[TSan verifier](../scripts/verify_parallel_recursive_race.py).
+
+A recursive caller borrows one hidden team synchronously: it dispatches
+its pre-recursion callback, calls the next frame, then dispatches its
+post-recursion callback after returning. Distinct frame-local arrays
+may not be shared across invocations, and the outer frame's temporary
+must survive the inner invocation. The generated stack and heap examples
+check complete ordered output, including each frame's separate values
+and values read before its post-recursion dispatch. The alias example
+passes the same local array twice; that target remains serial while the
+independent post-recursion loop is allowed. A checked trap stops at the
+innermost frame, with earlier stdout visible; no unwinding result is
+inferred. Zero recursion depth must dispatch neither target.
+
+Static LLVM callback identities are not evidence of runtime order.
+The test-only wrapper observes actual calls on the dispatching thread,
+labels distinct callback addresses by first appearance, and verifies
+team identity, extent, worker count and completion. The expected descent
+then unwind order distinguishes frame ownership from an incorrect
+interleaving with equal call count. TSan instruments both callback
+memory accesses, and the partial-startup mode must use the synchronous
+null-team fallback. It does not measure worker occupancy or prove race
+freedom for arbitrary programs. No new legal shape or ABI is introduced.
+
+### Generated parallel proof adversaries
+
+The conservative proof sees verified source-level identities, not
+pointer arithmetic or a runtime alias check. The [fuzz oracle](../tests/fuzz/parallel_oracle.hpp)
+generates valid bounded local loops with exact independent contents and
+observations, then checks the precise sets of array definitions read
+and written for all scalar pass combinations. A separate whole-program
+generator varies direct and forwarded calls; a single repeated actual
+reference can invalidate borrowed-array conclusions for every call to
+the callee. Refusal is a safe conservative outcome, not a promised
+performance property. This test cannot establish native correctness or
+race freedom, which require the installed reference and generated
+callback tests. No new legal shapes are authorized by fuzz results.

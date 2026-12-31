@@ -64,6 +64,45 @@ class Campaigns(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'inconsistent'):
                     fuzz_campaigns(self.folder)
 
+    def test_parallel_proof_inputs(self):
+        records = sorted((ROOT / 'metrics').glob('fuzz-parallel-*.json'))
+        self.assertTrue(records, 'missing parallel proof campaign')
+        path = records[-1]
+        self.check_generated(path.stem, 5)
+        actual = json.loads(path.read_text())
+        copy = self.folder / path.name
+        for field in ('seeds','source_sha256','binary_sha256','compiler_revision','ubsan'):
+            with self.subTest(field=field):
+                altered = deepcopy(actual)
+                if field == 'seeds':
+                    altered[field]['seed-17'] = '00'
+                elif field == 'source_sha256':
+                    del altered[field]['src/ir/parallel.cpp']
+                else:
+                    altered[field] = 'bad'
+                copy.write_text(json.dumps(altered))
+                with self.assertRaisesRegex(ValueError, 'inconsistent'):
+                    fuzz_campaigns(self.folder)
+
+    def test_parallel_proof_replay(self):
+        folder = ROOT / 'metrics' / 'verification'
+        record = json.loads((folder / 'parallel-proof-corpus-replay.json').read_text())
+        campaign = json.loads((ROOT / 'metrics' / ('fuzz-' + record['campaign'] + '.json')).read_text())
+        archive = (folder / 'parallel-proof-corpus.tar.gz').read_bytes()
+        log = gzip.decompress((folder / 'parallel-proof-corpus-replay.log.gz').read_bytes())
+        self.assertEqual(validate_array_replay(campaign, record, archive, log, kind='parallel'),
+                         (record['corpus_files'], record['executions']))
+        for field, value in (('included_in_campaign_totals', True),
+                             ('binary_sha256', '0' * 64), ('executions', record['executions'] + 1),
+                             ('asan', 'detect_leaks=1')):
+            with self.subTest(field=field):
+                modified = deepcopy(record)
+                modified[field] = value
+                with self.assertRaises(ValueError):
+                    validate_array_replay(campaign, modified, archive, log, kind='parallel')
+        with self.assertRaises(ValueError):
+            validate_array_replay(campaign, record, archive + b'x', log, kind='parallel')
+
     def test_initialization_proof_replay(self):
         folder = ROOT / 'metrics' / 'verification'
         record = json.loads((folder / 'array-rse-corpus-replay.json').read_text())

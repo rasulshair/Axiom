@@ -3275,3 +3275,123 @@ Next: test recursive pre/post-dispatch order and frame-local array
 ownership (stack/heap, independent and repeated arguments, exact
 innermost trap and zero-depth case), using an independent oracle,
 native reference comparison and actual callback instrumentation.
+
+## December 31 — Recursive array frames and synchronous dispatch order
+
+Serial O2 post-merge [main CI](https://github.com/rasulshair/Axiom/actions/runs/52952738340)
+completed all four jobs. Complete parallel O2 was published with the
+verified tree at [e065288](https://github.com/rasulshair/Axiom/commit/e065288a422418deb2ead9b5db8f0e799ac2d840).
+[PR #31](https://github.com/rasulshair/Axiom/pull/31), its exact
+[push checks](https://github.com/rasulshair/Axiom/actions/runs/52953644004)
+and [PR checks](https://github.com/rasulshair/Axiom/actions/runs/52953677813)
+were in progress when this local matrix finished; no previous head
+authorizes merging a later head.
+
+The [recursive frame regression](../tests/parallel_recursive.py) adds
+six distinct generated sources: stack and heap frames, a nonmultiple
+extent and fourth frame, repeated-argument refusal, checked trap in the
+innermost frame after observable output, and zero-depth return. The
+[installed raw native observations](../metrics/verification/parallel-recursive.json.gz)
+compare the accepted direct baseline and current direct/serial-all/
+32-worker-all modes at O2 and O3: 48 observations, eight exact traps and
+ten parallel-route programs with outlined callback targets. Zero depth
+dispatches neither target. The numerical oracle preserves each
+frame's local temporary across recursive descent and unwind.
+
+The [runtime observer](../tests/parallel_recursive_wrapper.c) labels
+callbacks by first appearance on the calling thread, not by their
+memory addresses in a report. The [TSan verifier](../scripts/verify_parallel_recursive_race.py)
+checks eight eligible source/level pairs in sixteen actual normal and
+injected partial-startup fallback runs. Three-frame traces of AAABBB
+and four-frame traces of AAAABBBB distinguish descent from unwind;
+the repeated-argument case retains only the independent second
+callback. Exact results, team identity/extent/size and completed calls
+match the independent model. Both callback memory accesses are
+instrumented. The [raw race archive](../metrics/verification/parallel-recursive-race.json.gz)
+and [ten mutation checks](../tests/parallel_recursive_checks.py) reject
+reordered same-count callbacks, changed output, missing fallback,
+altered instrumentation and bad provenance. No reported TSan
+diagnostics. This does not prove general race freedom or measure
+worker occupancy or speedup. No compiler/runtime source or default
+route change.
+
+A fresh [clean test-disabled workflow](../metrics/verification/ubuntu-20261231-recursive-clean-quickstart.log.gz)
+passed the editable examples, diagnostics, inspection and relocation;
+the [five-example local viewer](../metrics/verification/playground-slp-clean-20261231-recursive.json)
+passed. No independent user activity or feedback observed.
+
+All five [local matrix configurations](../metrics/verification/matrix.json)
+and the [coverage suite](../metrics/coverage-tests.log) passed 167/167
+groups, zero failures or skips, including fatal ASan/UBSan (local LSan
+disabled). Formatting and static analysis passed. All 460 release
+evidence checks passed after regeneration. [Verified results](../metrics/RESULTS.md#recursive-frame-ownership-and-worker-reuse)
+retain 96.14% line and 91.47% branch source coverage, 481 distinct
+selected identities (six new inputs counted once), 4,095 compiler
+source lines, 22,272,264 cumulative documented fuzz executions and 54
+comparable benchmark workloads. The 1,000 distinct identity and
+500-million fuzz targets remain open. Keep experimental flags opt-in
+and the accepted v1.0 baseline unchanged.
+
+Next: integrate a structured parallel-legality fuzz target for bounded
+valid local graphs and conservative whole-program call-site facts;
+compare the exact independent observations before/after scalar passes,
+verify read/write sets, refusal modes and same-binary corpus replay.
+
+### December 31 — bounded parallel-legality fuzz oracle (continued)
+
+The prior recursive checkpoint is published on development
+([43d4433](https://github.com/rasulshair/Axiom/commit/43d44336186360b69e38ce6f70d90fb96fc41a8b)).
+The complete O2 composition checkpoint passed all eight push and PR
+matrix jobs and was squash-merged through [PR 31](https://github.com/rasulshair/Axiom/pull/31)
+to [9c9dc24](https://github.com/rasulshair/Axiom/commit/9c9dc241041d99732d6def4717751c3ce8202a47);
+the main tree matches the tested development tree. The accepted direct
+v1.0 route and language contract remain unchanged.
+
+The new [structured target](../tests/fuzz/parallel.cpp) and
+[independent oracle](../tests/fuzz/parallel_oracle.hpp) check bounded
+local loops, exact binary64 array contents and signed zero, checked
+traps, ordered effects, eligibility and precise read/write reference
+sets before and after scalar graph transformations. A separate
+whole-program generator varies direct, forwarded, repeated and mixed
+call sites to exercise conservative array-alias refusal. The two new
+[unit tests](../tests/unit/parallel.cpp) exercise the generated
+oracles in ordinary CI too. No production/compiler/runtime change.
+
+The completed [sanitized campaign](../metrics/fuzz-parallel-20261231T110750Z.json)
+ran 46,638 actual executions with exit 0 and no crash artifacts;
+the [raw log](../metrics/fuzz-parallel-20261231T110750Z.log.gz)
+records the final count. The source fingerprints match the integrated
+target, not a later build. The
+[same-binary replay](../metrics/verification/parallel-proof-corpus-replay.json)
+covered 184 saved inputs (185 actual replay executions, excluded from
+the cumulative campaign count). The earlier draft-target pilot is also
+excluded. Fatal ASan and UBSan were enabled, local LSan disabled.
+Deliberately weakening the local independence proof or repeated-reference
+refusal caused the corresponding seeds to fail
+([local mutation](../metrics/verification/parallel-proof-mutation-local.log.gz),
+[borrowed mutation](../metrics/verification/parallel-proof-mutation-borrowed.log.gz));
+the [restored target](../metrics/verification/parallel-proof-restored.log.gz)
+passed both. These test-sensitivity mutations are not compiler defects
+or campaign crashes. No native execution, speedup or general race
+freedom is inferred from this graph-level campaign.
+
+A [clean test-disabled workflow](../metrics/verification/ubuntu-20261231-parallel-fuzz-clean-quickstart.log.gz)
+passed editable examples, helpful error, inspection, relocation and the
+[five-example local viewer](../metrics/verification/playground-slp-clean-20261231-parallel-fuzz.json).
+No independent adoption or user feedback observed. Remaining acceptance
+targets are measured against the unchanged specification; do not count
+the repeated runs as new identities. All five [local matrix configurations](../metrics/verification/matrix.json)
+and the [coverage suite](../metrics/coverage-tests.log) passed 169/169
+groups, zero failures or skips, including fatal ASan/UBSan (local LSan
+off). Formatting and static analysis passed with 15 translation units
+and zero actionable diagnostics. [Measured results](../metrics/RESULTS.md#fuzz-campaigns)
+record 483 selected distinct identities, 22,318,902 cumulative fuzz
+executions, 54 comparable benchmark workloads, 4,095 compiler source
+lines and 96.14% source line / 91.47% branch coverage. The 1,000-test
+and 500-million-execution goals remain open. All 460 aggregate release-evidence
+checks passed. The report outputs are regenerated from the recorded raw
+evidence, not fresh benchmark timings.
+
+Next: expose explicitly selected scalar-pass graph legality in the
+read-only parallel inspector, retaining the original raw dump and
+comparing actual native output to the prior accepted paths.

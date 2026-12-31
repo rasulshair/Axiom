@@ -1896,3 +1896,62 @@ and [workflow log](../metrics/verification/ubuntu-20261231-parallel-o2-launcher-
   --ir-cprop --ir-dse --ir-slp --ir-unroll=late
 # Expected: 20 and 204, on separate lines.
 ```
+
+### Recursive frame and worker reuse checks
+
+The [recursive regression](../tests/parallel_recursive.py) builds six
+sources with O2/O3 and direct, complete serial and complete opt-in
+parallel modes. It checks stack and heap local arrays across recursive
+frames, a nonmultiple extent and fourth frame, repeated-array alias
+refusal, precise checked trap ordering and the zero-depth case.
+
+From a supported LLVM 18 build:
+
+```sh
+ctest --test-dir build/release -R '^parallel_recursive' --output-on-failure
+```
+
+For installed comparison use the accepted v1.0 compiler and a separate
+candidate build with the experimental runtime enabled. See the options
+of `tests/parallel_recursive.py --help` and
+`scripts/verify_parallel_recursive_race.py --help` for the required
+paths. The latter instruments the actual outlined callback bodies with
+Clang TSan and a test-only lifecycle wrapper on the calling thread.
+The [native archive](../metrics/verification/parallel-recursive.json.gz)
+and [instrumented archive](../metrics/verification/parallel-recursive-race.json.gz)
+retain source hashes, exact output/diagnostics and LLVM. Archive
+mutation tests reject same-count reordered callbacks and wrong-frame
+output, altered instrumentation, missing runs, bad fallback and invalid
+provenance. Preserve the accepted reference and keep the runtime
+opt-in; this test does not broaden the legality proof.
+
+### Coverage-guided parallel legality proof
+
+The [parallel fuzz target](../tests/fuzz/parallel.cpp) consumes at most
+five bytes to choose a valid small-array shape, extent, loop variant,
+bias and reference roles. The test-only model computes exact array
+contents and signed-zero outputs, checked traps and print order before
+running the bounded graph interpreter. For every combination of the
+two scalar graph passes, it requires the original observable result
+and checks eligibility, extent and precise read/write reference sets.
+The whole-program case generator separately varies direct, repeated,
+forwarded and mixed call sites; one fresh local plus one forwarded
+reference may be disjoint, whereas multiple forwarded parameters or
+repeated arguments conservatively disable the borrowed-array proof.
+
+```sh
+CC=clang-18 CXX=clang++-18 cmake --preset fuzz -DBUILD_TESTING=OFF
+cmake --build --preset fuzz --target fuzz_parallel
+scripts/fuzz.sh parallel 300
+```
+
+The script creates 18 fixed binary seeds in a fresh corpus directory
+and captures the actual final count, seed, elapsed and CPU time, source
+and binary hashes and sanitizer options. Run
+`python3 scripts/replay_parallel.py metrics/fuzz-parallel-TIMESTAMP.json`
+with the exact campaign path and binary to retain a same-binary corpus
+replay; the replay is explicitly excluded from the cumulative count.
+No native lowering or callback execution is inferred from graph-only
+fuzzing. Native output, worker lifecycle and TSan comparisons are
+separate gates. Local leak detection may be unavailable; record the
+actual option rather than claiming LeakSanitizer ran.

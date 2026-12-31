@@ -179,6 +179,15 @@ def _inventory(root):
         src,output,diagnostic=multi_program(kind,n)
         inv.axiom('parallel-multi-dispatch',src,f'metrics/verification/parallel-multi-dispatch.json.gz#{kind}-{n}',
                   json.dumps([2 if diagnostic else 0,output,diagnostic],separators=(',',':')))
+    from parallel_recursive_evidence import validate as validate_recursive
+    from parallel_recursive import CASES as RECURSIVE_CASES, program as recursive_program
+    recursive=json.loads(gzip.decompress((verification/'parallel-recursive.json.gz').read_bytes()))
+    count,_,_,_=validate_recursive(recursive,root,detail)
+    need(count==len(RECURSIVE_CASES) and 'parallel_recursive' in groups,'recursive identity inventory')
+    for kind,n,depth in RECURSIVE_CASES:
+        src,output,diagnostic=recursive_program(kind,n,depth)
+        inv.axiom('parallel-recursive',src,f'metrics/verification/parallel-recursive.json.gz#{kind}-{n}-{depth}',
+                  json.dumps([2 if diagnostic else 0,output,diagnostic],separators=(',',':')))
     # Count actual independently checked test source variants, not benchmark
     # timings or alternative compiler modes. The archived validators prove
     # the observations match the current generators and expected values.

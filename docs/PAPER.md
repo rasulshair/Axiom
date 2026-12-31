@@ -586,3 +586,28 @@ proof of general race freedom. The accepted baseline, opt-in flags and
 RSE/parallel mutual exclusion remain unchanged. The dated quality table
 above remains a historical snapshot; current gaps are in
 [status](STATUS.md) and the [generated results](../metrics/RESULTS.md).
+
+### Recursion and synchronous worker reuse
+
+Frame-local array lifetimes are observable across nested calls: an
+outer frame's pre-recursion temporary must survive until its
+post-recursion loop. The recursive check uses independently derived
+exact output (including the inner-frame trap), checked native baseline
+comparisons and actual generated callback instrumentation with a
+test-only wrapper. Distinct pre/post callback identities yield a
+descent-then-unwind trace; checking only static dispatch count cannot
+distinguish that trace from a misordered execution. The same borrowed
+team and null-team fallback are observed without changing the runtime.
+[Results and evidence](../metrics/RESULTS.md#recursive-frame-ownership-and-worker-reuse).
+No general race-freedom or recursive parallel speedup claim follows.
+
+### Coverage-guided legality checking
+
+A bounded structured generator exercises the parallel-loop legality
+classifier after scalar graph transformations. It compares interpreted
+local-array values, checked trap positions and ordered effects to an
+independent source model and checks the actual reference sets on
+eligible candidates. Separate valid call-site variants test whole-program
+alias conservatism. [Campaign and replay](../metrics/RESULTS.md#fuzz-campaigns)
+are separate from the native and race observations; no replay execution
+is counted as an additional fuzz campaign.
