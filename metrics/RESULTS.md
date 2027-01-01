@@ -160,7 +160,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,111 C++ code lines across src/ and include/. Tests have 13124 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,111 C++ code lines across src/ and include/. Tests have 13300 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -168,7 +168,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |include|242|
 |playground|683|
 |runtime|200|
-|scripts|8713|
+|scripts|8795|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -179,7 +179,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|13124|
+|tests|13300|
 
 ## Compilation
 
@@ -497,7 +497,7 @@ Phase values are median (min–max) of the actual samples. [Structured records](
 
 ## Local compiler inspection workflow
 
-The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-inspection.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
+The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-viewer.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
 
 The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
@@ -550,6 +550,10 @@ The [recursive race verifier](../scripts/verify_parallel_recursive_race.py) obse
 ### Scalar-pass-selected legality inspection
 
 The read-only inspector reports the verified graph before or after explicitly selected scalar passes, without creating native output or enabling scheduling. The editable [bound example](../examples/inspection/parallel_bound.ax) demonstrates the observed variable-limit obstacle, the proven bound after cprop, alias refusal and checked trap. An independent [native comparison](verification/parallel-inspection-native.json.gz) retained 6 accepted reference observations and 24 previous/candidate pairs, including 16 exact trap observations across the paired sides. LLVM, assembly and executable digests matched for every pair. This verifies the sampled native paths, not a proof of all inputs. [Separate build provenance](verification/ubuntu-20261231-parallel-inspection-provenance.json) · [clean workflow](verification/ubuntu-20261231-inspection-clean-quickstart.log.gz).
+
+### Local viewer proof inspection
+
+The [real browser baseline](verification/parallel-viewer-red.json) observed a disabled scalar-pass selector and the original refusal. The [fixed browser record](verification/parallel-viewer-green.json) compares 1 prior raw observation and 4 fixed observations on the same compiler and browser: raw refusal, proven bound, same-array refusal and unsafe bound refusal. Irrelevant LLVM controls remained disabled, the narrow viewport and check-mode switch worked, and no browser error or external request was observed. The actual HTTP regression failed before the change and passed afterwards, and the [real adapter suite](verification/ubuntu-20261231-viewer-parallel-adapter-full.log) passed. [Local-only workflow](../docs/PLAYGROUND.md#parallel-proof-inspection-after-scalar-passes). A [fresh test-disabled compiler browser run](verification/parallel-viewer-clean-browser.json) repeated all four exact observations with the clean workflow compiler digest. An independent [January 1 rerun](verification/parallel-viewer-revalidated-20270101.json) on the same clean binary and browser matched the four observations again. No native execution endpoint, deployment or adoption claim.
 
 ## Matched repeated SAXPY boundary workloads
 

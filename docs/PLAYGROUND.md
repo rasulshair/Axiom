@@ -226,3 +226,24 @@ source, mode and inspection controls remain accessible. The narrow view
 keeps stacked editor and results, with a bounded result pane. Selecting an
 optimization remark still navigates to its source.
 [Reproduce long-output inspection](DEVELOPMENT.md#containing-long-inspection-output).
+
+
+### Parallel proof inspection after scalar passes
+
+Start the same local viewer with the newly built compiler:
+
+```sh
+python3 -m playground.server --compiler build/quickstart/axc
+```
+
+Copy the editable [bound example](../examples/inspection/parallel_bound.ax)
+into the editor. Select **Parallel candidates**, choose **Before passes**
+and inspect: the mutable loop limit is not yet proven. Select **Both passes**
+(or **Const propagation**) and inspect again: the heading names the
+graph passes and reports a 17-element candidate. Edit the limit to 18,
+or replace the store's right-hand side with `a[i]`; inspection retains
+the checked-bound or same-array refusal. LLVM-only controls are disabled
+in this view. The inspection is read-only, does not start threads or emit
+a native binary, and is not a guarantee of actual native scheduling.
+Use the [terminal example](IR.md#inspecting-why-a-bound-becomes-provable)
+for opt-in native execution and its expected result.

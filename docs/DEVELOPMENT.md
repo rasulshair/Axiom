@@ -1975,3 +1975,25 @@ same-array cases refused, and checks incompatible options. This is
 inspection only; no runtime is required for the dump itself. The independent
 [test-disabled runtime-off build](../metrics/verification/ubuntu-20261231-inspection-runtime-off.log.gz)
 verified the selected inspection without a parallel runtime archive.
+
+
+### Pass-selected parallel proof in the local viewer
+
+The real [HTTP regression](../tests/playground.py) rejects invalid modes,
+unroll/SLP/remarks controls and non-allowlisted passes, while the proof
+selector accepts the same scalar passes as the compiler in parallel
+inspection. Run the optional real-browser check on a supported local
+Chromium/Playwright installation:
+
+```sh
+python3 tests/playground_parallel_browser.py build/release/axc /tmp/proof-viewer.json   --chromium /path/to/chromium --expect-fixed
+```
+
+The [baseline](../metrics/verification/parallel-viewer-red.json) and
+[fixed](../metrics/verification/parallel-viewer-green.json) retain the
+same compiler and browser digests, exact raw and pass-selected proof
+messages, source hashes, control state, narrow viewport and loopback
+request constraints. Both preserve the local-only inspection model;
+there is no execution endpoint. The browser environment was provisioned
+in a private Debian 13 test workspace with official signed-index
+[package provenance](../metrics/verification/ubuntu-20261231-browser-toolchain.log).

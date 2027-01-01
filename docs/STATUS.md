@@ -3462,3 +3462,75 @@ Next: align the local viewer's read-only parallel candidate control
 with the now explicit scalar graph pass options; test its actual
 loopback browser workflow and HTTP allowlist, without enabling native
 execution or worker scheduling in the viewer.
+
+## December 31 — Local viewer pass-selected legality
+
+[PR #32](https://github.com/rasulshair/Axiom/pull/32) merged recursive
+frame verification and structured legality fuzzing at
+[6249231](https://github.com/rasulshair/Axiom/commit/62492311439b5df770d1055c95e1246a3b5118a5).
+Both exact-head push and PR CI runs passed all four compiler/build
+configurations. The resulting main tree matches development 976e620.
+
+The CLI proof view now exposes the selected scalar graph passes, but
+the local viewer rejected the same selection with HTTP 400 and
+disabled its control. The [HTTP regression](../tests/playground.py)
+reproduced the failure and passed after allowing only the same
+read-only pass options in the parallel mode; all 19 adapter tests
+passed. [Same-compiler browser records](../metrics/verification/parallel-viewer-green.json)
+show the raw refusal, a proven 17-element bound after the selected
+passes, and retained refusals for aliasing and the edited unsafe
+bound. Irrelevant LLVM controls remain disabled. The narrow viewport
+and mode switch worked, with no external requests or browser errors.
+No native execution endpoint or worker scheduling was added.
+
+A separate fresh Ubuntu test-disabled build and relocation workflow
+passed, then the [actual Chromium run](../metrics/verification/parallel-viewer-clean-browser.json)
+repeated all four observations using the exact fresh compiler.
+Eight archive integrity checks passed. This is a tested local workflow,
+not an external security audit or independent user adoption.
+Reproduce the viewer using
+`python3 -m playground.server --compiler build/quickstart/axc`;
+follow the [editable example](PLAYGROUND.md#parallel-proof-inspection-after-scalar-passes).
+
+The pass-selected CLI proof was published separately to development as
+[a78cd22](https://github.com/rasulshair/Axiom/commit/a78cd221a65fe23dedbe844d3e038b2aa07fec94)
+and [PR #33](https://github.com/rasulshair/Axiom/pull/33) opened. Its exact
+push and PR checks were not yet complete at publication; no merge claim.
+
+## January 1 — Revalidated local proof viewer
+
+[PR #33](https://github.com/rasulshair/Axiom/pull/33) was squash-merged
+at [782f673](https://github.com/rasulshair/Axiom/commit/782f67393accc49a8f2ead8d8437ce2d7525d567)
+after its exact development [push](https://github.com/rasulshair/Axiom/actions/runs/52960820494)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/52960836247)
+CI jobs all passed. Its tree matched development a78cd22. The post-merge
+[main CI](https://github.com/rasulshair/Axiom/actions/runs/53127635274)
+was still running during local verification.
+
+The December 31 viewer candidate was recovered and revalidated rather
+than treating interrupted testing as a pass. Today's [real Chromium
+rerun](../metrics/verification/parallel-viewer-revalidated-20270101.json)
+matched the earlier clean compiler and the four exact proof observations,
+including refused aliasing and the edited out-of-bounds case. Nine
+archive integrity tests passed. All five fresh [local build
+configurations](../metrics/verification/matrix.json) passed 171/171
+groups with no failures or skips, including fatal ASan/UBSan with local
+leak detection off. The separate coverage build passed 171/171 groups:
+[96.16% lines (3,529/3,670) and 91.51% branches (2,727/2,980)](../metrics/coverage.txt).
+Formatting and [static analysis](../metrics/analysis.json) passed with
+zero actionable diagnostics in 15 translation units. The [aggregate
+release evidence audit](../tests/release_evidence.py) passed 480 checks.
+The inventory-order regression passed in each matrix configuration.
+No new compiler semantics, native execution endpoint, fuzz campaign,
+performance measurement, or independent user feedback. The [measured
+totals](../metrics/RESULTS.md) remain 486 selected distinct test
+identities, 4,111 compiler source lines, 22,318,902 cumulative fuzz
+executions and 54 comparable workloads. The 1,000-test and 500-million
+fuzz goals remain unmet.
+
+Next: compare the existing short SAXPY tail widths 31–33 under checked
+and unchecked O2/O3, with matched accepted direct, current direct,
+scalar graph, full serial composition, array-RSE on/off and C++ controls.
+Verify all numerical outputs and checked bounds traps, keep both safety
+cohorts separate, and retain raw evidence; do not infer default
+profitability from the existing unchecked one-width investigation.

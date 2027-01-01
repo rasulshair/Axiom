@@ -92,7 +92,7 @@ function syncControls() {
   if (slp.disabled) slp.value = "default";
   remarks.disabled = !llvm || level.value === "0";
   if (remarks.disabled) remarks.value = "off";
-  passes.disabled = mode.value !== "graph" && (!llvm || route.value !== "graph");
+  passes.disabled = mode.value !== "graph" && mode.value !== "parallel" && (!llvm || route.value !== "graph");
 }
 function clear(message = "Source or options changed; inspect again.") {
   revision++;

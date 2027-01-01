@@ -767,7 +767,7 @@ class PlaygroundRemarksEvidence(unittest.TestCase):
 
 class PlaygroundCleanEvidence(unittest.TestCase):
     def setUp(self):
-        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean-20261231-inspection.json').read_text())
+        self.record=json.loads((ROOT/'metrics/verification/playground-slp-clean-20261231-parallel-viewer.json').read_text())
 
     def test_complete(self):
         metrics.validate_clean_playground(self.record,ROOT)
@@ -1200,6 +1200,7 @@ from parallel_multi_dispatch_race_checks import ParallelMultiDispatchRaceEvidenc
 from parallel_o2_evidence_checks import ParallelO2Evidence
 from parallel_recursive_checks import ParallelRecursiveEvidence
 from parallel_inspection_checks import ParallelInspectionEvidence
+from playground_parallel_evidence_checks import ParallelViewerEvidence
 from compiled_team_evidence_checks import CompiledTeamEvidence
 from array_rse_composed_checks import ComposedArrayRSEEvidence
 from array_rse_composed_o2_checks import O2ComposedRSEEvidence

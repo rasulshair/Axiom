@@ -699,3 +699,15 @@ It is not the actual native AST/LLVM pipeline or a parallelism guarantee;
 `--ir-array-rse`, worker-count, SLP and schedule switches remain
 incompatible with the inspector. [Practical example](IR.md#inspecting-why-a-bound-becomes-provable)
 and [regression](../tests/parallel_inspection.py).
+
+
+### Local proof inspection control parity
+
+Scalar graph passes are allowed for the read-only proof mode as well
+as the graph view and explicit graph-native IR/assembly views.
+The HTTP allowlist and browser controls use this mode decision; worker
+counts, native execution, arbitrary flags, LLVM scheduling, SLP and
+remarks remain outside parallel candidate inspection. Both the raw and
+transformed graph are useful teaching views, not a promise of emitted
+native scheduling. [HTTP regression](../tests/playground.py) and
+[real browser](../tests/playground_parallel_browser.py).
