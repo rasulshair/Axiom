@@ -303,11 +303,11 @@ Note: Google Test filter = ParallelProof.BoundedGeneratedLocalOracle
 [----------] Global test environment set-up.
 [----------] 1 test from ParallelProof
 [ RUN      ] ParallelProof.BoundedGeneratedLocalOracle
-[       OK ] ParallelProof.BoundedGeneratedLocalOracle (32 ms)
-[----------] 1 test from ParallelProof (33 ms total)
+[       OK ] ParallelProof.BoundedGeneratedLocalOracle (24 ms)
+[----------] 1 test from ParallelProof (24 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (33 ms total)
+[==========] 1 test from 1 test suite ran. (24 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -316,11 +316,11 @@ Note: Google Test filter = ParallelProof.GeneratedBorrowedCallSiteOracle
 [----------] Global test environment set-up.
 [----------] 1 test from ParallelProof
 [ RUN      ] ParallelProof.GeneratedBorrowedCallSiteOracle
-[       OK ] ParallelProof.GeneratedBorrowedCallSiteOracle (2 ms)
-[----------] 1 test from ParallelProof (2 ms total)
+[       OK ] ParallelProof.GeneratedBorrowedCallSiteOracle (1 ms)
+[----------] 1 test from ParallelProof (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -433,11 +433,11 @@ Note: Google Test filter = ExecuteArrays.InitializationProofOracle
 [----------] Global test environment set-up.
 [----------] 1 test from ExecuteArrays
 [ RUN      ] ExecuteArrays.InitializationProofOracle
-[       OK ] ExecuteArrays.InitializationProofOracle (2 ms)
-[----------] 1 test from ExecuteArrays (2 ms total)
+[       OK ] ExecuteArrays.InitializationProofOracle (7 ms)
+[----------] 1 test from ExecuteArrays (7 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
+[==========] 1 test from 1 test suite ran. (7 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -511,11 +511,11 @@ Note: Google Test filter = Constants.KeepOnlyValuesNeededAcrossEdges
 [----------] Global test environment set-up.
 [----------] 1 test from Constants
 [ RUN      ] Constants.KeepOnlyValuesNeededAcrossEdges
-[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (20 ms)
-[----------] 1 test from Constants (20 ms total)
+[       OK ] Constants.KeepOnlyValuesNeededAcrossEdges (38 ms)
+[----------] 1 test from Constants (38 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (20 ms total)
+[==========] 1 test from 1 test suite ran. (38 ms total)
 [  PASSED  ] 1 test.
 
 Running main() from ./googletest/src/gtest_main.cc
@@ -1336,9 +1336,9 @@ type8.ax PASS
 type9.ax PASS
 
 -- Testing: 42 tests, 2 workers --
-Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96
+Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 18.76s
+Testing Time: 29.06s
 
 Total Discovered Tests: 42
   Passed: 42 (100.00%)
@@ -1346,7 +1346,7 @@ Total Discovered Tests: 42
 -- Testing: 3 tests, 2 workers --
 Testing: 0  2  4  6  8  10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98
 
-Testing Time: 1.79s
+Testing Time: 2.93s
 
 Total Discovered Tests: 3
   Passed: 3 (100.00%)
@@ -1985,7 +1985,7 @@ PASS multi-trap-33 O2 native oracle and callback contract
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.348s
+Ran 12 tests in 0.420s
 
 OK
 
@@ -1998,13 +1998,13 @@ PASS recursive empty-33-0: f7c7c7e0e4c097e10b8d4beed276f68aea19b27024b578b8fa0e2
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.093s
+Ran 10 tests in 0.288s
 
 OK
 
 ...................
 ----------------------------------------------------------------------
-Ran 19 tests in 2.812s
+Ran 19 tests in 3.614s
 
 OK
 
@@ -2017,7 +2017,7 @@ PASS scalar-pass-selected parallel inspection, exact native outputs, checked ref
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.014s
+Ran 11 tests in 0.053s
 
 OK
 
@@ -2401,7 +2401,7 @@ Constant propagation graph and native comparisons PASS
 
 ...................................
 ----------------------------------------------------------------------
-Ran 35 tests in 6.645s
+Ran 35 tests in 7.944s
 
 OK
 
@@ -2473,7 +2473,7 @@ PASS explicit unroll policies, checked and unchecked numerical cases, strict FP,
 
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.003s
+Ran 6 tests in 0.001s
 
 OK
 
@@ -2487,7 +2487,7 @@ PASS ordered matvec oracle rejects reversed native reduction
 
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.006s
+Ran 6 tests in 0.005s
 
 OK
 
@@ -2501,13 +2501,13 @@ PASS precision stencil oracle rejects reordered native neighbor addition
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.024s
+Ran 13 tests in 0.056s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.407s
+Ran 12 tests in 0.477s
 
 OK
 
@@ -2515,19 +2515,19 @@ Source-located vectorization remarks and artifact transparency PASS
 
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.025s
+Ran 9 tests in 0.028s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.171s
+Ran 8 tests in 0.362s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.308s
+Ran 12 tests in 0.421s
 
 OK
 
@@ -2575,7 +2575,7 @@ PASS stencil-runtime-initialization
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.163s
+Ran 14 tests in 0.157s
 
 OK
 
@@ -2587,7 +2587,7 @@ test_raw_graph_replay (__main__.Replay.test_raw_graph_replay) ... ok
 test_timer_exceeds_process (__main__.Replay.test_timer_exceeds_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.380s
+Ran 6 tests in 0.482s
 
 OK
 
@@ -2600,7 +2600,7 @@ PASS 359 eight independent loop and mutation classes, all full outputs
 
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 0.015s
+Ran 4 tests in 0.007s
 
 OK
 
@@ -2654,7 +2654,7 @@ PASS generated-359 composed proof, preserved checks and exact native outputs
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.164s
+Ran 14 tests in 0.321s
 
 OK
 
@@ -2709,67 +2709,67 @@ PASS composed O2 boundary rejections and existing output preservation
 
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.193s
+Ran 13 tests in 0.310s
 
 OK
 
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.154s
+Ran 12 tests in 0.176s
 
 OK
 
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.157s
+Ran 8 tests in 0.168s
 
 OK
 
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.163s
+Ran 20 tests in 0.209s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.248s
+Ran 11 tests in 0.381s
 
 OK
 
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.117s
+Ran 11 tests in 0.173s
 
 OK
 
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.194s
+Ran 10 tests in 0.351s
 
 OK
 
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 1.106s
+Ran 29 tests in 1.186s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.103s
+Ran 14 tests in 0.287s
 
 OK
 
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.247s
+Ran 14 tests in 0.299s
 
 OK
 
 .......
 ----------------------------------------------------------------------
-Ran 7 tests in 0.009s
+Ran 7 tests in 0.022s
 
 OK
 Inventory order, record preservation and failed scan recovery PASS

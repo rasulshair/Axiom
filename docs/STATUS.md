@@ -1,6 +1,6 @@
 # Axiom project status
 
-**December 31, 2026, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**January 1, 2027, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -3534,3 +3534,51 @@ scalar graph, full serial composition, array-RSE on/off and C++ controls.
 Verify all numerical outputs and checked bounds traps, keep both safety
 cohorts separate, and retain raw evidence; do not infer default
 profitability from the existing unchecked one-width investigation.
+
+
+## January 1 — Checked short-width composition controls
+
+The recovered viewer was published as [61c4986](https://github.com/rasulshair/Axiom/commit/61c4986c24179498794a36b0aa5ec3c04c06ab27).
+[PR #34](https://github.com/rasulshair/Axiom/pull/34) was squash-merged
+at [02e38aa](https://github.com/rasulshair/Axiom/commit/02e38aa047eb25f28b5ee24e348cf9a46edfecf7)
+after all eight exact-head [push](https://github.com/rasulshair/Axiom/actions/runs/53129239279)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/53129264828)
+jobs passed; the resulting main tree matches development 61c4986.
+[Main CI](https://github.com/rasulshair/Axiom/actions/runs/53130782678) began
+after the merge. PR #33's main CI also finished successfully.
+
+The [matched study](../metrics/RESULTS.md#checked-short-width-serial-composition)
+covers 132 native configurations with 1,452 complete numerical observations
+and 60 exact checked bounds-trap controls. All matched their independent
+oracles. The accepted and current direct compiler emitted identical native
+binary and assembly hashes for all 24 checked/unchecked paired rows.
+Direct O2 was within 1.3× of C++ in all 12 safety/shape rows; direct O3
+was 6.262–9.041× C++ across the two safety cohorts. The O3 slowdown
+also occurs on the accepted baseline. The complete opt-in composition
+was 2.179–4.733× C++ here. RSE changed binaries only for the redundant-store
+shape and had mixed paired timings; identical-binary dispersion limits
+causal claims. The focused checked O2 width-32 static loop includes
+54 packed multiplies and 115 stack-operand instructions in the composed
+schedule, versus zero in direct/ordinary graph mode. These are emitted
+instruction counts, not measured dynamic counts. No default change.
+
+[Raw archive index](../metrics/verification/saxpy-checked-composition.json),
+[runner and protocol](../bench/README.md#checked-short-width-serial-composition),
+and [archive integrity tests](../tests/saxpy_checked_evidence_checks.py)
+retain the actual inputs, commands, hashes, full outputs, individual
+timings and disassembly/IR. Thirteen new focused evidence checks and
+493 aggregate release evidence checks passed. The five fresh local
+build configurations each passed 171/171 CTest groups with no failures
+or skips, including fatal ASan/UBSan (local leak detection off).
+Coverage passed 171/171 groups with 96.16% lines and 91.51% branches;
+formatting and static analysis passed. The study adds no new comparable
+Hyperfine workload identities, compiler test identities or fuzz
+executions; the measured totals remain 486 / 54 / 22,318,902,
+respectively. No independent user feedback was available.
+
+Next: isolate opt-in serial post-unroll memory cleanup (non-speculative
+LICM, MemorySSA EarlyCSE, DSE and InstCombine) from the existing late
+schedule, test exact checked traps and ordered numerical output against
+the reference and original schedule, and compare emitted code and
+matched short-tail measurements. Keep existing defaults and bounded
+parallel policy unchanged; do not claim profitability before measuring.

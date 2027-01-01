@@ -856,3 +856,55 @@ The host is shared, and full sample dispersion remains visible; there is
 no automatic threshold or general speedup claim. This is a separate
 explicit-pass cohort, not a direct comparison to earlier measurements
 with different flags or a new comparable workload count.
+
+## Checked short-width serial composition
+
+The earlier long-repeat control isolated one width with unchecked SLP.
+Repeat the existing 31/32/33 short widths, with the same independent
+integer oracle and runtime-dependent bias. A natural initialization and
+an otherwise identical source with one redundant final b store are two
+controls, not new distinct comparable workload identities. The
+1,048,576 in-process repeats reduce the relative timer resolution cost.
+Every full output vector and the bias marker must match.
+
+At each of O2 and O3, compare the accepted direct compiler, current
+direct compiler, scalar graph (cprop/DSE), explicit SLP plus late LLVM
+unroll composition, and the same composition with array-RSE enabled.
+Run each in checked and unchecked mode with the same source. Match C++
+at the corresponding optimization level and disable FP contraction; the
+C++ vector subscript has no explicit Axiom-style bounds trap, so it is
+a numerical/time reference, not a safety-equivalent checked compiler.
+No unsafe native trap program is ever run unchecked.
+
+Each checked route separately compiles an edited source whose kernel
+upper bound is one beyond the fixed array. It must exit 2, preserve the
+preceding print and report the exact indexed source location. No
+unchecked counterexample is executed. Record source, compiler and
+runtime hashes, pinned logical CPU, LLVM/toolchain and all flags; use
+one warmup and ten measured whole-process observations per mode.
+Rotate and reverse the source/configuration order within each round.
+Kernel times come from the program's two clock reads; process wall
+times include launch/capture. Pair the same round for an observed RSE
+on/off ratio; report the full range and distinguish identical native
+binary controls. Do not discard outliers or infer causality from
+static whole-module LLVM counts. A shared host is not an isolated
+performance laboratory, and these are interleaved native samples,
+not an additional Hyperfine cohort.
+
+```sh
+python3 bench/saxpy_checked_composition.py --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc --core 0 \
+  --output /tmp/saxpy-checked-composition.json.gz
+python3 scripts/saxpy_checked_archive.py /tmp/saxpy-checked-composition.json.gz \
+  /tmp/saxpy-checked-composition.json
+python3 tests/saxpy_checked_evidence_checks.py
+```
+
+The [archived manifest](../metrics/verification/saxpy-checked-composition.json)
+and its named UTF-8 chunks retain every actual output, elapsed time,
+binary digest, checked trap, and complete emitted LLVM/assembly.
+The partition deduplicates identical code artifacts within each case,
+validates each chunk and reconstructs the exact complete raw JSON
+digest. It changes no observation. The report replay validates before
+aggregating and rejects missing cases, wrong flags, samples, traps or
+code shapes. The experiment does not enable an optimization by default.

@@ -623,3 +623,23 @@ terminal. [Same-binary browser records](../metrics/verification/parallel-viewer-
 preserve the raw refusal, independently predicted bound, actual alias
 refusal and edited checked-bound refusal. They do not show runtime
 workers or claim independent adoption.
+
+### Checked short-width composition and adverse O3 timing
+
+The [matched checked/unchecked SAXPY experiment](../metrics/RESULTS.md#checked-short-width-serial-composition)
+holds the source, in-process repeats and integer oracle constant across
+O2/O3. All accepted/current direct executable and assembly pairs match.
+On the recorded shared host, the direct O2 medians are close to the
+C++ reference for the existing three short widths, while direct O3
+medians are substantially worse on both the accepted and current
+compiler. Static O3 scalar arithmetic is replaced by packed operations
+under the complete explicit LLVM schedule, but the composition remains
+slower than C++ in this control. O2 already has vector arithmetic and
+the opt-in composition is not uniformly profitable. RSE on/off
+differences include changed-binary regressions and variation in
+identical-binary controls. The checked edited bound traps exactly at the
+expected source index in every applicable route. Numerical equivalence
+does not establish scheduling profitability or a general performance
+claim; leave the experimental options explicit and investigate the O2
+schedule separately. The [raw manifest and source-linked chunks](../metrics/verification/saxpy-checked-composition.json)
+include all observations, flags, and full emitted LLVM/assembly.
