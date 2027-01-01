@@ -173,7 +173,7 @@ class Inspector:
             raise RequestError('unsupported inspection operation or pass')
         if route not in ('direct','graph') or type(level) is not int or not 0 <= level <= 3:
             raise RequestError('unknown compiler route or level')
-        if passes != 'none' and (mode not in ('graph','llvm','asm') or mode != 'graph' and route != 'graph'):
+        if passes != 'none' and mode not in ('graph','parallel') and (mode not in ('llvm','asm') or route != 'graph'):
             raise RequestError('selected scalar passes require the typed graph')
         if not isinstance(unroll, str) or unroll not in UNROLL:
             raise RequestError('unsupported LLVM loop schedule')

@@ -68,6 +68,7 @@ from parallel_o2_composed_evidence import validate as validate_parallel_o2
 from parallel_o2_race_evidence import validate as validate_parallel_o2_race
 from parallel_recursive_evidence import validate as validate_recursive
 from parallel_inspection_evidence import validate as validate_inspection
+from playground_parallel_evidence import validate as validate_parallel_viewer, validate_clean as validate_clean_parallel_viewer
 from parallel_recursive_race_evidence import validate as validate_recursive_race
 from boundary_evidence import validate as validate_boundary
 from boundary_hyperfine_evidence import validate as validate_boundary_hyperfine
@@ -329,7 +330,7 @@ def report():
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
-    validate_clean_playground(read('verification/playground-slp-clean-20261231-inspection.json'), ROOT)
+    validate_clean_playground(read('verification/playground-slp-clean-20261231-parallel-viewer.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
     coordinates = validate_coordinate_browser(
@@ -993,7 +994,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-inspection.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-viewer.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -1161,6 +1162,27 @@ def report():
               'This verifies the sampled native paths, not a proof of all inputs. '
               '[Separate build provenance](verification/ubuntu-20261231-parallel-inspection-provenance.json) · '
               '[clean workflow](verification/ubuntu-20261231-inspection-clean-quickstart.log.gz).']
+    viewer_parallel = validate_parallel_viewer(read('verification/parallel-viewer-red.json'),
+                                              read('verification/parallel-viewer-green.json'), ROOT)
+    validate_clean_parallel_viewer(read('verification/parallel-viewer-clean-browser.json'),
+                                  read('verification/parallel-viewer-green.json'),
+                                  read('verification/playground-slp-clean-20261231-parallel-viewer.json'))
+    validate_clean_parallel_viewer(read('verification/parallel-viewer-revalidated-20270101.json'),
+                                  read('verification/parallel-viewer-green.json'),
+                                  read('verification/playground-slp-clean-20261231-parallel-viewer.json'))
+    lines += ['', '### Local viewer proof inspection', '',
+              'The [real browser baseline](verification/parallel-viewer-red.json) observed a disabled scalar-pass '
+              'selector and the original refusal. The [fixed browser record](verification/parallel-viewer-green.json) '
+              f'compares {viewer_parallel[0]} prior raw observation and {viewer_parallel[1]} fixed observations on '
+              'the same compiler and browser: raw refusal, proven bound, same-array refusal and unsafe bound refusal. '
+              'Irrelevant LLVM controls remained disabled, the narrow viewport and check-mode switch worked, '
+              'and no browser error or external request was observed. The actual HTTP regression failed before '
+              'the change and passed afterwards, and the [real adapter suite](verification/ubuntu-20261231-viewer-parallel-adapter-full.log) '
+              'passed. [Local-only workflow](../docs/PLAYGROUND.md#parallel-proof-inspection-after-scalar-passes). '
+              'A [fresh test-disabled compiler browser run](verification/parallel-viewer-clean-browser.json) repeated all four '
+              'exact observations with the clean workflow compiler digest. An independent '
+              '[January 1 rerun](verification/parallel-viewer-revalidated-20270101.json) on the same clean binary '
+              'and browser matched the four observations again. No native execution endpoint, deployment or adoption claim.']
     lines += ['', '## Matched repeated SAXPY boundary workloads', '',
               f'The [original December 19 exploratory cohort](verification/boundary-bench.json) adds {len(boundary)} distinct '
               f'repeated f64 SAXPY workloads to the {len(rows)} historical cases. These are separate from '

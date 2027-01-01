@@ -257,6 +257,32 @@ class ServerTests(unittest.TestCase):
                 self.request(path)
             self.assertEqual(failure.exception.code,404)
 
+    def test_selected_parallel_proof_over_http(self):
+        source=(ROOT/'examples/inspection/parallel_bound.ax').read_text()
+        good=dict(source=source,mode='parallel',passes='none',route='graph',level=0)
+        with self.post(good) as response:
+            plain=json.load(response)
+        self.assertTrue(plain['ok'])
+        self.assertIn('serial: unproved fixed-shape bounds',plain['output'])
+        with self.post(dict(good,passes='both')) as response:
+            selected=json.load(response)
+        self.assertTrue(selected['ok'])
+        self.assertIn('graph passes: cprop,dse',selected['output'])
+        self.assertIn('candidate, 17 elements; 0 read arrays, 1 write arrays',selected['output'])
+        for text, reason in ((source.replace('upper = 17','upper = 18'),'unproved fixed-shape bounds'),
+                             (source.replace('a[i] = i as f64','a[i] = a[i]'),'ownership or read/write independence')):
+            with self.post(dict(good,source=text,passes='both')) as response:
+                rejected=json.load(response)
+            self.assertTrue(rejected['ok'])
+            self.assertIn(reason,rejected['output'])
+            self.assertIn('serial:',rejected['output'])
+        for invalid in (dict(good,passes='--unchecked'),dict(good,passes='both',mode='check'),
+                        dict(good,passes='both',unroll='late'),dict(good,passes='both',slp=True),
+                        dict(good,passes='both',remarks=True),dict(good,passes='both',mode='run')):
+            with self.assertRaises(HTTPError) as failure:
+                self.post(invalid)
+            self.assertEqual(failure.exception.code,400)
+
     def test_explicit_schedule_over_http(self):
         good = dict(source=SOURCE, mode='asm', passes='none', route='graph', level=3, unroll='late')
         with self.post(good) as response:

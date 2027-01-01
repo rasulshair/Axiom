@@ -611,3 +611,15 @@ eligible candidates. Separate valid call-site variants test whole-program
 alias conservatism. [Campaign and replay](../metrics/RESULTS.md#fuzz-campaigns)
 are separate from the native and race observations; no replay execution
 is counted as an additional fuzz campaign.
+
+
+### Read-only proof comparison in local tooling
+
+An observed interpretation gap occurred when a mutable loop limit
+became provable only after the explicitly selected scalar passes.
+The CLI and local viewer now expose the verified pre-/post-pass
+proof with the pass selection named, leaving native execution in the
+terminal. [Same-binary browser records](../metrics/verification/parallel-viewer-green.json)
+preserve the raw refusal, independently predicted bound, actual alias
+refusal and edited checked-bound refusal. They do not show runtime
+workers or claim independent adoption.

@@ -2,6 +2,8 @@
 
 ## Unreleased · December 31, 2026
 
+- Expose [pass-selected parallel proof inspection](PLAYGROUND.md#parallel-proof-inspection-after-scalar-passes) in the local viewer while preserving its read-only allowlist.
+
 - Inspect [parallel legality after explicit scalar graph passes](IR.md#inspecting-why-a-bound-becomes-provable) without code generation; preserve the original inspection output.
 
 - Add [coverage-guided parallel legality checks](DEVELOPMENT.md#coverage-guided-parallel-legality-proof) for local and borrowed-array proof cases.
