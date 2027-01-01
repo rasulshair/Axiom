@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · January 1, 2027
+
+- Measure checked and unchecked O2/O3 short-width SAXPY against the accepted direct compiler, current routes and matched C++; retain exact traps, complete raw evidence and adverse timing results without changing defaults.
+
 ## Unreleased · December 31, 2026
 
 - Expose [pass-selected parallel proof inspection](PLAYGROUND.md#parallel-proof-inspection-after-scalar-passes) in the local viewer while preserving its read-only allowlist.

@@ -95,6 +95,8 @@ from array_rse_composed_evidence import validate as validate_composed_rse
 from array_rse_composed_o2_evidence import validate as validate_o2_composed_rse
 from saxpy_rse_timing_evidence import validate as validate_rse_timing
 from saxpy_rse_long_evidence import validate as validate_rse_long
+from saxpy_checked_evidence import validate as validate_checked_saxpy, focus_loop as checked_saxpy_focus_loop
+from saxpy_checked_archive import load as load_checked_saxpy
 from row_blocks_evidence import read_row_blocks, row_blocks_tables, validate_row_blocks_correctness
 from graph_evidence import (scalar_pass_table, validate_scalar_paths,
                             constant_pass_table, validate_constant_paths, validate_call_paths, constant_scale_table,
@@ -1734,6 +1736,80 @@ def report():
               'These are existing short-width kernels on one shared host, not a general profitability rule. '
               '[Raw longer-repeat observations and code shape](verification/saxpy-array-rse-long.json.gz) · '
               '[Reproduction](../bench/README.md#repeat-length-sensitivity).']
+    checked_raw=load_checked_saxpy(METRICS/'verification/saxpy-checked-composition.json')
+    checked=validate_checked_saxpy(checked_raw,ROOT)
+    observations=checked_raw['observations']
+    trap_count=sum(len(c['traps']) for c in checked_raw['cases'])
+    mode_count=sum(len(c['modes']) for c in checked_raw['cases'])
+    same_reference=sum(r['same_reference_binary'] and r['same_reference_asm'] for r in checked.values())
+    lines += ['', '## Checked short-width serial composition', '',
+              f'The [matched archive](verification/saxpy-checked-composition.json) contains {mode_count} native '
+              f'build configurations, {trap_count} exact checked bounds traps and {len(observations)} full numerical '
+              f'outputs ({sum(r["round"]<0 for r in observations)} warmups and '
+              f'{sum(r["round"]>=0 for r in observations)} measured). All checked traps preserved the preceding print, '
+              'exit code and precise index diagnostic; no unchecked invalid source was executed. '
+              f'All {same_reference}/{len(checked)} accepted/current direct executable and emitted-assembly pairs '
+              'had identical hashes. The two input controls retain the existing short widths and the long-repeat '
+              'protocol; no extra comparable Hyperfine workload is counted. C++ uses unchecked vector subscripting '
+              'and is a numerical and timing reference, not an equivalent trapping language. '
+              'The raw named JSON chunks retain every sample and complete LLVM/assembly without opaque compression. '
+              'No default pass choice is changed.', '',
+              '|Width|Repeat store|Level|Safety|C++ ms|Accepted ms|Direct ms|Graph ms|Composed ms|+RSE ms|Paired RSE/composed (range)|Same binary|',
+              '|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|']
+    for (n,repeated,level,safety),r in checked.items():
+        m=r['median']
+        arms=['cpp',*(family+'-'+safety for family in ('accepted','direct','graph','composed','rse'))]
+        times='|'.join(f'{m[mode]*1e3:.3f}' for mode in arms)
+        lines.append(f"|{n}|{repeated}|O{level}|{safety}|{times}|"
+                     f"{r['rse_composed_ratio']:.3f}× ({r['rse_composed_range'][0]:.3f}–{r['rse_composed_range'][1]:.3f})|"
+                     f"{r['same_binary']}|")
+    lines += ['', 'Ratios below use medians of identical sources and optimization levels. '
+              'The individual per-round RSE/composed ratios above use paired samples instead.', '',
+              '|Level|Safety|Direct / C++ range|Direct within 1.3× C++|Composed / C++ range|',
+              '|---|---|---:|---:|---:|']
+    for level in (2,3):
+        for safety in ('checked','unchecked'):
+            selected=[r['median'] for (_,_,l,s),r in checked.items() if (l,s)==(level,safety)]
+            ratios=[r['direct-'+safety]/r['cpp'] for r in selected]
+            composed=[r['composed-'+safety]/r['cpp'] for r in selected]
+            lines.append(f"|O{level}|{safety}|{min(ratios):.3f}–{max(ratios):.3f}×|"
+                         f"{sum(v<=1.3 for v in ratios)}/{len(ratios)}|{min(composed):.3f}–{max(composed):.3f}×|")
+    lines += ['', 'Static whole-module scalar/vector fadd counts for the natural initialization (checked). '
+              'These are emitted instructions, not dynamic instruction counts.', '',
+              '|Width|Level|Direct scalar/vector|Composed scalar/vector|+RSE scalar/vector|',
+              '|---:|---|---:|---:|---:|']
+    for (n,repeated,level,safety),r in checked.items():
+        if repeated or safety!='checked':
+            continue
+        shapes=r['shapes']
+        counts=[f"{shapes[m]['scalar_fadd']}/{len(shapes[m]['vector_widths'])}" for m in
+                ('direct-checked','composed-checked','rse-checked')]
+        lines.append(f"|{n}|O{level}|"+'|'.join(counts)+'|')
+    focus=checked_saxpy_focus_loop(checked_raw)
+    lines += ['', 'For the archived checked O2 natural width-32 assembly, the main function has one '
+              'self-targeted backedge and a decrement of 16 in all four current graph/direct modes. '
+              'Count static packed arithmetic and stack operands within that backedge, excluding the '
+              'prologue and post-loop code.', '',
+              '|Mode|Packed multiplies|Packed adds|Instructions with stack operand|Packed stack stores|',
+              '|---|---:|---:|---:|---:|']
+    for mode,r in focus.items():
+        lines.append(f"|{mode}|{r['packed_multiply']}|{r['packed_add']}|"
+                     f"{r['stack_operand_instructions']}|{r['packed_stack_stores']}|")
+    lines += ['', 'This focused x86-64 shape shows a different retention of intermediate values: '
+              'direct/ordinary graph keep the repeated arithmetic in registers, whereas the late '
+              'composition repeats packed multiplies and stack stores. This is static evidence '
+              'for isolating the schedule, not a measured instruction or cache-miss count.']
+    changed=[r['rse_composed_ratio'] for r in checked.values() if not r['same_binary']]
+    unchanged=[r['rse_composed_ratio'] for r in checked.values() if r['same_binary']]
+    lines += ['', f'The median paired RSE/composed ratios across changed-binary rows range '
+              f'{min(changed):.3f}–{max(changed):.3f}×; across identical-binary rows '
+              f'{min(unchanged):.3f}–{max(unchanged):.3f}×. These are row medians, not within-row bounds. '
+              'Identical-binary dispersion and adverse cases limit causal interpretation. O2 direct already '
+              'has packed arithmetic in these controls; the complete serial composition may change the '
+              'schedule without improving numerical performance. The O3 direct slowdown also occurs on the '
+              'accepted baseline. Inspect schedule differences and residual memory traffic before choosing any '
+              'profitability policy. [Protocol and reproduction](../bench/README.md#checked-short-width-serial-composition) · '
+              '[Archive checks](../tests/saxpy_checked_evidence_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

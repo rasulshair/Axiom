@@ -160,15 +160,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,111 C++ code lines across src/ and include/. Tests have 13300 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,111 C++ code lines across src/ and include/. Tests have 13399 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|3984|
+|bench|4174|
 |include|242|
 |playground|683|
 |runtime|200|
-|scripts|8795|
+|scripts|9078|
 |src/ast|36|
 |src/backend|363|
 |src/diag|21|
@@ -179,7 +179,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|13300|
+|tests|13399|
 
 ## Compilation
 
@@ -1479,3 +1479,67 @@ Repeat the same eight source controls with 1,048,576 in-process kernel iteration
 |runtime|True|True|False|4.986|1.326|0.277× (0.207–0.388)|256/0|16/64|
 
 The longer control reduces timer resolution concerns, but unchanged-binary controls still vary and some changed-binary pairs are adverse. No samples are discarded. These are existing short-width kernels on one shared host, not a general profitability rule. [Raw longer-repeat observations and code shape](verification/saxpy-array-rse-long.json.gz) · [Reproduction](../bench/README.md#repeat-length-sensitivity).
+
+## Checked short-width serial composition
+
+The [matched archive](verification/saxpy-checked-composition.json) contains 132 native build configurations, 60 exact checked bounds traps and 1452 full numerical outputs (132 warmups and 1320 measured). All checked traps preserved the preceding print, exit code and precise index diagnostic; no unchecked invalid source was executed. All 24/24 accepted/current direct executable and emitted-assembly pairs had identical hashes. The two input controls retain the existing short widths and the long-repeat protocol; no extra comparable Hyperfine workload is counted. C++ uses unchecked vector subscripting and is a numerical and timing reference, not an equivalent trapping language. The raw named JSON chunks retain every sample and complete LLVM/assembly without opaque compression. No default pass choice is changed.
+
+|Width|Repeat store|Level|Safety|C++ ms|Accepted ms|Direct ms|Graph ms|Composed ms|+RSE ms|Paired RSE/composed (range)|Same binary|
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+|31|False|O2|checked|1.736|1.632|1.633|1.606|5.208|5.587|1.024× (0.562–1.727)|True|
+|31|False|O2|unchecked|1.736|1.732|1.598|1.629|5.714|5.619|1.008× (0.249–3.484)|True|
+|31|False|O3|checked|1.620|11.353|10.219|10.543|5.197|5.728|1.052× (0.343–1.780)|True|
+|31|False|O3|unchecked|1.620|10.402|10.143|10.417|5.159|5.857|1.030× (0.752–2.834)|True|
+|31|True|O2|checked|1.657|1.767|1.614|1.670|5.479|5.495|0.989× (0.362–1.390)|False|
+|31|True|O2|unchecked|1.657|1.624|1.733|1.677|5.737|5.361|0.971× (0.742–1.342)|False|
+|31|True|O3|checked|1.404|10.014|11.492|10.221|6.292|5.177|0.865× (0.320–1.198)|False|
+|31|True|O3|unchecked|1.404|10.207|10.496|10.315|6.644|6.004|1.061× (0.260–1.721)|False|
+|32|False|O2|checked|1.320|1.215|1.261|1.220|3.404|2.925|0.787× (0.269–1.902)|True|
+|32|False|O2|unchecked|1.320|1.262|1.275|1.315|3.100|3.166|0.904× (0.267–1.377)|True|
+|32|False|O3|checked|1.303|10.431|10.053|10.260|3.281|3.287|1.094× (0.720–2.839)|True|
+|32|False|O3|unchecked|1.303|11.167|11.784|10.964|3.091|3.531|1.034× (0.640–1.589)|True|
+|32|True|O2|checked|1.302|1.349|1.276|1.349|3.266|2.991|0.920× (0.678–1.345)|False|
+|32|True|O2|unchecked|1.302|1.235|1.207|1.238|3.012|2.596|0.904× (0.198–1.678)|False|
+|32|True|O3|checked|1.262|10.687|10.465|10.722|2.750|3.534|1.199× (0.807–5.482)|False|
+|32|True|O3|unchecked|1.262|11.286|10.874|11.716|2.889|2.943|0.937× (0.629–1.611)|False|
+|33|False|O2|checked|1.505|1.509|1.578|1.567|3.404|3.673|1.000× (0.134–1.345)|True|
+|33|False|O2|unchecked|1.505|1.440|1.457|1.378|3.448|3.895|1.096× (0.629–2.098)|True|
+|33|False|O3|checked|1.564|10.539|11.014|10.974|3.741|3.871|1.001× (0.338–1.315)|True|
+|33|False|O3|unchecked|1.564|11.904|11.322|10.754|3.858|3.631|0.933× (0.682–4.219)|True|
+|33|True|O2|checked|1.450|1.378|1.395|1.412|3.528|3.334|1.029× (0.204–3.662)|False|
+|33|True|O2|unchecked|1.450|1.474|1.378|1.408|3.603|3.182|0.948× (0.211–1.243)|False|
+|33|True|O3|checked|1.339|11.239|10.942|11.012|3.508|3.621|1.054× (0.450–1.542)|False|
+|33|True|O3|unchecked|1.339|11.307|10.871|11.410|3.890|3.576|0.853× (0.220–1.555)|False|
+
+Ratios below use medians of identical sources and optimization levels. The individual per-round RSE/composed ratios above use paired samples instead.
+
+|Level|Safety|Direct / C++ range|Direct within 1.3× C++|Composed / C++ range|
+|---|---|---:|---:|---:|
+|O2|checked|0.940–1.049×|6/6|2.262–3.307×|
+|O2|unchecked|0.920–1.046×|6/6|2.291–3.463×|
+|O3|checked|6.309–8.291×|0/6|2.179–4.482×|
+|O3|unchecked|6.262–9.041×|0/6|2.289–4.733×|
+
+Static whole-module scalar/vector fadd counts for the natural initialization (checked). These are emitted instructions, not dynamic instruction counts.
+
+|Width|Level|Direct scalar/vector|Composed scalar/vector|+RSE scalar/vector|
+|---:|---|---:|---:|---:|
+|31|O2|24/56|24/56|24/56|
+|31|O3|248/0|24/56|24/56|
+|32|O2|0/64|0/64|0/64|
+|32|O3|256/0|0/64|0/64|
+|33|O2|16/64|16/64|16/64|
+|33|O3|264/0|16/64|16/64|
+
+For the archived checked O2 natural width-32 assembly, the main function has one self-targeted backedge and a decrement of 16 in all four current graph/direct modes. Count static packed arithmetic and stack operands within that backedge, excluding the prologue and post-loop code.
+
+|Mode|Packed multiplies|Packed adds|Instructions with stack operand|Packed stack stores|
+|---|---:|---:|---:|---:|
+|direct-checked|0|64|0|0|
+|graph-checked|0|64|0|0|
+|composed-checked|54|64|115|57|
+|rse-checked|54|64|115|57|
+
+This focused x86-64 shape shows a different retention of intermediate values: direct/ordinary graph keep the repeated arithmetic in registers, whereas the late composition repeats packed multiplies and stack stores. This is static evidence for isolating the schedule, not a measured instruction or cache-miss count.
+
+The median paired RSE/composed ratios across changed-binary rows range 0.853–1.199×; across identical-binary rows 0.787–1.096×. These are row medians, not within-row bounds. Identical-binary dispersion and adverse cases limit causal interpretation. O2 direct already has packed arithmetic in these controls; the complete serial composition may change the schedule without improving numerical performance. The O3 direct slowdown also occurs on the accepted baseline. Inspect schedule differences and residual memory traffic before choosing any profitability policy. [Protocol and reproduction](../bench/README.md#checked-short-width-serial-composition) · [Archive checks](../tests/saxpy_checked_evidence_checks.py).
