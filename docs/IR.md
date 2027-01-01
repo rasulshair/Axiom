@@ -313,8 +313,10 @@ These are correctness and code-generation checks, not timing measurements.
 
 ## Inspecting independent loops
 
-The read-only inspector works on the verified typed graph before
-optimization. It does not create threads or change any program.
+The read-only inspector works on the verified typed graph before AST
+optimization and LLVM lowering. By default it inspects the untransformed
+graph; explicitly select scalar graph passes to inspect their verified
+result. It does not create threads or change any program.
 
 ```sh
 ./axiom parallel examples/parallel.ax
@@ -346,6 +348,35 @@ inspection candidate is not an already-parallel program, nor a guarantee of
 speed. See the [design contract](DESIGN.md#read-only-independent-loop-legality-analysis)
 and [runtime experiment](../metrics/RESULTS.md#creation-and-reused-numerical-dispatch).
 The default native compiler continues to use its usual serial paths.
+
+### Inspecting why a bound becomes provable
+
+The [editable bound example](../examples/inspection/parallel_bound.ax)
+stores a fixed value in a mutable scalar before computing the loop
+limit. Run:
+
+```sh
+./axiom parallel examples/inspection/parallel_bound.ax
+./axiom parallel examples/inspection/parallel_bound.ax --ir-cprop --ir-dse
+./axiom graph examples/inspection/parallel_bound.ax --ir-cprop --ir-dse
+./axiom run examples/inspection/parallel_bound.ax -O0 --via-ir --ir-cprop --ir-dse --parallel-workers=4
+```
+
+The untreated graph reports unproved fixed-shape bounds. Constant
+propagation retains the precise snapshot of the limit, and the selected
+graph then reports a 17-element candidate (zero read arrays, one write
+array). The last command should print **16**. Editing `upper = 17`
+to 18 still fails the bounds proof and produces the source-located
+checked trap in native execution. Reading and writing the same array
+in the loop remains conservatively serial.
+
+Pass-selected inspection reports the precise graph passes applied in
+the heading. It uses the same scalar pass ordering as graph lowering,
+but is not a promise about code emitted after the separate AST and LLVM
+pipelines. Array RSE, SLP, unroll scheduling and worker-count options
+are not accepted in this inspection command. Use `./axiom ir` or
+`./axiom asm` with explicit native options to inspect the actual
+generated callbacks and code.
 
 ## Running independent kernels with an explicit worker count
 

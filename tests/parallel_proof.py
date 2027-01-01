@@ -29,7 +29,7 @@ def main(binary):
         env = dict(os.environ, AXIOM_AXC=binary)
         launch = invoke([str(ROOT/'axiom'), 'parallel', str(source)], env=env,check=True)
         assert launch.stdout == result.stdout and not launch.stderr
-        for flag in ('--via-ir','--ir-cprop','--ir-dse','-O3'):
+        for flag in ('--via-ir','--ir-array-rse','-O3'):
             invalid=invoke([str(ROOT/'axiom'),'parallel',str(source),flag],env=env)
             assert invalid.returncode == 2 and not invalid.stdout and invalid.stderr
         for value in ('2.0','3.0'):
@@ -55,6 +55,8 @@ def main(binary):
         result=invoke([binary,str(source),'--dump-parallel'],check=True)
         assert 'serial: not a single canonical counted loop' in result.stdout
     print('PASS inspect-only candidate and rejection diagnostics, edited native outputs, safe output handling')
+    from parallel_inspection import run
+    run(binary)
 
 
 if __name__ == '__main__':

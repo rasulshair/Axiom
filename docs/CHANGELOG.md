@@ -2,6 +2,8 @@
 
 ## Unreleased · December 31, 2026
 
+- Inspect [parallel legality after explicit scalar graph passes](IR.md#inspecting-why-a-bound-becomes-provable) without code generation; preserve the original inspection output.
+
 - Add [coverage-guided parallel legality checks](DEVELOPMENT.md#coverage-guided-parallel-legality-proof) for local and borrowed-array proof cases.
 - Verify [recursive frame ownership and worker reuse](DESIGN.md#recursive-dispatch-and-frame-local-storage) across O2/O3, exact traps and actual instrumented callback order.
 - Verify the complete parallel scalar/LLVM composition at O2 against the accepted reference, including actual callback instrumentation and normal or partial-setup fallback; keep all scheduling options explicit.

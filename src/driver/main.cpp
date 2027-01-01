@@ -142,12 +142,15 @@ struct Driver {
     }
     if (opts.input.empty())
       return false;
-    if (opts.irDSE && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
-      throw std::invalid_argument(
-          "--ir-dse requires --dump-ir or native compilation with --via-ir");
-    if (opts.irCProp && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
-      throw std::invalid_argument(
-          "--ir-cprop requires --dump-ir or native compilation with --via-ir");
+    const bool scalarGraph =
+        !check &&
+        (dump.empty() ? opts.viaIR : dump == "--dump-ir" || dump == "--dump-parallel");
+    if (opts.irDSE && !scalarGraph)
+      throw std::invalid_argument("--ir-dse requires --dump-ir, --dump-parallel or native "
+                                  "compilation with --via-ir");
+    if (opts.irCProp && !scalarGraph)
+      throw std::invalid_argument("--ir-cprop requires --dump-ir, --dump-parallel or "
+                                  "native compilation with --via-ir");
     if (opts.irArrayRSE && (check || (dump.empty() ? !opts.viaIR : dump != "--dump-ir")))
       throw std::invalid_argument(
           "--ir-array-rse requires --dump-ir or native compilation with --via-ir");
@@ -219,7 +222,7 @@ struct Driver {
     if (d.failed())
       return error();
     if (dump == "--dump-parallel") {
-      ax::ir::dumpParallel(std::cout, p, d);
+      ax::ir::dumpParallel(std::cout, p, d, opts.irDSE, opts.irCProp);
       return d.failed() ? error() : 0;
     }
     if (dump == "--dump-liveness") {
@@ -280,7 +283,8 @@ int main(int argc, char **argv) {
                    "(experimental, 1..32)\n  "
                    "--ir-unroll=none|late with --via-ir and -O1..3 (experimental)\n  "
                    "--ir-slp with --via-ir and -O2..3 (experimental)\n  "
-                   "--ir-dse | --ir-cprop | --ir-array-rse with --via-ir or --dump-ir\n  "
+                   "--ir-dse | --ir-cprop with --via-ir, --dump-ir or --dump-parallel\n  "
+                   "--ir-array-rse with --via-ir or --dump-ir\n  "
                    "--dump-opt | "
                    "--[no-]fold | "
                    "--[no-]dce\n  --emit-llvm | --emit-asm | "

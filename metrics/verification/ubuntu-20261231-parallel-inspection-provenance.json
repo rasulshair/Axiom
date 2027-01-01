@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "prior_provenance_sha256": "d075b38c60683c5acc9b583fb045fc111e26abc2fcd012dc548a16f1ff31301f",
+  "candidate_sha256": "abbd23acab962eb937d5a438e36739d4f41dfece08cd2a8f71fc4d82884fc042",
+  "candidate_source_sha256": {
+    "axiom": "998a989948c83e8ccc8ec3d40501cd091ca645be6584f5dbca47ab4bb5360eb7",
+    "include/axiom/parallel.hpp": "7079cd7128ef280a1a60cb766cfb07846646d8be5d2a1d1661555086698e55b3",
+    "src/driver/main.cpp": "83baf1762d8d093eb19df0bb8cf6bf8f96f61c2e69342ba3b8317dbe3904e0b2",
+    "src/ir/parallel.cpp": "2d4b45a1030f9caed1d6eabb692731e2bb4ece23253b6f1ee7cf6153e2c484cd"
+  },
+  "build_log_sha256": "a2a6a00f6a5ae396fcbdc5964efe599a4e29fab413ec2458f5c62b7cbe3fc032",
+  "build_options": [
+    "AX_PARALLEL_RUNTIME:BOOL=ON",
+    "BUILD_TESTING:BOOL=OFF",
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++-18"
+  ]
+}
