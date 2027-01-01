@@ -3662,3 +3662,51 @@ SAXPY, rectangular matvec, ordered dot and stencil workloads, preserving
 full numerical output, separate checked/unchecked results and adverse
 samples. The short-loop result cannot authorize a default switch or a
 release. Future broader measurements and release review are still open.
+
+## January 1 — Broad post-unroll cleanup controls
+
+The verified cleanup feature was published to development as
+[1136c0d](https://github.com/rasulshair/Axiom/commit/1136c0d2c10a1b1102fa1c567a3c7d043acd94f9)
+with [PR #36](https://github.com/rasulshair/Axiom/pull/36). Its local
+source tree and compiler/runtime hashes match the measured candidate.
+The study merge already on main passed all four [post-merge jobs](https://github.com/rasulshair/Axiom/actions/runs/53132865921).
+The cleanup feature remains on development pending exact-head CI and
+merge requirements.
+
+The [broader raw controls](../metrics/verification/late-cleanup-breadth.json)
+reused eight existing workload identities: long-tail SAXPY, ordered dot,
+rectangular matvec and halo stencil, O2/O3 and separate checked/unchecked
+cohorts. All 144 compiled configurations and their 1,584 full numerical
+outputs (one warmup plus ten measured rounds) agreed with independent
+oracles. All 32 accepted/current direct native executable hash pairs
+matched. Cleanup/C++ median ratios span 0.849–1.244× across all 32 rows.
+The paired clean/late row medians favor cleanup in 20 rows; 29 have at
+least one slower-or-equal individual pair, with four identical-binary
+rows. In the 33-element dot and 33×31 matvec cohorts the paired median
+ratios range 0.757–0.759× at O3 checked (both reductions preserve the
+independent exact output); the stencil controls show mixed differences.
+Compared with the preserved current direct path, cleanup median ratios
+range 0.907–4.123×, with 19 of 32 rows slower. Rectangular 33×31 O3 is
+4.123× direct checked and 4.060× direct unchecked. A better result than
+the old late schedule or C++ is not evidence of improvement over the
+default compiler. The study establishes correctness only on the sampled inputs; shared
+host dispersion limits causal timing conclusions and no default
+changes are justified.
+
+[Runner and protocol](../bench/README.md#broad-matched-post-unroll-cleanup-controls),
+[raw build/round log](../metrics/verification/late-cleanup-breadth.log)
+and [archive tests](../tests/late_cleanup_breadth_checks.py) retain
+actual elapsed lines, full numerical suffixes checked at every run and
+all executable/IR/assembly fingerprints. The follow-up compiler and
+runtime digests match the published cleanup, accepted reference and
+earlier matched study. All twelve focused archive checks and 518 aggregate release evidence
+checks passed. A fresh [full release test run](../metrics/verification/late-cleanup-breadth-release.log)
+passed 172/172 groups without failures or skips (same compiler and runtime
+binary hashes as the five-mode/sanitized matrix above). No fresh sanitizer
+claim for this evidence-only follow-up. No compiler code or language
+changes were made in this follow-up. No independent
+user feedback or new fuzz/test/workload identities.
+
+Next: isolate the adverse rectangular 33×31 O3 cleanup/direct gap
+with code shape and compile-cost comparisons, retaining late, direct
+and safety controls. Keep the direct path and explicit option unchanged.

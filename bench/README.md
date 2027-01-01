@@ -939,3 +939,40 @@ JSON chunks. The archive is reconstructed by
 uncompressed JSON digest; the original raw compressed record can also
 be retained privately. The new study is not a distinct Hyperfine cohort
 and timing repetitions are not new test or fuzz identities.
+
+## Broad matched post-unroll cleanup controls
+
+Repeat the comparison on existing long-tail SAXPY (2049 and 8193),
+ordered dot (33 and 129), rectangular matvec (33×31 and 64×129) and
+halo stencil (33 and 129 interior columns). Each shape uses its existing
+source generator, repetition count and independent full-output oracle.
+Compile C++ with the corresponding defines, `-ffp-contract=off`,
+matching O2/O3 and native target; compare accepted direct, current
+direct, late and late-clean with checked and unchecked cohorts separate.
+One full warmup round and ten measured rounds rotate and alternate case
+and mode order. Pin every executable to the same available logical CPU,
+do not time during another workload, and retain all individual samples.
+
+Build the [accepted reference](https://github.com/rasulshair/Axiom/commit/d0daefd)
+and [published cleanup revision](https://github.com/rasulshair/Axiom/commit/1136c0d2c10a1b1102fa1c567a3c7d043acd94f9)
+separately with LLVM 18. Run the follow-up benchmark from this checkout:
+
+```sh
+python3 bench/late_cleanup_breadth.py --compiler /path/to/cleanup/build/release/axc \
+  --reference /path/to/accepted/build/release/axc --core 0 \
+  --output /tmp/late-cleanup-breadth-new.json.gz
+python3 scripts/late_cleanup_breadth_evidence.py \
+  /tmp/late-cleanup-breadth-new.json.gz /tmp/late-cleanup-breadth-new.json
+python3 tests/late_cleanup_breadth_checks.py
+```
+
+Use a logical CPU available in the current affinity mask. Capture exact
+compiler/runtime/source hashes, output hashes, assembly/LLVM/executable
+fingerprints, command flags, actual elapsed lines and original complete
+numerical suffixes (identical per shape, checked on every process).
+Named UTF-8 chunks reconstruct the complete archive and retain every
+observation, including unfavorable samples. The aggregate validator
+ties the recorded tool digests to previous published evidence. A new
+measurement is a separate archive, not a replacement for that evidence.
+No claims of new comparable benchmark identities or fuzz executions;
+a favorable microbenchmark cannot justify general default selection.

@@ -160,15 +160,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,134 C++ code lines across src/ and include/. Tests have 13601 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,134 C++ code lines across src/ and include/. Tests have 13653 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|4327|
+|bench|4455|
 |include|242|
 |playground|683|
 |runtime|200|
-|scripts|9331|
+|scripts|9490|
 |src/ast|36|
 |src/backend|378|
 |src/diag|21|
@@ -179,7 +179,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|13601|
+|tests|13653|
 
 ## Compilation
 
@@ -1595,3 +1595,65 @@ Focused O2 checked natural width-32 static backedge (not dynamic instruction cou
 |rse-clean:checked|0|64|0|0|
 
 48/48 paired row medians favor cleanup; 6 rows include at least one slower-or-equal individual pair. 0 rows have identical cleanup/late binary hashes. These shared-host short-loop measurements are not a general profitability rule. The lower stack and multiply counts are static shape evidence, not hardware performance counters. Keep the policy opt-in; broaden evidence to matrix, stencil, long-tail and ordered reduction kernels before considering default selection. [Protocol](../bench/README.md#opt-in-post-unroll-cleanup) · [Regression](../tests/ir_late_cleanup.py) · [Archive checks](../tests/saxpy_late_cleanup_checks.py).
+
+## Broad matched post-unroll cleanup controls
+
+The [raw index](verification/late-cleanup-breadth.json) ties the measured compiler to the previously verified cleanup binary and the accepted direct reference. Long-tail SAXPY, ordered dot, rectangular matvec and halo stencil reuse existing workload identities, O2/O3 with checked and unchecked cohorts separate. 8 shapes, 144 native configurations, 1,584 complete native output observations including warmups. Host: AMD EPYC 9V74 80-Core Processor, logical CPU 0; LLVM 18.1.3. Every output matched an independent oracle. Actual timing lines and one byte-identical full numerical suffix per shape reconstruct the complete stdout hash for every process. This is a paired native study, not an additional Hyperfine cohort, new test identity or fuzz campaign.
+
+|Kernel|Shape / repetitions|Level|Safety|C++ ms|Accepted ms|Direct ms|Late ms|Clean ms|Paired clean/late median (range)|Same clean/late binary|
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---|
+|saxpy|2049 × 128|O2|checked|0.02612|0.03258|0.02917|0.03267|0.03250|0.910× (0.193–1.983)|True|
+|saxpy|2049 × 128|O2|unchecked|0.02612|0.02939|0.02926|0.02689|0.02663|1.001× (0.514–4.030)|True|
+|saxpy|2049 × 128|O3|checked|0.02633|0.03234|0.03227|0.03216|0.02934|0.994× (0.803–1.679)|True|
+|saxpy|2049 × 128|O3|unchecked|0.02633|0.02981|0.02931|0.03234|0.03220|1.001× (0.317–4.417)|True|
+|saxpy|8193 × 32|O2|checked|0.03655|0.04180|0.04175|0.04173|0.04173|1.000× (0.278–2.054)|False|
+|saxpy|8193 × 32|O2|unchecked|0.03655|0.04185|0.04178|0.04172|0.04186|1.004× (0.993–1.661)|False|
+|saxpy|8193 × 32|O3|checked|0.03656|0.04199|0.04179|0.04170|0.04177|1.004× (0.989–3.080)|False|
+|saxpy|8193 × 32|O3|unchecked|0.03656|0.04176|0.04189|0.04187|0.04191|0.999× (0.668–2.654)|False|
+|dot|33 × 16384|O2|checked|0.22173|0.25462|0.22905|0.28570|0.24889|0.866× (0.601–1.085)|False|
+|dot|33 × 16384|O2|unchecked|0.22173|0.22007|0.22435|0.28648|0.22336|0.786× (0.567–1.365)|False|
+|dot|33 × 16384|O3|checked|0.22725|0.20489|0.20548|0.30410|0.22270|0.757× (0.398–0.884)|False|
+|dot|33 × 16384|O3|unchecked|0.22725|0.21763|0.20455|0.28275|0.22322|0.786× (0.675–0.980)|False|
+|dot|129 × 4096|O2|checked|0.31500|0.29229|0.29289|0.32123|0.28966|0.990× (0.509–1.546)|False|
+|dot|129 × 4096|O2|unchecked|0.31500|0.28173|0.28335|0.34364|0.28355|0.832× (0.124–1.350)|False|
+|dot|129 × 4096|O3|checked|0.29618|0.28169|0.29061|0.29044|0.29193|1.011× (0.577–1.588)|False|
+|dot|129 × 4096|O3|unchecked|0.29618|0.28975|0.28967|0.30174|0.28651|0.991× (0.701–1.293)|False|
+|matvec|33 × 31 × 256|O2|checked|0.07296|0.06935|0.06936|0.09686|0.07358|0.759× (0.401–0.920)|False|
+|matvec|33 × 31 × 256|O2|unchecked|0.07296|0.06942|0.06947|0.09688|0.07358|0.761× (0.544–1.012)|False|
+|matvec|33 × 31 × 256|O3|checked|0.08650|0.01693|0.01781|0.09729|0.07344|0.759× (0.356–1.342)|False|
+|matvec|33 × 31 × 256|O3|unchecked|0.08650|0.01827|0.01809|0.09676|0.07344|0.759× (0.519–2.094)|False|
+|matvec|64 × 129 × 32|O2|checked|0.14557|0.14281|0.14187|0.14448|0.14610|1.000× (0.414–2.102)|False|
+|matvec|64 × 129 × 32|O2|unchecked|0.14557|0.14164|0.15978|0.14439|0.14489|1.007× (0.470–2.282)|False|
+|matvec|64 × 129 × 32|O3|checked|0.14914|0.14122|0.14143|0.16731|0.14523|0.981× (0.642–2.023)|False|
+|matvec|64 × 129 × 32|O3|unchecked|0.14914|0.14441|0.15263|0.14441|0.14476|1.001× (0.890–1.222)|False|
+|stencil|33 × 10|O2|checked|0.02626|0.02632|0.02634|0.02635|0.02618|0.993× (0.605–1.008)|False|
+|stencil|33 × 10|O2|unchecked|0.02626|0.02627|0.02624|0.02644|0.02628|0.996× (0.970–1.678)|False|
+|stencil|33 × 10|O3|checked|0.02742|0.02770|0.02750|0.02655|0.02627|0.993× (0.376–2.210)|False|
+|stencil|33 × 10|O3|unchecked|0.02742|0.02758|0.02758|0.02616|0.02632|1.012× (0.378–2.007)|False|
+|stencil|129 × 10|O2|checked|0.10102|0.09930|0.10141|0.09956|0.09998|0.996× (0.478–2.730)|False|
+|stencil|129 × 10|O2|unchecked|0.10102|0.10128|0.10022|0.10268|0.10207|1.001× (0.731–1.702)|False|
+|stencil|129 × 10|O3|checked|0.10226|0.11549|0.10344|0.09882|0.10411|1.034× (0.886–3.450)|False|
+|stencil|129 × 10|O3|unchecked|0.10226|0.10211|0.11915|0.10315|0.12484|1.006× (0.718–3.093)|False|
+
+|Kernel|Level|Safety|Clean/C++ ratio range|Within 1.3× C++|Paired clean/late row-median range|
+|---|---|---|---:|---:|---:|
+|saxpy|O2|checked|1.142–1.244×|2/2|0.910–1.000×|
+|saxpy|O2|unchecked|1.020–1.145×|2/2|1.001–1.004×|
+|saxpy|O3|checked|1.114–1.143×|2/2|0.994–1.004×|
+|saxpy|O3|unchecked|1.146–1.223×|2/2|0.999–1.001×|
+|dot|O2|checked|0.920–1.122×|2/2|0.866–0.990×|
+|dot|O2|unchecked|0.900–1.007×|2/2|0.786–0.832×|
+|dot|O3|checked|0.980–0.986×|2/2|0.757–1.011×|
+|dot|O3|unchecked|0.967–0.982×|2/2|0.786–0.991×|
+|matvec|O2|checked|1.004–1.009×|2/2|0.759–1.000×|
+|matvec|O2|unchecked|0.995–1.008×|2/2|0.761–1.007×|
+|matvec|O3|checked|0.849–0.974×|2/2|0.759–0.981×|
+|matvec|O3|unchecked|0.849–0.971×|2/2|0.759–1.001×|
+|stencil|O2|checked|0.990–0.997×|2/2|0.993–0.996×|
+|stencil|O2|unchecked|1.001–1.010×|2/2|0.996–1.001×|
+|stencil|O3|checked|0.958–1.018×|2/2|0.993–1.034×|
+|stencil|O3|unchecked|0.960–1.221×|2/2|1.006–1.012×|
+
+Cleanup/current direct ratios range 0.907–4.123× (19/32 rows slower); cleanup/accepted direct ratios range 0.901–4.337×. The worst current-direct ratios are rectangular matvec 33×31 O3, despite improvements over late. Meeting the C++ target does not make the experimental schedule preferable to the direct baseline.
+
+32/32 accepted/current direct binary fingerprints match; 4 cleanup/late binary fingerprints match. 20/32 paired row medians favor cleanup, 29 include a slower-or-equal individual pair. Preserve all adverse timings and identical-binary dispersion. This one-host sample does not establish an automatic schedule or general performance rule; the option remains explicit. [Protocol](../bench/README.md#broad-matched-post-unroll-cleanup-controls) · [Evidence tests](../tests/late_cleanup_breadth_checks.py).

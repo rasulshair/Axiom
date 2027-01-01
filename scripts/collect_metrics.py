@@ -1860,6 +1860,56 @@ def report():
               'Keep the policy opt-in; broaden evidence to matrix, stencil, long-tail and ordered reduction kernels '
               'before considering default selection. [Protocol](../bench/README.md#opt-in-post-unroll-cleanup) · '
               '[Regression](../tests/ir_late_cleanup.py) · [Archive checks](../tests/saxpy_late_cleanup_checks.py).']
+    from late_cleanup_breadth_evidence import load as load_breadth, validate as validate_breadth
+    from late_cleanup_breadth import FAMILIES as BREADTH_FAMILIES
+    breadth_raw = load_breadth(METRICS/'verification/late-cleanup-breadth.json')
+    breadth = validate_breadth(breadth_raw, ROOT)
+    lines += ['', '## Broad matched post-unroll cleanup controls', '',
+              'The [raw index](verification/late-cleanup-breadth.json) ties the measured compiler '
+              'to the previously verified cleanup binary and the accepted direct reference. '
+              'Long-tail SAXPY, ordered dot, rectangular matvec and halo stencil reuse existing '
+              'workload identities, O2/O3 with checked and unchecked cohorts separate. '
+              f"{len(breadth_raw['cases'])} shapes, {sum(len(c['modes']) for c in breadth_raw['cases'])} native configurations, "
+              f"{len(breadth_raw['observations']):,} complete native output observations including warmups. "
+              f"Host: {breadth_raw['host']['cpu']}, logical CPU {breadth_raw['host']['core']}; "
+              f"LLVM {breadth_raw['host']['llvm']}. Every output matched an independent oracle. "
+              'Actual timing lines and one byte-identical full numerical suffix per shape reconstruct '
+              'the complete stdout hash for every process. This is a paired native study, not an additional '
+              'Hyperfine cohort, new test identity or fuzz campaign.', '',
+              '|Kernel|Shape / repetitions|Level|Safety|C++ ms|Accepted ms|Direct ms|Late ms|Clean ms|Paired clean/late median (range)|Same clean/late binary|',
+              '|---|---|---|---|---:|---:|---:|---:|---:|---:|---|']
+    for (family,args,level,safety), row in breadth.items():
+        names=('cpp',*(f'{f}:{safety}' for f in BREADTH_FAMILIES))
+        times='|'.join(f"{row['medians'][m]*1000:.5f}" for m in names)
+        a,b,c=row['paired']
+        lines.append(f"|{family}|{' × '.join(map(str,args))}|O{level}|{safety}|{times}|{a:.3f}× ({b:.3f}–{c:.3f})|{row['same']}|")
+    lines += ['', '|Kernel|Level|Safety|Clean/C++ ratio range|Within 1.3× C++|Paired clean/late row-median range|',
+              '|---|---|---|---:|---:|---:|']
+    for family in dict.fromkeys(k[0] for k in breadth):
+        for level in (2,3):
+            for safety in ('checked','unchecked'):
+                selected=[v for k,v in breadth.items() if k[0]==family and k[2:]==(level,safety)]
+                ratios=[v['medians']['clean:'+safety]/v['medians']['cpp'] for v in selected]
+                pairs=[v['paired'][0] for v in selected]
+                lines.append(f'|{family}|O{level}|{safety}|{min(ratios):.3f}–{max(ratios):.3f}×|'
+                             f'{sum(x<=1.3 for x in ratios)}/{len(ratios)}|{min(pairs):.3f}–{max(pairs):.3f}×|')
+    direct_ratios=[v['medians']['clean:'+k[-1]]/v['medians']['direct:'+k[-1]] for k,v in breadth.items()]
+    accepted_ratios=[v['medians']['clean:'+k[-1]]/v['medians']['accepted:'+k[-1]] for k,v in breadth.items()]
+    lines += ['',
+              f'Cleanup/current direct ratios range {min(direct_ratios):.3f}–{max(direct_ratios):.3f}× '
+              f'({sum(x>1 for x in direct_ratios)}/{len(direct_ratios)} rows slower); '
+              f'cleanup/accepted direct ratios range {min(accepted_ratios):.3f}–{max(accepted_ratios):.3f}×. '
+              'The worst current-direct ratios are rectangular matvec 33×31 O3, despite improvements over late. '
+              'Meeting the C++ target does not make the experimental schedule preferable to the direct baseline.',
+              '',
+              f"{sum(v['baseline_same'] for v in breadth.values())}/{len(breadth)} accepted/current direct binary fingerprints match; "
+              f"{sum(v['same'] for v in breadth.values())} cleanup/late binary fingerprints match. "
+              f"{sum(v['paired'][0]<1 for v in breadth.values())}/{len(breadth)} paired row medians favor cleanup, "
+              f"{sum(v['paired'][2]>=1 for v in breadth.values())} include a slower-or-equal individual pair. "
+              'Preserve all adverse timings and identical-binary dispersion. This one-host sample does not '
+              'establish an automatic schedule or general performance rule; the option remains explicit. '
+              '[Protocol](../bench/README.md#broad-matched-post-unroll-cleanup-controls) · '
+              '[Evidence tests](../tests/late_cleanup_breadth_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

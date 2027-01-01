@@ -658,3 +658,21 @@ individual samples, are archived. Short matched widths on one shared
 host cannot establish general profitability. Evaluate long arrays,
 ordered reductions, matrix and stencil kernels before any default
 change. No new handwritten Axiom pass is claimed for this schedule.
+
+The broader matched controls use the same published cleanup compiler and
+the accepted reference for eight existing long-tail SAXPY, dot, rectangular
+matrix-vector and halo stencil shapes. All 1,584 complete native outputs
+across 144 configurations match independent numeric oracles. All 32
+matched safety/shape/level cleanup median ratios are within 1.3 times C++
+(0.849–1.244); however only 20 of 32 paired row medians favor cleanup over
+the prior schedule, 29 include slower or equal individual pairs, and four
+pairs have identical binary hashes. The width-33 dot and 33×31 matvec
+show larger median reductions whereas stencil and long SAXPY generally
+show much smaller or mixed changes. Shared-host timing dispersion and
+identical-binary controls preclude a general profitability rule; the
+schedule remains opt-in. Most importantly, cleanup/current-direct ratios
+span 0.907–4.123× (19 of 32 slower); the 33×31 O3 matrix-vector case
+is roughly four times slower than the direct compiler despite a smaller
+time than the preceding late schedule. These are reused benchmark identities, not new
+Hyperfine workloads. [Raw controls](../metrics/verification/late-cleanup-breadth.json)
+and [method](../bench/README.md#broad-matched-post-unroll-cleanup-controls).
