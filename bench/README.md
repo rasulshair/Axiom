@@ -908,3 +908,34 @@ validates each chunk and reconstructs the exact complete raw JSON
 digest. It changes no observation. The report replay validates before
 aggregating and rejects missing cases, wrong flags, samples, traps or
 code shapes. The experiment does not enable an optimization by default.
+
+
+## Opt-in post-unroll cleanup
+
+A separate matched comparison of the original late schedule and
+`late-clean` preserves the exact previous direct, graph, none, late
+and late+RSE IR, assembly and executable hashes across all widths,
+initializations, levels and safety cohorts. It uses the same inputs,
+round count, pinned core, per-round rotation, oracle and checked trap
+controls as the [checked short-width study](#checked-short-width-serial-composition).
+The prior compiler must be built from the verified study revision
+`d19972b32bbec8cbf02f45ddb3290ed58f4fdefd`, using LLVM 18. Use the
+new compiler built from a revision containing the opt-in policy and the
+same runtime. Do not run competing tests or timing programs.
+
+```sh
+python3 bench/saxpy_late_cleanup.py --compiler build/release/axc \
+  --baseline /path/to/verified-prior/build/release/axc --core 0 \
+  --output /tmp/late-cleanup-new.json.gz
+```
+
+Select an available logical CPU; the pinned recorded core is in the
+[archive index](../metrics/verification/saxpy-late-cleanup.json). Actual
+full stdout/diagnostics, kernel and process times, compiler/runner/source
+hashes, every emitted IR/assembly/executable digest and the focal
+width-32 O2 checked raw LLVM/assembly are retained in separate named
+JSON chunks. The archive is reconstructed by
+`scripts/saxpy_late_cleanup_evidence.py`, preserving its canonical
+uncompressed JSON digest; the original raw compressed record can also
+be retained privately. The new study is not a distinct Hyperfine cohort
+and timing repetitions are not new test or fuzz identities.

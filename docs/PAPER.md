@@ -643,3 +643,18 @@ does not establish scheduling profitability or a general performance
 claim; leave the experimental options explicit and investigate the O2
 schedule separately. The [raw manifest and source-linked chunks](../metrics/verification/saxpy-checked-composition.json)
 include all observations, flags, and full emitted LLVM/assembly.
+
+
+### Isolating post-unroll cleanup
+
+The [matched post-unroll study](../metrics/RESULTS.md#opt-in-post-unroll-cleanup)
+compares the existing late composition to a separate opt-in
+non-speculative LLVM LICM, MemorySSA EarlyCSE, DSE and InstCombine
+sequence. The baseline comparison retains exact previous native artifact
+hashes. The focal static checked O2 loop loses redundant packed
+multiplies and stack operands without changing the packed-add count;
+the full paired numerical timing observations, including adverse
+individual samples, are archived. Short matched widths on one shared
+host cannot establish general profitability. Evaluate long arrays,
+ordered reductions, matrix and stencil kernels before any default
+change. No new handwritten Axiom pass is claimed for this schedule.

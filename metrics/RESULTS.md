@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 171 CTest entries. The release configuration ran 408 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 172 CTest entries. The release configuration ran 408 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 171 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.16% of lines and 91.51% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.18% of lines and 91.54% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -160,26 +160,26 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,111 C++ code lines across src/ and include/. Tests have 13399 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,134 C++ code lines across src/ and include/. Tests have 13601 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|4174|
+|bench|4327|
 |include|242|
 |playground|683|
 |runtime|200|
-|scripts|9078|
+|scripts|9331|
 |src/ast|36|
-|src/backend|363|
+|src/backend|378|
 |src/diag|21|
-|src/driver|289|
+|src/driver|297|
 |src/ir|1542|
 |src/irgen|819|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|13399|
+|tests|13601|
 
 ## Compilation
 
@@ -497,7 +497,7 @@ Phase values are median (min–max) of the actual samples. [Structured records](
 
 ## Local compiler inspection workflow
 
-The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-viewer.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
+The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20270101-late-cleanup.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
 
 The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
@@ -1543,3 +1543,55 @@ For the archived checked O2 natural width-32 assembly, the main function has one
 This focused x86-64 shape shows a different retention of intermediate values: direct/ordinary graph keep the repeated arithmetic in registers, whereas the late composition repeats packed multiplies and stack stores. This is static evidence for isolating the schedule, not a measured instruction or cache-miss count.
 
 The median paired RSE/composed ratios across changed-binary rows range 0.853–1.199×; across identical-binary rows 0.787–1.096×. These are row medians, not within-row bounds. Identical-binary dispersion and adverse cases limit causal interpretation. O2 direct already has packed arithmetic in these controls; the complete serial composition may change the schedule without improving numerical performance. The O3 direct slowdown also occurs on the accepted baseline. Inspect schedule differences and residual memory traffic before choosing any profitability policy. [Protocol and reproduction](../bench/README.md#checked-short-width-serial-composition) · [Archive checks](../tests/saxpy_checked_evidence_checks.py).
+
+## Opt-in post-unroll cleanup
+
+This matched experiment isolates an explicit serial LLVM post-unroll cleanup policy. The old direct, graph, none, late and late+RSE schedules retain identical LLVM IR, assembly and executable hashes across all 120 matched prior-schedule controls. The compiler is not made default; no parallel policy or language semantics change.
+
+Host: AMD EPYC 9V74 80-Core Processor, logical CPU 0, LLVM 18.1.3. 1,452 complete native outputs including one warmup per mode; 60 checked bounds-trap controls. All outputs matched independent oracles; unchecked invalid programs were not run. Same short widths, natural/redundant store, paired ten measured rounds, checked and unchecked kept separate. [Raw index](verification/saxpy-late-cleanup.json).
+
+|Width|Repeat store|Level|Safety|C++ ms|Direct ms|Late ms|Clean ms|RSE ms|RSE+clean ms|Paired clean/late median (range)|Paired RSE-clean/RSE median (range)|
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|31|False|O2|checked|1.705|1.625|5.206|1.750|6.107|1.685|0.347× (0.113–0.599)|0.308× (0.217–0.420)|
+|31|False|O2|unchecked|1.705|1.813|5.741|1.586|6.113|1.662|0.313× (0.223–0.352)|0.293× (0.151–0.361)|
+|31|False|O3|checked|1.353|10.476|5.313|1.679|5.433|1.726|0.293× (0.188–0.382)|0.326× (0.109–0.424)|
+|31|False|O3|unchecked|1.353|10.461|5.082|1.619|5.299|1.748|0.327× (0.236–0.417)|0.332× (0.273–0.541)|
+|31|True|O2|checked|1.717|1.605|5.440|1.694|5.937|1.589|0.314× (0.235–0.354)|0.273× (0.232–0.773)|
+|31|True|O2|unchecked|1.717|1.715|5.915|1.795|5.283|1.661|0.291× (0.081–0.393)|0.310× (0.152–0.412)|
+|31|True|O3|checked|1.535|10.235|5.945|1.585|4.920|1.618|0.269× (0.180–0.315)|0.328× (0.164–0.492)|
+|31|True|O3|unchecked|1.535|11.165|5.688|1.638|5.144|1.611|0.290× (0.108–0.435)|0.296× (0.195–0.543)|
+|32|False|O2|checked|1.332|1.170|3.374|1.277|3.138|1.455|0.386× (0.087–0.568)|0.470× (0.111–0.685)|
+|32|False|O2|unchecked|1.332|1.419|3.143|1.309|2.771|1.193|0.405× (0.194–0.518)|0.446× (0.098–1.883)|
+|32|False|O3|checked|1.425|11.208|3.438|1.255|2.719|1.318|0.417× (0.239–0.564)|0.505× (0.334–0.836)|
+|32|False|O3|unchecked|1.425|10.901|3.118|1.300|3.728|1.225|0.458× (0.223–0.667)|0.326× (0.112–0.519)|
+|32|True|O2|checked|1.285|1.312|3.171|1.285|2.951|1.250|0.446× (0.325–0.615)|0.430× (0.345–1.029)|
+|32|True|O2|unchecked|1.285|1.251|3.082|1.336|2.711|1.256|0.446× (0.250–0.670)|0.449× (0.328–1.042)|
+|32|True|O3|checked|1.496|10.802|2.982|1.280|3.505|1.485|0.429× (0.094–0.621)|0.430× (0.319–0.660)|
+|32|True|O3|unchecked|1.496|10.755|3.088|1.376|3.786|1.315|0.484× (0.378–0.786)|0.371× (0.086–0.638)|
+|33|False|O2|checked|1.478|1.522|3.620|1.467|3.744|1.517|0.429× (0.262–0.780)|0.406× (0.134–0.537)|
+|33|False|O2|unchecked|1.478|1.508|3.361|1.435|3.393|1.459|0.425× (0.091–0.555)|0.443× (0.359–1.021)|
+|33|False|O3|checked|1.706|11.681|3.399|1.357|3.545|1.409|0.437× (0.096–0.783)|0.436× (0.296–0.592)|
+|33|False|O3|unchecked|1.706|11.062|3.613|1.424|3.797|1.701|0.462× (0.304–1.569)|0.434× (0.340–0.666)|
+|33|True|O2|checked|1.956|1.481|3.463|1.436|3.545|1.680|0.444× (0.305–0.719)|0.496× (0.088–1.497)|
+|33|True|O2|unchecked|1.956|1.603|3.653|1.451|3.436|1.582|0.421× (0.274–0.597)|0.440× (0.331–0.828)|
+|33|True|O3|checked|1.485|11.148|3.664|1.578|3.315|1.404|0.460× (0.097–0.517)|0.440× (0.331–0.690)|
+|33|True|O3|unchecked|1.485|11.235|3.508|1.433|3.494|1.447|0.442× (0.361–0.667)|0.424× (0.209–0.561)|
+
+|Level|Safety|Clean/C++ median ratio range|Within 1.3× C++|Paired clean/late row-median range|Paired RSE-clean/RSE row-median range|
+|---|---|---:|---:|---:|---:|
+|O2|checked|0.734–1.026×|6/6|0.314–0.446×|0.273–0.496×|
+|O2|unchecked|0.742–1.045×|6/6|0.291–0.446×|0.293–0.449×|
+|O3|checked|0.795–1.241×|6/6|0.269–0.460×|0.326–0.505×|
+|O3|unchecked|0.834–1.197×|6/6|0.290–0.484×|0.296–0.434×|
+
+Focused O2 checked natural width-32 static backedge (not dynamic instruction counts):
+
+|Mode|Packed multiplies|Packed adds|Instructions with stack operand|Packed stack stores|
+|---|---:|---:|---:|---:|
+|direct:checked|0|64|0|0|
+|late:checked|54|64|115|57|
+|clean:checked|0|64|0|0|
+|rse:checked|54|64|115|57|
+|rse-clean:checked|0|64|0|0|
+
+48/48 paired row medians favor cleanup; 6 rows include at least one slower-or-equal individual pair. 0 rows have identical cleanup/late binary hashes. These shared-host short-loop measurements are not a general profitability rule. The lower stack and multiply counts are static shape evidence, not hardware performance counters. Keep the policy opt-in; broaden evidence to matrix, stencil, long-tail and ordered reduction kernels before considering default selection. [Protocol](../bench/README.md#opt-in-post-unroll-cleanup) · [Regression](../tests/ir_late_cleanup.py) · [Archive checks](../tests/saxpy_late_cleanup_checks.py).

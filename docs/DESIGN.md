@@ -711,3 +711,24 @@ remarks remain outside parallel candidate inspection. Both the raw and
 transformed graph are useful teaching views, not a promise of emitted
 native scheduling. [HTTP regression](../tests/playground.py) and
 [real browser](../tests/playground_parallel_browser.py).
+
+
+### Serial post-unroll cleanup
+
+The existing `late` alternative appends LLVM unroll after the ordinary
+optimization pipeline. The [matched short-width control](../metrics/RESULTS.md#checked-short-width-serial-composition)
+found a retention of intermediate multiplies and stack operands in the
+composed AVX-512 loop. A separate `--ir-unroll=late-clean` policy appends
+non-speculative LLVM LICM, MemorySSA EarlyCSE, DSE and InstCombine after
+that late unroll. The policy is explicit, only available for serial
+`--via-ir` native compilation at O2/O3; it does not alter the default,
+`none`, `late`, bounded parallel scheduling or the language's strict FP
+contract. These are LLVM passes, not new handwritten Axiom passes.
+The alternative of changing the default schedule would expose all inputs
+to new optimization and profitability behavior, which short SAXPY
+measurements cannot justify. No new launcher browser option is exposed.
+The [regression](../tests/ir_late_cleanup.py) exercises precise checked
+traps, zero-trip/conditional loops, print ordering, alias and call effects,
+integer edges, strict FP and independent array oracles. The
+[measurement](../metrics/RESULTS.md#opt-in-post-unroll-cleanup) separately
+checks unchanged direct/graph/none/late/RSE code hashes.

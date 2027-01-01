@@ -3582,3 +3582,83 @@ schedule, test exact checked traps and ordered numerical output against
 the reference and original schedule, and compare emitted code and
 matched short-tail measurements. Keep existing defaults and bounded
 parallel policy unchanged; do not claim profitability before measuring.
+
+## January 1 — Opt-in post-unroll cleanup
+
+The [viewer main CI](https://github.com/rasulshair/Axiom/actions/runs/53130782678)
+finished with all four jobs green. The checked study was published on
+development as [d19972b](https://github.com/rasulshair/Axiom/commit/d19972b32bbec8cbf02f45ddb3290ed58f4fdefd)
+and [PR #35](https://github.com/rasulshair/Axiom/pull/35) was squash-merged
+at [1f5c2e3](https://github.com/rasulshair/Axiom/commit/1f5c2e32210bb56aa3038a26ad6432c2e40242c9)
+after the exact-head [push](https://github.com/rasulshair/Axiom/actions/runs/53131257321)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/53131283937) jobs all passed.
+The merged tree matches development d19972b; [main CI](https://github.com/rasulshair/Axiom/actions/runs/53132865921)
+began after merging.
+
+A separate serial native policy, `--ir-unroll=late-clean` at O2/O3,
+appends LLVM non-speculative LICM, MemorySSA EarlyCSE, DSE and InstCombine
+after the same late unroll. It rejects check/graph inspection, O0/O1
+and explicit parallel workers. Existing default/none/late schedules
+and language semantics stay unchanged; no browser execution endpoint
+or new handwritten Axiom optimization is introduced.
+
+The [matched raw study](../metrics/verification/saxpy-late-cleanup.json)
+contains 132 native configurations, 1,452 full native numerical outputs
+and 60 precise checked bounds traps, all matched to independent oracles.
+The 120 prior-schedule controls (direct, ordinary graph, none, late and
+late+RSE) retain identical IR, assembly and executable hashes against
+the published prior compiler. Across all 24 short-width safety/shape
+rows, cleanup's median time divided by C++ ranges 0.734–1.241×.
+All 48 paired cleanup/old-schedule row medians favor cleanup, including
+RSE-enabled controls, but six rows include slower/equal individual
+pairs. In the focused checked O2 natural width-32 static backedge,
+cleanup retains 64 packed adds and removes 54 packed multiplies,
+115 stack-operand instructions and 57 packed stack stores. This is
+emitted-code shape, not measured cache misses or dynamic counts.
+The shared-host study is not a general profitability rule; keep opt-in.
+
+The [independent native regression](../tests/ir_late_cleanup.py)
+passed 194 native oracle comparisons including zero-trip and
+conditional bounds/division, exact print-before-trap ordering, array
+alias/call effects, signed zero, ordered matrix/stencil output and
+invalid CLI requests. Thirteen new archive integrity checks passed.
+The [explicit AVX2 and remarks audit](../metrics/verification/late-cleanup-avx2.log)
+passed 16 comparisons through short tails and the heap boundary on the
+actual host, with no AVX-512 registers in emitted assembly and exact
+LLVM with/without remarks. It is not a restricted-CPU guest test.
+
+A [clean test-disabled Ubuntu installation](../metrics/verification/ubuntu-20270101-late-cleanup.log)
+passed ordinary first-run and the new option with editable mean input,
+actual IR and assembly inspection, invalid O1 error and relocated
+installed fit execution. The tested release compiler, clean installed
+compiler and measured candidate hashes are identical; [source hashes](../metrics/verification/ubuntu-20270101-late-cleanup-source-sha256.txt)
+match the clean source. The package ships fit/variance/matvec, not the
+mean example; the relocated check uses the existing installed fit
+instead of expanding package contents. The readable build log has only
+trailing whitespace trimmed; the untrimmed capture is retained in
+private recovery evidence. No independent user feedback.
+
+All five fresh local configurations passed 172/172 CTest groups with
+zero failures or skips (Clang/GCC Release and Debug, plus fatal ASan/
+UBSan; local leak detection off). The focused test passed all 194 native
+comparisons in each configuration. Coverage passed all 172 groups
+with 96.18% source lines and 91.54% branches; static analysis passed
+with zero actionable diagnostics across 15 translation units.
+The [new clean viewer smoke](../metrics/verification/playground-slp-clean-20270101-late-cleanup.json)
+also passed on the test-disabled build with the measured compiler hash.
+The report initially rejected the previous clean-viewer source
+fingerprint after compiler edits; refreshed the current evidence with
+a real clean workflow and kept historical same-binary browser evidence
+linked to its original clean record. All 506 aggregate evidence checks
+passed. The conservative inventory remains 486 selected test identities,
+54 comparable workloads and 22,318,902 cumulative fuzz executions;
+this change does not count reruns as new cases or campaigns.
+
+The accepted v1.0 source reference remains d0daefd. Later graph,
+data-flow, scheduling, runtime and local inspection features stay
+experimental and independently gated. The next priority is to compare
+the cleanup against the unchanged late schedule on existing long-tail
+SAXPY, rectangular matvec, ordered dot and stencil workloads, preserving
+full numerical output, separate checked/unchecked results and adverse
+samples. The short-loop result cannot authorize a default switch or a
+release. Future broader measurements and release review are still open.

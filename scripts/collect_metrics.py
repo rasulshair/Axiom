@@ -332,7 +332,7 @@ def report():
     validate_playground(playground_slp,(METRICS/'verification/playground-slp-browser.log').read_bytes())
     playground_remarks=read('verification/playground-remarks-browser.json')
     validate_playground(playground_remarks,(METRICS/'verification/playground-remarks-browser.log').read_bytes())
-    validate_clean_playground(read('verification/playground-slp-clean-20261231-parallel-viewer.json'), ROOT)
+    validate_clean_playground(read('verification/playground-slp-clean-20270101-late-cleanup.json'), ROOT)
     grouped_browser=validate_grouped_browser(read('verification/playground-grouped-browser.json'),
                                              (METRICS/'verification/playground-grouped-browser.log').read_text())
     coordinates = validate_coordinate_browser(
@@ -996,7 +996,7 @@ def report():
               'stale output is cleared. The same local network/viewport and page-error checks passed. '
               f'The [new SLP workflow](verification/playground-slp-browser.json), Chromium {playground_slp["browser"]}, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. '
               f'The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium {playground_remarks["browser"]}, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. '
-              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-viewer.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
+              'A [separate clean test-disabled checkout](verification/playground-slp-clean-20270101-late-cleanup.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. '
               '[Reproduce](../docs/PLAYGROUND.md).', '',
               f'The local HTTP regression reproduced {http_failures} baseline disconnects and '
               f'{http_cases-http_failures} passing controls. All {http_cases} candidate HTTP requests returned '
@@ -1810,6 +1810,56 @@ def report():
               'accepted baseline. Inspect schedule differences and residual memory traffic before choosing any '
               'profitability policy. [Protocol and reproduction](../bench/README.md#checked-short-width-serial-composition) · '
               '[Archive checks](../tests/saxpy_checked_evidence_checks.py).']
+    from saxpy_late_cleanup_evidence import load as load_cleanup, validate as validate_cleanup, focus_loop as cleanup_focus
+    from saxpy_late_cleanup import FAMILIES as CLEANUP_FAMILIES
+    cleanup_raw = load_cleanup(METRICS/'verification/saxpy-late-cleanup.json')
+    cleanup = validate_cleanup(cleanup_raw)
+    loop = cleanup_focus(cleanup_raw)
+    lines += ['', '## Opt-in post-unroll cleanup', '',
+              'This matched experiment isolates an explicit serial LLVM post-unroll cleanup policy. '
+              'The old direct, graph, none, late and late+RSE schedules retain identical '
+              f"LLVM IR, assembly and executable hashes across all {sum(len(c['unchanged']) for c in cleanup_raw['cases'])} matched prior-schedule controls. "
+              'The compiler is not made default; no parallel policy or language semantics change.', '',
+              f"Host: {cleanup_raw['host']['cpu']}, logical CPU {cleanup_raw['host']['core']}, "
+              f"LLVM {cleanup_raw['host']['llvm']}. "
+              f"{len(cleanup_raw['observations']):,} complete native outputs including one warmup per mode; "
+              f"{sum(len(c['traps']) for c in cleanup_raw['cases'])} checked bounds-trap controls. "
+              'All outputs matched independent oracles; unchecked invalid programs were not run. '
+              'Same short widths, natural/redundant store, paired ten measured rounds, checked and unchecked kept separate. '
+              '[Raw index](verification/saxpy-late-cleanup.json).', '',
+              '|Width|Repeat store|Level|Safety|C++ ms|Direct ms|Late ms|Clean ms|RSE ms|RSE+clean ms|'
+              'Paired clean/late median (range)|Paired RSE-clean/RSE median (range)|',
+              '|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for (n,repeated,level,safety), row in cleanup.items():
+        names = ('cpp', *(f'{f}:{safety}' for f in CLEANUP_FAMILIES))
+        times = '|'.join(f"{row['medians'][m]*1000:.3f}" for m in names)
+        ratios = '|'.join(f'{p[0]:.3f}× ({p[1]:.3f}–{p[2]:.3f})' for p in row['paired'].values())
+        lines.append(f'|{n}|{repeated}|O{level}|{safety}|{times}|{ratios}|')
+    lines += ['', '|Level|Safety|Clean/C++ median ratio range|Within 1.3× C++|Paired clean/late row-median range|'
+              'Paired RSE-clean/RSE row-median range|', '|---|---|---:|---:|---:|---:|']
+    for level in (2,3):
+        for safety in ('checked','unchecked'):
+            selected = [v for k,v in cleanup.items() if k[2:]==(level,safety)]
+            ratios = [v['medians']['clean:'+safety]/v['medians']['cpp'] for v in selected]
+            paired = [[v['paired'][f][0] for v in selected] for f in ('late','rse')]
+            lines.append(f'|O{level}|{safety}|{min(ratios):.3f}–{max(ratios):.3f}×|'
+                         f'{sum(x<=1.3 for x in ratios)}/{len(ratios)}|'
+                         f'{min(paired[0]):.3f}–{max(paired[0]):.3f}×|{min(paired[1]):.3f}–{max(paired[1]):.3f}×|')
+    lines += ['', 'Focused O2 checked natural width-32 static backedge (not dynamic instruction counts):', '',
+              '|Mode|Packed multiplies|Packed adds|Instructions with stack operand|Packed stack stores|',
+              '|---|---:|---:|---:|---:|']
+    for mode, counts in loop.items():
+        lines.append(f"|{mode}|{counts['packed_multiply']}|{counts['packed_add']}|"
+                     f"{counts['stack_operand_instructions']}|{counts['packed_stack_stores']}|")
+    pairs = [v['paired'][f] for v in cleanup.values() for f in ('late','rse')]
+    lines += ['', f'{sum(p[0]<1 for p in pairs)}/{len(pairs)} paired row medians favor cleanup; '
+              f'{sum(p[2]>=1 for p in pairs)} rows include at least one slower-or-equal individual pair. '
+              f'{sum(p[3] for p in pairs)} rows have identical cleanup/late binary hashes. '
+              'These shared-host short-loop measurements are not a general profitability rule. '
+              'The lower stack and multiply counts are static shape evidence, not hardware performance counters. '
+              'Keep the policy opt-in; broaden evidence to matrix, stencil, long-tail and ordered reduction kernels '
+              'before considering default selection. [Protocol](../bench/README.md#opt-in-post-unroll-cleanup) · '
+              '[Regression](../tests/ir_late_cleanup.py) · [Archive checks](../tests/saxpy_late_cleanup_checks.py).']
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'
