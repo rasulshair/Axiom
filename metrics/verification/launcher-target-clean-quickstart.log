@@ -1,0 +1,23 @@
+Normalized smoke output; raw provisioning/install paths omitted.
+-- The C compiler identification is Clang 18.1.3
+-- The CXX compiler identification is Clang 18.1.3
+First build and line fit passed
+Type check, LLVM IR and native assembly passed
+Explicit target forwarding, native execution and conflicting-target diagnostic passed
+Source-located optimization inspection through the launcher passed
+Opt-in initialization-store proof and edited counterexample passed
+Edited prediction and incorrect array shape passed
+Running mean, typed graph and experimental code generation passed
+Constant scale and conflicting branch passed
+Verified scalar calls, recursion and edited arguments passed
+Scalar magnitude, clipping, monotonic clock and edited input passed
+Void procedures, recursion and edited countdown passed
+Array graph line fit and edited prediction passed
+Discarded local and borrowed array references passed
+Disjoint and forwarded array reference examples passed
+Checked row-tail example and explicit AVX2 inspection passed
+Large-offset population variance, edited reading and graph inspection passed
+Opt-in late-clean mean, edited values, IR/assembly and mode rejection passed
+axc 0.1.0 (LLVM 18.1.3)
+Relocated installation and native execution passed
+Bare relative AXIOM_AXC uses relocated installed compiler passed

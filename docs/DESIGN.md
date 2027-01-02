@@ -35,6 +35,16 @@ Axiom constructs an LLVM module and verifies it before and after LLVM optimizati
 
 The default target is portable x86-64. For `-march=native`, the CPU name supplies tuning information and LLVM's host feature map records which instructions are available. Virtual machines can hide features of the named CPU. Applying exclusions after inclusions prevents implied features from overriding that restriction. If feature detection fails, the compiler keeps the baseline target. An explicit `-mavx2` requests AVX2 from the target regardless of host support. See [BUG-002](BUGS.md) for a case where the distinction matters.
 
+The first-run launcher forwards either explicit target as a single argument
+for run and code inspection. It rejects combinations and target options on
+read-only modes instead of making a second target-selection policy. The
+portable default and checked execution remain unchanged. The alternative,
+always choosing native automatically, makes an introductory example depend
+on its host and makes code inspection harder to compare across machines.
+Inspect either selected target without executing the resulting code; AVX2
+execution requires supporting hardware. See the
+[launcher target regression](../tests/launcher_targets.py).
+
 See [optimization ownership](OPTIMIZATIONS.md) for floating-point ordering, alias analysis and the LLVM pipeline. [Measurement protocol](../bench/README.md) explains why output initialization occurs before the kernel timer.
 
 ## Experimental scalar instructions

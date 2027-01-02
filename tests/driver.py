@@ -1,6 +1,7 @@
 """Exercise CLI modes and verify both error paths and generated artifacts."""
 import json,os,pathlib,subprocess,sys,tempfile
 from launcher_path import check as check_launcher_paths
+from launcher_targets import verify as check_launcher_targets
 from native_link import verify as verify_native_link
 axc=pathlib.Path(sys.argv[1]).resolve()
 src=pathlib.Path(__file__).parents[1]/'bench/kernels/saxpy.ax'
@@ -68,7 +69,7 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
             assert located.stdout == plain.stdout
         launch(mode, src, '--remarks', '-O0', status=2)
         launch(mode, src, '--remarks', '--remarks', status=2)
-    # All supported inspection switches fit the argument limit. A path with
+    # All compatible inspection switches are parsed together. A path with
     # spaces is passed as one argument and retained in the remark location.
     saxpy_copy = work / 'saxpy with spaces.ax'
     saxpy_copy.write_text(src.read_text())
@@ -177,6 +178,7 @@ with tempfile.TemporaryDirectory() as profiles, tempfile.TemporaryDirectory(pref
 launcher_paths = check_launcher_paths(axc)
 assert all(row['passed'] for row in launcher_paths['observations']), launcher_paths
 print(json.dumps(dict(kind='launcher-path',**launcher_paths)))
+check_launcher_targets(axc)
 print('Driver modes and diagnostics PASS')
 
 verify_native_link(axc)

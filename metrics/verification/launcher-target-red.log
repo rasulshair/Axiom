@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "./tests/launcher_targets.py", line 102, in <module>
+    verify(args.compiler.resolve(),args.root.resolve())
+  File "./tests/launcher_targets.py", line 39, in verify
+    observed = launch(mode,*flags)
+               ^^^^^^^^^^^^^^^^^^^
+  File "./tests/launcher_targets.py", line 28, in launch
+    raise AssertionError((mode,args,status,p.returncode,p.stderr))
+AssertionError: ('ir', ('-O3', '-mavx2', '--remarks'), 0, 2, 'axiom: expected an optimization level, --via-ir, --ir-cprop, --ir-dse, --ir-array-rse, --parallel-workers=N, --ir-unroll=none|late|late-clean --ir-slp or --remarks\n')

@@ -183,6 +183,20 @@ For a small numerical example, try `./axiom run examples/mean.ax`. It prints the
 
 The graph command prints the typed operations before optimization. With `--remarks` on `ir` or `asm` at O1–O3, the launcher keeps generated code on stdout and sends optimization diagnostics with available source locations to stderr. Use `./axiom live tests/lit/ir/liveness.ax` to [inspect live slots and possible traps](docs/IR.md#inspecting-live-scalar-slots). The other commands compile through those operations when given `--via-ir`. Remove the option to compare with direct lowering. Try `./axiom graph tests/lit/ir/scale.ax` to trace a multiplication from its source location to its operands. The [experimental typed dump](docs/IR.md) covers scalar operations, control flow, calls and [fixed-shape arrays](docs/IR.md#inspecting-a-numerical-array-kernel). Native code uses the direct LLVM backend by default. [Run the line fit through the graph](docs/IR.md#inspecting-a-numerical-array-kernel) with the experimental `--via-ir` option.
 
+You can compare generated code for explicit targets without locating the
+built compiler:
+
+```sh
+./axiom asm bench/kernels/saxpy.ax -O3 -mavx2 --remarks
+./axiom asm bench/kernels/saxpy.ax -O3 -march=native --remarks
+./axiom run examples/fit.ax -march=native
+```
+
+The portable x86-64 target remains the default. Choose at most one target
+for `run`, `ir` or `asm`: native selects the host CPU features; explicit
+AVX2 uses generic x86-64 with AVX2. Run AVX2 code only on an AVX2-capable
+CPU. Inspecting AVX2 code does not require executing it.
+
 ```bash
 build/release/axc examples/dot.ax --dump-typed
 build/release/axc examples/dot.ax -O2 --emit-llvm
