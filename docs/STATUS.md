@@ -3799,3 +3799,41 @@ Next: compare identical explicitly targeted ISA settings on the current
 host and reproduce on the earlier host model when available. Do not
 introduce a default scheduling rule or new opt-in policy solely from
 the native cross-session reversal.
+
+### Explicit-target matvec controls
+
+The [matched schedule study](https://github.com/rasulshair/Axiom/commit/b4a73ad9881cb33660d493e9322d892c0c119e9e)
+is published with its exact verified tree. A separate
+[fixed-target follow-up](../metrics/RESULTS.md#explicit-target-rectangular-matvec-controls)
+compares native and generic x86-64 plus AVX2 on the current CPU and
+same compiler/runtime fingerprints, for two reused rectangular shapes.
+All 120 configurations compiled and passed 1,320 full numerical
+comparisons (eleven rounds including warmups). All 16 accepted/current
+direct artifact triples matched, and full emissions and raw round
+checkpoints were audited. The [raw manifest](../metrics/verification/matvec-target-controls.json),
+[cohorts](../metrics/verification/matvec-target-controls) and
+[round log](../metrics/verification/matvec-target-controls.log)
+retain target and schedule settings and complete results.
+
+The O3 result reverses within the same host: 33×31 cleanup/direct
+medians are 0.675×/0.682× native checked/unchecked versus
+1.497×/1.499× explicit AVX2. On 31×33 they are 0.686×/0.703×
+native versus 1.526×/1.567× AVX2. Native direct has 31 textual gathers
+on the checked 33×31 O3 timed region; AVX2 direct has none, with
+31 packed-add occurrences under both. Changing target configuration
+also changes backend tuning, not just vector width; this is not a causal
+attribution to gathers or a cross-host fixed-target reproduction. Direct
+remains default. No compiler/runtime changes, no new distinct workload
+identity, no new fuzz count, no independent user feedback.
+
+The 16 focused corruption checks and 550 aggregate evidence checks
+passed. The [fresh release run](../metrics/verification/matvec-target-release.log)
+passed 172/172 CTest groups without failures/skips; the compiler/runtime
+are unchanged since the fresh five-mode matrix. No separate sanitizer
+rerun is claimed for the measurement-only changes. The earlier native
+reversal and the explicit-target result both remain in the paper.
+
+Next: reproduce the fixed-target protocol on the earlier CPU model
+with the same compiler/runtime and use the results to decide whether
+a separate opt-in scheduling experiment is justified. Do not introduce
+an automatic rule from the current host only.

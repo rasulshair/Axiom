@@ -1036,3 +1036,36 @@ dynamic execution: a call may move work outside the clock-delimited
 region. These comparisons isolate schedule settings, not the runtime cost
 of any individual pass. No new benchmark identity is counted and no
 default, floating-point contract or safety mode is changed.
+
+### Explicit-target rectangular matvec controls
+
+The [target controls](matvec_target_controls.py) compare native and
+explicit AVX2 on the same pinned current CPU, using the existing 31×33
+and 33×31 inputs and all previous schedule and safety controls at O2/O3.
+Axiom uses generic x86-64 plus AVX2 (no native CPU selection); C++ uses
+`-march=x86-64 -mavx2 -mno-avx512f`, with the same strict contraction
+setting as the native controls. This changes target configuration, not
+just one instruction or vector width, so it is not an isolated ISA
+microbenchmark.
+
+```sh
+python3 bench/matvec_target_controls.py \
+  --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc \
+  --core 0 --output /tmp/axiom-matvec-target-controls
+PYTHONPATH=bench python3 scripts/matvec_target_evidence.py /tmp/axiom-matvec-target-controls
+```
+
+Choose an available core and a fresh directory. The archive validator
+binds to the recorded compiler and runtime hashes as in the preceding
+schedule study. The 120 modes compile once before timing; one warmup and
+ten rotating, interleaved native rounds compare the complete independent
+numerical oracle. This protocol does not collect compile-cost data.
+The raw artifact audit binds emitted LLVM (including remarks-invariance),
+assembly, and each round by digest and exact content. An AVX2 textual
+register guard rejects zmm/mask-register syntax; it is not a complete
+ISA decoder. The 16 accepted/current direct LLVM, assembly and binary
+triples must agree within each same-target cohort. Public raw chunks
+retain exact outputs, all individual times and static timed-region
+text. Reproduce on the earlier CPU model before making cross-host or
+automatic profitability claims.

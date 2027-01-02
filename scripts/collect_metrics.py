@@ -1912,6 +1912,8 @@ def report():
               '[Evidence tests](../tests/late_cleanup_breadth_checks.py).']
     from matvec_schedule_evidence import load as load_schedule, report as schedule_report
     lines += schedule_report(load_schedule(METRICS/'verification/matvec-schedule.json'))
+    from matvec_target_evidence import load as load_target, report as target_report
+    lines += target_report(load_target(METRICS/'verification/matvec-target-controls.json'))
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

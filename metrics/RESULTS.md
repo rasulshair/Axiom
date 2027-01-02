@@ -160,15 +160,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,134 C++ code lines across src/ and include/. Tests have 13739 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,134 C++ code lines across src/ and include/. Tests have 13816 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|4654|
+|bench|4811|
 |include|242|
 |playground|683|
 |runtime|200|
-|scripts|9740|
+|scripts|9926|
 |src/ast|36|
 |src/backend|378|
 |src/diag|21|
@@ -179,7 +179,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|13739|
+|tests|13816|
 
 ## Compilation
 
@@ -1732,3 +1732,75 @@ Exposed CPU feature differences: prior only rdseed; current only avx512_vp2inter
 Retain both observations, including the earlier adverse ratio; the relative schedule result is not portable. The remaining prerequisite is a fixed-target comparison, ideally repeated on both CPU models before attributing the reversal to a specific architecture or changing defaults.
 
 Ratios above use medians; individual samples, exact output and static text are retained in [raw chunks](verification/matvec-schedule). The [protocol](../bench/README.md#rectangular-matvec-schedule-controls) describes the compiler and host binding. The direct path remains the default.
+
+## Explicit-target rectangular matvec controls
+
+Two existing shapes, O2/O3, native and explicit AVX2, checked and unchecked paths. Each of the 120 configurations was compiled once before timing; eleven interleaved native executions (one warmup) checked the complete independent oracle. Axiom explicit AVX2 uses generic x86-64 plus AVX2; C++ uses x86-64 with AVX2 enabled and AVX-512F explicitly disabled. This is a same-run target comparison, not a controlled comparison of two physical CPU models.
+
+|Shape|Level|Safety|Native direct µs|Native cleanup µs|Native cleanup/direct|AVX2 direct µs|AVX2 cleanup µs|AVX2 cleanup/direct|
+|---|---|---|---:|---:|---:|---:|---:|---:|
+|31×33|O2|checked|62.710|62.705|1.000×|63.001|62.850|0.998×|
+|31×33|O2|unchecked|62.780|62.825|1.001×|63.005|63.206|1.003×|
+|31×33|O3|checked|62.795|43.065|0.686×|32.960|50.306|1.526×|
+|31×33|O3|unchecked|61.257|43.055|0.703×|32.174|50.426|1.567×|
+|33×31|O2|checked|62.440|62.489|1.001×|62.174|62.855|1.011×|
+|33×31|O2|unchecked|62.099|62.365|1.004×|62.515|62.505|1.000×|
+|33×31|O3|checked|61.538|41.524|0.675×|31.508|47.181|1.497×|
+|33×31|O3|unchecked|60.526|41.307|0.682×|31.783|47.647|1.499×|
+
+native: cleanup/direct median ratios span 0.675–1.004× (3/8 rows slower).
+avx2: cleanup/direct median ratios span 0.998–1.567× (6/8 rows slower).
+
+Prior native results remain in the schedule report above; the explicit-target controls do not reproduce the earlier CPU model. Timing is sample-specific, not causal attribution to vector width or evidence for choosing a default.
+
+|33×31 O3 checked mode|Target|Packed adds|Gathers|Scalar mul|Stack-address lines|
+|---|---|---:|---:|---:|---:|
+|direct|native|31|31|22|64|
+|graph|native|31|31|22|65|
+|slp|native|30|31|15|89|
+|none|native|0|0|1|5|
+|late|native|0|0|31|35|
+|clean|native|0|0|27|28|
+|direct|avx2|31|0|22|95|
+|graph|avx2|31|0|22|95|
+|slp|avx2|31|0|15|133|
+|none|avx2|0|0|1|5|
+|late|avx2|0|0|31|35|
+|clean|avx2|0|0|29|74|
+
+Control comparisons on 33×31 O3 (complete ten-round kernel ranges); C++ has no Axiom safety flag. Ratios are not uncertainty estimates.
+
+|Target|Mode|Safety|Median µs (range)|Mode/direct|Mode/C++|
+|---|---|---|---:|---:|---:|
+|native|C++|—|61.688 (60.441–63.055)|—|1.000×|
+|native|accepted|checked|61.473 (59.791–173.403)|0.999×|0.997×|
+|native|direct|checked|61.538 (59.470–214.635)|1.000×|0.998×|
+|native|graph|checked|61.063 (60.152–224.049)|0.992×|0.990×|
+|native|slp|checked|61.769 (59.119–115.665)|1.004×|1.001×|
+|native|none|checked|71.033 (69.375–72.680)|1.154×|1.151×|
+|native|late|checked|62.154 (60.431–105.509)|1.010×|1.008×|
+|native|clean|checked|41.524 (40.141–80.011)|0.675×|0.673×|
+|native|accepted|unchecked|60.938 (59.740–92.520)|1.007×|0.988×|
+|native|direct|unchecked|60.526 (58.860–88.454)|1.000×|0.981×|
+|native|graph|unchecked|61.178 (59.510–95.935)|1.011×|0.992×|
+|native|slp|unchecked|60.888 (59.110–63.957)|1.006×|0.987×|
+|native|none|unchecked|71.228 (70.186–81.213)|1.177×|1.155×|
+|native|late|unchecked|62.600 (60.302–166.632)|1.034×|1.015×|
+|native|clean|unchecked|41.307 (40.411–42.885)|0.682×|0.670×|
+|avx2|C++|—|40.276 (36.816–113.221)|—|1.000×|
+|avx2|accepted|checked|31.177 (30.656–42.545)|0.990×|0.774×|
+|avx2|direct|checked|31.508 (30.707–87.272)|1.000×|0.782×|
+|avx2|graph|checked|31.598 (30.426–43.807)|1.003×|0.785×|
+|avx2|slp|checked|35.108 (33.290–52.930)|1.114×|0.872×|
+|avx2|none|checked|71.979 (69.635–73.872)|2.284×|1.787×|
+|avx2|late|checked|61.843 (60.101–63.346)|1.963×|1.536×|
+|avx2|clean|checked|47.181 (46.079–69.395)|1.497×|1.171×|
+|avx2|accepted|unchecked|31.278 (30.496–32.059)|0.984×|0.777×|
+|avx2|direct|unchecked|31.783 (30.817–105.710)|1.000×|0.789×|
+|avx2|graph|unchecked|31.553 (30.667–276.368)|0.993×|0.783×|
+|avx2|slp|unchecked|35.469 (33.421–89.856)|1.116×|0.881×|
+|avx2|none|unchecked|71.534 (69.705–76.807)|2.251×|1.776×|
+|avx2|late|unchecked|62.379 (60.602–112.190)|1.963×|1.549×|
+|avx2|clean|unchecked|47.647 (46.410–138.234)|1.499×|1.183×|
+
+Static emitted text is not a dynamic instruction count. All explicit AVX2 assemblies passed a textual zmm/mask-register guard, not a complete ISA decoder. All 16 accepted/current direct artifact triples matched within their cohorts. No new comparable workload identity is claimed. [Raw samples and code observations](verification/matvec-target-controls). The direct path remains the default; repeat the fixed-target protocol on the earlier host before seeking a portable rule.

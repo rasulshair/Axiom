@@ -4,6 +4,7 @@
 
 - Fix late-clean rejection regression to reserve an independent sentinel path; all native and rejection checks remain intact.
 - Record matched rectangular matvec schedule and compile/link observations, including the cross-host reversal and static code-shape controls. No compiler policy changes.
+- Add matched explicit AVX2/native rectangular controls: the O3 ordering reverses under the explicit target on the same host, so retain the direct default.
 
 ## Unreleased · January 1, 2027
 
