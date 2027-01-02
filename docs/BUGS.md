@@ -381,3 +381,56 @@ an apostrophe and a literal `%s`. The corrected complete golden suite also
 passed in the original space-containing checkout. These are existing
 numerical/diagnostic cases under a different filesystem layout, not three
 new distinct language tests. No compiler or runtime source changed.
+
+### BUG-022 — Late-clean rejection test truncated a recently executed file
+
+- Found by: test
+- Phase: testing
+- Severity: broken-test
+- Minimal repro: The [Clang debug](https://github.com/rasulshair/Axiom/actions/runs/53135098463/job/164540075328)
+  and [GCC debug](https://github.com/rasulshair/Axiom/actions/runs/53135098463/job/164540075624)
+  push checks failed in `tests/ir_late_cleanup.py` at marker creation with
+  Linux `ETXTBSY` (errno 26). A deterministic control opens an executable
+  with a live stdin pipe, then attempts to truncate its inode.
+- Root cause: The test wrote a sentinel to the same path used for the
+  previous native execution. The kernel may still refuse write access to
+  an executable inode; this is a harness failure, not a changed numerical result.
+- Fix: Reserve a separate, exclusively created, never-executed destination
+  for the invalid-policy preservation checks. Keep every flag rejection,
+  expected diagnostic, exact sentinel assertion and native oracle comparison.
+  Do not retry or swallow errors.
+- Regression test: tests/ir_late_cleanup.py
+
+The [recorded CI failure excerpts](../metrics/verification/late-cleanup-debug-ci-red.log)
+and [deterministic local red control](../metrics/verification/late-cleanup-marker-red.log)
+used a temporary copy of `/bin/cat` whose stdin pipe remained open after
+a ready-line round trip. Opening its executable path in write mode
+raised errno 26. Reproduce the kernel behavior in an isolated temporary
+directory on Linux without truncating any system executable:
+
+```python
+import errno, shutil, subprocess, tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as folder:
+    native = Path(folder) / "native"
+    shutil.copy2("/bin/cat", native)
+    with subprocess.Popen([native], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE) as process:
+        try:
+            process.stdin.write(b"ready\n")
+            process.stdin.flush()
+            assert process.stdout.readline() == b"ready\n"
+            try:
+                native.write_bytes(b"keep")
+            except OSError as error:
+                assert error.errno == errno.ETXTBSY
+                print("ETXTBSY reproduced")
+            else:
+                raise AssertionError("expected Linux executable write denial")
+        finally:
+            process.stdin.close()
+```
+
+See [native test output paths](DEVELOPMENT.md#native-test-output-paths)
+for the earlier analogous failure in a different test.

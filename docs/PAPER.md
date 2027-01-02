@@ -643,3 +643,78 @@ does not establish scheduling profitability or a general performance
 claim; leave the experimental options explicit and investigate the O2
 schedule separately. The [raw manifest and source-linked chunks](../metrics/verification/saxpy-checked-composition.json)
 include all observations, flags, and full emitted LLVM/assembly.
+
+
+### Isolating post-unroll cleanup
+
+The [matched post-unroll study](../metrics/RESULTS.md#opt-in-post-unroll-cleanup)
+compares the existing late composition to a separate opt-in
+non-speculative LLVM LICM, MemorySSA EarlyCSE, DSE and InstCombine
+sequence. The baseline comparison retains exact previous native artifact
+hashes. The focal static checked O2 loop loses redundant packed
+multiplies and stack operands without changing the packed-add count;
+the full paired numerical timing observations, including adverse
+individual samples, are archived. Short matched widths on one shared
+host cannot establish general profitability. Evaluate long arrays,
+ordered reductions, matrix and stencil kernels before any default
+change. No new handwritten Axiom pass is claimed for this schedule.
+
+The broader matched controls use the same published cleanup compiler and
+the accepted reference for eight existing long-tail SAXPY, dot, rectangular
+matrix-vector and halo stencil shapes. All 1,584 complete native outputs
+across 144 configurations match independent numeric oracles. All 32
+matched safety/shape/level cleanup median ratios are within 1.3 times C++
+(0.849–1.244); however only 20 of 32 paired row medians favor cleanup over
+the prior schedule, 29 include slower or equal individual pairs, and four
+pairs have identical binary hashes. The width-33 dot and 33×31 matvec
+show larger median reductions whereas stencil and long SAXPY generally
+show much smaller or mixed changes. Shared-host timing dispersion and
+identical-binary controls preclude a general profitability rule; the
+schedule remains opt-in. Most importantly, cleanup/current-direct ratios
+span 0.907–4.123× (19 of 32 slower); the 33×31 O3 matrix-vector case
+is roughly four times slower than the direct compiler despite a smaller
+time than the preceding late schedule. These are reused benchmark identities, not new
+Hyperfine workloads. [Raw controls](../metrics/verification/late-cleanup-breadth.json)
+and [method](../bench/README.md#broad-matched-post-unroll-cleanup-controls).
+
+### Rectangular schedule sensitivity across recorded hosts
+
+The [matched schedule and compile-cost study](../metrics/RESULTS.md#rectangular-matvec-schedule-and-compilation-cost)
+reuses three rectangular inputs, preserves per-output accumulation order,
+and interleaves repeated full compile/link observations separately from
+native execution. The exact accepted/current direct binary pairs agree
+within the new run. On the current AMD EPYC 9V45 host, default-unroll
+direct, graph and graph/SLP retain packed arithmetic/gathers on 33×31 O3;
+disabling normal unroll eliminates those textual operations, while late
+unroll and non-speculative cleanup emit scalar arithmetic. Cleanup reduces
+the checked timed region's scalar multiplies from 31 to 27 and lines using
+stack-address syntax from 35 to 28 relative to late. These are static
+counts, not executed instruction or cache-traffic measurements.
+
+The previously adverse cleanup/direct ratios on the observed AMD EPYC
+9V74 host (4.123× checked and 4.060× unchecked) reverse on the current
+9V45 host (0.682× and 0.679×). The Axiom binaries and input/flag bindings
+match, but the exposed CPU feature sets and native artifacts differ.
+The shared hosts and native target selection prevent attributing the
+reversal to one pass or one architectural feature. Both results must
+remain in the evaluation. A fixed-ISA comparison and reproduction on
+both host models are necessary before proposing a default. No new
+workload identity or independent adoption is claimed.
+
+### Same-host target controls
+
+The [explicit-target follow-up](../metrics/RESULTS.md#explicit-target-rectangular-matvec-controls)
+keeps the host, pin, compiler/runtime fingerprints and numerical
+workload fixed and interleaves native and generic x86-64 plus AVX2
+configurations. At 33×31 O3, cleanup/direct medians reverse from
+0.675×/0.682× (native checked/unchecked) to 1.497×/1.499× (AVX2).
+The reversed 31×33 shape behaves similarly (native 0.686×/0.703×,
+AVX2 1.526×/1.567×). Direct's 33×31 O3 checked timed region contains
+31 packed-add instructions for both targets, with 31 textual gathers
+under native and none under explicit AVX2. This does not establish a
+causal cost for gathers: the target changes the tuning model and
+other backend decisions, and static textual counts are not dynamic
+measurements. The explicit-target result also is not a reproduction on
+the earlier 9V74 CPU. All configurations agree with the independent
+numerical oracle. The portable policy remains unresolved; no default
+change is warranted from these data.

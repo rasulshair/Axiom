@@ -3,6 +3,11 @@
 #include <llvm/IR/DiagnosticInfo.h>
 #include <llvm/Passes/PassBuilder.h>
 #include <llvm/Target/TargetMachine.h>
+#include <llvm/Transforms/InstCombine/InstCombine.h>
+#include <llvm/Transforms/Scalar/DeadStoreElimination.h>
+#include <llvm/Transforms/Scalar/EarlyCSE.h>
+#include <llvm/Transforms/Scalar/LICM.h>
+#include <llvm/Transforms/Scalar/LoopPassManager.h>
 #include <llvm/Transforms/Scalar/LoopUnrollPass.h>
 namespace ax {
 namespace {
@@ -71,9 +76,22 @@ void optimize(llvm::Module &m, llvm::TargetMachine &tm, const Options &o) {
   auto pipeline = pb.buildPerModuleDefaultPipeline(level);
   // Explore unrolling after the existing vectorization pipeline, not a new
   // Axiom optimization pass. Neither alternative changes the FP contract.
-  if (o.unroll == UnrollPolicy::Late)
+  if (o.unroll == UnrollPolicy::Late || o.unroll == UnrollPolicy::LateClean)
     pipeline.addPass(llvm::createModuleToFunctionPassAdaptor(
         llvm::LoopUnrollPass(llvm::LoopUnrollOptions(o.level))));
+  // A separately selected serial policy cleans up memory traffic exposed
+  // by late unrolling. Do not speculate LICM or change the strict FP flags.
+  // Ordinary, none and late schedules remain exactly as before.
+  if (o.unroll == UnrollPolicy::LateClean) {
+    llvm::FunctionPassManager cleanup;
+    llvm::LICMOptions licm;
+    licm.AllowSpeculation = false;
+    cleanup.addPass(llvm::createFunctionToLoopPassAdaptor(llvm::LICMPass(licm), true));
+    cleanup.addPass(llvm::EarlyCSEPass(true));
+    cleanup.addPass(llvm::DSEPass());
+    cleanup.addPass(llvm::InstCombinePass());
+    pipeline.addPass(llvm::createModuleToFunctionPassAdaptor(std::move(cleanup)));
+  }
   pipeline.run(m, modules);
   if (o.remarks)
     llvm::StripDebugInfo(m);

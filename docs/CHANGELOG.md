@@ -1,6 +1,16 @@
 # Changelog
 
+## Unreleased · January 2, 2027
+
+- Fix late-clean rejection regression to reserve an independent sentinel path; all native and rejection checks remain intact.
+- Record matched rectangular matvec schedule and compile/link observations, including the cross-host reversal and static code-shape controls. No compiler policy changes.
+- Add matched explicit AVX2/native rectangular controls: the O3 ordering reverses under the explicit target on the same host, so retain the direct default.
+
 ## Unreleased · January 1, 2027
+
+- Add opt-in serial LLVM late-unroll cleanup at O2/O3; preserve prior
+  policies and strict observable behavior. Archive matched code hashes,
+  numerical outputs, checked traps and measured short-width comparisons.
 
 - Measure checked and unchecked O2/O3 short-width SAXPY against the accepted direct compiler, current routes and matched C++; retain exact traps, complete raw evidence and adverse timing results without changing defaults.
 

@@ -36,7 +36,7 @@ The initial trials used implicitly zeroed output. The current trials explicitly 
 
 ## Builds and tests
 
-The [recorded configurations](verification/matrix.json) each passed 171 CTest entries. The release configuration ran 408 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
+The [recorded configurations](verification/matrix.json) each passed 172 CTest entries. The release configuration ran 408 checks. Example and differential checks include multiple flag combinations and do not count distinct programs.
 
 |Group|Checks|
 |---|---:|
@@ -54,7 +54,7 @@ The [recorded configurations](verification/matrix.json) each passed 171 CTest en
 |campaigns|1|
 |ir_constants|1|
 
-Coverage of src/ reached 96.16% of lines and 91.51% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
+Coverage of src/ reached 96.18% of lines and 91.54% of branches. Clang-tidy reported 0 actionable project diagnostics across 15 translation units. The progress log includes suppressed header diagnostics.
 
 [Tests](verification) · [Coverage](coverage.txt) · [Static analysis](analysis.json)
 
@@ -130,7 +130,7 @@ The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.js
 The focused [counted-range frontend campaign](fuzz-frontend-20261227T120924Z.json) completed 1,318,787 executions with six additional seeds. On the same instrumented binary, seed initialization covered 670 versus 679 libFuzzer counters and 1764 versus 1974 features (not source coverage). The [deduplicated corpus](verification/range-fuzz-corpus.tar.gz) contains 1214 files; the [same-binary replay](verification/range-fuzz-replay.log.gz) completed 1215 executions. Initialization and replay executions are excluded from the cumulative count. No sanitizer failure was reported; leak detection was disabled locally. This is a frontend campaign, not a native execution oracle. [Provenance](verification/range-fuzz-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 21 confirmed compiler/tooling defect(s), of which 21 have documented fixes and existing regression-test references. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 22 confirmed compiler/tooling defect(s), of which 22 have documented fixes and existing regression-test references. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -160,26 +160,26 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,111 C++ code lines across src/ and include/. Tests have 13399 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,134 C++ code lines across src/ and include/. Tests have 13816 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|4174|
+|bench|4811|
 |include|242|
 |playground|683|
 |runtime|200|
-|scripts|9078|
+|scripts|9926|
 |src/ast|36|
-|src/backend|363|
+|src/backend|378|
 |src/diag|21|
-|src/driver|289|
+|src/driver|297|
 |src/ir|1542|
 |src/irgen|819|
 |src/lexer|86|
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|13399|
+|tests|13816|
 
 ## Compilation
 
@@ -497,7 +497,7 @@ Phase values are median (min–max) of the actual samples. [Structured records](
 
 ## Local compiler inspection workflow
 
-The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20261231-parallel-viewer.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
+The [browser record](verification/playground-browser.json) pins exact viewer/test sources, the local compiler binary and Chromium 156.0.8078.149. The [raw browser output](verification/playground-browser.log) confirms real CFG edges and rendered arrows, instruction and diagnostic locations, edited source, before/after scalar passes, both LLVM routes, assembly, recovery and a 390 px viewport. No external requests or page errors were observed. The [HTTP and compiler adapter tests](../tests/playground.py) also verify the loopback Host/Origin/session boundary, bounded process output and time, and rejection of execution requests. This is a local technical workflow test, not independent adoption, a performance metric or a security audit. Compiler coverage excludes the separate Python/JS viewer. The [updated browser record](verification/playground-unroll-browser.json), Chromium 156.0.8078.149, rechecks the established workflow and exact default, late-unroll LLVM IR and disabled-ordinary assembly against the local compiler adapter. Incompatible modes reset the opt-in policy; stale output is cleared. The same local network/viewport and page-error checks passed. The [new SLP workflow](verification/playground-slp-browser.json), Chromium 156.0.8078.79, preserves both historical workflows and adds the editable matrix-vector example, exact default/SLP LLVM and combined late-unroll assembly, stale output clearing, and reset on incompatible route/level/view. The 390 px layout had no page errors or external requests. Historical browser records remain pinned to their actual source revisions. The [located-remarks browser workflow](verification/playground-remarks-browser.json), Chromium 156.0.8078.79, rechecks all three preceding workflows and demonstrates exact LLVM/assembly, correct source navigation, empty remarks and invalidation across option changes, with no page errors or external requests. A [separate clean test-disabled checkout](verification/playground-slp-clean-20270101-late-cleanup.json) ran the matrix-vector and variance launchers and real loopback viewer with five examples and the SLP option; input hashes match the compiler and viewer sources. This is a supported-toolchain smoke check, not independent adoption. [Reproduce](../docs/PLAYGROUND.md).
 
 The local HTTP regression reproduced 2 baseline disconnects and 11 passing controls. All 13 candidate HTTP requests returned the expected JSON response and status, with no stderr or traceback. The valid graph request after malformed requests still succeeded. ASCII framing and bounded integer decoding preserve the local-only inspection boundary. The earlier browser records refer to their historical revisions. Current verification is real HTTP and the clean test-disabled workflow. [Raw observations](verification/playground-http-regression.json) · [Test](../tests/playground_http_bounds.py).
 
@@ -1543,3 +1543,264 @@ For the archived checked O2 natural width-32 assembly, the main function has one
 This focused x86-64 shape shows a different retention of intermediate values: direct/ordinary graph keep the repeated arithmetic in registers, whereas the late composition repeats packed multiplies and stack stores. This is static evidence for isolating the schedule, not a measured instruction or cache-miss count.
 
 The median paired RSE/composed ratios across changed-binary rows range 0.853–1.199×; across identical-binary rows 0.787–1.096×. These are row medians, not within-row bounds. Identical-binary dispersion and adverse cases limit causal interpretation. O2 direct already has packed arithmetic in these controls; the complete serial composition may change the schedule without improving numerical performance. The O3 direct slowdown also occurs on the accepted baseline. Inspect schedule differences and residual memory traffic before choosing any profitability policy. [Protocol and reproduction](../bench/README.md#checked-short-width-serial-composition) · [Archive checks](../tests/saxpy_checked_evidence_checks.py).
+
+## Opt-in post-unroll cleanup
+
+This matched experiment isolates an explicit serial LLVM post-unroll cleanup policy. The old direct, graph, none, late and late+RSE schedules retain identical LLVM IR, assembly and executable hashes across all 120 matched prior-schedule controls. The compiler is not made default; no parallel policy or language semantics change.
+
+Host: AMD EPYC 9V74 80-Core Processor, logical CPU 0, LLVM 18.1.3. 1,452 complete native outputs including one warmup per mode; 60 checked bounds-trap controls. All outputs matched independent oracles; unchecked invalid programs were not run. Same short widths, natural/redundant store, paired ten measured rounds, checked and unchecked kept separate. [Raw index](verification/saxpy-late-cleanup.json).
+
+|Width|Repeat store|Level|Safety|C++ ms|Direct ms|Late ms|Clean ms|RSE ms|RSE+clean ms|Paired clean/late median (range)|Paired RSE-clean/RSE median (range)|
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|31|False|O2|checked|1.705|1.625|5.206|1.750|6.107|1.685|0.347× (0.113–0.599)|0.308× (0.217–0.420)|
+|31|False|O2|unchecked|1.705|1.813|5.741|1.586|6.113|1.662|0.313× (0.223–0.352)|0.293× (0.151–0.361)|
+|31|False|O3|checked|1.353|10.476|5.313|1.679|5.433|1.726|0.293× (0.188–0.382)|0.326× (0.109–0.424)|
+|31|False|O3|unchecked|1.353|10.461|5.082|1.619|5.299|1.748|0.327× (0.236–0.417)|0.332× (0.273–0.541)|
+|31|True|O2|checked|1.717|1.605|5.440|1.694|5.937|1.589|0.314× (0.235–0.354)|0.273× (0.232–0.773)|
+|31|True|O2|unchecked|1.717|1.715|5.915|1.795|5.283|1.661|0.291× (0.081–0.393)|0.310× (0.152–0.412)|
+|31|True|O3|checked|1.535|10.235|5.945|1.585|4.920|1.618|0.269× (0.180–0.315)|0.328× (0.164–0.492)|
+|31|True|O3|unchecked|1.535|11.165|5.688|1.638|5.144|1.611|0.290× (0.108–0.435)|0.296× (0.195–0.543)|
+|32|False|O2|checked|1.332|1.170|3.374|1.277|3.138|1.455|0.386× (0.087–0.568)|0.470× (0.111–0.685)|
+|32|False|O2|unchecked|1.332|1.419|3.143|1.309|2.771|1.193|0.405× (0.194–0.518)|0.446× (0.098–1.883)|
+|32|False|O3|checked|1.425|11.208|3.438|1.255|2.719|1.318|0.417× (0.239–0.564)|0.505× (0.334–0.836)|
+|32|False|O3|unchecked|1.425|10.901|3.118|1.300|3.728|1.225|0.458× (0.223–0.667)|0.326× (0.112–0.519)|
+|32|True|O2|checked|1.285|1.312|3.171|1.285|2.951|1.250|0.446× (0.325–0.615)|0.430× (0.345–1.029)|
+|32|True|O2|unchecked|1.285|1.251|3.082|1.336|2.711|1.256|0.446× (0.250–0.670)|0.449× (0.328–1.042)|
+|32|True|O3|checked|1.496|10.802|2.982|1.280|3.505|1.485|0.429× (0.094–0.621)|0.430× (0.319–0.660)|
+|32|True|O3|unchecked|1.496|10.755|3.088|1.376|3.786|1.315|0.484× (0.378–0.786)|0.371× (0.086–0.638)|
+|33|False|O2|checked|1.478|1.522|3.620|1.467|3.744|1.517|0.429× (0.262–0.780)|0.406× (0.134–0.537)|
+|33|False|O2|unchecked|1.478|1.508|3.361|1.435|3.393|1.459|0.425× (0.091–0.555)|0.443× (0.359–1.021)|
+|33|False|O3|checked|1.706|11.681|3.399|1.357|3.545|1.409|0.437× (0.096–0.783)|0.436× (0.296–0.592)|
+|33|False|O3|unchecked|1.706|11.062|3.613|1.424|3.797|1.701|0.462× (0.304–1.569)|0.434× (0.340–0.666)|
+|33|True|O2|checked|1.956|1.481|3.463|1.436|3.545|1.680|0.444× (0.305–0.719)|0.496× (0.088–1.497)|
+|33|True|O2|unchecked|1.956|1.603|3.653|1.451|3.436|1.582|0.421× (0.274–0.597)|0.440× (0.331–0.828)|
+|33|True|O3|checked|1.485|11.148|3.664|1.578|3.315|1.404|0.460× (0.097–0.517)|0.440× (0.331–0.690)|
+|33|True|O3|unchecked|1.485|11.235|3.508|1.433|3.494|1.447|0.442× (0.361–0.667)|0.424× (0.209–0.561)|
+
+|Level|Safety|Clean/C++ median ratio range|Within 1.3× C++|Paired clean/late row-median range|Paired RSE-clean/RSE row-median range|
+|---|---|---:|---:|---:|---:|
+|O2|checked|0.734–1.026×|6/6|0.314–0.446×|0.273–0.496×|
+|O2|unchecked|0.742–1.045×|6/6|0.291–0.446×|0.293–0.449×|
+|O3|checked|0.795–1.241×|6/6|0.269–0.460×|0.326–0.505×|
+|O3|unchecked|0.834–1.197×|6/6|0.290–0.484×|0.296–0.434×|
+
+Focused O2 checked natural width-32 static backedge (not dynamic instruction counts):
+
+|Mode|Packed multiplies|Packed adds|Instructions with stack operand|Packed stack stores|
+|---|---:|---:|---:|---:|
+|direct:checked|0|64|0|0|
+|late:checked|54|64|115|57|
+|clean:checked|0|64|0|0|
+|rse:checked|54|64|115|57|
+|rse-clean:checked|0|64|0|0|
+
+48/48 paired row medians favor cleanup; 6 rows include at least one slower-or-equal individual pair. 0 rows have identical cleanup/late binary hashes. These shared-host short-loop measurements are not a general profitability rule. The lower stack and multiply counts are static shape evidence, not hardware performance counters. Keep the policy opt-in; broaden evidence to matrix, stencil, long-tail and ordered reduction kernels before considering default selection. [Protocol](../bench/README.md#opt-in-post-unroll-cleanup) · [Regression](../tests/ir_late_cleanup.py) · [Archive checks](../tests/saxpy_late_cleanup_checks.py).
+
+## Broad matched post-unroll cleanup controls
+
+The [raw index](verification/late-cleanup-breadth.json) ties the measured compiler to the previously verified cleanup binary and the accepted direct reference. Long-tail SAXPY, ordered dot, rectangular matvec and halo stencil reuse existing workload identities, O2/O3 with checked and unchecked cohorts separate. 8 shapes, 144 native configurations, 1,584 complete native output observations including warmups. Host: AMD EPYC 9V74 80-Core Processor, logical CPU 0; LLVM 18.1.3. Every output matched an independent oracle. Actual timing lines and one byte-identical full numerical suffix per shape reconstruct the complete stdout hash for every process. This is a paired native study, not an additional Hyperfine cohort, new test identity or fuzz campaign.
+
+|Kernel|Shape / repetitions|Level|Safety|C++ ms|Accepted ms|Direct ms|Late ms|Clean ms|Paired clean/late median (range)|Same clean/late binary|
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---|
+|saxpy|2049 × 128|O2|checked|0.02612|0.03258|0.02917|0.03267|0.03250|0.910× (0.193–1.983)|True|
+|saxpy|2049 × 128|O2|unchecked|0.02612|0.02939|0.02926|0.02689|0.02663|1.001× (0.514–4.030)|True|
+|saxpy|2049 × 128|O3|checked|0.02633|0.03234|0.03227|0.03216|0.02934|0.994× (0.803–1.679)|True|
+|saxpy|2049 × 128|O3|unchecked|0.02633|0.02981|0.02931|0.03234|0.03220|1.001× (0.317–4.417)|True|
+|saxpy|8193 × 32|O2|checked|0.03655|0.04180|0.04175|0.04173|0.04173|1.000× (0.278–2.054)|False|
+|saxpy|8193 × 32|O2|unchecked|0.03655|0.04185|0.04178|0.04172|0.04186|1.004× (0.993–1.661)|False|
+|saxpy|8193 × 32|O3|checked|0.03656|0.04199|0.04179|0.04170|0.04177|1.004× (0.989–3.080)|False|
+|saxpy|8193 × 32|O3|unchecked|0.03656|0.04176|0.04189|0.04187|0.04191|0.999× (0.668–2.654)|False|
+|dot|33 × 16384|O2|checked|0.22173|0.25462|0.22905|0.28570|0.24889|0.866× (0.601–1.085)|False|
+|dot|33 × 16384|O2|unchecked|0.22173|0.22007|0.22435|0.28648|0.22336|0.786× (0.567–1.365)|False|
+|dot|33 × 16384|O3|checked|0.22725|0.20489|0.20548|0.30410|0.22270|0.757× (0.398–0.884)|False|
+|dot|33 × 16384|O3|unchecked|0.22725|0.21763|0.20455|0.28275|0.22322|0.786× (0.675–0.980)|False|
+|dot|129 × 4096|O2|checked|0.31500|0.29229|0.29289|0.32123|0.28966|0.990× (0.509–1.546)|False|
+|dot|129 × 4096|O2|unchecked|0.31500|0.28173|0.28335|0.34364|0.28355|0.832× (0.124–1.350)|False|
+|dot|129 × 4096|O3|checked|0.29618|0.28169|0.29061|0.29044|0.29193|1.011× (0.577–1.588)|False|
+|dot|129 × 4096|O3|unchecked|0.29618|0.28975|0.28967|0.30174|0.28651|0.991× (0.701–1.293)|False|
+|matvec|33 × 31 × 256|O2|checked|0.07296|0.06935|0.06936|0.09686|0.07358|0.759× (0.401–0.920)|False|
+|matvec|33 × 31 × 256|O2|unchecked|0.07296|0.06942|0.06947|0.09688|0.07358|0.761× (0.544–1.012)|False|
+|matvec|33 × 31 × 256|O3|checked|0.08650|0.01693|0.01781|0.09729|0.07344|0.759× (0.356–1.342)|False|
+|matvec|33 × 31 × 256|O3|unchecked|0.08650|0.01827|0.01809|0.09676|0.07344|0.759× (0.519–2.094)|False|
+|matvec|64 × 129 × 32|O2|checked|0.14557|0.14281|0.14187|0.14448|0.14610|1.000× (0.414–2.102)|False|
+|matvec|64 × 129 × 32|O2|unchecked|0.14557|0.14164|0.15978|0.14439|0.14489|1.007× (0.470–2.282)|False|
+|matvec|64 × 129 × 32|O3|checked|0.14914|0.14122|0.14143|0.16731|0.14523|0.981× (0.642–2.023)|False|
+|matvec|64 × 129 × 32|O3|unchecked|0.14914|0.14441|0.15263|0.14441|0.14476|1.001× (0.890–1.222)|False|
+|stencil|33 × 10|O2|checked|0.02626|0.02632|0.02634|0.02635|0.02618|0.993× (0.605–1.008)|False|
+|stencil|33 × 10|O2|unchecked|0.02626|0.02627|0.02624|0.02644|0.02628|0.996× (0.970–1.678)|False|
+|stencil|33 × 10|O3|checked|0.02742|0.02770|0.02750|0.02655|0.02627|0.993× (0.376–2.210)|False|
+|stencil|33 × 10|O3|unchecked|0.02742|0.02758|0.02758|0.02616|0.02632|1.012× (0.378–2.007)|False|
+|stencil|129 × 10|O2|checked|0.10102|0.09930|0.10141|0.09956|0.09998|0.996× (0.478–2.730)|False|
+|stencil|129 × 10|O2|unchecked|0.10102|0.10128|0.10022|0.10268|0.10207|1.001× (0.731–1.702)|False|
+|stencil|129 × 10|O3|checked|0.10226|0.11549|0.10344|0.09882|0.10411|1.034× (0.886–3.450)|False|
+|stencil|129 × 10|O3|unchecked|0.10226|0.10211|0.11915|0.10315|0.12484|1.006× (0.718–3.093)|False|
+
+|Kernel|Level|Safety|Clean/C++ ratio range|Within 1.3× C++|Paired clean/late row-median range|
+|---|---|---|---:|---:|---:|
+|saxpy|O2|checked|1.142–1.244×|2/2|0.910–1.000×|
+|saxpy|O2|unchecked|1.020–1.145×|2/2|1.001–1.004×|
+|saxpy|O3|checked|1.114–1.143×|2/2|0.994–1.004×|
+|saxpy|O3|unchecked|1.146–1.223×|2/2|0.999–1.001×|
+|dot|O2|checked|0.920–1.122×|2/2|0.866–0.990×|
+|dot|O2|unchecked|0.900–1.007×|2/2|0.786–0.832×|
+|dot|O3|checked|0.980–0.986×|2/2|0.757–1.011×|
+|dot|O3|unchecked|0.967–0.982×|2/2|0.786–0.991×|
+|matvec|O2|checked|1.004–1.009×|2/2|0.759–1.000×|
+|matvec|O2|unchecked|0.995–1.008×|2/2|0.761–1.007×|
+|matvec|O3|checked|0.849–0.974×|2/2|0.759–0.981×|
+|matvec|O3|unchecked|0.849–0.971×|2/2|0.759–1.001×|
+|stencil|O2|checked|0.990–0.997×|2/2|0.993–0.996×|
+|stencil|O2|unchecked|1.001–1.010×|2/2|0.996–1.001×|
+|stencil|O3|checked|0.958–1.018×|2/2|0.993–1.034×|
+|stencil|O3|unchecked|0.960–1.221×|2/2|1.006–1.012×|
+
+Cleanup/current direct ratios range 0.907–4.123× (19/32 rows slower); cleanup/accepted direct ratios range 0.901–4.337×. The worst current-direct ratios are rectangular matvec 33×31 O3, despite improvements over late. Meeting the C++ target does not make the experimental schedule preferable to the direct baseline.
+
+32/32 accepted/current direct binary fingerprints match; 4 cleanup/late binary fingerprints match. 20/32 paired row medians favor cleanup, 29 include a slower-or-equal individual pair. Preserve all adverse timings and identical-binary dispersion. This one-host sample does not establish an automatic schedule or general performance rule; the option remains explicit. [Protocol](../bench/README.md#broad-matched-post-unroll-cleanup-controls) · [Evidence tests](../tests/late_cleanup_breadth_checks.py).
+
+## Rectangular matvec schedule and compilation cost
+
+Matched controls reuse three existing rectangular shapes at O2/O3, with checked and unchecked paths. The independent oracle checks every output. Each configuration has one warmup and ten interleaved full compile/link observations, followed by a separate interleaved native execution phase. Build wall time includes the driver/linker and process launch; kernel time uses the program clock. No new comparable workload identity is claimed.
+
+|Shape|Level|Safety|Graph/direct kernel|SLP/direct|None/direct|Late/direct|Cleanup/direct|Cleanup/late|Cleanup/direct build|
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+|31×33|O2|checked|1.003×|1.000×|1.157×|1.004×|1.006×|1.002×|0.884×|
+|31×33|O2|unchecked|0.999×|1.006×|1.157×|0.997×|1.005×|1.008×|0.879×|
+|31×33|O3|checked|1.014×|0.998×|1.205×|1.044×|0.721×|0.691×|0.756×|
+|31×33|O3|unchecked|1.015×|1.016×|1.216×|1.056×|0.726×|0.687×|0.718×|
+|33×31|O2|checked|1.002×|1.001×|1.147×|1.008×|1.002×|0.995×|0.864×|
+|33×31|O2|unchecked|1.008×|1.009×|1.149×|1.008×|1.144×|1.135×|0.756×|
+|33×31|O3|checked|1.010×|1.002×|1.180×|1.025×|0.682×|0.665×|0.765×|
+|33×31|O3|unchecked|1.001×|0.999×|1.172×|1.017×|0.679×|0.668×|0.700×|
+|64×129|O2|checked|1.000×|1.003×|1.364×|1.002×|1.009×|1.007×|0.945×|
+|64×129|O2|unchecked|0.996×|0.996×|1.370×|0.997×|1.003×|1.006×|0.919×|
+|64×129|O3|checked|0.936×|0.932×|1.290×|0.934×|0.987×|1.056×|0.636×|
+|64×129|O3|unchecked|0.950×|0.954×|1.309×|0.949×|1.009×|1.063×|0.543×|
+
+Cleanup/direct median kernel ratios span 0.679–1.144× (7/12 rows slower); compile/link wall-time ratios span 0.543–0.945× (0/12 rows slower). Cleanup/C++ kernel ratios span 0.670–1.136×. All twelve accepted/current direct build hashes match within the current study. These are sample medians, not portable performance claims.
+
+Absolute observations for the 33×31 O3 case (median, with the range across all ten measured kernel rounds). C++ has no Axiom bounds-check flag.
+
+|Mode|Safety|Kernel µs median (range)|Compile/link ms median|
+|---|---|---:|---:|
+|C++|—|61.448 (59.850–560.509)|921.650|
+|accepted|checked|60.622 (59.100–294.946)|63.593|
+|direct|checked|60.461 (58.989–168.645)|56.551|
+|graph|checked|61.053 (59.620–616.894)|47.281|
+|slp|checked|60.601 (59.109–61.232)|49.789|
+|none|checked|71.348 (69.756–85.720)|39.736|
+|late|checked|61.984 (60.602–281.285)|41.681|
+|clean|checked|41.208 (40.281–41.592)|43.235|
+|accepted|unchecked|60.632 (59.250–89.315)|56.033|
+|direct|unchecked|60.577 (59.120–241.846)|60.646|
+|graph|unchecked|60.662 (59.270–88.755)|49.822|
+|slp|unchecked|60.517 (59.139–93.742)|51.152|
+|none|unchecked|70.997 (60.702–124.047)|39.858|
+|late|unchecked|61.609 (60.161–62.265)|40.087|
+|clean|unchecked|41.152 (40.121–51.217)|42.432|
+
+The following static counts are from emitted assembly between clock calls on the previously adverse 33×31 O3 workload. They count textual occurrences, not executed instructions; a call may move work outside the region. Stack-address syntax counts lines using rsp/rbp addressing, not load/store traffic. No causal or portable timing claim is made.
+
+|Mode|Safety|Scalar add/mul|Packed add/mul|Gather|Stack-address syntax|Fused|Calls|Binary bytes|
+|---|---|---:|---:|---:|---:|---:|---|---:|
+|direct|checked|31/22|31/19|31|64|0|none|20760|
+|graph|checked|31/22|31/19|31|65|0|none|16664|
+|slp|checked|30/15|30/27|31|89|0|none|16664|
+|none|checked|1/1|0/0|0|5|0|none|16664|
+|late|checked|31/31|0/0|0|35|0|none|16664|
+|clean|checked|31/27|0/0|0|28|0|none|16664|
+|direct|unchecked|31/22|31/19|31|64|0|none|20760|
+|graph|unchecked|31/22|31/19|31|65|0|none|16664|
+|slp|unchecked|30/15|30/27|31|89|0|none|16664|
+|none|unchecked|1/1|0/0|0|5|0|none|16664|
+|late|unchecked|31/31|0/0|0|35|0|none|16664|
+|clean|unchecked|31/27|0/0|0|28|0|none|16664|
+
+### Cross-session reversal on the previously adverse shape
+
+The earlier breadth run observed **AMD EPYC 9V74 80-Core Processor**; this run observed **AMD EPYC 9V45 96-Core Processor**. Both use a core pin and the same compiler/runtime binary fingerprints and source/flags on this shape, but the CPU models, exposed feature sets and native artifacts differ (0/9 binary hashes and 0/9 assembly hashes match across these selected modes). Native target selection, file-name-dependent artifacts and shared-host timing variation prevent a controlled causal comparison. This is not a fixed-ISA or same-host reproduction.
+
+|Observation|Safety|Direct median µs|Cleanup median µs|Cleanup/direct|Cleanup/late|
+|---|---|---:|---:|---:|---:|
+|Previous breadth|checked|17.812|73.436|4.123×|0.755×|
+|Current matched|checked|60.461|41.208|0.682×|0.665×|
+|Previous breadth|unchecked|18.088|73.436|4.060×|0.759×|
+|Current matched|unchecked|60.577|41.152|0.679×|0.668×|
+
+Exposed CPU feature differences: prior only rdseed; current only avx512_vp2intersect, avx_vnni.
+
+Retain both observations, including the earlier adverse ratio; the relative schedule result is not portable. The remaining prerequisite is a fixed-target comparison, ideally repeated on both CPU models before attributing the reversal to a specific architecture or changing defaults.
+
+Ratios above use medians; individual samples, exact output and static text are retained in [raw chunks](verification/matvec-schedule). The [protocol](../bench/README.md#rectangular-matvec-schedule-controls) describes the compiler and host binding. The direct path remains the default.
+
+## Explicit-target rectangular matvec controls
+
+Two existing shapes, O2/O3, native and explicit AVX2, checked and unchecked paths. Each of the 120 configurations was compiled once before timing; eleven interleaved native executions (one warmup) checked the complete independent oracle. Axiom explicit AVX2 uses generic x86-64 plus AVX2; C++ uses x86-64 with AVX2 enabled and AVX-512F explicitly disabled. This is a same-run target comparison, not a controlled comparison of two physical CPU models.
+
+|Shape|Level|Safety|Native direct µs|Native cleanup µs|Native cleanup/direct|AVX2 direct µs|AVX2 cleanup µs|AVX2 cleanup/direct|
+|---|---|---|---:|---:|---:|---:|---:|---:|
+|31×33|O2|checked|62.710|62.705|1.000×|63.001|62.850|0.998×|
+|31×33|O2|unchecked|62.780|62.825|1.001×|63.005|63.206|1.003×|
+|31×33|O3|checked|62.795|43.065|0.686×|32.960|50.306|1.526×|
+|31×33|O3|unchecked|61.257|43.055|0.703×|32.174|50.426|1.567×|
+|33×31|O2|checked|62.440|62.489|1.001×|62.174|62.855|1.011×|
+|33×31|O2|unchecked|62.099|62.365|1.004×|62.515|62.505|1.000×|
+|33×31|O3|checked|61.538|41.524|0.675×|31.508|47.181|1.497×|
+|33×31|O3|unchecked|60.526|41.307|0.682×|31.783|47.647|1.499×|
+
+native: cleanup/direct median ratios span 0.675–1.004× (3/8 rows slower).
+avx2: cleanup/direct median ratios span 0.998–1.567× (6/8 rows slower).
+
+Prior native results remain in the schedule report above; the explicit-target controls do not reproduce the earlier CPU model. Timing is sample-specific, not causal attribution to vector width or evidence for choosing a default.
+
+|33×31 O3 checked mode|Target|Packed adds|Gathers|Scalar mul|Stack-address lines|
+|---|---|---:|---:|---:|---:|
+|direct|native|31|31|22|64|
+|graph|native|31|31|22|65|
+|slp|native|30|31|15|89|
+|none|native|0|0|1|5|
+|late|native|0|0|31|35|
+|clean|native|0|0|27|28|
+|direct|avx2|31|0|22|95|
+|graph|avx2|31|0|22|95|
+|slp|avx2|31|0|15|133|
+|none|avx2|0|0|1|5|
+|late|avx2|0|0|31|35|
+|clean|avx2|0|0|29|74|
+
+Control comparisons on 33×31 O3 (complete ten-round kernel ranges); C++ has no Axiom safety flag. Ratios are not uncertainty estimates.
+
+|Target|Mode|Safety|Median µs (range)|Mode/direct|Mode/C++|
+|---|---|---|---:|---:|---:|
+|native|C++|—|61.688 (60.441–63.055)|—|1.000×|
+|native|accepted|checked|61.473 (59.791–173.403)|0.999×|0.997×|
+|native|direct|checked|61.538 (59.470–214.635)|1.000×|0.998×|
+|native|graph|checked|61.063 (60.152–224.049)|0.992×|0.990×|
+|native|slp|checked|61.769 (59.119–115.665)|1.004×|1.001×|
+|native|none|checked|71.033 (69.375–72.680)|1.154×|1.151×|
+|native|late|checked|62.154 (60.431–105.509)|1.010×|1.008×|
+|native|clean|checked|41.524 (40.141–80.011)|0.675×|0.673×|
+|native|accepted|unchecked|60.938 (59.740–92.520)|1.007×|0.988×|
+|native|direct|unchecked|60.526 (58.860–88.454)|1.000×|0.981×|
+|native|graph|unchecked|61.178 (59.510–95.935)|1.011×|0.992×|
+|native|slp|unchecked|60.888 (59.110–63.957)|1.006×|0.987×|
+|native|none|unchecked|71.228 (70.186–81.213)|1.177×|1.155×|
+|native|late|unchecked|62.600 (60.302–166.632)|1.034×|1.015×|
+|native|clean|unchecked|41.307 (40.411–42.885)|0.682×|0.670×|
+|avx2|C++|—|40.276 (36.816–113.221)|—|1.000×|
+|avx2|accepted|checked|31.177 (30.656–42.545)|0.990×|0.774×|
+|avx2|direct|checked|31.508 (30.707–87.272)|1.000×|0.782×|
+|avx2|graph|checked|31.598 (30.426–43.807)|1.003×|0.785×|
+|avx2|slp|checked|35.108 (33.290–52.930)|1.114×|0.872×|
+|avx2|none|checked|71.979 (69.635–73.872)|2.284×|1.787×|
+|avx2|late|checked|61.843 (60.101–63.346)|1.963×|1.536×|
+|avx2|clean|checked|47.181 (46.079–69.395)|1.497×|1.171×|
+|avx2|accepted|unchecked|31.278 (30.496–32.059)|0.984×|0.777×|
+|avx2|direct|unchecked|31.783 (30.817–105.710)|1.000×|0.789×|
+|avx2|graph|unchecked|31.553 (30.667–276.368)|0.993×|0.783×|
+|avx2|slp|unchecked|35.469 (33.421–89.856)|1.116×|0.881×|
+|avx2|none|unchecked|71.534 (69.705–76.807)|2.251×|1.776×|
+|avx2|late|unchecked|62.379 (60.602–112.190)|1.963×|1.549×|
+|avx2|clean|unchecked|47.647 (46.410–138.234)|1.499×|1.183×|
+
+Static emitted text is not a dynamic instruction count. All explicit AVX2 assemblies passed a textual zmm/mask-register guard, not a complete ISA decoder. All 16 accepted/current direct artifact triples matched within their cohorts. No new comparable workload identity is claimed. [Raw samples and code observations](verification/matvec-target-controls). The direct path remains the default; repeat the fixed-target protocol on the earlier host before seeking a portable rule.

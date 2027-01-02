@@ -93,8 +93,10 @@ struct Driver {
           opts.unroll = ax::UnrollPolicy::None;
         else if (a == "--ir-unroll=late")
           opts.unroll = ax::UnrollPolicy::Late;
+        else if (a == "--ir-unroll=late-clean")
+          opts.unroll = ax::UnrollPolicy::LateClean;
         else
-          throw std::invalid_argument("expected --ir-unroll=none or --ir-unroll=late");
+          throw std::invalid_argument("expected --ir-unroll=none, late or late-clean");
       } else if (a.size() == 3 && a.starts_with("-O") && a[2] >= '0' && a[2] <= '3')
         opts.level = a[2] - '0';
       else if (a == "--dump-tokens" || a == "--dump-ast" || a == "--dump-typed" ||
@@ -164,6 +166,10 @@ struct Driver {
         (!opts.viaIR || !opts.level || check || !dump.empty()))
       throw std::invalid_argument(
           "--ir-unroll requires optimized native compilation with --via-ir");
+    if (opts.unroll == ax::UnrollPolicy::LateClean &&
+        (opts.level < 2 || opts.parallelWorkers))
+      throw std::invalid_argument(
+          "--ir-unroll=late-clean requires serial --via-ir compilation at -O2 or -O3");
     if (opts.irSLP && (!opts.viaIR || opts.level < 2 || check || !dump.empty()))
       throw std::invalid_argument(
           "--ir-slp requires native compilation with --via-ir and -O2 or -O3");
@@ -274,21 +280,23 @@ int main(int argc, char **argv) {
   Driver driver;
   try {
     if (help || !driver.parse(argc, argv)) {
-      std::clog << "Usage: axc file.ax [-o path] [-O0|-O1|-O2|-O3] [-march=native|-mavx2] "
-                   "[--remarks] [--no-inline]\n"
-                   "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
-                   "  --dump-ir | --dump-liveness | --dump-parallel | --via-ir "
-                   "(experimental IR)\n  "
-                   "--parallel-workers N or --parallel-workers=N with --via-ir "
-                   "(experimental, 1..32)\n  "
-                   "--ir-unroll=none|late with --via-ir and -O1..3 (experimental)\n  "
-                   "--ir-slp with --via-ir and -O2..3 (experimental)\n  "
-                   "--ir-dse | --ir-cprop with --via-ir, --dump-ir or --dump-parallel\n  "
-                   "--ir-array-rse with --via-ir or --dump-ir\n  "
-                   "--dump-opt | "
-                   "--[no-]fold | "
-                   "--[no-]dce\n  --emit-llvm | --emit-asm | "
-                   "-c | --time-passes | --unchecked\n";
+      std::clog
+          << "Usage: axc file.ax [-o path] [-O0|-O1|-O2|-O3] [-march=native|-mavx2] "
+             "[--remarks] [--no-inline]\n"
+             "  --dump-tokens | --dump-ast | --dump-typed | --check\n"
+             "  --dump-ir | --dump-liveness | --dump-parallel | --via-ir "
+             "(experimental IR)\n  "
+             "--parallel-workers N or --parallel-workers=N with --via-ir "
+             "(experimental, 1..32)\n  "
+             "--ir-unroll=none|late with --via-ir and -O1..3 (experimental)\n  "
+             "--ir-unroll=late-clean with serial --via-ir and -O2..3 (experimental)\n  "
+             "--ir-slp with --via-ir and -O2..3 (experimental)\n  "
+             "--ir-dse | --ir-cprop with --via-ir, --dump-ir or --dump-parallel\n  "
+             "--ir-array-rse with --via-ir or --dump-ir\n  "
+             "--dump-opt | "
+             "--[no-]fold | "
+             "--[no-]dce\n  --emit-llvm | --emit-asm | "
+             "-c | --time-passes | --unchecked\n";
       return help ? 0 : 1;
     }
     const int status = driver.run();

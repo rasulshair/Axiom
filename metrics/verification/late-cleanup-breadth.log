@@ -1,0 +1,19 @@
+PASS builds saxpy (2049, 128)
+PASS builds saxpy (8193, 32)
+PASS builds dot (33, 16384)
+PASS builds dot (129, 4096)
+PASS builds matvec (33, 31, 256)
+PASS builds matvec (64, 129, 32)
+PASS builds stencil (33, 10)
+PASS builds stencil (129, 10)
+PASS round -1: 144 full native outputs
+PASS round 0: 144 full native outputs
+PASS round 1: 144 full native outputs
+PASS round 2: 144 full native outputs
+PASS round 3: 144 full native outputs
+PASS round 4: 144 full native outputs
+PASS round 5: 144 full native outputs
+PASS round 6: 144 full native outputs
+PASS round 7: 144 full native outputs
+PASS round 8: 144 full native outputs
+PASS round 9: 144 full native outputs

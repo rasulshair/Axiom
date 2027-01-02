@@ -1,0 +1,39 @@
+https://github.com/rasulshair/Axiom/actions/runs/53135098463/job/164540075328
+2027-01-01T12:09:45.5502363Z 142/172 Test #142: ir_late_cleanup ..........................................***Failed   38.16 sec
+2027-01-01T12:09:45.5502991Z Traceback (most recent call last):
+2027-01-01T12:09:45.5503551Z   File "/home/runner/work/Axiom/Axiom/tests/ir_late_cleanup.py", line 139, in <module>
+2027-01-01T12:09:45.5504183Z     verify(Path(sys.argv[1]).resolve())
+2027-01-01T12:09:45.5504746Z   File "/home/runner/work/Axiom/Axiom/tests/ir_late_cleanup.py", line 114, in verify
+2027-01-01T12:09:45.5505433Z     binary.write_bytes(b'keep')
+2027-01-01T12:09:45.5505899Z   File "/usr/lib/python3.12/pathlib.py", line 1038, in write_bytes
+2027-01-01T12:09:45.5506416Z     with self.open(mode='wb') as f:
+2027-01-01T12:09:45.5506777Z          ^^^^^^^^^^^^^^^^^^^^
+2027-01-01T12:09:45.5507184Z   File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+2027-01-01T12:09:45.5507710Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2027-01-01T12:09:45.5508229Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2027-01-01T12:09:45.5508810Z OSError: [Errno 26] Text file busy: '/tmp/axiom-late-cleanup-y7amooik/native'
+2027-01-01T12:09:45.5509251Z
+2027-01-01T12:09:45.5509395Z         Start 143: test_identity_rules
+2027-01-01T12:09:45.6044818Z 143/172 Test #143: test_identity_rules ......................................   Passed    0.05 sec
+2027-01-01T12:12:52.1761992Z 99% tests passed, 1 tests failed out of 172
+2027-01-01T12:12:52.1763878Z 	142 - ir_late_cleanup (Failed)
+
+https://github.com/rasulshair/Axiom/actions/runs/53135098463/job/164540075624
+2027-01-01T12:04:51.7812536Z 142/172 Test #142: ir_late_cleanup ..........................................***Failed   18.56 sec
+2027-01-01T12:04:51.7813392Z Traceback (most recent call last):
+2027-01-01T12:04:51.7814146Z   File "/home/runner/work/Axiom/Axiom/tests/ir_late_cleanup.py", line 139, in <module>
+2027-01-01T12:04:51.7814733Z     verify(Path(sys.argv[1]).resolve())
+2027-01-01T12:04:51.7815882Z   File "/home/runner/work/Axiom/Axiom/tests/ir_late_cleanup.py", line 114, in verify
+2027-01-01T12:04:51.7816572Z     binary.write_bytes(b'keep')
+2027-01-01T12:04:51.7816979Z   File "/usr/lib/python3.12/pathlib.py", line 1038, in write_bytes
+2027-01-01T12:04:51.7817460Z     with self.open(mode='wb') as f:
+2027-01-01T12:04:51.7817796Z          ^^^^^^^^^^^^^^^^^^^^
+2027-01-01T12:04:51.7818155Z   File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+2027-01-01T12:04:51.7818605Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2027-01-01T12:04:51.7819038Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2027-01-01T12:04:51.7819538Z OSError: [Errno 26] Text file busy: '/tmp/axiom-late-cleanup-xan9qu27/native'
+2027-01-01T12:04:51.7819864Z
+2027-01-01T12:04:51.7819985Z         Start 143: test_identity_rules
+2027-01-01T12:04:51.8232784Z 143/172 Test #143: test_identity_rules ......................................   Passed    0.04 sec
+2027-01-01T12:06:28.4441567Z 99% tests passed, 1 tests failed out of 172
+2027-01-01T12:06:28.4442811Z 	142 - ir_late_cleanup (Failed)

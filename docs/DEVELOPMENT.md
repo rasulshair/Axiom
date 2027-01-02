@@ -260,6 +260,14 @@ The script writes three binary seeds to a fresh directory. Keep them separate fr
 
 The [Clang debug pull request check](https://github.com/rasulshair/Axiom/actions/runs/49788026183/job/153388091473) at `6bd26d6` failed in Python while opening a previously executed binary for writing. The intended test was whether failed compilation preserves an existing file. The [native comparison](../tests/ir_native.py) now assigns each link a fresh path and creates the marker separately. This avoids Linux `ETXTBSY` without retries or ignoring an execution failure. Run `python3 tests/ir_native.py build/debug/axc tests/lit/ir/native.ax` to exercise all comparisons and the preservation check.
 
+The January 1 late-clean push checks hit the same failure pattern in
+a different regression, [BUG-022](BUGS.md#bug-022--late-clean-rejection-test-truncated-a-recently-executed-file).
+Use exclusive creation of an independent sentinel path for rejection
+tests; do not truncate a path previously used for execution. Re-run
+`ctest --test-dir build/debug -R '^ir_late_cleanup$' --output-on-failure`
+to exercise the 194 native oracle comparisons and the original rejection
+assertions.
+
 The native executable path now stages a successful link in a unique sibling
 file before renaming it to the requested destination. A failed link leaves an
 existing destination untouched. A successful link replaces an output symlink
@@ -1997,3 +2005,28 @@ request constraints. Both preserve the local-only inspection model;
 there is no execution endpoint. The browser environment was provisioned
 in a private Debian 13 test workspace with official signed-index
 [package provenance](../metrics/verification/ubuntu-20261231-browser-toolchain.log).
+
+
+### Experimental serial post-unroll cleanup
+
+```sh
+./axiom run examples/mean.ax -O2 --via-ir --ir-cprop --ir-dse --ir-slp --ir-unroll=late-clean
+# Expected: 4, 5.5, true (one per line; see examples/mean.out).
+./axiom ir examples/mean.ax -O2 --via-ir --ir-unroll=late-clean
+./axiom asm examples/mean.ax -O2 --via-ir --ir-unroll=late-clean
+ctest --test-dir build/release -R '^ir_late_cleanup$' --output-on-failure
+```
+
+The option is deliberately rejected for O0/O1, graph/check-only inspection,
+and any explicit parallel worker request. It is a serial native LLVM
+scheduling experiment and does not enable the parallel runtime. The
+ordinary launcher still builds without test dependencies. See the
+[measurement protocol](../bench/README.md#opt-in-post-unroll-cleanup) for
+prior-schedule parity and independent checked controls.
+
+Run `python3 scripts/verify_late_cleanup_targets.py build/release/axc`
+to compare actual emitted AVX2 assembly, packed width and identical
+LLVM with/without remarks, then check full output at short tails and
+the heap boundary. [Raw AVX2 log](../metrics/verification/late-cleanup-avx2.log).
+This ran on an AVX-512-capable host with an explicit AVX2 target, not
+inside a restricted CPU guest.

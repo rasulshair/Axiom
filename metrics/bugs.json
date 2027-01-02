@@ -1,6 +1,6 @@
 {
   "Found by": {
-    "test": 21
+    "test": 22
   },
   "Phase": {
     "irgen": 2,
@@ -10,7 +10,7 @@
     "IR": 1,
     "playground": 4,
     "reporting": 1,
-    "testing": 1
+    "testing": 2
   },
   "Severity": {
     "miscompile": 1,
@@ -23,8 +23,8 @@
     "compiler": 1,
     "robustness": 1,
     "usability": 3,
-    "broken-test": 1
+    "broken-test": 2
   },
-  "entries": 21,
-  "fixes_with_test": 21
+  "entries": 22,
+  "fixes_with_test": 22
 }

@@ -1,0 +1,22 @@
+PASS compile/link round -1: 90 configurations
+PASS compile/link round 0: 90 configurations
+PASS compile/link round 1: 90 configurations
+PASS compile/link round 2: 90 configurations
+PASS compile/link round 3: 90 configurations
+PASS compile/link round 4: 90 configurations
+PASS compile/link round 5: 90 configurations
+PASS compile/link round 6: 90 configurations
+PASS compile/link round 7: 90 configurations
+PASS compile/link round 8: 90 configurations
+PASS compile/link round 9: 90 configurations
+PASS execution round -1: 90 full outputs
+PASS execution round 0: 90 full outputs
+PASS execution round 1: 90 full outputs
+PASS execution round 2: 90 full outputs
+PASS execution round 3: 90 full outputs
+PASS execution round 4: 90 full outputs
+PASS execution round 5: 90 full outputs
+PASS execution round 6: 90 full outputs
+PASS execution round 7: 90 full outputs
+PASS execution round 8: 90 full outputs
+PASS execution round 9: 90 full outputs

@@ -908,3 +908,164 @@ validates each chunk and reconstructs the exact complete raw JSON
 digest. It changes no observation. The report replay validates before
 aggregating and rejects missing cases, wrong flags, samples, traps or
 code shapes. The experiment does not enable an optimization by default.
+
+
+## Opt-in post-unroll cleanup
+
+A separate matched comparison of the original late schedule and
+`late-clean` preserves the exact previous direct, graph, none, late
+and late+RSE IR, assembly and executable hashes across all widths,
+initializations, levels and safety cohorts. It uses the same inputs,
+round count, pinned core, per-round rotation, oracle and checked trap
+controls as the [checked short-width study](#checked-short-width-serial-composition).
+The prior compiler must be built from the verified study revision
+`d19972b32bbec8cbf02f45ddb3290ed58f4fdefd`, using LLVM 18. Use the
+new compiler built from a revision containing the opt-in policy and the
+same runtime. Do not run competing tests or timing programs.
+
+```sh
+python3 bench/saxpy_late_cleanup.py --compiler build/release/axc \
+  --baseline /path/to/verified-prior/build/release/axc --core 0 \
+  --output /tmp/late-cleanup-new.json.gz
+```
+
+Select an available logical CPU; the pinned recorded core is in the
+[archive index](../metrics/verification/saxpy-late-cleanup.json). Actual
+full stdout/diagnostics, kernel and process times, compiler/runner/source
+hashes, every emitted IR/assembly/executable digest and the focal
+width-32 O2 checked raw LLVM/assembly are retained in separate named
+JSON chunks. The archive is reconstructed by
+`scripts/saxpy_late_cleanup_evidence.py`, preserving its canonical
+uncompressed JSON digest; the original raw compressed record can also
+be retained privately. The new study is not a distinct Hyperfine cohort
+and timing repetitions are not new test or fuzz identities.
+
+## Broad matched post-unroll cleanup controls
+
+Repeat the comparison on existing long-tail SAXPY (2049 and 8193),
+ordered dot (33 and 129), rectangular matvec (33×31 and 64×129) and
+halo stencil (33 and 129 interior columns). Each shape uses its existing
+source generator, repetition count and independent full-output oracle.
+Compile C++ with the corresponding defines, `-ffp-contract=off`,
+matching O2/O3 and native target; compare accepted direct, current
+direct, late and late-clean with checked and unchecked cohorts separate.
+One full warmup round and ten measured rounds rotate and alternate case
+and mode order. Pin every executable to the same available logical CPU,
+do not time during another workload, and retain all individual samples.
+
+Build the [accepted reference](https://github.com/rasulshair/Axiom/commit/d0daefd)
+and [published cleanup revision](https://github.com/rasulshair/Axiom/commit/1136c0d2c10a1b1102fa1c567a3c7d043acd94f9)
+separately with LLVM 18. Run the follow-up benchmark from this checkout:
+
+```sh
+python3 bench/late_cleanup_breadth.py --compiler /path/to/cleanup/build/release/axc \
+  --reference /path/to/accepted/build/release/axc --core 0 \
+  --output /tmp/late-cleanup-breadth-new.json.gz
+python3 scripts/late_cleanup_breadth_evidence.py \
+  /tmp/late-cleanup-breadth-new.json.gz /tmp/late-cleanup-breadth-new.json
+python3 tests/late_cleanup_breadth_checks.py
+```
+
+Use a logical CPU available in the current affinity mask. Capture exact
+compiler/runtime/source hashes, output hashes, assembly/LLVM/executable
+fingerprints, command flags, actual elapsed lines and original complete
+numerical suffixes (identical per shape, checked on every process).
+Named UTF-8 chunks reconstruct the complete archive and retain every
+observation, including unfavorable samples. The aggregate validator
+ties the recorded tool digests to previous published evidence. A new
+measurement is a separate archive, not a replacement for that evidence.
+No claims of new comparable benchmark identities or fuzz executions;
+a favorable microbenchmark cannot justify general default selection.
+
+### Rectangular matvec schedule controls
+
+The `33×31` O3 row-major reduction was adverse compared with the
+preserved direct compiler despite a favorable ratio against C++.
+The [schedule runner](matvec_schedule.py) reuses that shape, the reversed
+`31×33` shape, and the `64×129` storage-boundary control. It keeps the
+per-output accumulation in increasing column order, checks each full
+numerical suffix against the independent integer oracle, and compares
+accepted/direct, graph, explicit SLP, SLP without unrolling, late unroll,
+and late-clean schedules separately at O2 and O3 with and without bounds
+checks. C++ is compiled once per shape/optimization level in each round
+using matched row-major order and disabled FP contraction.
+
+From a local release build and a separately built accepted reference
+checkout (see [measured revisions](#measured-revisions)):
+
+```sh
+python3 bench/matvec_schedule.py \
+  --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc \
+  --core 0 --output /tmp/axiom-matvec-schedule
+```
+
+Choose an available CPU and new output directory. Do not run other
+local builds/tests concurrently with measurement. The host is shared;
+a CPU pin is not an isolation guarantee. The runner records exact
+compiler/runtime, source, emitted LLVM/assembly and executable hashes.
+It checks that remarks do not alter LLVM, and that every repeated build
+of each configuration emits the same binary fingerprint. A fresh output
+path is linked for every build. Each configuration receives one warmup
+and ten measured full compile/link observations in rotating, alternating
+order; then the native binaries execute in a separate phase with the
+same order. Compile/link wall time includes launch, code generation and
+linking; native kernel time comes from `clock()`, not process time.
+
+Raw output retains timing lines and every numerical value, build
+observations, remarks and the static assembly between the two clock
+calls. Full LLVM/assembly are in the runner's `artifacts/` directory;
+complete rounds are independently checkpointed. The public manifest
+and its six content-addressed cohorts are checked by the
+[schedule evidence validator](../scripts/matvec_schedule_evidence.py)
+and [corruption tests](../tests/matvec_schedule_evidence_checks.py).
+
+To cross-check the six public cohorts against complete emitted artifacts
+and the independently retained round checkpoints from your own run:
+
+```sh
+PYTHONPATH=bench python3 scripts/matvec_schedule_evidence.py /tmp/axiom-matvec-schedule
+```
+
+The archived-study validator binds the recorded compiler binaries to the
+earlier published cleanup study. A rebuild with different binary hashes
+is a fresh observation, not a replacement for these measurements.
+
+Static instruction counts describe textual emitted instructions, not
+dynamic execution: a call may move work outside the clock-delimited
+region. These comparisons isolate schedule settings, not the runtime cost
+of any individual pass. No new benchmark identity is counted and no
+default, floating-point contract or safety mode is changed.
+
+### Explicit-target rectangular matvec controls
+
+The [target controls](matvec_target_controls.py) compare native and
+explicit AVX2 on the same pinned current CPU, using the existing 31×33
+and 33×31 inputs and all previous schedule and safety controls at O2/O3.
+Axiom uses generic x86-64 plus AVX2 (no native CPU selection); C++ uses
+`-march=x86-64 -mavx2 -mno-avx512f`, with the same strict contraction
+setting as the native controls. This changes target configuration, not
+just one instruction or vector width, so it is not an isolated ISA
+microbenchmark.
+
+```sh
+python3 bench/matvec_target_controls.py \
+  --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc \
+  --core 0 --output /tmp/axiom-matvec-target-controls
+PYTHONPATH=bench python3 scripts/matvec_target_evidence.py /tmp/axiom-matvec-target-controls
+```
+
+Choose an available core and a fresh directory. The archive validator
+binds to the recorded compiler and runtime hashes as in the preceding
+schedule study. The 120 modes compile once before timing; one warmup and
+ten rotating, interleaved native rounds compare the complete independent
+numerical oracle. This protocol does not collect compile-cost data.
+The raw artifact audit binds emitted LLVM (including remarks-invariance),
+assembly, and each round by digest and exact content. An AVX2 textual
+register guard rejects zmm/mask-register syntax; it is not a complete
+ISA decoder. The 16 accepted/current direct LLVM, assembly and binary
+triples must agree within each same-target cohort. Public raw chunks
+retain exact outputs, all individual times and static timed-region
+text. Reproduce on the earlier CPU model before making cross-host or
+automatic profitability claims.

@@ -137,6 +137,20 @@ printf '1000000000005\n14\n' | diff -u - "$work/edited variance.out"
 ./axiom graph examples/variance.ax --ir-cprop >"$work/variance.ir"
 grep -Fq 'array_load ' "$work/variance.ir"
 echo "Large-offset population variance, edited reading and graph inspection passed"
+./axiom run "$mean" --via-ir --ir-cprop --ir-dse --ir-slp --ir-unroll=late-clean -O2 >"$work/mean-clean.out"
+diff -u examples/mean.out "$work/mean-clean.out"
+./axiom run "$work/edited mean.ax" --via-ir --ir-cprop --ir-dse --ir-slp --ir-unroll=late-clean -O3 >"$work/mean-clean-edit.out"
+printf '4\n4.5\nfalse\n' | diff -u - "$work/mean-clean-edit.out"
+./axiom ir "$mean" --via-ir --ir-unroll=late-clean -O2 >"$work/mean-clean.ll"
+./axiom asm "$mean" --via-ir --ir-unroll=late-clean -O2 >"$work/mean-clean.s"
+grep -Fq 'ax_print_f64' "$work/mean-clean.ll"
+grep -Fq 'ax_print_f64' "$work/mean-clean.s"
+status=0
+./axiom run "$mean" --via-ir --ir-unroll=late-clean -O1 >"$work/invalid-clean.out" 2>"$work/invalid-clean.err" || status=$?
+test "$status" -eq 2
+test ! -s "$work/invalid-clean.out"
+grep -Fq 'serial --via-ir compilation at -O2 or -O3' "$work/invalid-clean.err"
+echo "Opt-in late-clean mean, edited values, IR/assembly and mode rejection passed"
 launcher="$PWD/axiom"
 cmake --install build/quickstart --prefix "$work/stage"
 mv "$work/stage" "$work/local install"
@@ -150,6 +164,9 @@ mv "$work/stage" "$work/local install"
     "$prefix/bin/axc" "$prefix/share/axiom/examples/variance.ax" -O3 --via-ir -o variance
     ./variance >installed-variance.out
     diff -u "$prefix/share/axiom/examples/variance.out" installed-variance.out
+    "$prefix/bin/axc" "$prefix/share/axiom/examples/fit.ax" -O3 --via-ir --ir-unroll=late-clean -o clean-fit
+    ./clean-fit >installed-clean-fit.out
+    diff -u "$prefix/share/axiom/examples/fit.out" installed-clean-fit.out
     cd "$prefix/bin"
     AXIOM_AXC=axc "$launcher" check "$prefix/share/axiom/examples/variance.ax"
     AXIOM_AXC=axc "$launcher" run "$prefix/share/axiom/examples/variance.ax" -O3 >"$work/relative-compiler.out"

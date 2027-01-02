@@ -1,0 +1,24 @@
+e6c3411d8969ed98a89c7f21e4114eb081c7a664edc1d7e41356f0532cc72673  evidence/jan1-late-clean-study.json.gz
+PASS builds, previous schedules, traps: n=31 repeated=False O2
+PASS builds, previous schedules, traps: n=31 repeated=False O3
+PASS builds, previous schedules, traps: n=31 repeated=True O2
+PASS builds, previous schedules, traps: n=31 repeated=True O3
+PASS builds, previous schedules, traps: n=32 repeated=False O2
+PASS builds, previous schedules, traps: n=32 repeated=False O3
+PASS builds, previous schedules, traps: n=32 repeated=True O2
+PASS builds, previous schedules, traps: n=32 repeated=True O3
+PASS builds, previous schedules, traps: n=33 repeated=False O2
+PASS builds, previous schedules, traps: n=33 repeated=False O3
+PASS builds, previous schedules, traps: n=33 repeated=True O2
+PASS builds, previous schedules, traps: n=33 repeated=True O3
+PASS round -1: 132 full outputs
+PASS round 0: 132 full outputs
+PASS round 1: 132 full outputs
+PASS round 2: 132 full outputs
+PASS round 3: 132 full outputs
+PASS round 4: 132 full outputs
+PASS round 5: 132 full outputs
+PASS round 6: 132 full outputs
+PASS round 7: 132 full outputs
+PASS round 8: 132 full outputs
+PASS round 9: 132 full outputs
