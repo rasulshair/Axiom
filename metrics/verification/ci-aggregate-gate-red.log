@@ -1,0 +1,21 @@
+..................................................................................................................................................................................................................................................E....................................................................................................................................................................................................................................................................................................
+======================================================================
+ERROR: setUpClass (matvec_target_evidence_checks.MatvecTargetEvidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/matvec_target_evidence_checks.py", line 18, in setUpClass
+    cls.data = load(cls.path)
+               ^^^^^^^^^^^^^^
+  File "./scripts/matvec_target_evidence.py", line 43, in load
+    return chunks(json.loads(path.read_bytes()), path.with_suffix(''))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./scripts/matvec_target_evidence.py", line 35, in chunks
+    need(digest(raw) == chunk['sha256'], 'chunk digest')
+  File "./scripts/matvec_target_evidence.py", line 15, in need
+    raise ValueError('matvec target: ' + detail)
+ValueError: matvec target: chunk digest
+
+----------------------------------------------------------------------
+Ran 534 tests in 8.739s
+
+FAILED (errors=1)
