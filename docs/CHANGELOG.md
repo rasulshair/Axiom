@@ -3,6 +3,7 @@
 ## Unreleased · January 2, 2027
 
 - Fix late-clean rejection regression to reserve an independent sentinel path; all native and rejection checks remain intact.
+- Record matched rectangular matvec schedule and compile/link observations, including the cross-host reversal and static code-shape controls. No compiler policy changes.
 
 ## Unreleased · January 1, 2027
 

@@ -1910,6 +1910,8 @@ def report():
               'establish an automatic schedule or general performance rule; the option remains explicit. '
               '[Protocol](../bench/README.md#broad-matched-post-unroll-cleanup-controls) · '
               '[Evidence tests](../tests/late_cleanup_breadth_checks.py).']
+    from matvec_schedule_evidence import load as load_schedule, report as schedule_report
+    lines += schedule_report(load_schedule(METRICS/'verification/matvec-schedule.json'))
     (METRICS / 'RESULTS.md').write_text('\n'.join(lines) + '\n')
     readme = Path('README.md')
     start, end = '<!-- benchmark-start -->', '<!-- benchmark-end -->'

@@ -676,3 +676,27 @@ is roughly four times slower than the direct compiler despite a smaller
 time than the preceding late schedule. These are reused benchmark identities, not new
 Hyperfine workloads. [Raw controls](../metrics/verification/late-cleanup-breadth.json)
 and [method](../bench/README.md#broad-matched-post-unroll-cleanup-controls).
+
+### Rectangular schedule sensitivity across recorded hosts
+
+The [matched schedule and compile-cost study](../metrics/RESULTS.md#rectangular-matvec-schedule-and-compilation-cost)
+reuses three rectangular inputs, preserves per-output accumulation order,
+and interleaves repeated full compile/link observations separately from
+native execution. The exact accepted/current direct binary pairs agree
+within the new run. On the current AMD EPYC 9V45 host, default-unroll
+direct, graph and graph/SLP retain packed arithmetic/gathers on 33×31 O3;
+disabling normal unroll eliminates those textual operations, while late
+unroll and non-speculative cleanup emit scalar arithmetic. Cleanup reduces
+the checked timed region's scalar multiplies from 31 to 27 and lines using
+stack-address syntax from 35 to 28 relative to late. These are static
+counts, not executed instruction or cache-traffic measurements.
+
+The previously adverse cleanup/direct ratios on the observed AMD EPYC
+9V74 host (4.123× checked and 4.060× unchecked) reverse on the current
+9V45 host (0.682× and 0.679×). The Axiom binaries and input/flag bindings
+match, but the exposed CPU feature sets and native artifacts differ.
+The shared hosts and native target selection prevent attributing the
+reversal to one pass or one architectural feature. Both results must
+remain in the evaluation. A fixed-ISA comparison and reproduction on
+both host models are necessary before proposing a default. No new
+workload identity or independent adoption is claimed.

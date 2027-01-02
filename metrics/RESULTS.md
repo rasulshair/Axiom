@@ -160,15 +160,15 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,134 C++ code lines across src/ and include/. Tests have 13655 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,134 C++ code lines across src/ and include/. Tests have 13739 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
-|bench|4455|
+|bench|4654|
 |include|242|
 |playground|683|
 |runtime|200|
-|scripts|9490|
+|scripts|9740|
 |src/ast|36|
 |src/backend|378|
 |src/diag|21|
@@ -179,7 +179,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|13655|
+|tests|13739|
 
 ## Compilation
 
@@ -1657,3 +1657,78 @@ The [raw index](verification/late-cleanup-breadth.json) ties the measured compil
 Cleanup/current direct ratios range 0.907–4.123× (19/32 rows slower); cleanup/accepted direct ratios range 0.901–4.337×. The worst current-direct ratios are rectangular matvec 33×31 O3, despite improvements over late. Meeting the C++ target does not make the experimental schedule preferable to the direct baseline.
 
 32/32 accepted/current direct binary fingerprints match; 4 cleanup/late binary fingerprints match. 20/32 paired row medians favor cleanup, 29 include a slower-or-equal individual pair. Preserve all adverse timings and identical-binary dispersion. This one-host sample does not establish an automatic schedule or general performance rule; the option remains explicit. [Protocol](../bench/README.md#broad-matched-post-unroll-cleanup-controls) · [Evidence tests](../tests/late_cleanup_breadth_checks.py).
+
+## Rectangular matvec schedule and compilation cost
+
+Matched controls reuse three existing rectangular shapes at O2/O3, with checked and unchecked paths. The independent oracle checks every output. Each configuration has one warmup and ten interleaved full compile/link observations, followed by a separate interleaved native execution phase. Build wall time includes the driver/linker and process launch; kernel time uses the program clock. No new comparable workload identity is claimed.
+
+|Shape|Level|Safety|Graph/direct kernel|SLP/direct|None/direct|Late/direct|Cleanup/direct|Cleanup/late|Cleanup/direct build|
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+|31×33|O2|checked|1.003×|1.000×|1.157×|1.004×|1.006×|1.002×|0.884×|
+|31×33|O2|unchecked|0.999×|1.006×|1.157×|0.997×|1.005×|1.008×|0.879×|
+|31×33|O3|checked|1.014×|0.998×|1.205×|1.044×|0.721×|0.691×|0.756×|
+|31×33|O3|unchecked|1.015×|1.016×|1.216×|1.056×|0.726×|0.687×|0.718×|
+|33×31|O2|checked|1.002×|1.001×|1.147×|1.008×|1.002×|0.995×|0.864×|
+|33×31|O2|unchecked|1.008×|1.009×|1.149×|1.008×|1.144×|1.135×|0.756×|
+|33×31|O3|checked|1.010×|1.002×|1.180×|1.025×|0.682×|0.665×|0.765×|
+|33×31|O3|unchecked|1.001×|0.999×|1.172×|1.017×|0.679×|0.668×|0.700×|
+|64×129|O2|checked|1.000×|1.003×|1.364×|1.002×|1.009×|1.007×|0.945×|
+|64×129|O2|unchecked|0.996×|0.996×|1.370×|0.997×|1.003×|1.006×|0.919×|
+|64×129|O3|checked|0.936×|0.932×|1.290×|0.934×|0.987×|1.056×|0.636×|
+|64×129|O3|unchecked|0.950×|0.954×|1.309×|0.949×|1.009×|1.063×|0.543×|
+
+Cleanup/direct median kernel ratios span 0.679–1.144× (7/12 rows slower); compile/link wall-time ratios span 0.543–0.945× (0/12 rows slower). Cleanup/C++ kernel ratios span 0.670–1.136×. All twelve accepted/current direct build hashes match within the current study. These are sample medians, not portable performance claims.
+
+Absolute observations for the 33×31 O3 case (median, with the range across all ten measured kernel rounds). C++ has no Axiom bounds-check flag.
+
+|Mode|Safety|Kernel µs median (range)|Compile/link ms median|
+|---|---|---:|---:|
+|C++|—|61.448 (59.850–560.509)|921.650|
+|accepted|checked|60.622 (59.100–294.946)|63.593|
+|direct|checked|60.461 (58.989–168.645)|56.551|
+|graph|checked|61.053 (59.620–616.894)|47.281|
+|slp|checked|60.601 (59.109–61.232)|49.789|
+|none|checked|71.348 (69.756–85.720)|39.736|
+|late|checked|61.984 (60.602–281.285)|41.681|
+|clean|checked|41.208 (40.281–41.592)|43.235|
+|accepted|unchecked|60.632 (59.250–89.315)|56.033|
+|direct|unchecked|60.577 (59.120–241.846)|60.646|
+|graph|unchecked|60.662 (59.270–88.755)|49.822|
+|slp|unchecked|60.517 (59.139–93.742)|51.152|
+|none|unchecked|70.997 (60.702–124.047)|39.858|
+|late|unchecked|61.609 (60.161–62.265)|40.087|
+|clean|unchecked|41.152 (40.121–51.217)|42.432|
+
+The following static counts are from emitted assembly between clock calls on the previously adverse 33×31 O3 workload. They count textual occurrences, not executed instructions; a call may move work outside the region. Stack-address syntax counts lines using rsp/rbp addressing, not load/store traffic. No causal or portable timing claim is made.
+
+|Mode|Safety|Scalar add/mul|Packed add/mul|Gather|Stack-address syntax|Fused|Calls|Binary bytes|
+|---|---|---:|---:|---:|---:|---:|---|---:|
+|direct|checked|31/22|31/19|31|64|0|none|20760|
+|graph|checked|31/22|31/19|31|65|0|none|16664|
+|slp|checked|30/15|30/27|31|89|0|none|16664|
+|none|checked|1/1|0/0|0|5|0|none|16664|
+|late|checked|31/31|0/0|0|35|0|none|16664|
+|clean|checked|31/27|0/0|0|28|0|none|16664|
+|direct|unchecked|31/22|31/19|31|64|0|none|20760|
+|graph|unchecked|31/22|31/19|31|65|0|none|16664|
+|slp|unchecked|30/15|30/27|31|89|0|none|16664|
+|none|unchecked|1/1|0/0|0|5|0|none|16664|
+|late|unchecked|31/31|0/0|0|35|0|none|16664|
+|clean|unchecked|31/27|0/0|0|28|0|none|16664|
+
+### Cross-session reversal on the previously adverse shape
+
+The earlier breadth run observed **AMD EPYC 9V74 80-Core Processor**; this run observed **AMD EPYC 9V45 96-Core Processor**. Both use a core pin and the same compiler/runtime binary fingerprints and source/flags on this shape, but the CPU models, exposed feature sets and native artifacts differ (0/9 binary hashes and 0/9 assembly hashes match across these selected modes). Native target selection, file-name-dependent artifacts and shared-host timing variation prevent a controlled causal comparison. This is not a fixed-ISA or same-host reproduction.
+
+|Observation|Safety|Direct median µs|Cleanup median µs|Cleanup/direct|Cleanup/late|
+|---|---|---:|---:|---:|---:|
+|Previous breadth|checked|17.812|73.436|4.123×|0.755×|
+|Current matched|checked|60.461|41.208|0.682×|0.665×|
+|Previous breadth|unchecked|18.088|73.436|4.060×|0.759×|
+|Current matched|unchecked|60.577|41.152|0.679×|0.668×|
+
+Exposed CPU feature differences: prior only rdseed; current only avx512_vp2intersect, avx_vnni.
+
+Retain both observations, including the earlier adverse ratio; the relative schedule result is not portable. The remaining prerequisite is a fixed-target comparison, ideally repeated on both CPU models before attributing the reversal to a specific architecture or changing defaults.
+
+Ratios above use medians; individual samples, exact output and static text are retained in [raw chunks](verification/matvec-schedule). The [protocol](../bench/README.md#rectangular-matvec-schedule-controls) describes the compiler and host binding. The direct path remains the default.

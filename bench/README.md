@@ -976,3 +976,63 @@ ties the recorded tool digests to previous published evidence. A new
 measurement is a separate archive, not a replacement for that evidence.
 No claims of new comparable benchmark identities or fuzz executions;
 a favorable microbenchmark cannot justify general default selection.
+
+### Rectangular matvec schedule controls
+
+The `33×31` O3 row-major reduction was adverse compared with the
+preserved direct compiler despite a favorable ratio against C++.
+The [schedule runner](matvec_schedule.py) reuses that shape, the reversed
+`31×33` shape, and the `64×129` storage-boundary control. It keeps the
+per-output accumulation in increasing column order, checks each full
+numerical suffix against the independent integer oracle, and compares
+accepted/direct, graph, explicit SLP, SLP without unrolling, late unroll,
+and late-clean schedules separately at O2 and O3 with and without bounds
+checks. C++ is compiled once per shape/optimization level in each round
+using matched row-major order and disabled FP contraction.
+
+From a local release build and a separately built accepted reference
+checkout (see [measured revisions](#measured-revisions)):
+
+```sh
+python3 bench/matvec_schedule.py \
+  --compiler build/release/axc \
+  --reference /path/to/accepted/build/release/axc \
+  --core 0 --output /tmp/axiom-matvec-schedule
+```
+
+Choose an available CPU and new output directory. Do not run other
+local builds/tests concurrently with measurement. The host is shared;
+a CPU pin is not an isolation guarantee. The runner records exact
+compiler/runtime, source, emitted LLVM/assembly and executable hashes.
+It checks that remarks do not alter LLVM, and that every repeated build
+of each configuration emits the same binary fingerprint. A fresh output
+path is linked for every build. Each configuration receives one warmup
+and ten measured full compile/link observations in rotating, alternating
+order; then the native binaries execute in a separate phase with the
+same order. Compile/link wall time includes launch, code generation and
+linking; native kernel time comes from `clock()`, not process time.
+
+Raw output retains timing lines and every numerical value, build
+observations, remarks and the static assembly between the two clock
+calls. Full LLVM/assembly are in the runner's `artifacts/` directory;
+complete rounds are independently checkpointed. The public manifest
+and its six content-addressed cohorts are checked by the
+[schedule evidence validator](../scripts/matvec_schedule_evidence.py)
+and [corruption tests](../tests/matvec_schedule_evidence_checks.py).
+
+To cross-check the six public cohorts against complete emitted artifacts
+and the independently retained round checkpoints from your own run:
+
+```sh
+PYTHONPATH=bench python3 scripts/matvec_schedule_evidence.py /tmp/axiom-matvec-schedule
+```
+
+The archived-study validator binds the recorded compiler binaries to the
+earlier published cleanup study. A rebuild with different binary hashes
+is a fresh observation, not a replacement for these measurements.
+
+Static instruction counts describe textual emitted instructions, not
+dynamic execution: a call may move work outside the clock-delimited
+region. These comparisons isolate schedule settings, not the runtime cost
+of any individual pass. No new benchmark identity is counted and no
+default, floating-point contract or safety mode is changed.

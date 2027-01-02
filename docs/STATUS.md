@@ -3755,3 +3755,47 @@ Next: isolate the adverse O3 rectangular matvec cleanup/direct gap,
 keeping the accepted/direct and individual unroll/SLP controls, with
 matched compile/link cost, remarks, static assembly and complete
 numerical oracles. Experimental options remain explicit.
+
+### Matvec schedule and compile/link cost
+
+The [published sentinel fix](https://github.com/rasulshair/Axiom/commit/d594c7664b3e2e75762c4c9fcb51fb72a2efa62a)
+has the exact locally verified tree. The subsequent
+[matched comparison](../metrics/RESULTS.md#rectangular-matvec-schedule-and-compilation-cost)
+uses that unchanged compiler/runtime and the accepted reference on three
+existing shapes (31×33, 33×31, 64×129), separate O2/O3 and checked/unchecked
+cohorts. All 90 configurations passed the independent full numerical oracle
+in each of eleven rounds (990 results including the warmup); all 990
+separate compile/link observations succeeded with stable repeated binary
+fingerprints. All twelve accepted/current direct pairs agree. The
+[raw manifest](../metrics/verification/matvec-schedule.json),
+[cohorts](../metrics/verification/matvec-schedule) and
+[round log](../metrics/verification/matvec-schedule.log) retain exact flags,
+timings, outputs, remarks and static timed-region assembly.
+
+On the current AMD EPYC 9V45 host, cleanup/direct median kernel ratios
+span 0.679–1.144× (7/12 slower), whereas cleanup/direct full
+compile/link median ratios span 0.543–0.945×. At 33×31 O3 the verified
+checked/unchecked kernel ratios are 0.682×/0.679×, reversing the earlier
+4.123×/4.060× observations on an AMD EPYC 9V74 host. Same Axiom
+compiler/runtime fingerprints and input/flags, different observed CPU
+models, exposed features and native artifact fingerprints. The direct
+O3 shape uses 31 textual packed adds and 31 gathers, while the late
+and clean schedules use no packed adds/gathers in that region.
+This is not evidence of a portable improvement, a miscompile, or a
+causal attribution to a CPU feature. The static region is not a dynamic
+instruction count; process launch and linking are included in compile
+wall time. Keep the earlier adverse evidence and the direct default.
+
+The 16 focused evidence/corruption checks and 534 aggregate evidence
+checks passed; the [fresh release run](../metrics/verification/matvec-schedule-release.log)
+passed all 172 CTest groups, zero failures or skips. The study changes
+only measurement, validation and documentation; the compiler/runtime
+fingerprints are identical to the fresh five-mode matrix above. No new
+sanitizer run or new test, fuzz or benchmark identity is claimed for
+this study. Private full emitted artifacts and round checkpoints were
+independently audited against the raw manifest before aggregation.
+
+Next: compare identical explicitly targeted ISA settings on the current
+host and reproduce on the earlier host model when available. Do not
+introduce a default scheduling rule or new opt-in policy solely from
+the native cross-session reversal.
