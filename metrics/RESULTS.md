@@ -130,7 +130,7 @@ The focused [float boundary frontend campaign](fuzz-frontend-20261223T111950Z.js
 The focused [counted-range frontend campaign](fuzz-frontend-20261227T120924Z.json) completed 1,318,787 executions with six additional seeds. On the same instrumented binary, seed initialization covered 670 versus 679 libFuzzer counters and 1764 versus 1974 features (not source coverage). The [deduplicated corpus](verification/range-fuzz-corpus.tar.gz) contains 1214 files; the [same-binary replay](verification/range-fuzz-replay.log.gz) completed 1215 executions. Initialization and replay executions are excluded from the cumulative count. No sanitizer failure was reported; leak detection was disabled locally. This is a frontend campaign, not a native execution oracle. [Provenance](verification/range-fuzz-replay.json).
 
 
-The [defect register](../docs/BUGS.md) contains 21 confirmed compiler/tooling defect(s), of which 21 have documented fixes and existing regression-test references. [Breakdown by discovery method, phase and severity](bugs.json).
+The [defect register](../docs/BUGS.md) contains 22 confirmed compiler/tooling defect(s), of which 22 have documented fixes and existing regression-test references. [Breakdown by discovery method, phase and severity](bugs.json).
 
 The named-artifact regression records 24 red/green observations for IR, assembly and object emission. A real bounded write failure preserves the requested old file after the fix; named FIFOs are refused and output symlinks are replaced without altering their targets. Private permission bits are not broadened. Baseline FIFO attempts timed out and are not successful executions. [Raw evidence](verification/named-artifact-regression.json) · [Regression](../tests/artifact_output.py).
 
@@ -160,7 +160,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 
 ## Code inventory
 
-4,134 C++ code lines across src/ and include/. Tests have 13653 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
+4,134 C++ code lines across src/ and include/. Tests have 13655 lines recognized by tokei and 738 additional Axiom lines. The frontend has 17 AST node kinds, 6 token categories and 93 distinct diagnostic string prefixes. [Inventory](inventory.json) · [File statistics](loc.json)
 
 |Component|Code lines|
 |---|---:|
@@ -179,7 +179,7 @@ The [long-expression regression](verification/long-expressions.json) identifies 
 |src/opt|153|
 |src/parser|271|
 |src/sema|289|
-|tests|13653|
+|tests|13655|
 
 ## Compilation
 

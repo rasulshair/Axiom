@@ -260,6 +260,14 @@ The script writes three binary seeds to a fresh directory. Keep them separate fr
 
 The [Clang debug pull request check](https://github.com/rasulshair/Axiom/actions/runs/49788026183/job/153388091473) at `6bd26d6` failed in Python while opening a previously executed binary for writing. The intended test was whether failed compilation preserves an existing file. The [native comparison](../tests/ir_native.py) now assigns each link a fresh path and creates the marker separately. This avoids Linux `ETXTBSY` without retries or ignoring an execution failure. Run `python3 tests/ir_native.py build/debug/axc tests/lit/ir/native.ax` to exercise all comparisons and the preservation check.
 
+The January 1 late-clean push checks hit the same failure pattern in
+a different regression, [BUG-022](BUGS.md#bug-022--late-clean-rejection-test-truncated-a-recently-executed-file).
+Use exclusive creation of an independent sentinel path for rejection
+tests; do not truncate a path previously used for execution. Re-run
+`ctest --test-dir build/debug -R '^ir_late_cleanup$' --output-on-failure`
+to exercise the 194 native oracle comparisons and the original rejection
+assertions.
+
 The native executable path now stages a successful link in a unique sibling
 file before renaming it to the requested destination. A failed link leaves an
 existing destination untouched. A successful link replaces an output symlink

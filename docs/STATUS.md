@@ -1,6 +1,6 @@
 # Axiom project status
 
-**January 1, 2027, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
+**January 2, 2027, Pacific time · v1.0 reference compiler verified · opt-in typed graph, bounded native compilation and local inspection**
 
 The [first pull request](https://github.com/rasulshair/Axiom/pull/1) merged as [`e6dfebd`](https://github.com/rasulshair/Axiom/commit/e6dfebd351482aa7495565e328cdbaf8751c0aa9). All four [main CI jobs](https://github.com/rasulshair/Axiom/actions/runs/49426662650) passed. Its tree matched development at `deb97e4`.
 
@@ -3710,3 +3710,48 @@ user feedback or new fuzz/test/workload identities.
 Next: isolate the adverse rectangular 33×31 O3 cleanup/direct gap
 with code shape and compile-cost comparisons, retaining late, direct
 and safety controls. Keep the direct path and explicit option unchanged.
+
+
+## January 2 regression repair
+
+PR #36's [development push checks](https://github.com/rasulshair/Axiom/actions/runs/53135098463)
+failed both Clang and GCC debug jobs at `af603d2`: the late-clean
+policy test attempted to truncate a recently executed native binary to
+create its output-preservation marker. The [same-head PR checks](https://github.com/rasulshair/Axiom/actions/runs/53135103230)
+and previous [main checks](https://github.com/rasulshair/Axiom/actions/runs/53132865921)
+passed; a green PR run does not supersede the failed push run.
+
+[BUG-022](BUGS.md#bug-022--late-clean-rejection-test-truncated-a-recently-executed-file)
+records the exact failure and independent Linux errno-26 control.
+The [corrected regression](../tests/ir_late_cleanup.py) reserves a
+separate exclusively created destination. Its 194 native comparisons,
+exact checked traps, launcher cases and all seven invalid-policy
+rejections remain unchanged; rejected compilation must preserve the
+sentinel bytes. No retries, compiler, runtime, language or default-path
+changes. No independent user issue or adoption evidence was found.
+
+The [clean Ubuntu 24.04.5 test-disabled quick start](../metrics/verification/ubuntu-20270102-ci-fix-quickstart.log)
+passed the editable examples, incorrect shape and diagnostic, inspected
+typed IR/LLVM/assembly, opt-in late-clean mode rejection and installation
+relocated to a path with spaces. [Source fingerprints](../metrics/verification/ubuntu-20270102-ci-fix-source-sha256.txt)
+match the current compiler/runtime sources. The new clean build's
+compiler and serial runtime fingerprints match the earlier published
+cleanup evidence. This verifies the workflow, not independent adoption.
+
+All five [fresh local configurations](../metrics/verification/matrix.json)
+(Clang and GCC release/debug plus Clang ASan/UBSan) passed 172/172
+CTest groups without failures or skips. ASan/UBSan used fatal
+diagnostics with local LeakSanitizer disabled. The separate
+[coverage test run](../metrics/coverage-tests.log) also passed all 172
+groups; [src coverage](../metrics/coverage.txt) remains 96.18% of lines,
+91.54% of branches. [Clang-tidy](../metrics/analysis.json) retained zero
+actionable project diagnostics on all 15 translation units.
+The [report replay](../tests/reproduce.sh) passed all 518 aggregate
+evidence checks; both generations matched all nine saved output hashes,
+including the inventory ordering check. Historical measured inputs
+remain unchanged; no new benchmark or fuzz executions are counted.
+
+Next: isolate the adverse O3 rectangular matvec cleanup/direct gap,
+keeping the accepted/direct and individual unroll/SLP controls, with
+matched compile/link cost, remarks, static assembly and complete
+numerical oracles. Experimental options remain explicit.

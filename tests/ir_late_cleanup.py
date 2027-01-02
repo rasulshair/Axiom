@@ -111,14 +111,18 @@ def verify(compiler):
 
         # Invalid policy selection cannot mutate an existing destination.
         src.write_text(saxpy(33,3,'runtime'))
-        binary.write_bytes(b'keep')
+        # Never truncate a recently executed inode (Linux ETXTBSY). The
+        # rejected compiler invocation must preserve an independent file.
+        marker=work/'existing-output'
+        with marker.open('xb') as stream:
+            stream.write(b'keep')
         cases=(['-O2','--ir-unroll=late-clean'],['-O1',*BASE],
                ['-O0',*BASE],['-O2','--via-ir','--ir-unroll=late-clean','--check'],['-O2','--via-ir','--ir-unroll=late-clean','--dump-ir'],
                ['-O2',*BASE,'--parallel-workers=4'],['-O2',*BASE,'--ir-unroll=late'])
         for flags in cases:
-            p=subprocess.run([compiler,src,*flags,'-o',binary],capture_output=True,timeout=40)
+            p=subprocess.run([compiler,src,*flags,'-o',marker],capture_output=True,timeout=40)
             assert p.returncode!=0 and b'--ir-unroll' in p.stderr and not p.stdout,(flags,p.stderr)
-            assert binary.read_bytes()==b'keep'
+            assert marker.read_bytes()==b'keep'
         env=dict(os.environ,AXIOM_AXC=str(compiler),TMPDIR=tmp)
         for mode in ('run','ir','asm'):
             p=subprocess.run([ROOT/'axiom',mode,src,'-O2',*BASE,'--ir-slp'],cwd=work,

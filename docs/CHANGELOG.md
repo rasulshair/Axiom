@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · January 2, 2027
+
+- Fix late-clean rejection regression to reserve an independent sentinel path; all native and rejection checks remain intact.
+
 ## Unreleased · January 1, 2027
 
 - Add opt-in serial LLVM late-unroll cleanup at O2/O3; preserve prior
