@@ -4,7 +4,7 @@ set -euo pipefail
 
 usage() {
     cat <<'HELP'
-Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [--ir-dse] [--ir-array-rse] [--parallel-workers=N] [--ir-unroll=none|late|late-clean] [--ir-slp]
+Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [-march=native|-mavx2] [--via-ir] [--ir-cprop] [--ir-dse] [--ir-array-rse] [--parallel-workers=N] [--ir-unroll=none|late|late-clean] [--ir-slp]
        ./axiom graph file.ax [--ir-cprop] [--ir-dse] [--ir-array-rse]
        ./axiom parallel file.ax [--ir-cprop] [--ir-dse]
        ./axiom <check|live> file.ax
@@ -16,8 +16,10 @@ Usage: ./axiom <run|ir|asm> file.ax [-O0|-O1|-O2|-O3] [--via-ir] [--ir-cprop] [-
   ir     Print LLVM IR
   asm    Print x86-64 assembly
   --remarks  Show optimization diagnostics on stderr for ir or asm at -O1 through -O3
+  -march=native  Select host CPU features for run, ir or asm
+  -mavx2  Select generic x86-64 with AVX2 (run only on an AVX2-capable CPU)
 
-The default optimization level is -O2. Try ./axiom run examples/fit.ax
+The default is -O2 with a portable x86-64 target. Try ./axiom run examples/fit.ax
 Use --via-ir for experimental graph compilation, e.g. ./axiom run examples/mean.ax --via-ir
 Opt in to bounded parallel execution: ./axiom run examples/parallel.ax --via-ir --parallel-workers=4
 HELP
@@ -33,10 +35,11 @@ case "${1:-}" in
     run|check|graph|live|parallel|ir|asm) mode=$1 ;;
     *) usage >&2; exit 2 ;;
 esac
-[[ $# -ge 2 && $# -le 10 ]] || { usage >&2; exit 2; }
+[[ $# -ge 2 ]] || { usage >&2; exit 2; }
 source_file=$2
 shift 2
 level=
+target=()
 route=()
 passes=()
 parallel=()
@@ -50,6 +53,11 @@ for arg in "$@"; do
             [[ $mode != graph && $mode != live && $mode != parallel ]] || fail "$mode runs before optimization"
             [[ -z $level ]] || fail "choose only one optimization level"
             level=$arg
+            ;;
+        -march=native|-mavx2)
+            [[ $mode == run || $mode == ir || $mode == asm ]] || fail "$arg requires run, ir or asm"
+            [[ ${#target[@]} -eq 0 ]] || fail "choose only one target option"
+            target=("$arg")
             ;;
         --via-ir)
             [[ $mode != graph && $mode != live && $mode != parallel && $mode != check ]] || fail "--via-ir requires run, ir or asm"
@@ -85,7 +93,7 @@ for arg in "$@"; do
             [[ " ${passes[*]} " != *" $arg "* ]] || fail "duplicate $arg"
             passes+=("$arg")
             ;;
-        *) fail "expected an optimization level, --via-ir, --ir-cprop, --ir-dse, --ir-array-rse, --parallel-workers=N, --ir-unroll=none|late|late-clean --ir-slp or --remarks" ;;
+        *) fail "expected an optimization level, -march=native or -mavx2, --via-ir, --ir-cprop, --ir-dse, --ir-array-rse, --parallel-workers=N, --ir-unroll=none|late|late-clean --ir-slp or --remarks" ;;
     esac
 done
 if [[ ${#passes[@]} -ne 0 && $mode != graph && $mode != parallel && ${#route[@]} -eq 0 ]]; then
@@ -148,12 +156,12 @@ case "$mode" in
     graph) exec "$compiler" "$source_file" --dump-ir "${passes[@]}" ;;
     live) exec "$compiler" "$source_file" --dump-liveness ;;
     parallel) exec "$compiler" "$source_file" --dump-parallel "${passes[@]}" ;;
-    ir) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" "${remarks[@]}" --emit-llvm ;;
-    asm) exec "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" "${remarks[@]}" --emit-asm ;;
+    ir) exec "$compiler" "$source_file" "$level" "${target[@]}" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" "${remarks[@]}" --emit-llvm ;;
+    asm) exec "$compiler" "$source_file" "$level" "${target[@]}" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" "${remarks[@]}" --emit-asm ;;
     run)
         work=$(mktemp -d "${TMPDIR:-/tmp}/axiom.XXXXXXXX")
         trap 'rm -rf -- "$work"' EXIT
-        "$compiler" "$source_file" "$level" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" -o "$work/program"
+        "$compiler" "$source_file" "$level" "${target[@]}" "${route[@]}" "${passes[@]}" "${parallel[@]}" "${unroll[@]}" "${slp[@]}" -o "$work/program"
         "$work/program"
         ;;
 esac

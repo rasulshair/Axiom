@@ -3837,3 +3837,102 @@ Next: reproduce the fixed-target protocol on the earlier CPU model
 with the same compiler/runtime and use the results to decide whether
 a separate opt-in scheduling experiment is justified. Do not introduce
 an automatic rule from the current host only.
+
+### Merged target-study checkpoint and explicit launcher targets
+
+[PR 36](https://github.com/rasulshair/Axiom/pull/36) passed all four
+[push CI jobs](https://github.com/rasulshair/Axiom/actions/runs/53289610200)
+and all four [pull-request CI jobs](https://github.com/rasulshair/Axiom/actions/runs/53289615503)
+for exact head `dbdf8bf`. The squash merge
+[`f74f38e`](https://github.com/rasulshair/Axiom/commit/f74f38e1c762c99752828b5a69d49c6e4bac1004)
+has the same verified tree as development; the
+[post-merge main CI](https://github.com/rasulshair/Axiom/actions/runs/53293164464)
+was pending at the time of this checkpoint. No release artifact or
+default optimization change is implied.
+
+The earlier first-run launcher rejected an explicit AVX2 request even
+though the compiler supported it
+([red control](../metrics/verification/launcher-target-red.log)).
+The [launcher](../axiom) now forwards one explicit target for run,
+IR or assembly, with no fixed argument-count limit for otherwise valid
+combinations. It rejects duplicate/conflicting targets and targets on
+read-only modes. The portable default and bounds checks remain intact.
+The [regression](../tests/launcher_targets.py) checks exact direct/graph
+LLVM, assembly and remarks against raw compiler invocation, default
+output, editable native example, ambiguous modes, forwarding and
+temporary cleanup. Its local argument recorder checks AVX2 run
+forwarding independently of host support.
+
+```sh
+./axiom asm bench/kernels/saxpy.ax -O3 -mavx2 --remarks
+./axiom run examples/fit.ax -march=native
+```
+
+Fresh [Ubuntu 24.04.5 test-disabled quickstart (normalized)](../metrics/verification/launcher-target-clean-quickstart.log)
+and [relocated explicit-target workflow (normalized)](../metrics/verification/launcher-target-relocated.log)
+passed the existing examples, shape error, IR/assembly, target
+diagnostic and relocated execution in a path containing spaces.
+On the available AVX2-capable host, the [actual run and edit](../metrics/verification/launcher-target-avx2-workflow.log)
+returned `2,1,11` and `2,1,13`. The clean build compiler/runtime
+fingerprints still match the recorded target studies. [Candidate source
+fingerprints](../metrics/verification/launcher-target-source-sha256.txt)
+bind the user-facing files and compiler/runtime sources. This is a
+verified workflow, not independent adoption or user feedback.
+
+All five [fresh local matrix configurations](../metrics/verification/matrix.json)
+(Clang/GCC release/debug and Clang ASan/UBSan) passed 172/172 groups
+without failures/skips, including the new target launcher regression
+in every driver test. Fatal sanitizer diagnostics were enabled and
+local LeakSanitizer disabled. The fresh [coverage run](../metrics/coverage-tests.log)
+also passed 172/172; [source coverage](../metrics/coverage.txt) remains
+96.18% line and 91.54% branch. [Static analysis](../metrics/analysis.json)
+retains zero actionable project diagnostics over 15 translation units.
+The compiler and runtime sources are unchanged; no new distinct
+numerical workload or fuzz execution count is claimed.
+
+The fresh [clean test-disabled playground evidence](../metrics/verification/playground-slp-clean-20270102-launcher.json)
+rebinds the actual launcher and loopback viewer source hashes; the old
+record remains archived. Regeneration of the selected identity
+inventory binds the new release logs without changing the 486 selected
+identities. The full aggregate evidence suite passed all 550 checks.
+
+Next: require the complete archived evidence aggregate in hosted CI
+rather than only the existing selected evidence modules. Then
+replicate the fixed-target schedule comparison on the earlier CPU when
+available; retain the portable direct default until the gates are met.
+
+### Complete archived-evidence CI gate
+
+[PR 37](https://github.com/rasulshair/Axiom/pull/37) opened after
+launcher's exact verified development tree was published as `fa9cb40`;
+its [push](https://github.com/rasulshair/Axiom/actions/runs/53294518470)
+and [PR](https://github.com/rasulshair/Axiom/actions/runs/53294585681)
+checks were in progress at this checkpoint. Main remains `f74f38e`;
+all four [post-merge CI jobs](https://github.com/rasulshair/Axiom/actions/runs/53293164464)
+for that exact main head subsequently passed.
+
+The Clang release CI job previously ran eight selected parallel
+evidence test modules. Their 99 unittest identities are all present
+in the existing 550-check aggregate; the [selection control](../metrics/verification/ci-aggregate-gate-subset.log)
+checks the old identities and unchanged job condition/order. The
+[CI step](../.github/workflows/ci.yml) now runs the complete
+`python3 tests/release_evidence.py` suite. This expands archive
+validation; it does not change the live CTest matrix, sanitizer
+configuration, coverage, install, review or permission gates.
+
+A [clean archived checkout and empty Python venv](../metrics/verification/ci-aggregate-gate-clean.log)
+passed all 550 checks (pip only; no optional packages). In the earlier
+exact target-study archive, a deliberately corrupted chunk caused the
+[expected digest rejection](../metrics/verification/ci-aggregate-gate-red.log);
+the untouched original was restored. A [differential control](../metrics/verification/ci-aggregate-gate-differential.log)
+on the launcher archive made all eight old gates pass the same
+corruption, while the new gate rejected it and the original hash
+was restored. These checks validate saved
+measurements and observations, not a new performance run. No compiler,
+launcher, runtime or test code changes in this checkpoint; the fresh
+five-mode matrix still applies. Hosted verification of the new step
+remains necessary; do not infer a CI pass from local replay.
+
+Next: replicate the fixed ISA matrix-vector schedule comparisons on
+the earlier CPU model if available, retaining negative results and
+the portable direct path until extension acceptance gates pass.

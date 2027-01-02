@@ -29,17 +29,9 @@ jobs:
           cmake --preset ${{ matrix.mode }} -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm
           cmake --build --preset ${{ matrix.mode }} -j 2
           ctest --preset ${{ matrix.mode }}
-      - name: Validate composed parallel evidence
+      - name: Validate archived release evidence
         if: matrix.tool == 'clang' && matrix.mode == 'release'
-        run: |
-          python3 tests/parallel_schedule_evidence_checks.py
-          python3 tests/parallel_composed_evidence_checks.py
-          python3 tests/parallel_composed_race_checks.py
-          python3 tests/parallel_generated_composed_checks.py
-          python3 tests/parallel_generated_race_checks.py
-          python3 tests/parallel_multi_dispatch_checks.py
-          python3 tests/parallel_multi_dispatch_race_checks.py
-          python3 tests/compiled_team_evidence_checks.py
+        run: python3 tests/release_evidence.py
       - name: Check formatting and static analysis
         if: matrix.tool == 'clang' && matrix.mode == 'release'
         run: scripts/quality.sh

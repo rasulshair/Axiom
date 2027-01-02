@@ -1,0 +1,10 @@
+Old gate passed parallel_schedule_evidence_checks
+Old gate passed parallel_composed_evidence_checks
+Old gate passed parallel_composed_race_checks
+Old gate passed parallel_generated_composed_checks
+Old gate passed parallel_generated_race_checks
+Old gate passed parallel_multi_dispatch_checks
+Old gate passed parallel_multi_dispatch_race_checks
+Old gate passed compiled_team_evidence_checks
+New gate rejected same corruption: exit 1; matvec target: chunk digest
+Restored original chunk SHA-256 3146845f10b9d72ca2cc74a8fa801c11900e639d56f376fb8225b3fde0e36e40
